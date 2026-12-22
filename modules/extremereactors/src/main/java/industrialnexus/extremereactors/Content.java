@@ -326,7 +326,7 @@ public final class Content {
         Supplier<FlowingFluid> source = FLUIDS.register(name, () -> new BaseFlowingFluid.Source(fluidProperties.get()));
         Supplier<FlowingFluid> flowing = FLUIDS.register(name + "_flowing", () -> new BaseFlowingFluid.Flowing(fluidProperties.get()));
         Supplier<LiquidBlock> block = BLOCKS.registerBlock(blockName, p -> new LiquidBlock(source.get(), p), p -> p.noCollision()
-                .strength(100).noLootTable().replaceable().liquid().pushReaction(PushReaction.DESTROY).sound(SoundType.EMPTY).lightLevel(s -> gas ? 6 : 5));
+                .strength(100).noLootTable().replaceable().liquid().pushReaction(PushReaction.POPPED).sound(SoundType.EMPTY).lightLevel(s -> gas ? 6 : 5));
         DeferredItem<BucketItem> bucket = ITEMS.registerItem(name + "_bucket", p -> new BucketItem(source.get(), p),
                 p -> p.craftRemainder(Items.BUCKET).stacksTo(1));
         GENERAL.add(bucket);

@@ -22,6 +22,8 @@
 
 package com.buuz135.industrial.gui.conveyor;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgrade;
 import com.buuz135.industrial.api.conveyor.gui.IGuiComponent;
@@ -34,7 +36,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -75,11 +76,13 @@ public class GuiConveyor extends AbstractContainerScreen<ContainerConveyor> impl
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) { //background
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        final int mouseX = guiGraphics.mouseX();
+        final int mouseY = guiGraphics.mouseY(); //background
 
         x = (width - imageWidth) / 2;
         y = (height - imageHeight) / 2;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, BG_TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
         if (upgrade != null) {
             String localized = Component.translatable(String.format("conveyor.upgrade.%s.%s", BuiltInRegistries.ITEM.getKey(upgrade.getFactory().getUpgradeItem()).getNamespace(), BuiltInRegistries.ITEM.getKey(upgrade.getFactory().getUpgradeItem()).getPath())).getString();
             guiGraphics.text(Minecraft.getInstance().font, localized, x + imageWidth / 2 - getMinecraft().font.width(localized) / 2, y + 6, 0x404040, false);
@@ -90,7 +93,9 @@ public class GuiConveyor extends AbstractContainerScreen<ContainerConveyor> impl
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) { //foreground
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        final int mouseX = guiGraphics.mouseX();
+        final int mouseY = guiGraphics.mouseY(); //foreground
         x = (width - imageWidth) / 2;
         y = (height - imageHeight) / 2;
         for (IGuiComponent iGuiComponent : componentList) {

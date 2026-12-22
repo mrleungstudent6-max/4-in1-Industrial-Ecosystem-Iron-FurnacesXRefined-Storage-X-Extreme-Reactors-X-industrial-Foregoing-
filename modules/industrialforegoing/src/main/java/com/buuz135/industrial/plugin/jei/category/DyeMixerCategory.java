@@ -22,6 +22,8 @@
 
 package com.buuz135.industrial.plugin.jei.category;
 
+
+import net.minecraft.world.item.component.FireworkExplosion;
 import com.buuz135.industrial.block.resourceproduction.tile.DyeMixerTile;
 import com.buuz135.industrial.config.machine.resourceproduction.DyeMixerConfig;
 import com.buuz135.industrial.module.ModuleResourceProduction;
@@ -94,10 +96,10 @@ public class DyeMixerCategory implements IRecipeCategory<DyeMixerCategory.Recipe
     public void draw(Recipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         IRecipeCategory.super.draw(recipe, recipeSlotsView, guiGraphics, mouseX, mouseY);
 
-        AssetUtil.drawAsset(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.ENERGY_BACKGROUND), 0, 3);
-        AssetUtil.drawAsset(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.PROGRESS_BAR_BACKGROUND_ARROW_HORIZONTAL), 64, 22);
+        AssetUtil.drawAsset(guiGraphics, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.ENERGY_BACKGROUND), 0, 3);
+        AssetUtil.drawAsset(guiGraphics, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.PROGRESS_BAR_BACKGROUND_ARROW_HORIZONTAL), 64, 22);
 
-        SlotsScreenAddon.drawAsset(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 92, 5, 0, 0, 3, integer -> Pair.of(18 * (integer % 1), 18 * (integer / 1)), integer -> ItemStack.EMPTY, true, integer -> new Color(DyeColor.ORANGE.getFireworkColor()), integer -> true, 1);
+        SlotsScreenAddon.drawAsset(guiGraphics, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 92, 5, 0, 0, 3, integer -> Pair.of(18 * (integer % 1), 18 * (integer / 1)), integer -> ItemStack.EMPTY, true, integer -> new Color(FireworkExplosion.DEFAULT_COLOR_TINTS.pick(DyeColor.ORANGE)), integer -> true, 1);
 
         var red = new ProgressBarScreenAddon<DyeMixerTile>(20, 3, new ProgressBarComponent<>(0, 0, 3)) {
             @Override
@@ -124,12 +126,12 @@ public class DyeMixerCategory implements IRecipeCategory<DyeMixerCategory.Recipe
         blue.getProgressBar().setColor(DyeColor.BLUE);
         blue.getProgressBar().setProgress(recipe.blue);
 
-        red.drawBackgroundLayer(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 0, 0, 0, 0, 3);
-        green.drawBackgroundLayer(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 0, 0, 0, 0, 3);
-        blue.drawBackgroundLayer(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 0, 0, 0, 0, 3);
+        red.drawBackgroundLayer(guiGraphics, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 0, 0, 0, 0, 3);
+        green.drawBackgroundLayer(guiGraphics, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 0, 0, 0, 0, 3);
+        blue.drawBackgroundLayer(guiGraphics, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 0, 0, 0, 0, 3);
 
         int consumed = DyeMixerConfig.powerPerTick * 100;
-        EnergyBarScreenAddon.drawForeground(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 0, 3, 0, 0, consumed, Math.max(DyeMixerConfig.maxStoredPower, consumed));
+        EnergyBarScreenAddon.drawForeground(guiGraphics, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 0, 3, 0, 0, consumed, Math.max(DyeMixerConfig.maxStoredPower, consumed));
     }
 
     @Override

@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.util;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.Preview;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.TreePreview;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -20,7 +22,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.FluidStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
@@ -34,7 +35,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 public final class ClientPlatformUtil {
     private static final SystemToast.SystemToastId MESSAGE_TOAST_ID = new SystemToast.SystemToastId();
@@ -58,43 +58,43 @@ public final class ClientPlatformUtil {
     }
 
     public static void autocraftingPreviewResponseReceived(final UUID id, final Preview preview) {
-        if (Minecraft.getInstance().screen instanceof AutocraftingPreviewScreen screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof AutocraftingPreviewScreen screen) {
             screen.getMenu().previewResponseReceived(id, preview);
         }
     }
 
     public static void autocraftingPreviewResponseReceived(final UUID id, final TreePreview preview) {
-        if (Minecraft.getInstance().screen instanceof AutocraftingPreviewScreen screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof AutocraftingPreviewScreen screen) {
             screen.getMenu().previewResponseReceived(id, preview);
         }
     }
 
     public static void autocraftingPreviewCancelResponseReceived() {
-        if (Minecraft.getInstance().screen instanceof AutocraftingPreviewScreen screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof AutocraftingPreviewScreen screen) {
             screen.cancelResponseReceived();
         }
     }
 
     public static void autocraftingResponseReceived(final UUID id, final boolean success) {
-        if (Minecraft.getInstance().screen instanceof AutocraftingPreviewScreen screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof AutocraftingPreviewScreen screen) {
             screen.getMenu().responseReceived(id, success);
         }
     }
 
     public static void autocraftingPreviewMaxAmountResponseReceived(final long maxAmount) {
-        if (Minecraft.getInstance().screen instanceof AutocraftingPreviewScreen screen) {
+        if (Minecraft.getInstance().gui.screen() instanceof AutocraftingPreviewScreen screen) {
             screen.getMenu().maxAmountResponseReceived(maxAmount);
         }
     }
 
     public static void openCraftingPreview(final List<ResourceAmount> requests, @Nullable final Object parentScreen) {
         final Minecraft minecraft = Minecraft.getInstance();
-        if ((!(parentScreen instanceof Screen) && minecraft.screen == null) || minecraft.player == null) {
+        if ((!(parentScreen instanceof Screen) && minecraft.gui.screen() == null) || minecraft.player == null) {
             return;
         }
         final Inventory inventory = minecraft.player.getInventory();
-        minecraft.setScreen(new AutocraftingPreviewScreen(
-            parentScreen instanceof Screen castedParentScreen ? castedParentScreen : minecraft.screen,
+        minecraft.gui.setScreen(new AutocraftingPreviewScreen(
+            parentScreen instanceof Screen castedParentScreen ? castedParentScreen : minecraft.gui.screen(),
             inventory,
             requests.stream().map(AutocraftingRequest::of).toList()
         ));
@@ -105,11 +105,11 @@ public final class ClientPlatformUtil {
     }
 
     public static void renderSlotHighlightBack(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, x - 4, y - 4, 24, 24);
+        graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, x - 4, y - 4, 24, 24);
     }
 
     public static void renderSlotHighlightFront(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, x - 4, y - 4, 24, 24);
+        graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, x - 4, y - 4, 24, 24);
     }
 
     public static BlockModelRotation getRotation(final OrientedDirection direction) {
@@ -153,8 +153,8 @@ public final class ClientPlatformUtil {
     public static boolean isCommandOrControlDown() {
         if (isCommand()) {
             final Window window = Minecraft.getInstance().getWindow();
-            return InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_SUPER)
-                || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_SUPER);
+            return InputConstants.isKeyDown(window, InputConstants.KEY_LEFT_SUPER)
+                || InputConstants.isKeyDown(window, InputConstants.KEY_RIGHT_SUPER);
         }
         return Minecraft.getInstance().hasControlDown();
     }

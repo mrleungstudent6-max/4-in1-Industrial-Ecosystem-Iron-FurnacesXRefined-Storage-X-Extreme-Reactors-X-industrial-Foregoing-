@@ -17,12 +17,13 @@
 // Modified for Industrial Nexus: removed the @OnlyIn annotations, which NeoForge no longer acts on and warns about.
 package ironfurnaces.gui;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import ironfurnaces.IronFurnaces;
 import ironfurnaces.container.BlockWirelessEnergyHeaterContainer;
 import ironfurnaces.util.StringHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -51,7 +52,9 @@ public abstract class BlockWirelessEnergyHeaterScreenBase<T extends BlockWireles
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
 
 
         graphics.text(font, this.playerInventoryTitle, 8, imageHeight - 94, -12566464, false);
@@ -68,17 +71,17 @@ public abstract class BlockWirelessEnergyHeaterScreenBase<T extends BlockWireles
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
 
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+        super.extractBackground(graphics);
 
         int relX = (this.width - this.getImageWidth()) / 2;
         int relY = (this.height - this.getImageHeight()) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, GUI, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
 
         int i;
         i = ((BlockWirelessEnergyHeaterContainer) this.getMenu()).getEnergyScaled(42);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, getLeftPos() + 67, getTopPos() + 63, 176, 0, i + 1, 14, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, GUI, getLeftPos() + 67, getTopPos() + 63, 176, 0, i + 1, 14, 256, 256);
 
     }
 

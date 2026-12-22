@@ -16,6 +16,8 @@
 
 package ironfurnaces.gui.furnaces;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import ironfurnaces.IronFurnaces;
@@ -33,7 +35,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -132,7 +133,9 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
     }
 
     @Override
-    public void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    public void extractLabels(GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
         int actualMouseX = mouseX - ((this.width - this.getImageWidth()) / 2);
         int actualMouseY = mouseY - ((this.height - this.getImageHeight()) / 2);
         if (this.getMenu().isRainbowFurnace())
@@ -250,23 +253,23 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
         {
             if (this.getMenu().getIsFactory())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, GUI_FACTORY, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
 
             }
             if (this.getMenu().getIsGenerator())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_GENERATOR, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, GUI_GENERATOR, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
 
             }
             if (!getMenu().getIsGenerator() && !getMenu().getIsFactory())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, GUI, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
             }
 
         }
         else
         {
-            matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_AUGMENTS, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
+            matrix.blit(GuiPipeline.TEXTURED, GUI_AUGMENTS, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
 
         }
     }
@@ -279,11 +282,11 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
             int i;
             if (this.getMenu().isBurning()) {
                 i = this.getMenu().getBurnLeftScaled(13);
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI, getLeftPos() + 56, getTopPos() + 36 + 12 - i, 176, 12 - i, 14, i + 1, 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, GUI, getLeftPos() + 56, getTopPos() + 36 + 12 - i, 176, 12 - i, 14, i + 1, 256, 256);
             }
 
             i = this.getMenu().getCookScaled(24);
-            matrix.blit(RenderPipelines.GUI_TEXTURED, GUI, getLeftPos() + 79, getTopPos() + 34, 176, 14, i + 1, 16, 256, 256);
+            matrix.blit(GuiPipeline.TEXTURED, GUI, getLeftPos() + 79, getTopPos() + 34, 176, 14, i + 1, 16, 256, 256);
         }
     }
 
@@ -294,7 +297,7 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
             int i;
             if (this.getMenu().isGeneratorBurning()) {
                 i = this.getMenu().getGeneratorBurnScaled(13);
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_GENERATOR, getLeftPos() + 56, getTopPos() + 23 + 12 - i, 176, 12 - i, 14, i + 1, 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, GUI_GENERATOR, getLeftPos() + 56, getTopPos() + 23 + 12 - i, 176, 12 - i, 14, i + 1, 256, 256);
             }
             energyBar.render(matrix, getMenu().getEnergyScaled(42));
         }
@@ -312,15 +315,17 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
             for (int j = 0; j < getMenu().getFactoryCooktimeSize(); j++)
             {
                 i = this.getMenu().getFactoryCookScaled(j, 22);
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getLeftPos() + 29 + (21 * j), getTopPos() + 27, 176, 0, 15, i + 1, 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, GUI_FACTORY, getLeftPos() + 29 + (21 * j), getTopPos() + 27, 176, 0, 15, i + 1, 256, 256);
             }
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor matrix, int mouseX, int mouseY, float partialTicks) {
+    public void extractBackground(GuiGraphicsExtractor matrix) {
+        final int mouseX = matrix.mouseX();
+        final int mouseY = matrix.mouseY();
 
-        super.extractBackground(matrix, mouseX, mouseY, partialTicks);
+        super.extractBackground(matrix);
 
         int relX = (this.width - this.getImageWidth()) / 2;
         int relY = (this.height - this.getImageHeight()) / 2;
@@ -341,12 +346,12 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
         {
             if (amount > 0)
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getLeftPos() + 48, getTopPos() + 5, 176, 64, 18, 67, 256, 256);
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getLeftPos() + 111, getTopPos() + 5, 176, 64, 18, 67, 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, GUI_FACTORY, getLeftPos() + 48, getTopPos() + 5, 176, 64, 18, 67, 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, GUI_FACTORY, getLeftPos() + 111, getTopPos() + 5, 176, 64, 18, 67, 256, 256);
                 if (amount == 2)
                 {
-                    matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getLeftPos() + 27, getTopPos() + 5, 176, 64, 18, 67, 256, 256);
-                    matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getLeftPos() + 132, getTopPos() + 5, 176, 64, 18, 67, 256, 256);
+                    matrix.blit(GuiPipeline.TEXTURED, GUI_FACTORY, getLeftPos() + 27, getTopPos() + 5, 176, 64, 18, 67, 256, 256);
+                    matrix.blit(GuiPipeline.TEXTURED, GUI_FACTORY, getLeftPos() + 132, getTopPos() + 5, 176, 64, 18, 67, 256, 256);
                 }
             }
 
@@ -375,9 +380,9 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
 
     private void addInventoryButtons(GuiGraphicsExtractor matrix, int mouseX, int mouseY) {
         if (!showInventoryButtons()) {
-            matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() - 13, getTopPos() + 2, 0, 0, 12, 13, 256, 256);
+            matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() - 13, getTopPos() + 2, 0, 0, 12, 13, 256, 256);
         } else if (showInventoryButtons()) {
-            matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() - 56, getTopPos(), 0, 13, 60, 91, 256, 256);
+            matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() - 56, getTopPos(), 0, 13, 60, 91, 256, 256);
             autoInputButton.render(WIDGETS, matrix, mouseX, mouseY, getMenu().getAutoInput());
             autoOutputButton.render(WIDGETS, matrix, mouseX, mouseY, getMenu().getAutoOutput());
             this.blitIO(matrix, mouseX, mouseY);
@@ -429,20 +434,20 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
         if (input || both) {
             if (getMenu().getIsFurnace())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 55, getTopPos() + 16, 0, 114, 18, 18, 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 55, getTopPos() + 16, 0, 114, 18, 18, 256, 256);
             }
             if (getMenu().getIsFactory())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 69, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 90, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 69, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 90, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
                 if (getMenu().getTier() > 0)
                 {
-                    matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 48, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
-                    matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 111, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
+                    matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 48, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
+                    matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 111, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
                     if (getMenu().getTier() > 1)
                     {
-                        matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 27, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
-                        matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 132, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
+                        matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 27, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
+                        matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 132, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
                     }
                 }
             }
@@ -452,20 +457,20 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
         if (output || both) {
             if (getMenu().getIsFurnace())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 111, getTopPos() + 30, 0, 146, 26, 26, 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 111, getTopPos() + 30, 0, 146, 26, 26, 256, 256);
             }
             if (getMenu().getIsFactory())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 69, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 90, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 69, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 90, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
                 if (getMenu().getTier() > 0)
                 {
-                    matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 48, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
-                    matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 111, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
+                    matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 48, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
+                    matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 111, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
                     if (getMenu().getTier() > 1)
                     {
-                        matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 27, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
-                        matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 132, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
+                        matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 27, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
+                        matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 132, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
                     }
                 }
             }
@@ -473,11 +478,11 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
         if (fuel) {
             if (getMenu().getIsFurnace())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 55, getTopPos() + 52, 18, 114, 18, 18, 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 55, getTopPos() + 52, 18, 114, 18, 18, 256, 256);
             }
             if (getMenu().getIsGenerator())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 55, getTopPos() + 39, 18, 114, 18, 18, 256, 256);
+                matrix.blit(GuiPipeline.TEXTURED, WIDGETS, getLeftPos() + 55, getTopPos() + 39, 18, 114, 18, 18, 256, 256);
             }
         }
     }
@@ -684,7 +689,7 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
     }
 
     public static boolean isShiftKeyDown() {
-        return isKeyDown(GLFW.GLFW_KEY_LEFT_SHIFT) || isKeyDown(GLFW.GLFW_KEY_RIGHT_SHIFT);
+        return isKeyDown(InputConstants.KEY_LSHIFT) || isKeyDown(InputConstants.KEY_RSHIFT);
     }
 
     public static boolean isKeyDown(int glfw) {

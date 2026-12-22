@@ -22,10 +22,11 @@
 
 package com.buuz135.industrial.gui.component.custom;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.buuz135.industrial.api.conveyor.gui.PositionedGuiComponent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -60,7 +61,7 @@ public class TextureGuiComponent extends PositionedGuiComponent {
 
     @Override
     public void drawGuiBackgroundLayer(GuiGraphicsExtractor guiGraphics, int guiX, int guiY, double mouseX, double mouseY) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, guiX + getXPos(), guiY + getYPos(), textureX, textureY, getXSize(), getYSize(), 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, resourceLocation, guiX + getXPos(), guiY + getYPos(), textureX, textureY, getXSize(), getYSize(), 256, 256);
     }
 
     @Override

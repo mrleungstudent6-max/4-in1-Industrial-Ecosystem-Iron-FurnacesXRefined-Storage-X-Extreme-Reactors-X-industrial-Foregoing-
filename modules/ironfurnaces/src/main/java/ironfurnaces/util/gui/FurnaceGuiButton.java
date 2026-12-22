@@ -16,13 +16,14 @@
 
 package ironfurnaces.util.gui;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.blaze3d.platform.InputConstants;
 import ironfurnaces.network.Messages;
 import ironfurnaces.network.PacketFurnaceSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -100,13 +101,13 @@ public class FurnaceGuiButton {
     public void render(Identifier location, GuiGraphicsExtractor matrix, int mouseX, int mouseY, boolean enabled) {
 
         if (!hovering(mouseX, mouseY) && hasUV())
-            matrix.blit(RenderPipelines.GUI_TEXTURED, location, left + x, top + y, u, v, width, height, 256, 256);
+            matrix.blit(GuiPipeline.TEXTURED, location, left + x, top + y, u, v, width, height, 256, 256);
 
         if (hovering(mouseX, mouseY) && hasUVHover())
-            matrix.blit(RenderPipelines.GUI_TEXTURED, location, left + x, top + y, u_hover, v_hover, width, height, 256, 256);
+            matrix.blit(GuiPipeline.TEXTURED, location, left + x, top + y, u_hover, v_hover, width, height, 256, 256);
 
         if (enabled && hasUVEnabled())
-            matrix.blit(RenderPipelines.GUI_TEXTURED, location, left + x, top + y, u_enabled, v_enabled, width, height, 256, 256);
+            matrix.blit(GuiPipeline.TEXTURED, location, left + x, top + y, u_enabled, v_enabled, width, height, 256, 256);
 
 
     }
@@ -140,7 +141,7 @@ public class FurnaceGuiButton {
     }
 
     public static boolean isShiftKeyDown() {
-        return isKeyDown(GLFW.GLFW_KEY_LEFT_SHIFT) || isKeyDown(GLFW.GLFW_KEY_RIGHT_SHIFT);
+        return isKeyDown(InputConstants.KEY_LSHIFT) || isKeyDown(InputConstants.KEY_RSHIFT);
     }
 
     public static boolean isKeyDown(int glfw) {

@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import com.refinedmods.refinedstorage.common.support.ResourceSlotRendering;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
@@ -28,7 +30,7 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_PADDING;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 class StonecutterPatternGridRenderer implements PatternGridRenderer {
     private static final Identifier STONECUTTER_RECIPE_SELECTED_SPRITE = Identifier.withDefaultNamespace(
@@ -103,7 +105,7 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
                        final int mouseY,
                        final float partialTicks) {
         if (scrollbar != null) {
-            scrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            scrollbar.extractRenderState(graphics);
         }
     }
 

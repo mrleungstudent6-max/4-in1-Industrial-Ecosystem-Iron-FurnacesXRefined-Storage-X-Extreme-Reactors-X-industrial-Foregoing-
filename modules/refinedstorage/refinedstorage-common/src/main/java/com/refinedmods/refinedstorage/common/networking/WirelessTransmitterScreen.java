@@ -45,15 +45,14 @@ public class WirelessTransmitterScreen extends AbstractBaseScreen<WirelessTransm
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                  final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         icon.render(graphics, leftPos + 7, topPos + 22);
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         if (!getMenu().isActive()) {
             graphics.text(font, INACTIVE, 7 + icon.getWidth() + 4, 25, -12566464, false);
             return;

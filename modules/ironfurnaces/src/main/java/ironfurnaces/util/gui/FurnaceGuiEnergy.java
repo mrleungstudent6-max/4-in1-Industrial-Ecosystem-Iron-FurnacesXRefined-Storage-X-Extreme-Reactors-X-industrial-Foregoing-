@@ -16,11 +16,12 @@
 
 package ironfurnaces.util.gui;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import ironfurnaces.IronFurnaces;
 import ironfurnaces.util.StringHelper;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -64,7 +65,7 @@ public class FurnaceGuiEnergy {
 
 
     public void render(GuiGraphicsExtractor matrix, int scaled) {
-        matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_ENERGY, left + x, top + y + 42 - scaled, u, v + height - scaled, width, scaled, 256, 256);
+        matrix.blit(GuiPipeline.TEXTURED, GUI_ENERGY, left + x, top + y + 42 - scaled, u, v + height - scaled, width, scaled, 256, 256);
     }
 
     public boolean hovering(double mouseX, double mouseY) {

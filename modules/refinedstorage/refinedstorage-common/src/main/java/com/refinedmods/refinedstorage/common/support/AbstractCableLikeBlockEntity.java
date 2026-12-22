@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.support;
 
+
+import net.minecraft.core.HolderGetter;
 import com.refinedmods.refinedstorage.api.network.impl.node.AbstractNetworkNode;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.support.network.NetworkNodeContainerProvider;
@@ -9,7 +11,6 @@ import com.refinedmods.refinedstorage.common.util.PlatformUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -61,7 +62,7 @@ public abstract class AbstractCableLikeBlockEntity<T extends AbstractNetworkNode
     }
 
     @Override
-    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(final HolderGetter.Provider registries) {
         final CompoundTag tag = super.getUpdateTag(registries);
         connections.store(tag);
         return tag;

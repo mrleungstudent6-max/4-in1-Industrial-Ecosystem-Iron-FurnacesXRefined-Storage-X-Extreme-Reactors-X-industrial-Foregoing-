@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.autocrafting;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
@@ -20,7 +22,7 @@ import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_WIDTH;
 import static com.refinedmods.refinedstorage.common.support.Sprites.SLOT;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
     private static final long CYCLE_MS = 1000;

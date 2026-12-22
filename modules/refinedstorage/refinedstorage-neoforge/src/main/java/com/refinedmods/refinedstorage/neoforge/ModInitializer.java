@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.neoforge;
 
+
+import net.neoforged.neoforge.fluids.FluidInstance;
 import com.refinedmods.refinedstorage.common.AbstractClientModInitializer;
 import com.refinedmods.refinedstorage.common.AbstractModInitializer;
 import com.refinedmods.refinedstorage.common.Platform;
@@ -170,7 +172,6 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -301,7 +302,7 @@ public class ModInitializer extends AbstractModInitializer {
         RefinedStorageApi.INSTANCE.getImporterTransferStrategyRegistry().register(
             createIdentifier("fluid"),
             new ResourceHandlerImporterTransferStrategyFactory<>(
-                FluidType.BUCKET_VOLUME,
+                FluidInstance.BUCKET_VOLUME,
                 VariantUtil::optionalFluidToPlatform,
                 VariantUtil::ofPlatform,
                 Capabilities.Fluid.BLOCK
@@ -323,7 +324,7 @@ public class ModInitializer extends AbstractModInitializer {
         RefinedStorageApi.INSTANCE.getExporterTransferStrategyRegistry().register(
             createIdentifier("fluid"),
             new ResourceHandlerExporterTransferStrategyFactory<>(
-                FluidType.BUCKET_VOLUME,
+                FluidInstance.BUCKET_VOLUME,
                 FluidResource.class,
                 VariantUtil::optionalFluidToPlatform,
                 VariantUtil::ofPlatform,

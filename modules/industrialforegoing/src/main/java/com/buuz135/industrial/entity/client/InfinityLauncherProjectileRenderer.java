@@ -55,7 +55,7 @@ public class InfinityLauncherProjectileRenderer extends EntityRenderer<InfinityL
 
     @Override
     public void extractRenderState(InfinityLauncherProjectileEntity entity, ThrownTridentRenderState state, float partialTick) {
-        super.extractRenderState(entity, state, partialTick);
+        super.extractRenderState(entity);
         state.xRot = entity.getXRot(partialTick);
         state.yRot = entity.getYRot(partialTick);
     }

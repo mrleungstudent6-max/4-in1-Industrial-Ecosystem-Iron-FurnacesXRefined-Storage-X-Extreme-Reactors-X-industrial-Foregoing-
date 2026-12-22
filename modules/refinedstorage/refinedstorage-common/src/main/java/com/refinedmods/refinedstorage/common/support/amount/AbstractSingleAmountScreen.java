@@ -49,8 +49,8 @@ public abstract class AbstractSingleAmountScreen<T extends AbstractSingleAmountC
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         renderPlayerInventoryTitle(graphics);
     }
 }

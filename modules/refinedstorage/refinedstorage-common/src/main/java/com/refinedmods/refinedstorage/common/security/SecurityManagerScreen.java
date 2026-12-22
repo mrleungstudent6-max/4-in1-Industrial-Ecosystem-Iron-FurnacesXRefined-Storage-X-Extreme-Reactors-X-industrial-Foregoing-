@@ -37,7 +37,9 @@ public class SecurityManagerScreen extends AbstractBaseScreen<SecurityManagerCon
     }
 
     @Override
-    protected void extractTooltip(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    protected void extractTooltip(final GuiGraphicsExtractor graphics) {
+        final int x = graphics.mouseX();
+        final int y = graphics.mouseY();
         if (hoveredSlot != null && hoveredSlot == menu.getFallbackSecurityCardSlot() && !hoveredSlot.hasItem()) {
             graphics.tooltip(font, List.of(
                 ClientTooltipComponent.create(
@@ -49,7 +51,7 @@ public class SecurityManagerScreen extends AbstractBaseScreen<SecurityManagerCon
             ), x, y, DefaultTooltipPositioner.INSTANCE, null);
             return;
         }
-        super.extractTooltip(graphics, x, y);
+        super.extractTooltip(graphics);
     }
 
     @Override

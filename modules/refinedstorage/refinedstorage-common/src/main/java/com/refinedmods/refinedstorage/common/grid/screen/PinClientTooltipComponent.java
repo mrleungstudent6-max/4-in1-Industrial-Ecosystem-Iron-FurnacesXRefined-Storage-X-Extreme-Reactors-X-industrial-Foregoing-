@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.grid.screen;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.support.tooltip.SmallText;
 
 import net.minecraft.client.gui.Font;
@@ -10,7 +12,7 @@ import net.minecraft.resources.Identifier;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 class PinClientTooltipComponent implements ClientTooltipComponent {
     public static final PinClientTooltipComponent INSTANCE = new PinClientTooltipComponent();

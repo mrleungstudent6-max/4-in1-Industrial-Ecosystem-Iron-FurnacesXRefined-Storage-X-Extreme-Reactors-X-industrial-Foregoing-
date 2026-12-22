@@ -1,0 +1,12 @@
+apply plugin: 'net.neoforged.moddev'
+
+version = titanium_version
+
+neoForge { version = neo_version }
+
+dependencies {
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+}
+
+jar { from 'LICENSE.md' }

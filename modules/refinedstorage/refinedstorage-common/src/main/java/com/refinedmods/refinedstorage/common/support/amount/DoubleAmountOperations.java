@@ -54,8 +54,8 @@ public class DoubleAmountOperations implements AmountOperations<Double> {
         final double correctedMinAmount = minAmount == null ? Double.MIN_VALUE : minAmount;
         final double correctedMaxAmount = maxAmount == null ? Double.MAX_VALUE : maxAmount;
         if (current == null) {
-            return Mth.clamp(delta, correctedMinAmount, correctedMaxAmount);
+            return Math.max(correctedMinAmount, Math.min(delta, correctedMaxAmount));
         }
-        return Mth.clamp(current + delta, correctedMinAmount, correctedMaxAmount);
+        return Math.max(correctedMinAmount, Math.min(current + delta, correctedMaxAmount));
     }
 }

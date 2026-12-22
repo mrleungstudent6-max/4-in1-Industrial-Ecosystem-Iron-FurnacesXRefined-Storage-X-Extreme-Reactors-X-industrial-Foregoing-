@@ -42,8 +42,8 @@ public class LongAmountOperations implements AmountOperations<Long> {
         final long correctedMinAmount = minAmount == null ? Long.MIN_VALUE : minAmount;
         final long correctedMaxAmount = maxAmount == null ? Long.MAX_VALUE : maxAmount;
         if (current == null) {
-            return Mth.clamp(delta, correctedMinAmount, correctedMaxAmount);
+            return Math.max(correctedMinAmount, Math.min(delta, correctedMaxAmount));
         }
-        return Mth.clamp(current + delta, correctedMinAmount, correctedMaxAmount);
+        return Math.max(correctedMinAmount, Math.min(current + delta, correctedMaxAmount));
     }
 }

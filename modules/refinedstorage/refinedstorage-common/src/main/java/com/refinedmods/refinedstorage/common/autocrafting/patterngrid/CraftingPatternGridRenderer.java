@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.support.widget.CheckboxWidget;
 
 import java.util.function.Consumer;
@@ -15,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_PADDING;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 class CraftingPatternGridRenderer implements PatternGridRenderer {
     private static final Identifier CRAFTING = createIdentifier("pattern_grid/crafting");

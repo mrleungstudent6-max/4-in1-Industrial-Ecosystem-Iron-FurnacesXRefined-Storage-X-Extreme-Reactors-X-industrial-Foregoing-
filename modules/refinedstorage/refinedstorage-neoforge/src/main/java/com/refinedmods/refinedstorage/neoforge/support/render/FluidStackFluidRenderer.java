@@ -1,5 +1,9 @@
 package com.refinedmods.refinedstorage.neoforge.support.render;
 
+
+
+import net.minecraft.client.gui.GuiPipeline;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import com.refinedmods.refinedstorage.common.support.render.FluidRenderer;
 import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
 import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
@@ -12,7 +16,6 @@ import com.google.common.cache.LoadingCache;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.FluidStateModelSet;
@@ -26,7 +29,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 
 public class FluidStackFluidRenderer implements FluidRenderer {
     private final LoadingCache<FluidResource, FluidStack> stackCache = CacheBuilder.newBuilder()
@@ -36,7 +38,7 @@ public class FluidStackFluidRenderer implements FluidRenderer {
             public FluidStack load(final FluidResource resource) {
                 return new FluidStack(
                     BuiltInRegistries.FLUID.wrapAsHolder(resource.fluid()),
-                    FluidType.BUCKET_VOLUME,
+                    FluidInstance.BUCKET_VOLUME,
                     resource.components()
                 );
             }
@@ -64,7 +66,7 @@ public class FluidStackFluidRenderer implements FluidRenderer {
         final FluidModel fluidModel = fluidStateModelSet.get(resource.fluid().defaultFluidState());
         final TextureAtlasSprite sprite = ClientPlatformUtil.getFluidSprite(fluidModel);
         final int tint = getTint(fluidModel, stack);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16, tint);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, 16, 16, tint);
     }
 
     @Override

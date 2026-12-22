@@ -137,7 +137,7 @@ public class InfinityLauncherProjectileEntity extends AbstractArrow {
     protected void onHitEntity(EntityHitResult p_213868_1_) {
         Entity entity = p_213868_1_.getEntity();
         float f = (float) this.getDeltaMovement().length();
-        int i = Mth.ceil(Mth.clamp((double) f * 1 + this.entityData.get(TIER), 0.0D, 2.147483647E9D));
+        int i = Mth.ceil(Math.max(0.0D, Math.min((double) f * 1 + this.entityData.get(TIER), 2.147483647E9D)));
         ItemInfinityLauncher.PlungerAction action = ItemInfinityLauncher.PlungerAction.getFromId(this.entityData.get(PLUNGER_ACTION));
 
         if (action == ItemInfinityLauncher.PlungerAction.DAMAGE) {

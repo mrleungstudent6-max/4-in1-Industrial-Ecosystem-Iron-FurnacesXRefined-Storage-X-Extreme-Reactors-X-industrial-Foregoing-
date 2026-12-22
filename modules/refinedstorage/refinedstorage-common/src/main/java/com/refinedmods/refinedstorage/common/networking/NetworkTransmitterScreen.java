@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.networking;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
 import com.refinedmods.refinedstorage.common.support.containermenu.PropertyTypes;
 import com.refinedmods.refinedstorage.common.support.widget.RedstoneModeSideButtonWidget;
@@ -12,7 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING;
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING_SIZE;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 public class NetworkTransmitterScreen extends AbstractBaseScreen<NetworkTransmitterContainerMenu> {
     private static final Identifier TEXTURE = createIdentifier("textures/gui/network_transmitter.png");
@@ -44,15 +46,14 @@ public class NetworkTransmitterScreen extends AbstractBaseScreen<NetworkTransmit
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                  final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         icon.render(graphics, leftPos + 29, topPos + 22);
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         final NetworkTransmitterData status = getMenu().getStatus();
         final int x = 25 + 4 + icon.getWidth() + 4;
         if (status.error()) {

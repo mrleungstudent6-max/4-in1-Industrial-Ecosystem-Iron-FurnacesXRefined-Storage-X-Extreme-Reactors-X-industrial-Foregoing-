@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.storagemonitor;
 
+
+import net.minecraft.core.HolderGetter;
 import com.refinedmods.refinedstorage.api.autocrafting.calculation.CancellationToken;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.Preview;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.PreviewProvider;
@@ -36,7 +38,6 @@ import java.util.concurrent.CompletableFuture;
 
 import com.google.common.util.concurrent.RateLimiter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -349,7 +350,7 @@ public class StorageMonitorBlockEntity extends AbstractBaseNetworkNodeContainerB
     }
 
     @Override
-    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(final HolderGetter.Provider registries) {
         final CompoundTag tag = new CompoundTag();
         tag.store(TAG_CLIENT_FILTER, ResourceCodecs.CONTAINER_CONTENTS_CODEC,
             ResourceContainerContents.of(filter.getFilterContainer()));

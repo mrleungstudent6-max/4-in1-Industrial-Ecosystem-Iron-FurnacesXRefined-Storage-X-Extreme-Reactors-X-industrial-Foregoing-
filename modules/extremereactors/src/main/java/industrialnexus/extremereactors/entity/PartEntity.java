@@ -1,5 +1,7 @@
 package industrialnexus.extremereactors.entity;
 
+
+import net.minecraft.core.HolderGetter;
 import industrialnexus.extremereactors.Content;
 import industrialnexus.extremereactors.Part;
 import industrialnexus.extremereactors.PartType;
@@ -9,7 +11,6 @@ import industrialnexus.extremereactors.machine.Machine;
 import industrialnexus.extremereactors.machine.MachineManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -210,7 +211,7 @@ public class PartEntity extends BlockEntity implements MenuProvider {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.put("shown", shown.copy());
         return tag;

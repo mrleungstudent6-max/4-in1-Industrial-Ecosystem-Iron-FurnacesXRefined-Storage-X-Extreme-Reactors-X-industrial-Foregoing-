@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.support.widget.CustomButton;
 
 import java.util.function.Consumer;
@@ -12,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 class PatternTypeButton extends CustomButton {
     private static final ItemStack CRAFTING_ICON = Items.CRAFTING_TABLE.getDefaultInstance();
@@ -46,8 +48,7 @@ class PatternTypeButton extends CustomButton {
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int x, final int y,
-                                final float partialTicks) {
+    public void extractContents(final GuiGraphicsExtractor graphics) {
         final Identifier location = sprites.get(isActive(), isHovered() || selected);
         graphics.blitSprite(GUI_TEXTURED, location, getX(), getY(), width, height);
         graphics.item(icon, getX(), getY());

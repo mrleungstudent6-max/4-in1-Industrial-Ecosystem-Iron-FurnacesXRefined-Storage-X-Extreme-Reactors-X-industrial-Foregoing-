@@ -25,8 +25,8 @@ public class DiskDriveScreen extends AbstractProgressStorageScreen<DiskDriveCont
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         graphics.text(font, DISKS_TEXT, 60, 42, -12566464, false);
     }
 }

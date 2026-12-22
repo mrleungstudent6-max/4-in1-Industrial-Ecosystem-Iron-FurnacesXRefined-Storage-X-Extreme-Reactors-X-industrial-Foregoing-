@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.support.widget;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
 import com.refinedmods.refinedstorage.common.support.tooltip.HelpClientTooltipComponent;
 import com.refinedmods.refinedstorage.common.support.tooltip.SmallTextClientTooltipComponent;
@@ -21,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING;
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING_SIZE;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 public abstract class AbstractSideButtonWidget extends Button {
     public static final int SIZE = 18;
@@ -50,8 +52,7 @@ public abstract class AbstractSideButtonWidget extends Button {
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                final float partialTicks) {
+    public void extractContents(final GuiGraphicsExtractor graphics) {
         graphics.blitSprite(GUI_TEXTURED, isHovered ? HOVERED_SPRITE : SPRITE, getX(), getY(), SIZE, SIZE);
         graphics.blitSprite(
             GUI_TEXTURED,
@@ -63,7 +64,7 @@ public abstract class AbstractSideButtonWidget extends Button {
         );
         if (isHovered) {
             graphics.blitSprite(GUI_TEXTURED, HOVER_OVERLAY_SPRITE, getX(), getY(), SIZE, SIZE, 0x80FFFFFF);
-            final Screen screen = Minecraft.getInstance().screen;
+            final Screen screen = Minecraft.getInstance().gui.screen();
             if (screen instanceof AbstractBaseScreen<?> baseScreen) {
                 baseScreen.setDeferredTooltip(buildTooltip());
             }

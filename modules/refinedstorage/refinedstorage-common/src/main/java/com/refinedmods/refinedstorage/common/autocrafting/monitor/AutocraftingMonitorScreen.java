@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.autocrafting.monitor;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
@@ -28,7 +30,7 @@ import static com.refinedmods.refinedstorage.common.support.Sprites.ERROR;
 import static com.refinedmods.refinedstorage.common.support.Sprites.ICON_SIZE;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocraftingMonitorContainerMenu>
     implements AutocraftingMonitorListener {
@@ -164,21 +166,25 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                final float partialTicks) {
-        super.extractContents(graphics, mouseX, mouseY, partialTicks);
+    public void extractContents(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        final float partialTicks = graphics.partialTicks();
+        super.extractContents(graphics);
         if (taskItemsScrollbar != null) {
-            taskItemsScrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            taskItemsScrollbar.extractRenderState(graphics);
         }
         if (taskButtonsScrollbar != null) {
-            taskButtonsScrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            taskButtonsScrollbar.extractRenderState(graphics);
         }
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                  final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        final float partialTicks = graphics.partialTicks();
+        super.extractBackground(graphics);
         graphics.blitSprite(GUI_TEXTURED, TASKS, leftPos - TASKS_WIDTH + 4, topPos, TASKS_WIDTH, TASKS_HEIGHT);
         final List<TaskStatus.Item> items = getMenu().getCurrentItems();
         if (items.isEmpty() || taskItemsScrollbar == null || !getMenu().isActive()) {
@@ -206,7 +212,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
             tasksInnerY + TASKS_INNER_HEIGHT
         );
         for (final AutocraftingTaskButton taskButton : taskButtons) {
-            taskButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            taskButton.extractRenderState(graphics);
         }
         graphics.disableScissor();
     }
@@ -406,7 +412,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     }
 
     @Override
-    public void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
+    public void extractLabels(final GuiGraphicsExtractor graphics) {
         graphics.text(font, title, titleLabelX, titleLabelY, -12566464, false);
     }
 

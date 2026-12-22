@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.autocrafting.preview;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.TreePreview;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.TreePreviewNode;
 import com.refinedmods.refinedstorage.common.Platform;
@@ -29,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 class TreePreviewWidget extends AbstractWidget {
     private static final Identifier BACKGROUND = createIdentifier("autocrafting_preview/tree_background");
@@ -129,8 +131,9 @@ class TreePreviewWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                            final float partialTicks) {
+    protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
         if (!visible) {
             return;
         }

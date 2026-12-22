@@ -1,5 +1,9 @@
 package com.refinedmods.refinedstorage.common.autocrafting.autocrafter;
 
+
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.api.autocrafting.PatternOutputRenderingScreen;
 import com.refinedmods.refinedstorage.common.autocrafting.PatternSlot;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
@@ -25,13 +29,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslationAsHeading;
 import static java.util.Objects.requireNonNull;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMenu>
     implements AutocrafterContainerMenu.Listener, PatternOutputRenderingScreen {
@@ -95,9 +98,8 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                  final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         if (editName) {
             graphics.blitSprite(GUI_TEXTURED, NAME_BACKGROUND, leftPos + 7, topPos + 5, 162, 12);
         }
@@ -168,21 +170,23 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                final float partialTicks) {
-        super.extractContents(graphics, mouseX, mouseY, partialTicks);
+    public void extractContents(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        final float partialTicks = graphics.partialTicks();
+        super.extractContents(graphics);
         if (nameField != null && editName) {
-            nameField.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            nameField.extractRenderState(graphics);
         }
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
         if (editName) {
             renderPlayerInventoryTitle(graphics);
             return;
         }
-        super.extractLabels(graphics, mouseX, mouseY);
+        super.extractLabels(graphics);
         final Component title = getChainingTitle(menu);
         graphics.text(font, title, getChainingTitleX(title), titleLabelY, -12566464, false);
     }
@@ -213,11 +217,11 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     }
 
     private boolean saveOrCancel(final int key) {
-        if ((key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER)) {
+        if ((key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER)) {
             getMenu().changeName(requireNonNull(nameField).getValue());
             setEditName(false);
             return true;
-        } else if (key == GLFW.GLFW_KEY_ESCAPE) {
+        } else if (key == InputConstants.KEY_ESCAPE) {
             setEditName(false);
             requireNonNull(nameField).setValue(titleMarquee.getText().getString());
             return true;
@@ -226,7 +230,9 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     }
 
     @Override
-    protected void extractTooltip(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    protected void extractTooltip(final GuiGraphicsExtractor graphics) {
+        final int x = graphics.mouseX();
+        final int y = graphics.mouseY();
         if (hoveredSlot instanceof PatternSlot patternSlot
             && !patternSlot.hasItem()
             && getMenu().getCarried().isEmpty()) {
@@ -248,7 +254,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
             );
             return;
         }
-        super.extractTooltip(graphics, x, y);
+        super.extractTooltip(graphics);
     }
 
     @Override

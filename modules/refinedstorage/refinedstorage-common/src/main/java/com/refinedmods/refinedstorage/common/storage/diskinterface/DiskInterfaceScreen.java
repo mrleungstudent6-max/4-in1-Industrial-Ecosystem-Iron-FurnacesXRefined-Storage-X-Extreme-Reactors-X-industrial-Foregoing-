@@ -51,8 +51,8 @@ public class DiskInterfaceScreen extends AbstractBaseScreen<DiskInterfaceContain
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        super.extractLabels(graphics, x, y);
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         graphics.text(font, IN_TEXT, 43, 45, -12566464, false);
         graphics.text(font, OUT_TEXT, 115, 45, -12566464, false);
     }

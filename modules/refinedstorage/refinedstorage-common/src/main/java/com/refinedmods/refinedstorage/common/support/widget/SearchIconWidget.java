@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.support.widget;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import java.util.function.Supplier;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -12,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 public class SearchIconWidget extends AbstractWidget {
     public static final Identifier SEARCH = createIdentifier("search");
@@ -40,10 +42,7 @@ public class SearchIconWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics,
-                                            final int mouseX,
-                                            final int mouseY,
-                                            final float partialTicks) {
+    protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics) {
         graphics.blitSprite(GUI_TEXTURED, SEARCH, getX(), getY(), SEARCH_SIZE, SEARCH_SIZE);
         if (isHovered) {
             setTooltip(Tooltip.create(messageSupplier.get()));

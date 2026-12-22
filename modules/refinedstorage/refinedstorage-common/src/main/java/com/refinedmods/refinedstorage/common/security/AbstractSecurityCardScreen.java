@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.security;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.api.security.PlatformPermission;
 import com.refinedmods.refinedstorage.common.support.stretching.AbstractStretchingScreen;
 import com.refinedmods.refinedstorage.common.support.widget.CheckboxWidget;
@@ -19,7 +21,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardContainerMenu>
     extends AbstractStretchingScreen<T> {
@@ -217,8 +219,8 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
         }
 
         private void render(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
-            checkbox.extractRenderState(graphics, mouseX, mouseY, 0);
-            resetButton.extractRenderState(graphics, mouseX, mouseY, 0);
+            checkbox.extractRenderState(graphics);
+            resetButton.extractRenderState(graphics);
         }
     }
 }

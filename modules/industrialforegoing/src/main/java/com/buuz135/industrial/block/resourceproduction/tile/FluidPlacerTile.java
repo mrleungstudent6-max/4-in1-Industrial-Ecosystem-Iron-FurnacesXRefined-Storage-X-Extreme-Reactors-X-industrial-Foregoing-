@@ -21,6 +21,8 @@
  */
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+
+import net.neoforged.neoforge.fluids.FluidInstance;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.RangeManager;
 import com.buuz135.industrial.config.machine.resourceproduction.FluidPlacerConfig;
@@ -36,7 +38,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidType;
 
 import javax.annotation.Nonnull;
 
@@ -63,15 +64,15 @@ public class FluidPlacerTile extends IndustrialAreaWorkingTile<FluidPlacerTile> 
     public WorkAction work() {
         if (hasEnergy(getPowerPerOperation)) {
             BlockPos pointed = getPointedBlockPos();
-            if (isLoaded(pointed) && BlockUtils.canBlockBeBroken(this.level, pointed, this.getUuid()) && !level.getFluidState(pointed).isSource() && tank.getFluidAmount() >= FluidType.BUCKET_VOLUME) {
+            if (isLoaded(pointed) && BlockUtils.canBlockBeBroken(this.level, pointed, this.getUuid()) && !level.getFluidState(pointed).isSource() && tank.getFluidAmount() >= FluidInstance.BUCKET_VOLUME) {
                 if (tank.getFluid().getFluid().isSame(Fluids.WATER) && level.getBlockState(pointed).hasProperty(BlockStateProperties.WATERLOGGED) && !level.getBlockState(pointed).getValue(BlockStateProperties.WATERLOGGED)) {
                     level.setBlockAndUpdate(pointed, level.getBlockState(pointed).setValue(BlockStateProperties.WATERLOGGED, true));
-                    FluidUtils.extractForced(tank, FluidType.BUCKET_VOLUME, false);
+                    FluidUtils.extractForced(tank, FluidInstance.BUCKET_VOLUME, false);
                     increasePointer();
                     return new WorkAction(1, getPowerPerOperation);
                 } else if (level.isEmptyBlock(pointed) || (!level.getFluidState(pointed).isEmpty() && !level.getFluidState(pointed).isSource())) {
                     level.setBlockAndUpdate(pointed, tank.getFluid().getFluid().defaultFluidState().createLegacyBlock());
-                    FluidUtils.extractForced(tank, FluidType.BUCKET_VOLUME, false);
+                    FluidUtils.extractForced(tank, FluidInstance.BUCKET_VOLUME, false);
                     increasePointer();
                     return new WorkAction(1, getPowerPerOperation);
                 }

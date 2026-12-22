@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.support.widget;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import java.util.function.Consumer;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -7,7 +9,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 public class ImageButton extends Button {
     public static final int BUTTON_SIZE = 16;
@@ -26,8 +28,7 @@ public class ImageButton extends Button {
     }
 
     @Override
-    protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                   final float partialTicks) {
+    protected void extractContents(final GuiGraphicsExtractor graphics) {
         extractDefaultSprite(graphics);
         graphics.blitSprite(GUI_TEXTURED, sprite, getX() + 2, getY() + 2, ICON_SIZE, ICON_SIZE);
     }

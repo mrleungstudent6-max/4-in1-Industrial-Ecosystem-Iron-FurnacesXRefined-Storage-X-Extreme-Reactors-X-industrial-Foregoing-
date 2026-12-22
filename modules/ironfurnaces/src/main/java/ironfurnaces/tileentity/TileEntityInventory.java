@@ -16,6 +16,8 @@
 
 package ironfurnaces.tileentity;
 
+
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -53,7 +55,7 @@ public abstract class TileEntityInventory extends BlockEntity implements ITileIn
 
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider provider) {
         ProblemReporter.Collector reporter = new ProblemReporter.Collector();
         TagValueOutput output = TagValueOutput.createWithContext(reporter, provider);
         saveAdditional(output);

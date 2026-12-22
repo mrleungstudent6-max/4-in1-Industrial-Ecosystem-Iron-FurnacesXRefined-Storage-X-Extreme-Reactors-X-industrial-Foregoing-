@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.neoforge;
 
+
+import net.neoforged.neoforge.fluids.FluidInstance;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -81,7 +83,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
@@ -104,12 +105,12 @@ public final class PlatformImpl extends AbstractPlatform {
 
     public PlatformImpl(final ModContainer modContainer) {
         super(new MenuOpenerImpl(), new FluidStackFluidRenderer(), ItemGridInsertionStrategy::new);
-        modContainer.registerConfig(ModConfig.Type.COMMON, config.getSpec());
+        modContainer.registerConfig(ModConfig.Type.LOCAL, config.getSpec());
     }
 
     @Override
     public long getBucketAmount() {
-        return FluidType.BUCKET_VOLUME;
+        return FluidInstance.BUCKET_VOLUME;
     }
 
     @Override

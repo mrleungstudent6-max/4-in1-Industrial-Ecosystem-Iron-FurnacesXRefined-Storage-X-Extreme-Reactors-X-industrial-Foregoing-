@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.support.ResourceSlotRendering;
 import com.refinedmods.refinedstorage.common.support.Sprites;
@@ -38,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 public class AlternativesScreen extends AbstractAmountScreen<AlternativeContainerMenu, Double> {
     static final int ALTERNATIVE_ROW_HEIGHT = 18;
@@ -307,18 +309,22 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                final float partialTicks) {
-        super.extractContents(graphics, mouseX, mouseY, partialTicks);
+    public void extractContents(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        final float partialTicks = graphics.partialTicks();
+        super.extractContents(graphics);
         if (scrollbar != null) {
-            scrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            scrollbar.extractRenderState(graphics);
         }
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                  final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        final float partialTicks = graphics.partialTicks();
+        super.extractBackground(graphics);
         final int x = getInsetX();
         final int y = getInsetY();
         graphics.enableScissor(x, y, x + INSET_WIDTH, y + INSET_HEIGHT);
@@ -328,8 +334,8 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
             currentY += renderAlternativeBackground(graphics, mouseX, mouseY, i, y, x, currentY);
         }
         renderAlternativeMainSlots(graphics, mouseX, mouseY);
-        alternativeCheckboxes.forEach(c -> c.extractRenderState(graphics, mouseX, mouseY, partialTicks));
-        expandButtons.forEach(c -> c.extractRenderState(graphics, mouseX, mouseY, partialTicks));
+        alternativeCheckboxes.forEach(c -> c.extractRenderState(graphics));
+        expandButtons.forEach(c -> c.extractRenderState(graphics));
         graphics.disableScissor();
     }
 
@@ -457,8 +463,8 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         graphics.text(font, ALTERNATIVES, 7, 96, -12566464, false);
     }
 

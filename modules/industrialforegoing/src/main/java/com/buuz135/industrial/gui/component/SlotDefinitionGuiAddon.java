@@ -88,7 +88,7 @@ public abstract class SlotDefinitionGuiAddon extends BasicButtonAddon {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (!(Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen)
+        if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)
                 || !(screen.getMenu() instanceof ILocatable locatable)
                 || !isMouseOver(event.x(), event.y())) {
             return false;
@@ -115,7 +115,7 @@ public abstract class SlotDefinitionGuiAddon extends BasicButtonAddon {
         if (handler != null) {
             BackpackDataManager.SlotDefinition display = handler.getSlotDefinition(slotId);
             if (!display.getStack().isEmpty()) {
-                lines.addAll(Minecraft.getInstance().screen.getTooltipFromItem(Minecraft.getInstance(), display.getStack()));
+                lines.addAll(Minecraft.getInstance().gui.screen().getTooltipFromItem(Minecraft.getInstance(), display.getStack()));
                 lines.add(Component.literal(ChatFormatting.GOLD + new DecimalFormat().format(display.getAmount())));
             }
             String changeVoid = ChatFormatting.DARK_GRAY + Component.translatable("text.industrialforegoing.tooltip.ctrl_left").getString();

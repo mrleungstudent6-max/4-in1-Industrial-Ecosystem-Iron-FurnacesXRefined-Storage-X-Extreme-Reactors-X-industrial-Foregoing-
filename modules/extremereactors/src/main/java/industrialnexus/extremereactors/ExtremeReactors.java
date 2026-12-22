@@ -25,7 +25,7 @@ public final class ExtremeReactors {
     public static final String ID = "bigreactors";
 
     public ExtremeReactors(IEventBus bus, ModContainer container) {
-        container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+        container.registerConfig(ModConfig.Type.SYNCED, Config.SPEC);
         Content.register(bus);
         bus.addListener(ExtremeReactors::capabilities);
         bus.addListener(Payloads::register);

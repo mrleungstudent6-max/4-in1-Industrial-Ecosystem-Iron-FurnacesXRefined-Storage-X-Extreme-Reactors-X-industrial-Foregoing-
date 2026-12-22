@@ -95,7 +95,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidExtensions;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
@@ -252,7 +252,7 @@ public class ClientProxy extends CommonProxy {
         }
     }
 
-    public static IClientFluidTypeExtensions createFluidRenderProperties(String name) {
+    public static IClientFluidExtensions createFluidRenderProperties(String name) {
         String texture = "block/fluids/" + name;
         return new ClientFluidTypeExtensions(
                 Identifier.fromNamespaceAndPath(Reference.MOD_ID, texture + "_still"),

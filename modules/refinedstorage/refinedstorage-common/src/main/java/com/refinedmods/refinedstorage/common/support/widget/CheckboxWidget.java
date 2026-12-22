@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.support.widget;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
 import com.refinedmods.refinedstorage.common.support.tooltip.HelpClientTooltipComponent;
 
@@ -17,7 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
 
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 // A custom checkbox so that we can change the font color and size.
 public class CheckboxWidget extends AbstractButton {
@@ -105,10 +107,10 @@ public class CheckboxWidget extends AbstractButton {
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                final float partialTicks) {
+    public void extractContents(final GuiGraphicsExtractor graphics) {
+        final float partialTicks = graphics.partialTicks();
         final Minecraft minecraft = Minecraft.getInstance();
-        if (isHovered && helpTooltip != null && minecraft.screen instanceof AbstractBaseScreen<?> screen) {
+        if (isHovered && helpTooltip != null && minecraft.gui.screen() instanceof AbstractBaseScreen<?> screen) {
             screen.setDeferredTooltip(List.of(HelpClientTooltipComponent.createAlwaysDisplayed(helpTooltip)));
         }
         final Identifier sprite;

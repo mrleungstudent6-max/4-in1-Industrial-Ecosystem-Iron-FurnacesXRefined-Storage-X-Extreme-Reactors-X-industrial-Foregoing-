@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.storage.portablegrid;
 
+
+import net.minecraft.core.HolderGetter;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
 import com.refinedmods.refinedstorage.api.network.impl.energy.EnergyStorageImpl;
 import com.refinedmods.refinedstorage.common.Platform;
@@ -29,7 +31,6 @@ import java.util.Optional;
 
 import com.google.common.util.concurrent.RateLimiter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
@@ -232,7 +233,7 @@ public abstract class AbstractPortableGridBlockEntity extends BlockEntity
     }
 
     @Override
-    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(final HolderGetter.Provider registries) {
         final CompoundTag tag = super.getUpdateTag(registries);
         final List<Disk> diskState = new ArrayList<>();
         final ItemStack diskItem = diskInventory.getItem(0);

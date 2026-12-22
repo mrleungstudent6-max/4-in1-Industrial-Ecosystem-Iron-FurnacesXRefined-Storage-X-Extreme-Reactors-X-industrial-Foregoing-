@@ -48,8 +48,8 @@ class AutocraftingRequestButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                   final float partialTicks) {
+    protected void extractContents(final GuiGraphicsExtractor graphics) {
+        final float partialTicks = graphics.partialTicks();
         extractDefaultSprite(graphics);
         renderResourceIcon(graphics);
         final int yOffset = SmallText.isSmall() ? 8 : 5;

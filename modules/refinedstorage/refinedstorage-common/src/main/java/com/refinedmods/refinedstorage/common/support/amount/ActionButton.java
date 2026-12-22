@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.support.amount;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -7,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.support.Sprites.ICON_SIZE;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 public class ActionButton extends Button {
     @Nullable
@@ -23,8 +25,7 @@ public class ActionButton extends Button {
     }
 
     @Override
-    protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                   final float partialTicks) {
+    protected void extractContents(final GuiGraphicsExtractor graphics) {
         extractDefaultSprite(graphics);
         if (icon != null) {
             graphics.blitSprite(GUI_TEXTURED, icon.getSprite(), getX() + 4, getY() + 4, ICON_SIZE, ICON_SIZE);

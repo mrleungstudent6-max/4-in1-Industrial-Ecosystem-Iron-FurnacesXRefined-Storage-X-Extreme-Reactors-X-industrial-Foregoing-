@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.grid.screen;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.content.KeyMappings;
 import com.refinedmods.refinedstorage.common.grid.AbstractCraftingGridContainerMenu;
@@ -29,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridContainerMenu> {
     private static final Identifier TEXTURE = createIdentifier("textures/gui/crafting_grid.png");
@@ -82,9 +84,8 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                  final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         if (filteringBasedOnCraftingMatrixItems) {
             renderCraftingMatrixFilteringHighlights(graphics);
         }
@@ -203,7 +204,9 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
     }
 
     @Override
-    protected void extractTooltip(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    protected void extractTooltip(final GuiGraphicsExtractor graphics) {
+        final int x = graphics.mouseX();
+        final int y = graphics.mouseY();
         final boolean hoveredSlotValidForHelp = hoveredSlot != null
             && hoveredSlot.container instanceof ResultContainer
             && hoveredSlot.hasItem();
@@ -225,6 +228,6 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
             graphics.tooltip(font, processedLines, x, y, DefaultTooltipPositioner.INSTANCE, null);
             return;
         }
-        super.extractTooltip(graphics, x, y);
+        super.extractTooltip(graphics);
     }
 }

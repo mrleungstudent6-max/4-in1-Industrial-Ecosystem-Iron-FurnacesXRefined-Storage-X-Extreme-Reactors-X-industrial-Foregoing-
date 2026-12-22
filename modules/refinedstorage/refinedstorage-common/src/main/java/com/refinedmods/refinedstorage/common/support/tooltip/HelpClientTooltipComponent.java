@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.support.tooltip;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
@@ -14,7 +16,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslationAsHeading;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 public class HelpClientTooltipComponent implements ClientTooltipComponent {
     private static final Identifier SPRITE = createIdentifier("help");

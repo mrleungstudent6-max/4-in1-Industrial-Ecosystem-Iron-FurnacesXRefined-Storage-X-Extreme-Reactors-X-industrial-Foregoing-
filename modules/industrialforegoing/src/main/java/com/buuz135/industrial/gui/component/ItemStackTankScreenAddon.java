@@ -22,6 +22,8 @@
 
 package com.buuz135.industrial.gui.component;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.hrznstudio.titanium.api.client.assets.types.ITankAsset;
 import com.hrznstudio.titanium.client.screen.addon.BasicScreenAddon;
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
@@ -30,7 +32,6 @@ import com.hrznstudio.titanium.util.AssetUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.common.Tags;
@@ -73,7 +74,7 @@ public class ItemStackTankScreenAddon extends BasicScreenAddon {
             var model = screen.getMinecraft().getModelManager().getFluidStateModelSet().get(fluidStack.getFluid().defaultFluidState());
             int color = model.fluidTintSource() == null ? -1 : model.fluidTintSource().colorAsStack(fluidStack);
             int top = fluidStack.getFluid().is(Tags.Fluids.GASEOUS) ? 0 : height - filledHeight;
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, model.stillMaterial().sprite(),
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, model.stillMaterial().sprite(),
                     guiX + getPosX() + asset.getFluidRenderPadding(Direction.WEST),
                     guiY + getPosY() + asset.getFluidRenderPadding(Direction.UP) + top,
                     area.width - asset.getFluidRenderPadding(Direction.WEST) - asset.getFluidRenderPadding(Direction.EAST),

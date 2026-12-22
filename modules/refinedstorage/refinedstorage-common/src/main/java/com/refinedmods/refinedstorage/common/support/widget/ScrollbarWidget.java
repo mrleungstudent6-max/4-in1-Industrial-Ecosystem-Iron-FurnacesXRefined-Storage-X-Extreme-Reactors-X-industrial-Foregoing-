@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.support.widget;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.Platform;
 
 import java.util.function.DoubleConsumer;
@@ -13,7 +15,7 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 public class ScrollbarWidget extends AbstractWidget {
     private static final int SCROLLER_HEIGHT = 15;
@@ -62,8 +64,8 @@ public class ScrollbarWidget extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                         final float partialTicks) {
+    public void extractWidgetRenderState(final GuiGraphicsExtractor graphics) {
+        final float partialTicks = graphics.partialTicks();
         if (isAnimatingScroll()) {
             updateScrollingAnimation(partialTicks);
         }

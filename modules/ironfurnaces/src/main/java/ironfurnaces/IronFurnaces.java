@@ -45,7 +45,7 @@ public class IronFurnaces
 
     public IronFurnaces(IEventBus modEventBus, ModContainer modContainer) {
 
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        modContainer.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
 
 
         modEventBus.addListener(ModSetup::init);

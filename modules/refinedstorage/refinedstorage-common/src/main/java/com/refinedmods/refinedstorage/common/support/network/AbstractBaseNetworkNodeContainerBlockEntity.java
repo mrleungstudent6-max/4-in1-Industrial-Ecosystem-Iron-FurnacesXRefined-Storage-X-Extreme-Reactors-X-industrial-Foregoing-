@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.support.network;
 
+
+import net.minecraft.core.HolderGetter;
 import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyNetworkComponent;
 import com.refinedmods.refinedstorage.api.network.impl.node.AbstractNetworkNode;
@@ -19,7 +21,6 @@ import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -312,7 +313,7 @@ public abstract class AbstractBaseNetworkNodeContainerBlockEntity<T extends Abst
     }
 
     @Override
-    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(final HolderGetter.Provider registries) {
         if (!Platform.INSTANCE.getConfig().isDebug()) {
             return super.getUpdateTag(registries);
         }

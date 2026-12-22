@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.neoforge.grid.view;
 
+
+import net.neoforged.neoforge.fluids.FluidInstance;
 import com.refinedmods.refinedstorage.common.grid.view.AbstractFluidGridResourceType;
 import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
 import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
@@ -14,7 +16,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -58,7 +59,7 @@ public class ForgeFluidGridResourceType extends AbstractFluidGridResourceType {
     private FluidStack toStack(final FluidResource fluidResource) {
         return stackCache.computeIfAbsent(fluidResource, r -> new FluidStack(
             BuiltInRegistries.FLUID.wrapAsHolder(r.fluid()),
-            FluidType.BUCKET_VOLUME,
+            FluidInstance.BUCKET_VOLUME,
             r.components()
         ));
     }

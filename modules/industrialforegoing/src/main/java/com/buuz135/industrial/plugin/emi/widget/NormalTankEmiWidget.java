@@ -31,9 +31,12 @@ public class NormalTankEmiWidget extends SlotWidget {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta) {
-        this.widget.extractRenderState(draw, mouseX, mouseY, delta);
-        AssetUtil.drawAsset(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.TANK_NORMAL), this.x, this.y);
+    public void extractRenderState(GuiGraphicsExtractor draw) {
+        final int mouseX = draw.mouseX();
+        final int mouseY = draw.mouseY();
+        final float delta = draw.partialTicks();
+        this.widget.extractRenderState(draw);
+        AssetUtil.drawAsset(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.TANK_NORMAL), this.x, this.y);
     }
 
     @Override

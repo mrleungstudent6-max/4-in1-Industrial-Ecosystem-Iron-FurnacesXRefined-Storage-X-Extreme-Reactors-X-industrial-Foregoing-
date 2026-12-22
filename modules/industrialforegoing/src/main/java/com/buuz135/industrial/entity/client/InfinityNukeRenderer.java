@@ -64,7 +64,7 @@ public class InfinityNukeRenderer extends EntityRenderer<InfinityNukeEntity, Inf
 
     @Override
     public void extractRenderState(InfinityNukeEntity entity, InfinityNukeRenderer.State state, float partialTick) {
-        super.extractRenderState(entity, state, partialTick);
+        super.extractRenderState(entity);
         state.xRot = entity.getXRot(partialTick);
         state.yRot = entity.getYRot(partialTick);
         state.armed = entity.isDataArmed();

@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResourceKey;
 import com.refinedmods.refinedstorage.common.grid.AutocraftableResourceHint;
@@ -24,7 +26,7 @@ import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.Pat
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_WIDTH;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 class ProcessingPatternGridRenderer implements PatternGridRenderer {
     private static final Identifier PROCESSING = createIdentifier("pattern_grid/processing");
@@ -158,7 +160,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
                        final int mouseY,
                        final float partialTicks) {
         if (scrollbar != null) {
-            scrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            scrollbar.extractRenderState(graphics);
         }
     }
 

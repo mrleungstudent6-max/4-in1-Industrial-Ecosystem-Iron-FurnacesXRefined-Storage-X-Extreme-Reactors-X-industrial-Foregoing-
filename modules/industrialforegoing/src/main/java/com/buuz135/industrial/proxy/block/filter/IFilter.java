@@ -105,7 +105,7 @@ public interface IFilter<T extends Entity> {
         }
 
         public Rect2i getArea() {
-            Screen screen = Minecraft.getInstance().screen;
+            Screen screen = Minecraft.getInstance().gui.screen();
             if (screen instanceof GuiConveyor) {
                 GuiConveyor gui = (GuiConveyor) screen;
                 return new Rect2i(x + gui.getX(), y + gui.getY(), 18, 18);
@@ -118,8 +118,8 @@ public interface IFilter<T extends Entity> {
         }
 
         public void accept(ItemStack ingredient) {
-            if (Minecraft.getInstance().screen instanceof ICanSendNetworkMessage) {
-                ((ICanSendNetworkMessage) Minecraft.getInstance().screen).sendMessage(id, ItemStackUtils.writeStack(Minecraft.getInstance().level.registryAccess(), ingredient));
+            if (Minecraft.getInstance().gui.screen() instanceof ICanSendNetworkMessage) {
+                ((ICanSendNetworkMessage) Minecraft.getInstance().gui.screen()).sendMessage(id, ItemStackUtils.writeStack(Minecraft.getInstance().level.registryAccess(), ingredient));
             }
         }
     }

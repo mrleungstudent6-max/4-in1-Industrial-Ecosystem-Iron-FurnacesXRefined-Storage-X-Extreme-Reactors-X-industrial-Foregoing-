@@ -30,8 +30,8 @@ public class ProgressBarEmiWidget extends EmiDrawableWidget {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta) {
-        this.addon.drawBackgroundLayer(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 0, 0, 0, 0, 3);
+    public void extractRenderState(GuiGraphicsExtractor draw) {
+        this.addon.drawBackgroundLayer(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 0, 0, 0, 0, 3);
     }
 
     @Override

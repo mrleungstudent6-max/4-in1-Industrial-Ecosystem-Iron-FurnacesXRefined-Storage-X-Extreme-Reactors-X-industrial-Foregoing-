@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.storage;
 
+
+import net.minecraft.core.HolderGetter;
 import com.refinedmods.refinedstorage.api.network.impl.node.AbstractStorageContainerNetworkNode;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.Platform;
@@ -19,7 +21,6 @@ import java.util.Set;
 import java.util.function.UnaryOperator;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -159,7 +160,7 @@ public abstract class AbstractDiskContainerBlockEntity<T extends AbstractStorage
     }
 
     @Override
-    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(final HolderGetter.Provider registries) {
         final CompoundTag tag = super.getUpdateTag(registries);
         // This null check is important. #getUpdateTag() can be called before the node's network is initialized!
         if (mainNetworkNode.getNetwork() == null) {

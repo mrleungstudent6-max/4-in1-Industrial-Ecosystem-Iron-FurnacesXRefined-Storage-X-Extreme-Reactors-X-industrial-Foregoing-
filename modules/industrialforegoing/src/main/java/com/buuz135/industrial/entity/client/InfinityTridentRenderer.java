@@ -56,7 +56,7 @@ public class InfinityTridentRenderer extends EntityRenderer<InfinityTridentEntit
 
     @Override
     public void extractRenderState(InfinityTridentEntity entity, ThrownTridentRenderState state, float partialTick) {
-        super.extractRenderState(entity, state, partialTick);
+        super.extractRenderState(entity);
         state.xRot = entity.getXRot(partialTick);
         state.yRot = entity.getYRot(partialTick);
         state.isFoil = entity.isEnchanted();

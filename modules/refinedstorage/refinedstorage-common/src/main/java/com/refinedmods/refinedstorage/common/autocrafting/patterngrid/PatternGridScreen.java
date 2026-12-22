@@ -160,26 +160,32 @@ public class PatternGridScreen extends AbstractGridScreen<PatternGridContainerMe
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                final float partialTicks) {
+    public void extractContents(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        final float partialTicks = graphics.partialTicks();
         if (renderer != null) {
             renderer.render(graphics, mouseX, mouseY, partialTicks);
         }
-        super.extractContents(graphics, mouseX, mouseY, partialTicks);
+        super.extractContents(graphics);
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                  final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        final float partialTicks = graphics.partialTicks();
+        super.extractBackground(graphics);
         if (renderer != null) {
             renderer.renderBackground(graphics, partialTicks, mouseX, mouseY);
         }
     }
 
     @Override
-    protected void extractTooltip(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        super.extractTooltip(graphics, x, y);
+    protected void extractTooltip(final GuiGraphicsExtractor graphics) {
+        final int x = graphics.mouseX();
+        final int y = graphics.mouseY();
+        super.extractTooltip(graphics);
         if (renderer != null) {
             renderer.renderTooltip(font, hoveredSlot, graphics, x, y);
         }
@@ -233,10 +239,12 @@ public class PatternGridScreen extends AbstractGridScreen<PatternGridContainerMe
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        super.extractLabels(graphics);
         if (renderer != null) {
-            renderer.extractLabels(graphics, font, mouseX, mouseY);
+            renderer.extractLabels(graphics);
         }
     }
 

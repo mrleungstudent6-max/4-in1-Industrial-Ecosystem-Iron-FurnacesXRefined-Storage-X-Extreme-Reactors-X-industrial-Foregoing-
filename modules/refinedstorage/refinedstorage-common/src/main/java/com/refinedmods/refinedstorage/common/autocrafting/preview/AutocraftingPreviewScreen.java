@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.autocrafting.preview;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.Preview;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.PreviewItem;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.PreviewType;
@@ -41,7 +43,7 @@ import org.jspecify.annotations.Nullable;
 import static com.refinedmods.refinedstorage.common.autocrafting.monitor.AutocraftingMonitorScreen.darkenARGB;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
 
 public class AutocraftingPreviewScreen extends AbstractAmountScreen<AutocraftingPreviewContainerMenu, Double>
     implements AutocraftingPreviewListener {
@@ -276,7 +278,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         if (treePreview == null || treePreview.rootNode() == null) {
             return;
         }
-        Minecraft.getInstance().setScreen(new FullscreenTreePreviewScreen(this, treePreview));
+        Minecraft.getInstance().gui.setScreen(new FullscreenTreePreviewScreen(this, treePreview));
     }
 
     private void toggleStyle(final ImageButton btn) {
@@ -398,14 +400,16 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                final float partialTicks) {
-        super.extractContents(graphics, mouseX, mouseY, partialTicks);
+    public void extractContents(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        final float partialTicks = graphics.partialTicks();
+        super.extractContents(graphics);
         if (scrollbar != null) {
-            scrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            scrollbar.extractRenderState(graphics);
         }
         if (requestButtonsScrollbar != null) {
-            requestButtonsScrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            requestButtonsScrollbar.extractRenderState(graphics);
         }
         if (requestsButtonsVisible) {
             final int requestsInnerX = getRequestButtonsInnerX();
@@ -417,7 +421,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
                 requestsInnerY + REQUESTS_INNER_HEIGHT
             );
             for (final AutocraftingRequestButton requestButton : requestButtons) {
-                requestButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+                requestButton.extractRenderState(graphics);
             }
             graphics.disableScissor();
         }
@@ -438,9 +442,10 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                                  final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        super.extractBackground(graphics);
         if (requestsButtonsVisible) {
             graphics.blitSprite(GUI_TEXTURED, CRAFTING_REQUESTS, leftPos - REQUESTS_WIDTH + 4, topPos, REQUESTS_WIDTH,
                 REQUESTS_HEIGHT);
@@ -745,7 +750,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         }
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
-        tree.extractRenderState(graphics, mouseX, mouseY, 0);
+        tree.extractRenderState(graphics);
         graphics.pose().popMatrix();
         renderTreePreviewVignette(graphics, x, y);
     }
@@ -757,8 +762,10 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     }
 
     @Override
-    protected void extractTooltip(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        super.extractTooltip(graphics, x, y);
+    protected void extractTooltip(final GuiGraphicsExtractor graphics) {
+        final int x = graphics.mouseX();
+        final int y = graphics.mouseY();
+        super.extractTooltip(graphics);
         if (maxButton != null && maxButton.isHovered()) {
             graphics.tooltip(
                 font,

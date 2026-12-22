@@ -42,8 +42,8 @@ public class IntegerAmountOperations implements AmountOperations<Integer> {
         final int correctedMinAmount = minAmount == null ? Integer.MIN_VALUE : minAmount;
         final int correctedMaxAmount = maxAmount == null ? Integer.MAX_VALUE : maxAmount;
         if (current == null) {
-            return Mth.clamp(delta, correctedMinAmount, correctedMaxAmount);
+            return Math.max(correctedMinAmount, Math.min(delta, correctedMaxAmount));
         }
-        return Mth.clamp(current + delta, correctedMinAmount, correctedMaxAmount);
+        return Math.max(correctedMinAmount, Math.min(current + delta, correctedMaxAmount));
     }
 }

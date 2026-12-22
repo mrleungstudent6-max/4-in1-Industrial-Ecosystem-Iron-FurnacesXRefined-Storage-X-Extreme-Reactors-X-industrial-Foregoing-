@@ -30,11 +30,13 @@ public class ConstructorScreen extends AbstractFilterScreen<ConstructorContainer
     }
 
     @Override
-    protected void extractTooltip(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    protected void extractTooltip(final GuiGraphicsExtractor graphics) {
+        final int x = graphics.mouseX();
+        final int y = graphics.mouseY();
         if (renderExportingIndicators(font, graphics, leftPos, topPos, x, y, getMenu().getIndicators(),
             getMenu()::getIndicator)) {
             return;
         }
-        super.extractTooltip(graphics, x, y);
+        super.extractTooltip(graphics);
     }
 }

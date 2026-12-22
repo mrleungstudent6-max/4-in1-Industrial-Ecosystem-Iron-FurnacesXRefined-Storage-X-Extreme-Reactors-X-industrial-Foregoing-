@@ -22,6 +22,8 @@
 
 package com.buuz135.industrial.gui.component.custom;
 
+
+import net.minecraft.client.gui.GuiPipeline;
 import com.buuz135.industrial.api.conveyor.gui.PositionedGuiComponent;
 import com.buuz135.industrial.proxy.block.filter.IFilter;
 import com.buuz135.industrial.utils.IFAttachments;
@@ -31,7 +33,6 @@ import com.hrznstudio.titanium.util.AssetUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -72,7 +73,7 @@ public abstract class FilterGuiComponent extends PositionedGuiComponent {
             for (int x = 0; x < getXSize(); x++) {
                 int posX = guiX + getXPos() + x * 18;
                 int posY = guiY + getXPos() + i * 18;
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_TEXTURE, posX, posY, 176, 0, 18, 18, 256, 256); //blit
+                guiGraphics.blit(GuiPipeline.TEXTURED, BG_TEXTURE, posX, posY, 176, 0, 18, 18, 256, 256); //blit
                 if (!getFilter().getFilter()[pos].getStack().isEmpty()) {
                     //RenderSystem.setupGui3DDiffuseLighting();
                     guiGraphics.item(getFilter().getFilter()[pos].getStack(), posX + 1, posY + 1);
@@ -112,7 +113,7 @@ public abstract class FilterGuiComponent extends PositionedGuiComponent {
                 int posX = guiX + getXPos() + x * 18;
                 int posY = guiY + getXPos() + i * 18;
                 if (mouseX > posX + 1 && mouseX < posX + 1 + 16 && mouseY > posY + 1 && mouseY < posY + 1 + 16 && !getFilter().getFilter()[pos].getStack().isEmpty()) {
-                    return Minecraft.getInstance().screen.getTooltipFromItem(Minecraft.getInstance(), getFilter().getFilter()[pos].getStack());
+                    return Minecraft.getInstance().gui.screen().getTooltipFromItem(Minecraft.getInstance(), getFilter().getFilter()[pos].getStack());
                 }
                 ++pos;
             }
