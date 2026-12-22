@@ -11,15 +11,22 @@ Please report problems with this bundle here, not to them.
 | Iron Furnaces | 4.4.2 (`73d9a3fb`) | https://github.com/Qelifern/IronFurnacesNeoForge | © 2025 pizzaatime, XenoMustache, Astryxion | [Apache 2.0](modules/ironfurnaces/LICENSE.txt), [NOTICE](modules/ironfurnaces/NOTICE.txt) |
 | Industrial Foregoing | 3.7.5 (`2545fddb`) | https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing | © 2017 - 2021 Buuz135 | [MIT](modules/industrialforegoing/LICENSE) |
 | Extreme Reactors 2, **assets, data and game values only** | 2.4.27 (branch `1.21`) | https://github.com/ZeroNoRyouki/ExtremeReactors2 | © ZeroNoRyouki; based on Big Reactors © Erogenous Beef | MIT, as declared in its mod metadata; [license](modules/extremereactors/LICENSE.txt), [notice](modules/extremereactors/NOTICE.txt) |
+| Titanium, **modified** | 4.0.19 (`fd03829b`), ported to 26.4.1 | https://github.com/InnovativeOnlineIndustries/Titanium | © Horizon Studio (TheCodedOne, Buuz135) | [LGPL 3.0](modules/titanium/LICENSE.md), which adds to the [GPL 3.0](modules/titanium/COPYING.GPL-3.0.txt) |
 | abego TreeLayout (inside Refined Storage 2) | | https://github.com/abego/treelayout | © 2011 abego Software GmbH | BSD 3-Clause, full text below |
 
 Each bundled mod jar contains its own license files as well.
 
 ## What was changed
 
+- **All of them (December 2026):** ported from Minecraft 26.1.2 to 26.4.1. Data files were converted to the new formats, and the code
+  follows the new versions of Minecraft and NeoForge. None of these ports is official.
+- **Titanium:** the library is a separate, replaceable jar inside this one. What was changed, which files, and how to replace it is
+  written in [CHANGES-26.4.1.md](modules/titanium/CHANGES-26.4.1.md). Its complete source is in `modules/titanium/`.
+
 - **Refined Storage 2:** the `silk_touch_upgrade` recipe asked for a book with Silk Touch level 0, so a real Silk Touch
-  book was refused. It now asks for level 1. Nothing else was changed. Its tests, Fabric version and build scripts are not included.
-- **Iron Furnaces:** removed the `@OnlyIn` annotations, which only caused a warning at startup. Every changed file says so.
+  book was refused. It now asks for level 1. The debug overlay for networks (`NetworkDebugRenderer`) was removed. No other changes besides the port. Its tests, Fabric version and build scripts are not included.
+- **Iron Furnaces:** removed the `@OnlyIn` annotations, which only caused a warning at startup. Every changed Java file says so.
+  JSON files cannot hold a comment: the loot tables of all blocks and three item tags were converted.
 - **Industrial Foregoing:**
   - `ExplosionHelper`, `ProcessExplosion` and `ShortPos2` are **not included**. Upstream marks them as adapted from
     Draconic Evolution and BrandonsCore, which are not under an open source license. `ProcessExplosion` was written
@@ -30,12 +37,11 @@ Each bundled mod jar contains its own license files as well.
   - `assets/cat.jpg` is not included. Nothing uses it and its origin is unknown.
 - **Extreme Reactors 2:** this is an **unofficial rewrite**, not a port of the original jar. ZeroNoRyouki did not write,
   approve or support it. Textures, models, translations, recipes, loot tables, tags, world generation data and formulas
-  come from the original and were converted to 26.1.2. All Java code is new. Everything the original takes from ZeroCore 2
+  come from the original and were converted to 26.4.1. All Java code is new. Everything the original takes from ZeroCore 2
   was written from scratch.
 
 ## Not bundled
 
-- **Titanium** (LGPL-3.0) is only compiled against. Players install it themselves.
 - **ZeroCore 2** (all rights reserved): none of its code or assets are included, and it is neither needed nor compiled against.
 
 ## Open questions

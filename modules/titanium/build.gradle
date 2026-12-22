@@ -9,7 +9,7 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 }
 
-jar { from 'LICENSE.md' }
+jar { from('LICENSE.md', 'COPYING.GPL-3.0.txt', 'CHANGES-26.4.1.md') }
 
 processResources {
     def props = [version: version, neo_version: neo_version, minecraft_version: minecraft_version]

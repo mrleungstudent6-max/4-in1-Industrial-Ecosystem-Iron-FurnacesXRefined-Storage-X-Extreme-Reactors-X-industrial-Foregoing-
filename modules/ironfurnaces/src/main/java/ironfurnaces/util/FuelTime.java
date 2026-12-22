@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Written for Industrial Nexus (2026-12): not part of the original Iron Furnaces.
 package ironfurnaces.util;
 
 
