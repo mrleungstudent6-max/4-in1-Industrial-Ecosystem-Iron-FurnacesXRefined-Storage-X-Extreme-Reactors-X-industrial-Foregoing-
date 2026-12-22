@@ -29,6 +29,8 @@ package com.buuz135.industrial.proxy.client;
 
 
 
+
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.core.registries.ClientRegistries;
@@ -154,7 +156,7 @@ public class ClientProxy extends CommonProxy {
 
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
-        OPEN_BACKPACK = new KeyMapping("key.industrialforegoing.backpack.desc", -1,
+        OPEN_BACKPACK = new KeyMapping("key.industrialforegoing.backpack.desc", InputConstants.UNKNOWN.getValue(),
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "category")));
         event.register(OPEN_BACKPACK);
     }

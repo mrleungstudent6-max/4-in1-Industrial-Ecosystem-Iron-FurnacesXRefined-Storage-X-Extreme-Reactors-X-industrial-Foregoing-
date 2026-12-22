@@ -863,7 +863,8 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
                               final int clickedButton,
                               final ItemStack carriedStack) {
         final boolean inBounds = isOverStorageArea(mouseX, mouseY) || isOverPinArea(mouseX, mouseY);
-        return inBounds && !carriedStack.isEmpty() && (clickedButton == 0 || clickedButton == 1);
+        return inBounds && !carriedStack.isEmpty() && (clickedButton == InputConstants.MOUSE_BUTTON_LEFT
+            || clickedButton == InputConstants.MOUSE_BUTTON_RIGHT);
     }
 
     private boolean tryStartAutocrafting(final GridResource resource) {
@@ -876,10 +877,10 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     private void mouseClickedInGrid(final int clickedButton) {
-        final GridInsertMode mode = clickedButton == 1
+        final GridInsertMode mode = clickedButton == InputConstants.MOUSE_BUTTON_RIGHT
             ? GridInsertMode.SINGLE_RESOURCE
             : GridInsertMode.ENTIRE_RESOURCE;
-        final boolean tryAlternatives = clickedButton == 1;
+        final boolean tryAlternatives = clickedButton == InputConstants.MOUSE_BUTTON_RIGHT;
         getMenu().onInsert(mode, tryAlternatives);
     }
 
@@ -892,7 +893,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     private static GridExtractMode getExtractMode(final int clickedButton) {
-        if (clickedButton == 1) {
+        if (clickedButton == InputConstants.MOUSE_BUTTON_RIGHT) {
             return GridExtractMode.HALF_RESOURCE;
         }
         return GridExtractMode.ENTIRE_RESOURCE;
