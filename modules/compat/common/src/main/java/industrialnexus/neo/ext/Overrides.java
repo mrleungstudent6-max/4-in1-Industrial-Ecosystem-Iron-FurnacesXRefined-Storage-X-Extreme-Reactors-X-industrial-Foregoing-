@@ -1,26 +1,35 @@
 package industrialnexus.neo.ext;
 
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.jspecify.annotations.Nullable;
 
 /** Tells which classes override a method that this layer adds to the game, so that all others keep the way of vanilla. */
 public final class Overrides {
     private final String method;
     private final Class<?> owner;
-    private final Class<?>[] parameters;
+    /** Null if this mod loader has the method itself, so that this layer does not add it. */
+    private final @Nullable MethodType signature;
     private final Map<Class<?>, Boolean> known = new ConcurrentHashMap<>();
 
     public Overrides(Class<?> owner, String method, Class<?>... parameters) {
         this.owner = owner;
         this.method = method;
-        this.parameters = parameters;
+        // The method is one of an interface of this layer, whose methods can be listed anywhere.
+        this.signature = Arrays.stream(owner.getMethods()).filter(m -> m.getName().equals(method) && Arrays.equals(m.getParameterTypes(), parameters)).findFirst()
+                .map(m -> MethodType.methodType(m.getReturnType(), parameters)).orElse(null);
     }
 
+    /** A mod loader may give blocks and items methods with client classes in them. Class.getMethod looks at all methods and fails on a server then; this only looks at the one. */
     public boolean in(Object object) {
-        return known.computeIfAbsent(object.getClass(), type -> {
+        return signature != null && known.computeIfAbsent(object.getClass(), type -> {
             try {
-                return type.getMethod(method, parameters).getDeclaringClass() != owner;
-            } catch (NoSuchMethodException e) {
+                MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(type, MethodHandles.lookup());
+                return lookup.revealDirect(lookup.findVirtual(type, method, signature)).getDeclaringClass() != owner;
+            } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException(method, e);
             }
         });

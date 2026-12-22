@@ -1,5 +1,9 @@
 package industrialnexus.neo.mixin;
 
+import net.minecraftforge.common.extensions.IForgeEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import java.util.Collection;
+import industrialnexus.neo.ext.DropCapture;
 import industrialnexus.neo.ext.EntityData;
 import industrialnexus.neo.ext.IEntityExt;
 import industrialnexus.neo.neoforge.common.NeoForge;
@@ -16,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
-public abstract class EntityMixin implements IEntityExt {
+public abstract class EntityMixin implements IEntityExt, DropCapture {
     @Unique
     private @Nullable EntityData nexus$data;
 
@@ -25,6 +29,10 @@ public abstract class EntityMixin implements IEntityExt {
         if (nexus$data == null) nexus$data = new EntityData();
         return nexus$data;
     }
+
+    /** Forge has this itself. */
+    @Override
+    public @Nullable Collection<ItemEntity> nexus$capture(@Nullable Collection<ItemEntity> into) { return ((IForgeEntity) this).captureDrops(into); }
 
     @Inject(method = "saveWithoutId", at = @At("TAIL"))
     private void nexus$save(ValueOutput output, CallbackInfo info) { if (nexus$data != null) nexus$data.save(output); }
