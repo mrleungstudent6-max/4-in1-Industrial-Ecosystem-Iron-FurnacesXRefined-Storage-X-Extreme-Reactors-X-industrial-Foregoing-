@@ -1,0 +1,7 @@
+{
+  "name": "運作模式",
+  "description": "反應堆可以用兩種模式運作：被動冷卻或主動冷卻。$(br2)運作模式決定反應堆運作時產生甚麼。",
+  "icon": "bigreactors:reinforced_reactorfluidport_forge_passive",
+  "parent": "bigreactors:reactor",
+  "sortnum": 1
+}

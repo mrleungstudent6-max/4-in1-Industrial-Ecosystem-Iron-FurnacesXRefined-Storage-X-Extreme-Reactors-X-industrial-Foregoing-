@@ -1,0 +1,21 @@
+{
+  "name": "感應線圈",
+  "icon": "minecraft:gold_block",
+  "category": "bigreactors:turbine",
+  "read_by_default": true,
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "感應線圈是放在轉子轉軸周圍的方塊，通常是金屬。接合後，它會由轉軸抽取能量，同時令轉軸減速。$(br2)不同的線圈由旋轉的轉子抽取能量時，效率和速度各有高低。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "通常越罕有或合成成本越高的方塊，數值就越好。$(br2)極限反應堆預設已登記許多原版和其他模組的方塊作為感應線圈。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "渦輪機內只可以在轉子轉軸周圍放有效的線圈，無效的方塊會令渦輪機無法成形。$(br2)可以用作感應線圈的方塊有特別的提示文字。如果你想看，要先開啟 Minecraft 的$(italic)進階提示框$()（F3 + H）。"
+    }
+  ]
+}

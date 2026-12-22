@@ -1,0 +1,21 @@
+{
+  "name": "外殼",
+  "icon": "bigreactors:energizercasing",
+  "category": "bigreactors:energizer-parts",
+  "read_by_default": true,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:energizercasing",
+      "link_recipe": true,
+      "title": "外殼",
+      "text": "外殼是儲能庫的基本方塊。$(br2)框架和各個面都要用它建造，它也是合成其他部件的材料。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:energizer/casing",
+      "text": "$(l)必需：$() 建造框架和各個面必須使用$(br)$(l)可放位置：$() 任何位置$(br)$(l)介面：$() 否"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "variants": {
+    "assembled=true,facing=north": {
+      "model": "bigreactors:block/turbine/reinforced/front/computerport_connected"
+    },
+    "assembled=false,facing=north": {
+      "model": "bigreactors:block/turbine/reinforced/computerport"
+    },
+    "assembled=true,facing=east": {
+      "model": "bigreactors:block/turbine/reinforced/front/computerport_connected",
+      "y": 90
+    },
+    "assembled=false,facing=east": {
+      "model": "bigreactors:block/turbine/reinforced/computerport"
+    },
+    "assembled=true,facing=south": {
+      "model": "bigreactors:block/turbine/reinforced/front/computerport_connected",
+      "y": 180
+    },
+    "assembled=false,facing=south": {
+      "model": "bigreactors:block/turbine/reinforced/computerport"
+    },
+    "assembled=true,facing=west": {
+      "model": "bigreactors:block/turbine/reinforced/front/computerport_connected",
+      "y": 270
+    },
+    "assembled=false,facing=west": {
+      "model": "bigreactors:block/turbine/reinforced/computerport"
+    },
+    "assembled=true,facing=up": {
+      "model": "bigreactors:block/turbine/reinforced/front/computerport_connected",
+      "x": 270
+    },
+    "assembled=false,facing=up": {
+      "model": "bigreactors:block/turbine/reinforced/computerport"
+    },
+    "assembled=true,facing=down": {
+      "model": "bigreactors:block/turbine/reinforced/front/computerport_connected",
+      "x": 90
+    },
+    "assembled=false,facing=down": {
+      "model": "bigreactors:block/turbine/reinforced/computerport"
+    }
+  }
+}

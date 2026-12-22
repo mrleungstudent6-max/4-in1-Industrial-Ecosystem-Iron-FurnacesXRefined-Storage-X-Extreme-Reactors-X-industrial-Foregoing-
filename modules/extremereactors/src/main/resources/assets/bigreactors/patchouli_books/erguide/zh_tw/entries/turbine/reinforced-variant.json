@@ -1,0 +1,17 @@
+{
+  "name": "強化級",
+  "icon": "bigreactors:reinforced_reactorcasing",
+  "category": "bigreactors:turbine-variants",
+  "read_by_default": true,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "強化級可以建造非常大的渦輪機，產生極大量的能量。$(br2)最大尺寸是 32x32x32（外部尺寸），可以在設定檔中調小。$(br2)強化級渦輪機每 tick 最多可用 2000 mB 蒸汽推動轉子。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "強化級渦輪機的結構更堅固，但合成成本較高，效率也不及其他級別。不過，它更強的發電能力足以彌補這些缺點。"
+    }
+  ]
+}

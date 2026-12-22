@@ -318,6 +318,10 @@ public class Turbine extends Machine implements FluidUser {
         return coolant;
     }
 
+    public int mass() {
+        return mass;
+    }
+
     public double generated() {
         return generated;
     }

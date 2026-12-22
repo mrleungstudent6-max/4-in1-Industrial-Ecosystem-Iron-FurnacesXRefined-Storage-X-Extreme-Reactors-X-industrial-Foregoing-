@@ -1,0 +1,30 @@
+{
+  "name": "控制器",
+  "icon": "bigreactors:reinforced_reactorcontroller",
+  "category": "bigreactors:reactor-parts",
+  "read_by_default": true,
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_reactorcontroller",
+      "link_recipe": true,
+      "title": "控制器",
+      "text": "控制器是操作反應堆的主要介面。$(br2)右鍵點擊控制器打開介面，就可以開關反應堆、查看燃料棒內有多少反應物、反應堆有多熱等等。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "視乎反應堆的運作模式，你也可以查看$(l:bigreactors:reactor/passive)被動冷卻$(/l)反應堆的能量緩衝和產量，或$(l:bigreactors:reactor/active)主動冷卻$(/l)反應堆內的冷卻劑和蒸汽。$(br2)把滑鼠移到介面上的項目，會顯示更多資料或說明。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/controller_ingots_yellorium",
+      "recipe2": "bigreactors:reactor/reinforced/controller_ingots_yellorium"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "部件用法",
+      "text": "$(l)必需：$() 最少一個$(br)$(l)可放位置：$() 任何一面（框架除外）$(br)$(l)級別：$() 全部$(br)$(l)介面：$() 是"
+    }
+  ]
+}

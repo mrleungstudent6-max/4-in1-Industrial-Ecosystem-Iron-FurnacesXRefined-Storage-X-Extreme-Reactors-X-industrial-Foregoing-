@@ -1,0 +1,153 @@
+{
+  "name": "轉子",
+  "icon": "bigreactors:reinforced_turbinerotorshaft",
+  "category": "bigreactors:turbine",
+  "read_by_default": true,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "轉子是渦輪機最重要的組成部分，它的設計會直接影響渦輪機的$(l:bigreactors:turbine/innerworking)能量生產$(/l)。$(br2)轉子由四種方塊組成：$(li)一個$(l:bigreactors:turbine/part-rotorbearing)轉子軸承$(/l)$(li)若干$(l:bigreactors:turbine/part-rotorshaft)轉子轉軸$(/l)$(li)若干$(l:bigreactors:turbine/part-rotorblade)轉子葉片$(/l)$(li)一個$(l:bigreactors:turbine/part-casing)外殼$(/l)。"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "bigreactors:textures/gui/guide/bookturbinerotor.png"
+      ],
+      "border": true,
+      "text": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)建造轉子$()$(br2)轉子可以沿渦輪機的任何一條軸（X、Y 或 Z）建造。$(br2)第一個方塊必須是$(l:bigreactors:turbine/part-rotorbearing)轉子軸承$(/l)，放在渦輪機的其中一面，通常在正中間。$(br2)由軸承開始，一直放$(l:bigreactors:turbine/part-rotorshaft)轉子轉軸$(/l)，直到對面的$(l:bigreactors:turbine/part-casing)外殼$(/l)為止。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "轉軸完成後，就可以放$(l:bigreactors:turbine/part-rotorblade)轉子葉片$(/l)。葉片可以放在任何垂直緊貼$(l:bigreactors:turbine/part-rotorshaft)轉子轉軸$(/l)的位置，或接着已放好的葉片。$(br2)轉子的葉片數量不限，可以任意組合。$(br)但要留意，葉片的數量和蒸汽容量會直接影響轉子的速度。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)要多少葉片？$()$(br2)每種葉片都有最大蒸汽容量，即是可以捕捉並用來推動轉子的最大蒸汽量。$(br2)基礎級葉片是 15 mB/t，強化級是 25 mB/t。$(br2)按這個數值計算需要多少葉片，才可以應付你在控制器介面設定的蒸汽流量。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)感應線圈$()$(br2)要真正發電，你要在轉子末端，即接近封口的$(l:bigreactors:turbine/part-casing)外殼$(/l)那邊，放一些$(l:bigreactors:turbine/coils)感應線圈$(/l)。$(br2)$(italic)記得在$(l:bigreactors:turbine/part-controller)控制器$(/l)介面把它們接合！$()$(br2)最多可以放三圈線圈，每圈最多八個方塊。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "你可以混合不同種類的線圈，渦輪機會取它們數值的平均。$(br2)這樣你可以先用容易取得或便宜的線圈，之後再逐步更換，不用等到集齊更罕有或昂貴的線圈。$(br2)旁邊是之前的轉子示例加上$(l:bigreactors:turbine/coils)感應線圈$(/l)後的樣子。"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "bigreactors:textures/gui/guide/bookturbinerotor_coil.png"
+      ],
+      "border": true,
+      "text": ""
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "在世界中顯示",
+      "multiblock": {
+        "pattern": [
+          [
+            "       ",
+            "       ",
+            "       ",
+            "   X   ",
+            "       ",
+            "       ",
+            "       "
+          ],
+          [
+            "       ",
+            "       ",
+            "  IGG  ",
+            "  GSI  ",
+            "  GII  ",
+            "       ",
+            "       "
+          ],
+          [
+            "       ",
+            "       ",
+            "   1   ",
+            "  2A4  ",
+            "   3   ",
+            "       ",
+            "       "
+          ],
+          [
+            "       ",
+            "   1   ",
+            "   1   ",
+            " 22A44 ",
+            "   3   ",
+            "   3   ",
+            "       "
+          ],
+          [
+            "   1   ",
+            "   1   ",
+            "   1   ",
+            "   C   ",
+            "   3   ",
+            "   3   ",
+            "   3   "
+          ],
+          [
+            "       ",
+            "       ",
+            "       ",
+            "222B444",
+            "       ",
+            "       ",
+            "       "
+          ],
+          [
+            "   1   ",
+            "   1   ",
+            "   1   ",
+            "222A444",
+            "   3   ",
+            "   3   ",
+            "   3   "
+          ],
+          [
+            "       ",
+            "       ",
+            "       ",
+            "   S   ",
+            "       ",
+            "       ",
+            "       "
+          ],
+          [
+            "       ",
+            "       ",
+            "       ",
+            "   0   ",
+            "       ",
+            "       ",
+            "       "
+          ]
+        ],
+        "mapping": {
+          "0": "bigreactors:basic_turbinerotorbearing",
+          "S": "bigreactors:basic_turbinerotorshaft[shape=y_noblades]",
+          "A": "bigreactors:basic_turbinerotorshaft[shape=y_xz]",
+          "B": "bigreactors:basic_turbinerotorshaft[shape=y_z]",
+          "C": "bigreactors:basic_turbinerotorshaft[shape=y_x]",
+          "1": "bigreactors:basic_turbinerotorblade[shape=y_x_neg]",
+          "3": "bigreactors:basic_turbinerotorblade[shape=y_x_pos]",
+          "2": "bigreactors:basic_turbinerotorblade[shape=y_z_neg]",
+          "4": "bigreactors:basic_turbinerotorblade[shape=y_z_pos]",
+          "X": "bigreactors:basic_turbinecasing",
+          "I": "bigreactors:ludicrite_block",
+          "G": "bigreactors:ridiculite_block"
+        }
+      },
+      "text": "按眼睛圖示，會在世界中顯示這個結構的投影。右鍵點擊方塊可以固定投影的位置，再按一次眼睛就會移除。"
+    }
+  ]
+}

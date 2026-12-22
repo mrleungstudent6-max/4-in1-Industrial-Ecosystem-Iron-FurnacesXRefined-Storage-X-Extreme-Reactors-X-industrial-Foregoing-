@@ -1,0 +1,13 @@
+{
+  "name": "基礎級",
+  "icon": "bigreactors:basic_reactorcasing",
+  "category": "bigreactors:reactor-variants",
+  "read_by_default": true,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "基礎級是你的入門反應堆。$(br2)最大尺寸是 5x5x5（外部尺寸），合成材料大多只是鐵錠，是滿足早期能量需求的廉價之選。"
+    }
+  ]
+}

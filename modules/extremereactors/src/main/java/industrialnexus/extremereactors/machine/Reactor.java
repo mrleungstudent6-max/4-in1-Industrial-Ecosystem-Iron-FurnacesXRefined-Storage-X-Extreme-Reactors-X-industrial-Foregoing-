@@ -447,6 +447,10 @@ public class Reactor extends Machine implements FluidUser {
         }
     }
 
+    public List<ControlRodEntity> controlRods() {
+        return parts(PartType.CONTROL_ROD).stream().map(ControlRodEntity.class::cast).toList();
+    }
+
     public double fuelHeat() {
         return fuelHeat;
     }

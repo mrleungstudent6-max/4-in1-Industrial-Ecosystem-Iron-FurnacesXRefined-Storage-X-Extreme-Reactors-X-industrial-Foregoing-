@@ -1,0 +1,17 @@
+{
+  "name": "運作模式",
+  "icon": "bigreactors:verderium_bucket",
+  "category": "bigreactors:fluidizer",
+  "read_by_default": true,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "流化器有以下三種運作模式，由機器內注入口的種類和數量決定：$(br2)$(li)$(o)固體模式：$() 把固體燃料（例如錠）變成流體燃料。機器必須剛好有一個固體注入口"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(o)固體混合模式：$() 把兩種固體燃料（例如錠）變成流體並混合成新的燃料。機器必須剛好有兩個固體注入口。$(li)$(o)流體混合模式：$() 把兩種流體燃料混合成新的燃料。機器必須剛好有兩個流體注入口。"
+    }
+  ]
+}

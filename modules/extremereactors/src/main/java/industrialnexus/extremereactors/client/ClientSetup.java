@@ -32,6 +32,7 @@ public final class ClientSetup {
         bus.addListener((RegisterMenuScreensEvent event) -> event.register(Content.MENU.get(), PartScreen::new));
         bus.addListener(ClientSetup::fluids);
         bus.addListener(ClientSetup::renderers);
+        NeoForge.EVENT_BUS.addListener(Tooltips::add);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RecipesReceivedEvent event) -> recipes = event.getRecipeMap());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> recipes = RecipeMap.EMPTY);
     }

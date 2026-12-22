@@ -1,0 +1,21 @@
+{
+  "name": "輸出端口",
+  "icon": "bigreactors:reprocessoroutputport",
+  "category": "bigreactors:reprocessor-parts",
+  "read_by_default": true,
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reprocessoroutputport",
+      "link_recipe": true,
+      "title": "輸出端口",
+      "text": "輸出端口可以由再處理器取出處理好的材料。$(br2)你可以在介面手動取出，也可以接上管道自動抽取。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reprocessor/outputport",
+      "text": "$(l)必需：$() 剛好一個$(br)$(l)可放位置：$() 任何垂直面（框架除外）$(br)$(l)介面：$() 是"
+    }
+  ]
+}

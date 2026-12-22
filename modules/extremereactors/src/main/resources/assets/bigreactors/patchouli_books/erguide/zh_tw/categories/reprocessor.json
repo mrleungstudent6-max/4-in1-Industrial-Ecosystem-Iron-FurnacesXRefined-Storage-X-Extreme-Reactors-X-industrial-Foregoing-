@@ -1,0 +1,6 @@
+{
+  "name": "再處理器",
+  "description": "再處理器是多方塊機器，可以把反應堆產生的廢料變成新的燃料或其他資源，讓用過的燃料再次發揮作用。",
+  "icon": "bigreactors:reprocessorcollector",
+  "sortnum": 4
+}

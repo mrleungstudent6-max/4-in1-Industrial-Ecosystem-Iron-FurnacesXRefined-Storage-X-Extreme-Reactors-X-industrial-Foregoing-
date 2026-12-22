@@ -1,0 +1,30 @@
+{
+  "name": "外殼",
+  "icon": "bigreactors:reinforced_turbinecasing",
+  "category": "bigreactors:turbine-parts",
+  "read_by_default": true,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_turbinecasing",
+      "link_recipe": true,
+      "title": "外殼",
+      "text": "外殼是渦輪機的基本方塊。$(br2)它用來建造框架和支撐$(l:bigreactors:turbine/rotor)轉子$(/l)，也是合成其他部件的材料。如果你不想用玻璃，也可以用外殼填滿各個面。$(br2)你會合成很多外殼。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:turbine/basic/casing"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:turbine/reinforced/casing",
+      "recipe2": "bigreactors:turbine/reinforced/casing_alt"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "部件用法",
+      "text": "$(l)必需：$() 建造框架和$(l:bigreactors:turbine/rotor)轉子$(/l)必須使用$(br)$(l)可放位置：$() 任何位置$(br)$(l)級別：$() 全部$(br)$(l)介面：$() 否"
+    }
+  ]
+}

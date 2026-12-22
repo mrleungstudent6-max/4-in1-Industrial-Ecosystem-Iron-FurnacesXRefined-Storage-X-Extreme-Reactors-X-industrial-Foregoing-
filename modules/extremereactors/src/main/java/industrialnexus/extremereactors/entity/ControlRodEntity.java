@@ -19,6 +19,15 @@ public class ControlRodEntity extends PartEntity {
         super(pos, state);
     }
 
+    public String name() {
+        return name;
+    }
+
+    public void setName(String text) {
+        name = net.minecraft.util.StringUtil.filterText(text.substring(0, Math.min(32, text.length())));
+        save();
+    }
+
     public int insertion() {
         return insertion;
     }
@@ -48,10 +57,7 @@ public class ControlRodEntity extends PartEntity {
                     reactor.setInsertion(value);
                 }
             }
-            case "name" -> {
-                name = net.minecraft.util.StringUtil.filterText(text.substring(0, Math.min(32, text.length())));
-                save();
-            }
+            case "name" -> setName(text);
             default -> {
             }
         }

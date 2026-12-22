@@ -1,0 +1,42 @@
+{
+  "name": "紅石端口",
+  "icon": "bigreactors:reinforced_turbineredstoneport",
+  "category": "bigreactors:turbine-parts",
+  "read_by_default": true,
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_turbineredstoneport",
+      "link_recipe": true,
+      "title": "紅石端口",
+      "text": "紅石端口可以用紅石自動控制渦輪機。$(br2)打開端口的介面進行設定。你可以選擇三種輸入設定（接收紅石信號）和四種輸出設定（發出紅石信號）。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)輸入設定$()$(br2)收到紅石信號時執行以下其中一項$(br2)$(li)$(o)開／關：$() 按收到的信號開關渦輪機$(li)$(o)感應線圈：$() 接合或分離感應線圈$(li)$(o)流量：$() 改變渦輪機內蒸汽的最大流量。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)輸出設定$()$(br2)符合以下其中一項條件時發出紅石信號$(br2)$(li)$(o)轉子速度：$() 高於、低於或介乎指定數值$(li)$(o)冷卻劑量：$() 渦輪機內的冷卻劑高於、低於或介乎指定數值$(li)$(o)蒸汽量：$() 渦輪機內的蒸汽高於、低於或介乎指定數值"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(o)儲存能量：$() 內部能量緩衝高於、低於或介乎指定數值$(br2)要完全自動控制一部渦輪機，通常需要兩個或以上的紅石端口。$(br2)想做更複雜的自動化，請看$(l:bigreactors:turbine/part-computerport)電腦端口$(/l)。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:turbine/basic/redstoneport"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:turbine/reinforced/redstoneport",
+      "recipe2": "bigreactors:turbine/reinforced/redstoneport_alt"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "部件用法",
+      "text": "$(l)必需：$() 否$(br)$(l)可放位置：$() 任何一面（框架除外）$(br)$(l)級別：$() 全部$(br)$(l)介面：$() 是"
+    }
+  ]
+}

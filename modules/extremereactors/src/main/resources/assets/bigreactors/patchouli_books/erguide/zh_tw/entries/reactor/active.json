@@ -1,0 +1,17 @@
+{
+  "name": "主動冷卻",
+  "icon": "minecraft:water_bucket",
+  "category": "bigreactors:reactor-operational_mode",
+  "read_by_default": true,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "主動冷卻的反應堆會用外來的冷卻劑帶走內部的熱力。$(br2)冷卻劑會在過程中汽化，產生的蒸汽可以由反應堆抽出，推動一部或多部渦輪機的轉子。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "建造主動冷卻的反應堆，至少要有兩個流體端口：一個設為輸入冷卻劑，另一個用來抽出產生的蒸汽。$(br2)抽出的蒸汽可以經管道送到渦輪機來發電。"
+    }
+  ]
+}

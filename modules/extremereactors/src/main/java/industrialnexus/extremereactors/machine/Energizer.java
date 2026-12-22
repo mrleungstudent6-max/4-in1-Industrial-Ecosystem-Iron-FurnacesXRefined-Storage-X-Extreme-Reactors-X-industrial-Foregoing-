@@ -19,6 +19,8 @@ public class Energizer extends Machine {
     private final EnergyStore energy = new EnergyStore();
     private double averageIn;
     private double averageOut;
+    private long lastIn;
+    private long lastOut;
 
     @Override
     protected int maxSide() {
@@ -65,10 +67,20 @@ public class Energizer extends Machine {
         }
         averageIn += (energy.inserted - averageIn) / 10;
         averageOut += (energy.extracted - averageOut) / 10;
+        lastIn = energy.inserted;
+        lastOut = energy.extracted;
         energy.inserted = energy.extracted = 0;
         if (age % 10 == 0) {
             showStatus();
         }
+    }
+
+    public long lastIn() {
+        return lastIn;
+    }
+
+    public long lastOut() {
+        return lastOut;
     }
 
     private void showStatus() {

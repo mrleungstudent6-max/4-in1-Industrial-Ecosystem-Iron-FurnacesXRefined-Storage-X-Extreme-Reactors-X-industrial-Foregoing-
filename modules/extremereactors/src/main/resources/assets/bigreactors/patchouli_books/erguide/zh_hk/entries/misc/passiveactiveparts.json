@@ -1,0 +1,16 @@
+{
+  "name": "被動和主動部件",
+  "icon": "minecraft:piston",
+  "category": "bigreactors:misc",
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "反應堆或渦輪機有些部件會與外面的方塊互動，它們分為$(bold)被動$()和$(bold)主動$()兩種，有些兩種都有。$(br2)$(bold)被動$()部件本身不會做任何事，不會主動送出或取得能量、流體或物品，要由連接的方塊主動開始傳輸。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)主動$()部件會一直找機會抽取物品和流體，或把能量、物品和流體送到連接的方塊，但不容許連接的方塊由它抽取或輸入任何東西。$(br2)混合使用主動和被動部件，就可以仔細調整你的資源網絡。"
+    }
+  ]
+}

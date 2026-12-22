@@ -1,0 +1,21 @@
+{
+  "name": "能量單元",
+  "icon": "bigreactors:energizercell",
+  "category": "bigreactors:energizer-parts",
+  "read_by_default": true,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:energizercell",
+      "link_recipe": true,
+      "title": "能量單元",
+      "text": "能量單元是儲能庫儲存能量的部件，必須用它完全填滿機器內部。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:energizer/energizercell",
+      "text": "$(l)必需：$() 是$(br)$(l)可放位置：$() 儲能庫內部$(br)$(l)介面：$() 否"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "反應物",
+  "icon": "bigreactors:yellorium_ingot",
+  "category": "bigreactors:reactor",
+  "read_by_default": true,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "反應物是可以在反應堆內維持核反應的化學物質。$(br2)反應物有兩種：$(li)$(bold)燃料：$() 顧名思義，就是在$(l:bigreactors:reactor/part-fuelrod)燃料棒$(/l)內維持核連鎖反應的燃料$(li)$(bold)廢料：$() 燃料消耗後的副產品。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "燃料有黃鈾、藍鈈和綠釩三種，各有自己的廢料：青氰、玫磁和赤鍶。$(br2)每種反應物都有可以產生它的物品，例如放進$(l:bigreactors:reactor/part-solidaccessport)固體訪問端口$(/l)的物品。$(br2)例如燃料可以來自$(l:bigreactors:intro/ores)黃鈾錠$(/l)，而廢料由反應堆彈出時，會變回相應的錠。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "部分反應物可以在$(l:bigreactors:reprocessor/howtobuild)再處理器$(/l)中由廢料變成新的燃料。$(br2)每種燃料都有自己的特性，在反應堆內的表現也各有不同"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "可以產生燃料的物品有特別的提示文字。如果你想看，要先開啟 Minecraft 的$(italic)進階提示框$()（F3 + H）。"
+    }
+  ]
+}

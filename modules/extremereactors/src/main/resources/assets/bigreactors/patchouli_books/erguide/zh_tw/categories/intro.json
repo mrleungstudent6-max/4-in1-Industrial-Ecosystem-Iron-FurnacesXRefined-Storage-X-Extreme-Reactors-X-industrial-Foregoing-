@@ -1,0 +1,6 @@
+{
+  "name": "入門",
+  "description": "這部分包含建造第一座反應堆和開始生產能量所需的一切知識。",
+  "icon": "bigreactors:yellorite_ore",
+  "sortnum": 1
+}

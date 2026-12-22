@@ -1,0 +1,34 @@
+{
+  "name": "燃料棒",
+  "icon": "bigreactors:reinforced_reactorfuelrod",
+  "category": "bigreactors:reactor-parts",
+  "read_by_default": true,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_reactorfuelrod",
+      "link_recipe": true,
+      "title": "燃料棒",
+      "text": "燃料棒放在反應堆內，排成水平或垂直的長柱。它們儲存反應物（燃料、廢料或兩者混合），反應堆運作時會受輻射而產生熱力，用來發電或汽化冷卻劑。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "每條柱的第一個燃料棒必須緊貼$(l:bigreactors:reactor/part-casing)外殼$(/l)，最後一個燃料棒後面必須是$(l:bigreactors:reactor/part-controlrod)控制棒$(/l)。所有燃料棒柱可以全部垂直（Y 軸）或全部水平（X 或 Z 軸），但不可以混合方向。因此，所有控制棒都必須在反應堆的同一面。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/fuelrod_ingots_yellorium"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/reinforced/fuelrod_ingots_yellorium",
+      "recipe2": "bigreactors:reactor/reinforced/fuelrod_alt_ingots_yellorium"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "部件用法",
+      "text": "$(l)必需：$() 是$(br)$(l)可放位置：$() 反應堆內部$(br)$(l)級別：$() 全部$(br)$(l)介面：$() 否"
+    }
+  ]
+}

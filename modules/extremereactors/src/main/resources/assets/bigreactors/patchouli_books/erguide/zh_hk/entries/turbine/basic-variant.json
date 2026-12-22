@@ -1,0 +1,13 @@
+{
+  "name": "基礎級",
+  "icon": "bigreactors:basic_turbinecasing",
+  "category": "bigreactors:turbine-variants",
+  "read_by_default": true,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "與反應堆一樣，基礎級是你的入門渦輪機。$(br2)最大尺寸是 5x5x10，合成材料大多只是鐵錠，是早中期能量需求的實惠之選。$(br2)基礎級渦輪機每 tick 最多可用 1000 mB 蒸汽推動轉子。"
+    }
+  ]
+}

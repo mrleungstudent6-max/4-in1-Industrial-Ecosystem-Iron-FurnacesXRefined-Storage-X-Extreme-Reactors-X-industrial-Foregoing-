@@ -1,0 +1,7 @@
+{
+  "name": "儲能庫部件",
+  "description": "儲能庫由以下部件組成。",
+  "icon": "bigreactors:energizercontroller",
+  "parent": "bigreactors:energizer",
+  "sortnum": 6
+}

@@ -1,0 +1,30 @@
+{
+  "name": "轉子轉軸",
+  "icon": "bigreactors:reinforced_turbinerotorshaft",
+  "category": "bigreactors:turbine-parts",
+  "read_by_default": true,
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_turbinerotorshaft",
+      "link_recipe": true,
+      "title": "轉子轉軸",
+      "text": "轉子轉軸是渦輪機$(l:bigreactors:turbine/rotor)轉子$(/l)的主要部件$(br2)轉軸必須在渦輪機內一個接一個排列並貫穿全長，由$(l:bigreactors:turbine/part-rotorbearing)轉子軸承$(/l)開始，到另一邊的$(l:bigreactors:turbine/part-casing)外殼$(/l)為止。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:turbine/basic/shaft"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:turbine/reinforced/shaft",
+      "recipe2": "bigreactors:turbine/reinforced/shaft_alt"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "部件用法",
+      "text": "$(l)必需：$() 是$(br)$(l)可放位置：$() 渦輪機內部$(br)$(l)級別：$() 全部$(br)$(l)介面：$() 否"
+    }
+  ]
+}

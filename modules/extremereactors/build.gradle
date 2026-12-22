@@ -3,9 +3,17 @@ apply plugin: 'net.neoforged.moddev'
 
 version = extremereactors_version
 
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
 neoForge { version = neo_version }
 
 dependencies {
+    compileOnly "maven.modrinth:cc-tweaked:${cctweaked_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 }

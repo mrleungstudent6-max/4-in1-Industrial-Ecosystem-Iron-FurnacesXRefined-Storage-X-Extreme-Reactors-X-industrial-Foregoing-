@@ -1,0 +1,42 @@
+{
+  "name": "電腦端口",
+  "icon": "bigreactors:reinforced_turbinecomputerport",
+  "category": "bigreactors:turbine-parts",
+  "read_by_default": true,
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_turbinecomputerport",
+      "link_recipe": true,
+      "title": "電腦端口",
+      "text": "電腦端口可以把渦輪機連接到電腦，進行複雜的自動化工作。$(br2)連接的電腦可以使用一組標準指令，查詢渦輪機的狀態和控制它的運作。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:turbine/reinforced/computerport",
+      "recipe2": "bigreactors:turbine/reinforced/computerport_alt",
+      "text": "使用電腦端口需要另一個加入可編程電腦的模組。$(br2)目前唯一支援的是 CC: Tweaked。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "部件用法",
+      "text": "$(l)必需：$() 否$(br)$(l)可放位置：$() 任何一面（框架除外）$(br)$(l)級別：$() 強化級$(br)$(l)介面：$() 否"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "在 Lua 中使用",
+      "text": "電腦會把這個端口看成 $(o)BigReactors-Turbine$()。例如：$(br2)$(o)p = peripheral.find(\"BigReactors-Turbine\")$(br)print(p.getActive())$(br)p.setActive(true)$()$(br2)$(o)peripheral.getMethods()$() 會列出所有指令。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "查詢指令",
+      "text": "getRotorSpeed()$(br)getFluidFlowRate()$(br)getInputAmount()$(br)getOutputAmount()$(br)getEnergyStored()$(br)getEnergyProducedLastTick()$(br)getInductorEngaged()"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "控制指令",
+      "text": "setActive(開關)$(br)setFluidFlowRateMax(mB)$(br)setInductorEngaged(開關)$(br)setVentNone()$(br)setVentOverflow()$(br)setVentAll()"
+    }
+  ]
+}

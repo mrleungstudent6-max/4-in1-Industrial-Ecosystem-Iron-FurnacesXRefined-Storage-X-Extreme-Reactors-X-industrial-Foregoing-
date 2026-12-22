@@ -98,6 +98,7 @@
   "block.bigreactors.reinforced_reactorsolidaccessport": "反应堆固体访问端口（强化）",
   "block.bigreactors.reinforced_reactorfluidaccessport": "反应堆燃料注入端口（强化）",
   "block.bigreactors.reinforced_reactorcontrolrod": "反应堆控制棒（强化）",
+  "block.bigreactors.reinforced_reactorcomputerport": "反应堆电脑端口（强化）",
   "block.bigreactors.reinforced_reactorredstoneport": "反应堆红石端口（强化）",
   "block.bigreactors.reinforced_reactorfuelrod": "反应堆燃料棒（强化）",
   "block.bigreactors.reinforced_reactorcreativewatergenerator": "反应堆创造模式水生成器（强化）",
@@ -128,6 +129,7 @@
   "block.bigreactors.reinforced_turbinefluidport_forge_active": "涡轮机主动流体端口（强化）",
   "block.bigreactors.reinforced_turbinefluidport_forge_passive": "涡轮机被动流体端口（强化）",
   "block.bigreactors.reinforced_turbineredstoneport": "涡轮机红石端口（强化）",
+  "block.bigreactors.reinforced_turbinecomputerport": "涡轮机电脑端口（强化）",
   "block.bigreactors.reinforced_turbinecreativesteamgenerator": "涡轮机创造模式蒸汽生成器（强化）",
   "block.bigreactors.reinforced_turbinechargingportfe": "涡轮机FE充能端口（强化）",
   "block.bigreactors.reprocessorcasing": "再处理器外壳",
@@ -151,6 +153,7 @@
   "block.bigreactors.energizerchargingportfe": "储能库FE充能端口",
   "block.bigreactors.energizerpowerportfe": "储能库被动FE能量端口",
   "block.bigreactors.energizerpowerportfe_active": "储能库主动FE能量端口",
+  "block.bigreactors.energizercomputerport": "储能库电脑端口",
   "block.bigreactors.energizercell": "能量单元",
   "part.bigreactors.reactor.controller": "控制器",
   "part.bigreactors.reactor.controlrod": "控制棒",
@@ -596,5 +599,7 @@
   "gui.bigreactors.rewrite.jei.worth": "One item = %s mB",
   "gui.bigreactors.rewrite.jei.fluid_worth": "1 mB of fluid = 1 mB of reactant",
   "gui.bigreactors.rewrite.jei.vaporization": "In an actively cooled reactor",
-  "gui.bigreactors.rewrite.jei.condensation": "In a turbine"
+  "gui.bigreactors.rewrite.jei.condensation": "In a turbine",
+  "gui.bigreactors.rewrite.book.name": "The Extreme Book",
+  "gui.bigreactors.rewrite.book.landing": "Welcome to the Extreme Reactors Fundamentals Handbook, or the Extreme Book for short.$(br2)Extreme Reactors is a mod all about making extreme amounts of energy in an efficient way and this book will be your guide in achieving that!"
 }

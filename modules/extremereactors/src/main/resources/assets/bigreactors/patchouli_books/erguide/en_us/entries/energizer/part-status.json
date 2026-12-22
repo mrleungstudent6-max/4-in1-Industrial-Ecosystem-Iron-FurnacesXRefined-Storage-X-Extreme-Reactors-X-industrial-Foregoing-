@@ -1,0 +1,21 @@
+{
+  "name": "Status Display",
+  "icon": "bigreactors:energizerstatus",
+  "category": "bigreactors:energizer-parts",
+  "read_by_default": true,
+  "sortnum": 10,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:energizerstatus",
+      "link_recipe": true,
+      "title": "Status Display",
+      "text": "The Status Display shows on its front whether the Energizer is on, how full it is and how much energy flows in and out. You can place as many as you like."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:energizer/status",
+      "text": "$(l)Mandatory:$() no$(br)$(l)Valid positions:$() any face (not on frame)$(br)$(l)Graphical interface:$() no"
+    }
+  ]
+}

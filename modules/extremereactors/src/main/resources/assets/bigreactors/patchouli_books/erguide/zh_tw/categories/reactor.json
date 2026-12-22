@@ -1,0 +1,6 @@
+{
+  "name": "反應堆",
+  "description": "反應堆是多方塊機器，可以直接發電，也可以用來汽化冷卻劑，產生的蒸汽可以推動渦輪機的轉子。",
+  "icon": "bigreactors:basic_reactorfuelrod",
+  "sortnum": 2
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Computer Port",
+  "icon": "bigreactors:energizercomputerport",
+  "category": "bigreactors:energizer-parts",
+  "read_by_default": true,
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:energizercomputerport",
+      "link_recipe": true,
+      "title": "Computer Port",
+      "text": "The Computer Port allows you to connect your Energizer to a computer, enabling you to gather information on the status of the Energizer.$(br2)A standard set of methods is exposed to the connected computer, and you can use them to query the status of the Energizer."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:energizer/computerport",
+      "text": "$(l)Mandatory:$() no$(br)$(l)Valid positions:$() any face (not on frame)$(br)$(l)Graphical interface:$() no"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Using it from Lua",
+      "text": "The computer sees this port as $(o)BigReactors-Energizer$(). For example:$(br2)$(o)p = peripheral.find(\"BigReactors-Energizer\")$(br)print(p.getActive())$(br)p.setActive(true)$()$(br2)$(o)peripheral.getMethods()$() lists every method."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Reading values",
+      "text": "getEnergyStored()$(br)getEnergyCapacity()$(br)getEnergyInsertedLastTick()$(br)getEnergyExtractedLastTick()$(br)getEnergyIoLastTick()$(br2)Add $(o)AsText$() to these names for a short text such as 1.50 MFE."
+    }
+  ]
+}

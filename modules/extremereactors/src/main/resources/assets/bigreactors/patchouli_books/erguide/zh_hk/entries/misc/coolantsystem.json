@@ -1,0 +1,20 @@
+{
+  "name": "冷卻劑系統",
+  "icon": "minecraft:water_bucket",
+  "category": "bigreactors:misc",
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l:bigreactors:reactor/active)主動冷卻$(/l)的反應堆／渦輪機組合，會用反應堆的熱力汽化冷卻劑，產生的蒸汽可以推動多部渦輪機的轉子來發電。$(br2)$(bold)冷卻劑$()是一種流體，只要能夠識別，就可以經輸入模式的$(l:bigreactors:reactor/part-forgefluidport)流體端口$(/l)泵入反應堆的冷卻劑儲罐。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)蒸汽$()是冷卻劑在反應堆內汽化後的流體。它可以經$(l:bigreactors:reactor/part-forgefluidport)流體端口$(/l)由反應堆泵到渦輪機，推動轉子，然後凝結成原來的冷卻劑，再次循環。$(br2)只有有效的冷卻劑和蒸汽才可以在反應堆或渦輪機內使用。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在極限反應堆中，水是有效的冷卻劑，汽化後變成蒸汽。"
+    }
+  ]
+}

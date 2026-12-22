@@ -1,0 +1,31 @@
+{
+  "name": "電腦端口",
+  "icon": "bigreactors:energizercomputerport",
+  "category": "bigreactors:energizer-parts",
+  "read_by_default": true,
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:energizercomputerport",
+      "link_recipe": true,
+      "title": "電腦端口",
+      "text": "電腦端口可以把儲能庫連接到電腦，讓你取得儲能庫的狀態。$(br2)連接的電腦可以使用一組標準指令來查詢儲能庫。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:energizer/computerport",
+      "text": "$(l)必需：$() 否$(br)$(l)可放位置：$() 任何一面（框架除外）$(br)$(l)介面：$() 否"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "在 Lua 中使用",
+      "text": "電腦會把這個端口看成 $(o)BigReactors-Energizer$()。例如：$(br2)$(o)p = peripheral.find(\"BigReactors-Energizer\")$(br)print(p.getActive())$(br)p.setActive(true)$()$(br2)$(o)peripheral.getMethods()$() 會列出所有指令。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "查詢指令",
+      "text": "getEnergyStored()$(br)getEnergyCapacity()$(br)getEnergyInsertedLastTick()$(br)getEnergyExtractedLastTick()$(br)getEnergyIoLastTick()$(br2)在這些名稱後面加上 $(o)AsText$()，就會得到簡短的文字，例如 1.50 MFE。"
+    }
+  ]
+}

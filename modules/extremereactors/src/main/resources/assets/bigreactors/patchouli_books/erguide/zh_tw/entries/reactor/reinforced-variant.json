@@ -1,0 +1,17 @@
+{
+  "name": "強化級",
+  "icon": "bigreactors:reinforced_reactorcasing",
+  "category": "bigreactors:reactor-variants",
+  "read_by_default": true,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "強化級可以建造非常大的反應堆，產生和儲存極大量的能量。$(br2)最大尺寸是 32x48x32（外部尺寸），可以在設定檔中調小。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "強化級反應堆的結構更堅固，代價是合成成本較高，效率也不及其他級別，但它的發電能力足以彌補一切。"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "name": "How to build",
+  "icon": "bigreactors:energizercell",
+  "category": "bigreactors:energizer",
+  "read_by_default": true,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The Energizer is a 3x3x3 (minimum size) machine built from Casing blocks and a combination of other device parts, completely filled with Energy Cells.$(br2)Check each Energizer part page for restrictions on where each part can be placed."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "bigreactors:textures/gui/guide/bookenergizer.png"
+      ],
+      "border": true,
+      "text": "The layers are drawn apart."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "In the world",
+      "multiblock": {
+        "pattern": [
+          [
+            "CCCCC",
+            "CCCPC",
+            "CXCCC",
+            "CICCC",
+            "CCCCC"
+          ],
+          [
+            "CCCCC",
+            "OEEEC",
+            "CEEEC",
+            "IEEEC",
+            "CCCCC"
+          ],
+          [
+            "CCCCC",
+            "CEEEC",
+            "CEEEO",
+            "CEEEC",
+            "CPCCC"
+          ],
+          [
+            "CCCCC",
+            "CEEEP",
+            "PEEEC",
+            "CEEEC",
+            "CCCCC"
+          ],
+          [
+            "CCCCC",
+            "CCCCC",
+            "CC0CC",
+            "CCCCC",
+            "CCCCC"
+          ]
+        ],
+        "mapping": {
+          "0": "bigreactors:energizercasing",
+          "C": "bigreactors:energizercasing",
+          "P": "bigreactors:energizerpowerportfe",
+          "O": "bigreactors:energizerchargingportfe",
+          "I": "bigreactors:energizercomputerport",
+          "X": "bigreactors:energizercontroller",
+          "E": "bigreactors:energizercell"
+        }
+      },
+      "text": "The eye shows this structure in the world, as a ghost. Right-click a block to put the ghost there. Click the eye again to remove it."
+    }
+  ]
+}

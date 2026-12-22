@@ -1,0 +1,17 @@
+{
+  "name": "運作原理",
+  "icon": "bigreactors:basic_reactorfuelrod",
+  "category": "bigreactors:reactor",
+  "read_by_default": true,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "反應堆怎樣$(l:bigreactors:reactor/passive)產生能量$(/l)或$(l:bigreactors:reactor/active)汽化冷卻劑$(/l)？$(br2)靠熱力。$(br2)$(l:bigreactors:reactor/reactants)燃料$(/l)受輻射後會發熱，$(l:bigreactors:reactor/moderators)慢化劑$(/l)吸收部分輻射，並把熱力由$(l:bigreactors:reactor/part-fuelrod)燃料棒$(/l)帶到$(l:bigreactors:reactor/part-casing)外殼$(/l)。$(br2)最終產生能量或汽化$(l:bigreactors:misc/coolantsystem)冷卻劑$(/l)的，就是外殼的熱力。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "把熱力由$(l:bigreactors:reactor/part-fuelrod)燃料棒$(/l)帶走，是設計反應堆時非常重要的一環，而$(l:bigreactors:reactor/moderators)慢化劑$(/l)是關鍵。另外要留意，輻射會向所有與$(l:bigreactors:reactor/part-fuelrod)燃料棒$(/l)柱軸線垂直的方向傳播。$(br2)$(italic)以上說明足以讓你建造最好的反應堆，但反應堆內部真正的運作比這複雜得多。$()"
+    }
+  ]
+}

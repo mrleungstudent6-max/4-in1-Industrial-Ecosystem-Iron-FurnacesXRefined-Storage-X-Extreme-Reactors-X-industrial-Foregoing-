@@ -1,0 +1,21 @@
+{
+  "name": "流體注入口",
+  "icon": "bigreactors:reprocessorfluidinjector",
+  "category": "bigreactors:reprocessor-parts",
+  "read_by_default": true,
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reprocessorfluidinjector",
+      "link_recipe": true,
+      "title": "流體注入口",
+      "text": "流體注入口可以輸入再處理廢料所需的流體。$(br2)不同的廢料可能需要不同的流體。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reprocessor/fluidinjector",
+      "text": "$(l)必需：$() 剛好一個$(br)$(l)可放位置：$() 任何垂直面（框架除外）$(br)$(l)介面：$() 是"
+    }
+  ]
+}

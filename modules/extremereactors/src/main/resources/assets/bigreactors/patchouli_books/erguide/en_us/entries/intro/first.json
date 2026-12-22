@@ -1,0 +1,100 @@
+{
+  "name": "Your First Reactor",
+  "icon": "bigreactors:basic_reactorcasing",
+  "category": "bigreactors:intro",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The Reactor is a multiblock machine whose primary job is to produce energy—and a lot of it.$(br2)A multiblock machine is composed of many different blocks that you will place in the world next to each other.$(br2)To craft and power the Reactor, you need Yellorium ingots, so go mine some Yellorite Ore and smelt it right away!"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "bigreactors:textures/gui/guide/bookfirstbasicreactor.png"
+      ],
+      "border": true,
+      "text": "The layers are drawn apart."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "To build your first Reactor, you need to craft the following Basic Reactor blocks:$(br2)$(li)22x Casing$(li)1x Controller$(li)1x Control Rod$(li)1x Fuel Rod$(li)1x Solid Access Port$(li)1x Active Forge Energy Power Tap$(br2)The Glass block is optional and can be replaced by another Casing block."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/casing",
+      "recipe2": "bigreactors:reactor/basic/glass"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/controller_ingots_yellorium",
+      "recipe2": "bigreactors:reactor/basic/controlrod"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/fuelrod_ingots_yellorium",
+      "recipe2": "bigreactors:reactor/basic/solidaccessport"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/activetap_fe",
+      "text": "Once you have crafted all the required blocks, you are ready to build your first Reactor.$(br2)Place the blocks in your world using the following diagram, placing the Fuel Rod in the center with a Casing below."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "bigreactors:textures/gui/guide/bookfirstbasicreactor.png"
+      ],
+      "border": true,
+      "text": "The layers are drawn apart."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "If all goes well, when you place the last block, the Reactor will form, and you can then open the Controller interface by right-clicking on the Controller block.$(br2)If nothing happens, right-click on any block you placed: you will receive an error message that should explain what the problem is. Once you have fixed it, you should have a formed Reactor or another error message waiting for you."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Now that your Reactor is ready, it's time to put some fuel in it.$(br2)Pick up more Yellorium ingots and right-click on the Solid Access Port. Set the Port to Inlet mode and place your ingots in the input slot.$(br2)The ingots will be quickly consumed by the Reactor and turned into fuel.$(br2)Open the Controller interface and turn your Reactor on!"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "As the Reactor heats up, energy is slowly produced, and the internal energy buffer is filled.$(br2)To use the energy stored inside the Reactor, you need to connect some sort of energy pipe or a machine to the Active Forge Power Tap.$(br)The Power Tap will send out energy to the connected block (if it can accept it)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Congratulations, you have built your first Reactor!$(br2)Use it to generate all the energy you need for your early game needs, and then move on to build other Reactors and Turbines after you have read the remainder of this handbook."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "In the world",
+      "multiblock": {
+        "pattern": [
+          [
+            "CCC",
+            "CRC",
+            "CCC"
+          ],
+          [
+            "CCC",
+            "EFA",
+            "CXC"
+          ],
+          [
+            "CCC",
+            "C0C",
+            "CCC"
+          ]
+        ],
+        "mapping": {
+          "0": "bigreactors:basic_reactorcasing",
+          "C": "bigreactors:basic_reactorcasing",
+          "F": "bigreactors:basic_reactorfuelrod",
+          "R": "bigreactors:basic_reactorcontrolrod",
+          "A": "bigreactors:basic_reactorsolidaccessport",
+          "E": "bigreactors:basic_reactorpowertapfe_active",
+          "X": "bigreactors:basic_reactorcontroller"
+        }
+      },
+      "text": "The eye shows this structure in the world, as a ghost. Right-click a block to put the ghost there. Click the eye again to remove it."
+    }
+  ]
+}

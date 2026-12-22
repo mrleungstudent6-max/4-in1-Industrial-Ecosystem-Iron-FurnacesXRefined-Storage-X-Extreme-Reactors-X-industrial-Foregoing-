@@ -1,0 +1,16 @@
+{
+  "name": "能量系統",
+  "icon": "minecraft:redstone_block",
+  "category": "bigreactors:misc",
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "極限反應堆的發電機器在設計上不依賴 Minecraft 世界中任何一種能量系統。$(br2)能量產生後，由能量端口在輸出時即時轉換。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "你安裝在反應堆或渦輪機上的能量端口，決定了機器輸出的能量系統。$(br2)目前模組提供 $(l:bigreactors:reactor/part-forgepowertap)FE 能量端口$(/l)，輸出單位是 $(bold)Forge Energy$()。"
+    }
+  ]
+}

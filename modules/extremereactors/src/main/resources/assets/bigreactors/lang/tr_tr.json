@@ -98,6 +98,7 @@
   "block.bigreactors.reinforced_reactorsolidaccessport": "Reaktör Katı Erişim Bağlantı Noktası (Güçlendirilmiş)",
   "block.bigreactors.reinforced_reactorfluidaccessport": "Reaktör Yakıt Enjeksiyon Bağlantı Noktası (Güçlendirilmiş)",
   "block.bigreactors.reinforced_reactorcontrolrod": "Reaktör Kontrol Çubuğu (Güçlendirilmiş)",
+  "block.bigreactors.reinforced_reactorcomputerport": "Reaktör Bilgisayar Bağlantı Noktası (Güçlendirilmiş)",
   "block.bigreactors.reinforced_reactorredstoneport": "Reaktör Redstone Bağlantı Noktası (Güçlendirilmiş)",
   "block.bigreactors.reinforced_reactorfuelrod": "Reaktör Yakıt Çubuğu (Güçlendirilmiş)",
   "block.bigreactors.reinforced_reactorcreativewatergenerator": "Reaktör Yaratıcı Mod Su Jeneratörü (Güçlendirilmiş)",
@@ -128,6 +129,7 @@
   "block.bigreactors.reinforced_turbinefluidport_forge_active": "Türbin Aktif Forge Sıvı Bağlantı Noktası (Güçlendirilmiş)",
   "block.bigreactors.reinforced_turbinefluidport_forge_passive": "Türbin Pasif Forge Sıvı Bağlantı Noktası (Güçlendirilmiş)",
   "block.bigreactors.reinforced_turbineredstoneport": "Türbin Redstone Bağlantı Noktası (Güçlendirilmiş)",
+  "block.bigreactors.reinforced_turbinecomputerport": "Türbin Bilgisayar Bağlantı Noktası (Güçlendirilmiş)",
   "block.bigreactors.reinforced_turbinecreativesteamgenerator": "Türbin Yaratıcı Mod Buhar Jeneratörü (Güçlendirilmiş)",
   "block.bigreactors.reinforced_turbinechargingportfe": "Türbin Forge Enerji Şarj Bağlantı Noktası (Güçlendirilmiş)",
   "block.bigreactors.reprocessorcasing": "Yeniden İşleyici Gövdesi",
@@ -151,6 +153,7 @@
   "block.bigreactors.energizerchargingportfe": "Enerji Verici FE Şarj Bağlantı Noktası",
   "block.bigreactors.energizerpowerportfe": "Enerji Verici Pasif FE Güç Bağlantı Noktası",
   "block.bigreactors.energizerpowerportfe_active": "Enerji Verici Aktif FE Güç Bağlantı Noktası",
+  "block.bigreactors.energizercomputerport": "Enerji Verici Bilgisayar Bağlantı Noktası",
   "block.bigreactors.energizercell": "Enerji Hücresi",
   "part.bigreactors.reactor.controller": "Kontrolcü",
   "part.bigreactors.reactor.controlrod": "Kontrol Çubuğu",
@@ -596,5 +599,7 @@
   "gui.bigreactors.rewrite.jei.worth": "One item = %s mB",
   "gui.bigreactors.rewrite.jei.fluid_worth": "1 mB of fluid = 1 mB of reactant",
   "gui.bigreactors.rewrite.jei.vaporization": "In an actively cooled reactor",
-  "gui.bigreactors.rewrite.jei.condensation": "In a turbine"
+  "gui.bigreactors.rewrite.jei.condensation": "In a turbine",
+  "gui.bigreactors.rewrite.book.name": "The Extreme Book",
+  "gui.bigreactors.rewrite.book.landing": "Welcome to the Extreme Reactors Fundamentals Handbook, or the Extreme Book for short.$(br2)Extreme Reactors is a mod all about making extreme amounts of energy in an efficient way and this book will be your guide in achieving that!"
 }

@@ -1,0 +1,100 @@
+{
+  "name": "你的第一座反應堆",
+  "icon": "bigreactors:basic_reactorcasing",
+  "category": "bigreactors:intro",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "反應堆是多方塊機器，主要工作是生產能量，而且是大量能量。$(br2)多方塊機器由許多不同的方塊組成，你要把它們一個接一個放在世界裡。$(br2)合成反應堆和為它提供燃料都需要黃鈾錠，所以快去挖一些黃鈾礦石，立即燒煉吧！"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "bigreactors:textures/gui/guide/bookfirstbasicreactor.png"
+      ],
+      "border": true,
+      "text": "圖中把各層分開繪畫。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "建造第一座反應堆，你需要合成以下基礎級反應堆方塊：$(br2)$(li)22x 外殼$(li)1x 控制器$(li)1x 控制棒$(li)1x 燃料棒$(li)1x 固體訪問端口$(li)1x 主動 FE 能量端口$(br2)玻璃可有可無，可以用外殼代替。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/casing",
+      "recipe2": "bigreactors:reactor/basic/glass"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/controller_ingots_yellorium",
+      "recipe2": "bigreactors:reactor/basic/controlrod"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/fuelrod_ingots_yellorium",
+      "recipe2": "bigreactors:reactor/basic/solidaccessport"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/activetap_fe",
+      "text": "合成所有需要的方塊後，就可以建造第一座反應堆了。$(br2)按照旁邊的圖把方塊放在世界裡，燃料棒放在正中間，它下面要有一個外殼。"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "bigreactors:textures/gui/guide/bookfirstbasicreactor.png"
+      ],
+      "border": true,
+      "text": "圖中把各層分開繪畫。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "一切順利的話，放下最後一個方塊時反應堆就會成形，這時右鍵點擊控制器就可以打開介面。$(br2)如果沒有反應，右鍵點擊任何一個你放下的方塊，就會看到說明問題所在的錯誤信息。修正後，反應堆就會成形，或者出現下一個錯誤信息。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "反應堆準備好了，是時候加入燃料。$(br2)再拿一些黃鈾錠，右鍵點擊固體訪問端口，把端口設為輸入模式，再把錠放進輸入格。$(br2)反應堆很快就會吸收這些錠，變成燃料。$(br2)打開控制器介面，啟動你的反應堆吧！"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "隨着反應堆升溫，能量會慢慢產生，填滿內部的能量緩衝。$(br2)想使用反應堆儲存的能量，要用能量管道或機器連接主動 FE 能量端口。$(br)端口會把能量送到連接的方塊（只要對方可以接收）。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "恭喜，你建成了第一座反應堆！$(br2)用它來應付早期的能量需求，看完這本手冊餘下的部分後，再建造其他反應堆和渦輪機。"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "在世界中顯示",
+      "multiblock": {
+        "pattern": [
+          [
+            "CCC",
+            "CRC",
+            "CCC"
+          ],
+          [
+            "CCC",
+            "EFA",
+            "CXC"
+          ],
+          [
+            "CCC",
+            "C0C",
+            "CCC"
+          ]
+        ],
+        "mapping": {
+          "0": "bigreactors:basic_reactorcasing",
+          "C": "bigreactors:basic_reactorcasing",
+          "F": "bigreactors:basic_reactorfuelrod",
+          "R": "bigreactors:basic_reactorcontrolrod",
+          "A": "bigreactors:basic_reactorsolidaccessport",
+          "E": "bigreactors:basic_reactorpowertapfe_active",
+          "X": "bigreactors:basic_reactorcontroller"
+        }
+      },
+      "text": "按眼睛圖示，會在世界中顯示這個結構的投影。右鍵點擊方塊可以固定投影的位置，再按一次眼睛就會移除。"
+    }
+  ]
+}

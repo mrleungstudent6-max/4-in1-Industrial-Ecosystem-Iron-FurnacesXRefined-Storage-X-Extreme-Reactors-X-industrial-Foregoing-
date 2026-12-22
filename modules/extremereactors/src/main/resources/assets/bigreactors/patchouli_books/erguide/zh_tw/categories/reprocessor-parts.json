@@ -1,0 +1,7 @@
+{
+  "name": "再處理器部件",
+  "description": "再處理器由以下部件組成。$(br2)除了玻璃，所有部件都是必需的。玻璃可以在機器四個垂直面代替外殼。",
+  "icon": "bigreactors:reprocessorcontroller",
+  "parent": "bigreactors:reprocessor",
+  "sortnum": 5
+}

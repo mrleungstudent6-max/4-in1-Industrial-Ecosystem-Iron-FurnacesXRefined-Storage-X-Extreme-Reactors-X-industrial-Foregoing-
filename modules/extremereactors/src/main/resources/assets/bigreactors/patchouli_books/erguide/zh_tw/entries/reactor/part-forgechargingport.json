@@ -1,0 +1,30 @@
+{
+  "name": "FE 充能端口",
+  "icon": "bigreactors:reinforced_reactorchargingportfe",
+  "category": "bigreactors:reactor-parts",
+  "read_by_default": true,
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_reactorchargingportfe",
+      "link_recipe": true,
+      "title": "FE 充能端口",
+      "text": "充能端口可以用$(l:bigreactors:reactor/passive)被動冷卻$(/l)反應堆的能量，為使用 Forge Energy $(l:bigreactors:misc/powersystem)能量系統$(/l)的物品充電。$(br2)打開端口的介面，把要充電的物品放進中間的輸入格。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "物品充滿後，會自動移到輸出格讓你取走。$(br2)如果想中途停止充電，按彈出按鈕就可以立即把物品移到輸出格。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/chargingfe",
+      "recipe2": "bigreactors:reactor/reinforced/chargingfe"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "部件用法",
+      "text": "$(l)必需：$() 否$(br)$(l)可放位置：$() 任何一面（框架除外）$(br)$(l)級別：$() 全部$(br)$(l)介面：$() 是"
+    }
+  ]
+}

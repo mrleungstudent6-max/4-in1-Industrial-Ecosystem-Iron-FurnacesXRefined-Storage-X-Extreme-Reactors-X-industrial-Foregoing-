@@ -1,0 +1,17 @@
+{
+  "name": "運作原理",
+  "icon": "bigreactors:basic_turbinerotorbearing",
+  "category": "bigreactors:turbine",
+  "read_by_default": true,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "渦輪機怎樣發電？$(br2)靠$(l:bigreactors:turbine/rotor)轉子$(/l)旋轉。$(br2)蒸汽儲罐內的流體，會按照你在$(l:bigreactors:turbine/part-controller)控制器$(/l)介面設定的流量泵入$(l:bigreactors:turbine/rotor)轉子$(/l)室。$(br2)每片$(l:bigreactors:turbine/part-rotorblade)轉子葉片$(/l)會捕捉少量蒸汽，令$(l:bigreactors:turbine/rotor)轉子$(/l)旋轉。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:bigreactors:turbine/coils)感應線圈$(/l)$(l:bigreactors:turbine/part-controller)接合$(/l)時就會發電，發電量取決於$(l:bigreactors:turbine/rotor)轉子$(/l)速度，以及所有線圈方塊的效率、阻力等特性的平均值。$(br2)$(italic)以上說明足以讓你建造最好的渦輪機，但渦輪機內部真正的運作比這複雜得多。$()"
+    }
+  ]
+}

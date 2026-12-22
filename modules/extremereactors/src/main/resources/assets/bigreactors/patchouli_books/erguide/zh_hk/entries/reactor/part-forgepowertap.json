@@ -1,0 +1,35 @@
+{
+  "name": "FE 能量端口",
+  "icon": "bigreactors:reinforced_reactorpowertapfe_active",
+  "category": "bigreactors:reactor-parts",
+  "read_by_default": true,
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_reactorpowertapfe_passive",
+      "link_recipe": true,
+      "title": "FE 能量端口",
+      "text": "FE 能量端口可以由$(l:bigreactors:reactor/passive)被動冷卻$(/l)的反應堆抽取能量。它使用 Forge Energy $(l:bigreactors:misc/powersystem)能量系統$(/l)，所以只可以連接支援這個系統的管道或機器。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "每座反應堆只可以使用一種$(l:bigreactors:misc/powersystem)能量系統$(/l)，所以只可以使用一種能量端口。能量端口有$(l:bigreactors:misc/passiveactiveparts)被動和主動$(/l)兩種。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/passivetap_fe",
+      "recipe2": "bigreactors:reactor/reinforced/passivetap_fe"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/activetap_fe",
+      "recipe2": "bigreactors:reactor/reinforced/activetap_fe"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "部件用法",
+      "text": "$(l)必需：$() 否$(br)$(l)可放位置：$() 任何一面（框架除外）$(br)$(l)級別：$() 全部$(br)$(l)介面：$() 否$(br)$(l)能量系統：$() Forge Energy"
+    }
+  ]
+}

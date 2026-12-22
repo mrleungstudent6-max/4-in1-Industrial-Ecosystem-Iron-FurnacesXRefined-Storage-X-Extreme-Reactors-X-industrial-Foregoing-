@@ -1,0 +1,46 @@
+{
+  "name": "紅石端口",
+  "icon": "bigreactors:reinforced_reactorredstoneport",
+  "category": "bigreactors:reactor-parts",
+  "read_by_default": true,
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_reactorredstoneport",
+      "link_recipe": true,
+      "title": "紅石端口",
+      "text": "紅石端口可以用紅石自動控制反應堆。$(br2)打開端口的介面進行設定。你可以選擇三種輸入設定（接收紅石信號）和六種輸出設定（發出紅石信號）。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)輸入設定$()$(br2)收到紅石信號時執行以下其中一項$(br2)$(li)$(o)開／關：$() 按收到的信號開關反應堆$(li)$(o)彈出廢料：$() 把廢料送到輸出模式的訪問端口$(li)$(o)控制棒插入：$() 設定反應堆所有控制棒的插入百分比。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)輸出設定$()$(br2)符合以下其中一項條件時發出紅石信號$(br2)$(li)$(o)外殼溫度：$() 高於、低於或介乎指定溫度$(li)$(o)核心溫度：$() 高於、低於或介乎指定溫度$(li)$(o)燃料濃度：$() 燃料的百分比高於、低於或介乎指定數值"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(o)燃料量：$() 可用燃料高於、低於或介乎指定數值$(li)$(o)廢料量：$() 廢料高於、低於或介乎指定數值$(li)$(o)儲存能量：$() 內部能量緩衝高於、低於或介乎指定數值$(li)$(o)冷卻劑量：$() 反應堆內的冷卻劑高於、低於或介乎指定數值"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(o)蒸汽量：$() 反應堆內的蒸汽高於、低於或介乎指定數值$(br2)要完全自動控制一座反應堆，通常需要兩個或以上的紅石端口。$(br2)想做更複雜的自動化，請看$(l:bigreactors:reactor/part-computerport)電腦端口$(/l)。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/redstoneport"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/reinforced/redstoneport",
+      "recipe2": "bigreactors:reactor/reinforced/redstoneport_alt"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "部件用法",
+      "text": "$(l)必需：$() 否$(br)$(l)可放位置：$() 任何一面（框架除外）$(br)$(l)級別：$() 全部$(br)$(l)介面：$() 是"
+    }
+  ]
+}

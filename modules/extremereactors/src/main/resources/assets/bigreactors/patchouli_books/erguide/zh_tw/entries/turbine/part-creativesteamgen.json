@@ -1,0 +1,21 @@
+{
+  "name": "創造模式蒸汽生成器",
+  "icon": "bigreactors:reinforced_turbinecreativesteamgenerator",
+  "category": "bigreactors:turbine-parts",
+  "read_by_default": true,
+  "sortnum": 10,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_turbinecreativesteamgenerator",
+      "link_recipe": true,
+      "title": "蒸汽生成器",
+      "text": "蒸汽生成器只限創造模式使用，會不斷為渦輪機提供蒸汽。$(br2)它會按該級別容許的最大份量，自動為蒸汽儲罐提供蒸汽，但只在渦輪機開啟時運作。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "部件用法",
+      "text": "$(l)必需：$() 否$(br)$(l)可放位置：$() 任何一面（框架除外）$(br)$(l)級別：$() 全部$(br)$(l)介面：$() 否$(br)$(l)創造模式：$() 只限創造模式，沒有合成配方"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+ "pages": {
+  "intro/er": [
+   {
+    "type": "patchouli:text",
+    "title": "About this edition",
+    "text": "This is the unofficial rewrite of Extreme Reactors 2 that is part of Industrial Nexus. It works without ZeroCore 2.$(br2)Please report problems to Industrial Nexus and not to the authors of the original mod."
+   }
+  ],
+  "reactor/part-computerport": [
+   {
+    "type": "patchouli:text",
+    "title": "Using it from Lua",
+    "text": "The computer sees this port as $(o)BigReactors-Reactor$(). For example:$(br2)$(o)p = peripheral.find(\"BigReactors-Reactor\")$(br)print(p.getActive())$(br)p.setActive(true)$()$(br2)$(o)peripheral.getMethods()$() lists every method."
+   },
+   {
+    "type": "patchouli:text",
+    "title": "Reading values",
+    "text": "getFuelAmount(), getWasteAmount()$(br)getFuelTemperature()$(br)getCasingTemperature()$(br)getEnergyStored()$(br)getEnergyProducedLastTick()$(br)getCoolantAmount()$(br)getHotFluidAmount()$(br)getNumberOfControlRods()"
+   },
+   {
+    "type": "patchouli:text",
+    "title": "Giving orders",
+    "text": "setActive(on)$(br)setAllControlRodLevels(percent)$(br)setControlRodLevel(rod, percent)$(br)doEjectWaste()$(br)doEjectFuel()$(br2)Control Rods are counted from 0."
+   }
+  ],
+  "turbine/part-computerport": [
+   {
+    "type": "patchouli:text",
+    "title": "Using it from Lua",
+    "text": "The computer sees this port as $(o)BigReactors-Turbine$(). For example:$(br2)$(o)p = peripheral.find(\"BigReactors-Turbine\")$(br)print(p.getActive())$(br)p.setActive(true)$()$(br2)$(o)peripheral.getMethods()$() lists every method."
+   },
+   {
+    "type": "patchouli:text",
+    "title": "Reading values",
+    "text": "getRotorSpeed()$(br)getFluidFlowRate()$(br)getInputAmount()$(br)getOutputAmount()$(br)getEnergyStored()$(br)getEnergyProducedLastTick()$(br)getInductorEngaged()"
+   },
+   {
+    "type": "patchouli:text",
+    "title": "Giving orders",
+    "text": "setActive(on)$(br)setFluidFlowRateMax(mB)$(br)setInductorEngaged(on)$(br)setVentNone()$(br)setVentOverflow()$(br)setVentAll()"
+   }
+  ],
+  "energizer/part-computerport": [
+   {
+    "type": "patchouli:text",
+    "title": "Using it from Lua",
+    "text": "The computer sees this port as $(o)BigReactors-Energizer$(). For example:$(br2)$(o)p = peripheral.find(\"BigReactors-Energizer\")$(br)print(p.getActive())$(br)p.setActive(true)$()$(br2)$(o)peripheral.getMethods()$() lists every method."
+   },
+   {
+    "type": "patchouli:text",
+    "title": "Reading values",
+    "text": "getEnergyStored()$(br)getEnergyCapacity()$(br)getEnergyInsertedLastTick()$(br)getEnergyExtractedLastTick()$(br)getEnergyIoLastTick()$(br2)Add $(o)AsText$() to these names for a short text such as 1.50 MFE."
+   }
+  ]
+ },
+ "files": {
+  "entries/energizer/part-status": {
+   "name": "Status Display",
+   "icon": "bigreactors:energizerstatus",
+   "category": "bigreactors:energizer-parts",
+   "read_by_default": true,
+   "sortnum": 10,
+   "pages": [
+    {
+     "type": "patchouli:spotlight",
+     "item": "bigreactors:energizerstatus",
+     "link_recipe": true,
+     "title": "Status Display",
+     "text": "The Status Display shows on its front whether the Energizer is on, how full it is and how much energy flows in and out. You can place as many as you like."
+    },
+    {
+     "type": "patchouli:crafting",
+     "recipe": "bigreactors:energizer/status",
+     "text": "$(l)Mandatory:$() no$(br)$(l)Valid positions:$() any face (not on frame)$(br)$(l)Graphical interface:$() no"
+    }
+   ]
+  }
+ }
+}

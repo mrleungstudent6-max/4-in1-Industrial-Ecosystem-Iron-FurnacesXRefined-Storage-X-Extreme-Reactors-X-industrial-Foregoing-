@@ -1,0 +1,27 @@
+{
+  "name": "礦石",
+  "icon": "bigreactors:yellorite_ore",
+  "category": "bigreactors:intro",
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:yellorite_ore",
+      "text": "反應堆最常用的燃料來自黃鈾礦石。$(br2)黃鈾礦石幾乎在所有生物群系都可以找到，燒煉後會得到黃鈾錠。"
+    },
+    {
+      "type": "patchouli:smelting",
+      "recipe": "bigreactors:smelting/yellorium_from_ore"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:benitoite_ore,bigreactors:benitoite_crystal",
+      "text": "藍錐礦礦石只在地獄的最深處出現。藍錐礦晶體有一些不尋常的特性，但你仍未找到它的用途。"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:anglesite_ore,bigreactors:anglesite_crystal",
+      "text": "你要走到旅程的終點，才會找到這些罕見的晶體，即使你仍不知道怎樣善用它們。"
+    }
+  ]
+}

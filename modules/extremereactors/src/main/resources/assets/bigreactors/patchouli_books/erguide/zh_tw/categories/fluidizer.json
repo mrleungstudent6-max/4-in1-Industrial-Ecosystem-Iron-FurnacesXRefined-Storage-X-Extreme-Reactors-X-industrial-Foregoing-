@@ -1,0 +1,6 @@
+{
+  "name": "流化器",
+  "description": "流化器是多方塊機器，可以把固體燃料變成流體，也可以混合現有的燃料來製造新的燃料。",
+  "icon": "bigreactors:fluidizersolidinjector",
+  "sortnum": 5
+}

@@ -98,6 +98,7 @@
   "block.bigreactors.reinforced_reactorsolidaccessport": "反應堆固體訪問端口（強化）",
   "block.bigreactors.reinforced_reactorfluidaccessport": "反應堆燃料注入端口（強化）",
   "block.bigreactors.reinforced_reactorcontrolrod": "反應堆控制棒（強化）",
+  "block.bigreactors.reinforced_reactorcomputerport": "反應堆電腦端口（強化）",
   "block.bigreactors.reinforced_reactorredstoneport": "反應堆紅石端口（強化）",
   "block.bigreactors.reinforced_reactorfuelrod": "反應堆燃料棒（強化）",
   "block.bigreactors.reinforced_reactorcreativewatergenerator": "反應堆創造模式水生成器（強化）",
@@ -128,6 +129,7 @@
   "block.bigreactors.reinforced_turbinefluidport_forge_active": "渦輪機主動流體端口（強化）",
   "block.bigreactors.reinforced_turbinefluidport_forge_passive": "渦輪機被動流體端口（強化）",
   "block.bigreactors.reinforced_turbineredstoneport": "渦輪機紅石端口（強化）",
+  "block.bigreactors.reinforced_turbinecomputerport": "渦輪機電腦端口（強化）",
   "block.bigreactors.reinforced_turbinecreativesteamgenerator": "渦輪機創造模式蒸汽生成器（強化）",
   "block.bigreactors.reinforced_turbinechargingportfe": "渦輪機FE充能端口（強化）",
   "block.bigreactors.reprocessorcasing": "再處理器外殼",
@@ -151,6 +153,7 @@
   "block.bigreactors.energizerchargingportfe": "儲能庫FE充能端口",
   "block.bigreactors.energizerpowerportfe": "儲能庫被動FE能量端口",
   "block.bigreactors.energizerpowerportfe_active": "儲能庫主動FE能量端口",
+  "block.bigreactors.energizercomputerport": "儲能庫電腦端口",
   "block.bigreactors.energizercell": "能量單元",
   "part.bigreactors.reactor.controller": "控制器",
   "part.bigreactors.reactor.controlrod": "控制棒",
@@ -499,8 +502,8 @@
   "config.bigreactors.client.disablereactorparticles": "禁用反應堆所有粒子效果",
   "config.bigreactors.client.disableturbineparticles": "禁用渦輪機所有粒子效果",
   "config.bigreactors.client.fuelrodlightvalue": "燃料棒發出的亮度",
-  "config.bigreactors.client.disableapitooltips": "不為燃料、調節劑、線圈等添加（高級）提示信息",
-  "api.bigreactors.reactor.tooltip.moderator": "極限反應堆：該方塊或流體可在反應堆內用作輻射調節劑",
+  "config.bigreactors.client.disableapitooltips": "不為燃料、慢化劑、線圈等添加（高級）提示信息",
+  "api.bigreactors.reactor.tooltip.moderator": "極限反應堆：該方塊或流體可在反應堆內用作輻射慢化劑",
   "api.bigreactors.reactor.tooltip.reactant.fuel": "極限反應堆：該物品或流體可為反應堆生產燃料",
   "api.bigreactors.reactor.tooltip.coil": "極限反應堆：該方塊可在渦輪機內用作線圈",
   "compat.bigreactors.jei.reprocessor.recipecategory.title": "再處理器",
@@ -596,5 +599,7 @@
   "gui.bigreactors.rewrite.jei.worth": "每個 = %s mB",
   "gui.bigreactors.rewrite.jei.fluid_worth": "1 mB 流體 = 1 mB 反應物",
   "gui.bigreactors.rewrite.jei.vaporization": "在主動冷卻的反應堆內",
-  "gui.bigreactors.rewrite.jei.condensation": "在渦輪機內"
+  "gui.bigreactors.rewrite.jei.condensation": "在渦輪機內",
+  "gui.bigreactors.rewrite.book.name": "極限之書",
+  "gui.bigreactors.rewrite.book.landing": "歡迎閱讀《極限反應堆基礎手冊》，簡稱《極限之書》。$(br2)極限反應堆是一個以高效率產生極大量能源的模組，這本書會一步一步教你怎樣做到！"
 }

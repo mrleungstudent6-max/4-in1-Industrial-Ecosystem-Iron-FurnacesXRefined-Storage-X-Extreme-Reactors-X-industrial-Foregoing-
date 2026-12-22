@@ -1,0 +1,30 @@
+{
+  "name": "轉子葉片",
+  "icon": "bigreactors:reinforced_turbinerotorblade",
+  "category": "bigreactors:turbine-parts",
+  "read_by_default": true,
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_turbinerotorblade",
+      "link_recipe": true,
+      "title": "轉子葉片",
+      "text": "轉子葉片是$(l:bigreactors:turbine/rotor)轉子$(/l)的最後一個部件，但令轉子旋轉的正是它。$(br2)葉片只可以垂直放在$(l:bigreactors:turbine/part-rotorshaft)轉子轉軸$(/l)旁邊，或接着已放好的葉片向外延伸。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:turbine/basic/blade"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:turbine/reinforced/blade",
+      "recipe2": "bigreactors:turbine/reinforced/blade_alt"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "部件用法",
+      "text": "$(l)必需：$() 是$(br)$(l)可放位置：$() 渦輪機內部，接着另一片葉片或轉子轉軸$(br)$(l)級別：$() 全部$(br)$(l)介面：$() 否"
+    }
+  ]
+}

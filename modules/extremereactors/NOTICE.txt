@@ -7,11 +7,18 @@ From Extreme Reactors 2, https://github.com/ZeroNoRyouki/ExtremeReactors2 (branc
 declares the MIT license:
   - textures, models, translations, loot tables, tags, recipes and world generation data, converted to Minecraft 26.1.2
     by tools/convert_resources.py (Traditional Chinese was converted from the Simplified Chinese translation);
+  - the English text of the handbook, converted by tools/book.py, which also lists the statements that were corrected
+    because they do not hold for this rewrite;
   - names, sizes, formulas and other game values.
 
 Written for Industrial Nexus:
   - the energizer status display: its texture, recipe and function (the original only registers an unfinished block);
+  - the Traditional Chinese translation of the handbook, its pages about this edition, the status display and the use of
+    the computer ports from Lua, and its pictures of the machines (drawn from the block models by tools/book_pictures.py);
   - all Java code. The parts that Extreme Reactors 2 takes from ZeroCore 2 (multiblock framework, block entities, inventories,
     networking, user interface, rendering) were written from scratch.
 
 ZeroCore 2 is "All Rights Reserved". Neither its code nor its assets were used, and it is not needed to run this module.
+
+The handbook is shown by Patchouli and the computer ports are used by CC: Tweaked. Both are optional, are not included and
+have to be installed separately.

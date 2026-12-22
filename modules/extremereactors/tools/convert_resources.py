@@ -36,16 +36,16 @@ def copy_tree(src, rel, keep=lambda p: True):
 
 
 # Things that only exist to talk to mods that this module does not support.
-DROPPED = re.compile(r'mekanism|erguide|computerport')
+DROPPED = re.compile(r'mekanism')
 
 shutil.rmtree(os.path.join(OUT, 'assets'), ignore_errors=True)
 shutil.rmtree(os.path.join(OUT, 'data'), ignore_errors=True)
 
 # --- assets ---------------------------------------------------------------------------------------------------------
 A = f'assets/{NS}'
-copy_tree(f'{MAIN}/{A}/textures', f'{A}/textures', lambda p: not re.search(r'^book|mekanism|computerport|gui/jei|energizer/computer', p))
+copy_tree(f'{MAIN}/{A}/textures', f'{A}/textures', lambda p: not re.search(r'^book|mekanism|gui/jei', p))
 copy_tree(f'{MAIN}/{A}/models/block', f'{A}/models/block')
-copy_tree(f'{GEN}/{A}/models/block', f'{A}/models/block', lambda p: not re.search(r'mekanism|computerport', p))
+copy_tree(f'{GEN}/{A}/models/block', f'{A}/models/block', lambda p: not re.search(r'mekanism', p))
 copy_tree(f'{MAIN}/{A}/blockstates', f'{A}/blockstates')
 save('assets/minecraft/atlases/blocks.json', {'sources': [
     {'type': 'minecraft:single', 'resource': f'{NS}:fluid/fluid.fuelcolumn.{s}'} for s in ('still', 'flowing')]})
@@ -140,6 +140,8 @@ for tier in ('basic', 'reinforced'):
                 table[f'shape={shape},spinning=false'] = value
                 table[f'shape={shape},spinning=true'] = {'model': f'{NS}:block/transparentblock'}
         variants(f'{pre}rotor{part}', table)
+for kind in ('reactor', 'turbine'):
+    device(f'reinforced_{kind}computerport', f'{kind}/reinforced', 'computerport', {'': 'computerport_connected'})
 io('reactor/reinforced', 'reinforced_reactorfluidaccessport', 'accessport_fluid_in', 'accessport_fluid_out', 'accessport_fluid_in')
 device('reinforced_reactorcreativewatergenerator', 'reactor/reinforced', 'creative_water_generator', {'': 'creative_water_generator'})
 
@@ -155,6 +157,7 @@ device('reprocessorcollector', 'reprocessor', 'collector', {'': 'collector'})
 casing('energizercasing', 'energizer')
 controller('energizercontroller', 'energizer')
 device('energizerchargingportfe', 'energizer', 'charging', {'': 'charging_assembled'})
+device('energizercomputerport', 'energizer', 'computerport', {'': 'computerport_assembled_connected'})
 for name in ('powerportfe', 'powerportfe_active'):
     io('energizer', 'energizer' + name, name + '_assembled_input', name + '_assembled_output', name + '_input')
 
@@ -211,11 +214,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 extra = {code: {k if k.startswith('bigreactors.') else f'gui.bigreactors.rewrite.{k}': v for k, v in lang.items()} for code, lang in load(HERE + '/extra_lang.json').items()}
 for name in sorted(os.listdir(f'{MAIN}/{A}/lang')):
     lang = {k: v for k, v in load(f'{MAIN}/{A}/lang/{name}').items()
-            if k != '_comment' and not re.search(r'patchouli|erguide|mekanism|computerport', k)}
+            if k != '_comment' and not re.search(r'patchouli|erguide|mekanism', k)}
     code = name[:-5]
     if code == 'zh_cn':
         from opencc import OpenCC
-        convert = OpenCC('s2hk').convert
+        simplified = OpenCC('s2hk').convert
+        convert = lambda text: simplified(text).replace('調節劑', '慢化劑')  # the word of the handbook
         save(f'{A}/lang/zh_tw.json', {**{k: convert(v) for k, v in lang.items()}, **extra['zh_tw']})
         save(f'{A}/lang/zh_hk.json', {**{k: convert(v) for k, v in lang.items()}, **extra['zh_tw']})
     save(f'{A}/lang/{name}', {**lang, **extra['en_us']})
@@ -267,7 +271,7 @@ for root, _, files in os.walk(f'{GEN}/{D}/advancement'):
 for root, _, files in os.walk(f'{GEN}/{D}/loot_table'):
     for name in files:
         rel = os.path.relpath(os.path.join(root, name), f'{GEN}/{D}/loot_table')
-        if re.search(r'mekanism|computerport', rel):
+        if re.search(r'mekanism', rel):
             continue
         table = load(os.path.join(root, name))
         for pool in table['pools']:
@@ -286,7 +290,7 @@ def tags(src, rel):
         for name in files:
             data = load(os.path.join(root, name))
             values = data['values'] = [v for v in dict.fromkeys(json.dumps(v) for v in data['values'])
-                                       if not re.search(r'mekanism|computerport|erguide', v)]
+                                       if not re.search(r'mekanism|erguide', v)]
             data['values'] = [json.loads(v) for v in values]
             if data['values']:
                 save(f'{rel}/' + os.path.relpath(os.path.join(root, name), src), data)
@@ -312,3 +316,28 @@ for name in os.listdir(f'{MAIN}/{D}/neoforge/biome_modifier'):
     save(f'{D}/neoforge/biome_modifier/{name}', {'type': 'neoforge:add_features', 'biomes': data['biomes'],
                                                  'features': data['feature'], 'step': 'underground_ores'})
 copy_tree(f'{MAIN}/{D}/tags/blocks', f'{D}/tags/block')
+
+# --- handbook, shown by Patchouli -----------------------------------------------------------------------------------
+sys.path.insert(0, HERE)
+import book
+
+import book_pictures
+
+pictures = book_pictures.Pictures(f'{OUT}/assets')
+os.makedirs(f'{OUT}/{A}/textures/gui/guide', exist_ok=True)
+for name, content in book.MULTIBLOCKS.items():
+    pictures.draw(content, *book.LAYOUT[name]).save(f'{OUT}/{A}/textures/gui/guide/{name}.png', optimize=True)
+guide = book.Book(f'{MAIN}/{A}/patchouli_books/erguide/en_us', {r.split(':')[1] for r in kept} | {'energizer/status'})
+english = guide.english()
+translated = book.chinese(english, load(HERE + '/book_zh.json'))
+for code, files in (('en_us', english), ('zh_tw', translated), ('zh_hk', translated)):
+    for name, content in files.items():
+        save(f'{A}/patchouli_books/erguide/{code}/{name}.json', content)
+save(f'{D}/patchouli_books/erguide/book.json', {
+    **load(f'{MAIN}/{D}/patchouli_books/erguide/book.json'), 'name': 'gui.bigreactors.rewrite.book.name',
+    'landing_text': 'gui.bigreactors.rewrite.book.landing', 'version': '1', 'creative_tab': f'{NS}:general', 'i18n': True,
+    'text_overflow_mode': 'resize'})
+os.makedirs(f'{OUT}/{A}/textures/item', exist_ok=True)
+shutil.copyfile(f'{MAIN}/{A}/textures/book/erguide/book.png', f'{OUT}/{A}/textures/item/erguide.png')
+save(f'{A}/models/item/erguide.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/erguide'}})
+save(f'{A}/items/erguide.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/erguide'}})

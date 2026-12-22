@@ -94,6 +94,7 @@
   "block.bigreactors.reinforced_reactorsolidaccessport": "Порт доступа к твёрдым материалам реактора (усиленный)",
   "block.bigreactors.reinforced_reactorfluidaccessport": "Порт впрыска топлива реактора (усиленный)",
   "block.bigreactors.reinforced_reactorcontrolrod": "Стержень управления реактора (усиленный)",
+  "block.bigreactors.reinforced_reactorcomputerport": "Порт компьютера реактора (усиленный)",
   "block.bigreactors.reinforced_reactorredstoneport": "Порт Redstone для реактора (усиленный)",
   "block.bigreactors.reinforced_reactorfuelrod": "Топливный стержень реактора (усиленный)",
   "block.bigreactors.reinforced_reactorcreativewatergenerator": "Творческий генератор воды реактора (усиленный)",
@@ -124,6 +125,7 @@
   "block.bigreactors.reinforced_turbinefluidport_forge_active": "Активный порт жидкости Forge для турбины (усиленный)",
   "block.bigreactors.reinforced_turbinefluidport_forge_passive": "Пассивный порт жидкости Forge для турбины (усиленный)",
   "block.bigreactors.reinforced_turbineredstoneport": "Порт Redstone для турбины (усиленный)",
+  "block.bigreactors.reinforced_turbinecomputerport": "Порт компьютера турбины (усиленный)",
   "block.bigreactors.reinforced_turbinecreativesteamgenerator": "Творческий генератор пара для турбины (усиленный)",
   "block.bigreactors.reinforced_turbinechargingportfe": "Порт зарядки Forge для турбины (усиленный)",
   "block.bigreactors.reprocessorcasing": "Корпус репроцессора",
@@ -147,6 +149,7 @@
   "block.bigreactors.energizerchargingportfe": "Energizer FE Charging Port",
   "block.bigreactors.energizerpowerportfe": "Energizer Passive FE Power Port",
   "block.bigreactors.energizerpowerportfe_active": "Energizer Active FE Power Port",
+  "block.bigreactors.energizercomputerport": "Energizer Computer Port",
   "block.bigreactors.energizercell": "Energy Cell",
   "part.bigreactors.reactor.controller": "Контроллер",
   "part.bigreactors.reactor.controlrod": "Стержень управления",
@@ -564,5 +567,7 @@
   "gui.bigreactors.rewrite.jei.worth": "One item = %s mB",
   "gui.bigreactors.rewrite.jei.fluid_worth": "1 mB of fluid = 1 mB of reactant",
   "gui.bigreactors.rewrite.jei.vaporization": "In an actively cooled reactor",
-  "gui.bigreactors.rewrite.jei.condensation": "In a turbine"
+  "gui.bigreactors.rewrite.jei.condensation": "In a turbine",
+  "gui.bigreactors.rewrite.book.name": "The Extreme Book",
+  "gui.bigreactors.rewrite.book.landing": "Welcome to the Extreme Reactors Fundamentals Handbook, or the Extreme Book for short.$(br2)Extreme Reactors is a mod all about making extreme amounts of energy in an efficient way and this book will be your guide in achieving that!"
 }

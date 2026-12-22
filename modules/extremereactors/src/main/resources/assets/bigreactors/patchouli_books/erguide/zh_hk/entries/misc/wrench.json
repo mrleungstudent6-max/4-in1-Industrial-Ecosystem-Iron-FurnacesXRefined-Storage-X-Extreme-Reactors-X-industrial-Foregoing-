@@ -1,0 +1,15 @@
+{
+  "name": "極限扳手",
+  "icon": "bigreactors:wrench",
+  "category": "bigreactors:misc",
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:wrench",
+      "link_recipe": true,
+      "title": "極限扳手",
+      "text": "極限扳手就是……嗯……一把扳手。$(br2)你可以用它來切換訪問端口、流體端口等部件的輸入／輸出模式。$(br2)它帶有通用的扳手標籤，所以在其他模組中應該也可以使用。"
+    }
+  ]
+}

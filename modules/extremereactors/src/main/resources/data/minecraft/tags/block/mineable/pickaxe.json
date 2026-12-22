@@ -37,6 +37,7 @@
     "bigreactors:reinforced_reactorfluidport_forge_passive",
     "bigreactors:reinforced_reactorcreativewatergenerator",
     "bigreactors:reinforced_reactorredstoneport",
+    "bigreactors:reinforced_reactorcomputerport",
     "bigreactors:reinforced_reactorchargingportfe",
     "bigreactors:basic_turbinecasing",
     "bigreactors:basic_turbineglass",
@@ -63,6 +64,7 @@
     "bigreactors:reinforced_turbinefluidport_forge_passive",
     "bigreactors:reinforced_turbinecreativesteamgenerator",
     "bigreactors:reinforced_turbineredstoneport",
+    "bigreactors:reinforced_turbinecomputerport",
     "bigreactors:reinforced_turbinechargingportfe",
     "bigreactors:reprocessorcasing",
     "bigreactors:reprocessorglass",
@@ -85,6 +87,7 @@
     "bigreactors:energizerpowerportfe",
     "bigreactors:energizerpowerportfe_active",
     "bigreactors:energizerchargingportfe",
-    "bigreactors:energizerstatus"
+    "bigreactors:energizerstatus",
+    "bigreactors:energizercomputerport"
   ]
 }

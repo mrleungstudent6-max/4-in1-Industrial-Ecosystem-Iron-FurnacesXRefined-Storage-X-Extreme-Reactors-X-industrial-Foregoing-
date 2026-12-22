@@ -1,0 +1,363 @@
+{
+ "bookfirstbasicreactor": {
+  "pattern": [
+   [
+    "CCC",
+    "CRC",
+    "CCC"
+   ],
+   [
+    "CCC",
+    "EFA",
+    "CXC"
+   ],
+   [
+    "CCC",
+    "C0C",
+    "CCC"
+   ]
+  ],
+  "mapping": {
+   "0": "bigreactors:basic_reactorcasing",
+   "C": "bigreactors:basic_reactorcasing",
+   "F": "bigreactors:basic_reactorfuelrod",
+   "R": "bigreactors:basic_reactorcontrolrod",
+   "A": "bigreactors:basic_reactorsolidaccessport",
+   "E": "bigreactors:basic_reactorpowertapfe_active",
+   "X": "bigreactors:basic_reactorcontroller"
+  }
+ },
+ "bookturbinerotor": {
+  "pattern": [
+   [
+    "       ",
+    "       ",
+    "       ",
+    "   X   ",
+    "       ",
+    "       ",
+    "       "
+   ],
+   [
+    "       ",
+    "       ",
+    "       ",
+    "   S   ",
+    "       ",
+    "       ",
+    "       "
+   ],
+   [
+    "       ",
+    "       ",
+    "   1   ",
+    "  2A4  ",
+    "   3   ",
+    "       ",
+    "       "
+   ],
+   [
+    "       ",
+    "   1   ",
+    "   1   ",
+    " 22A44 ",
+    "   3   ",
+    "   3   ",
+    "       "
+   ],
+   [
+    "   1   ",
+    "   1   ",
+    "   1   ",
+    "   C   ",
+    "   3   ",
+    "   3   ",
+    "   3   "
+   ],
+   [
+    "       ",
+    "       ",
+    "       ",
+    "222B444",
+    "       ",
+    "       ",
+    "       "
+   ],
+   [
+    "   1   ",
+    "   1   ",
+    "   1   ",
+    "222A444",
+    "   3   ",
+    "   3   ",
+    "   3   "
+   ],
+   [
+    "       ",
+    "       ",
+    "       ",
+    "   S   ",
+    "       ",
+    "       ",
+    "       "
+   ],
+   [
+    "       ",
+    "       ",
+    "       ",
+    "   0   ",
+    "       ",
+    "       ",
+    "       "
+   ]
+  ],
+  "mapping": {
+   "0": "bigreactors:basic_turbinerotorbearing",
+   "S": "bigreactors:basic_turbinerotorshaft[shape=y_noblades]",
+   "A": "bigreactors:basic_turbinerotorshaft[shape=y_xz]",
+   "B": "bigreactors:basic_turbinerotorshaft[shape=y_z]",
+   "C": "bigreactors:basic_turbinerotorshaft[shape=y_x]",
+   "1": "bigreactors:basic_turbinerotorblade[shape=y_x_neg]",
+   "3": "bigreactors:basic_turbinerotorblade[shape=y_x_pos]",
+   "2": "bigreactors:basic_turbinerotorblade[shape=y_z_neg]",
+   "4": "bigreactors:basic_turbinerotorblade[shape=y_z_pos]",
+   "X": "bigreactors:basic_turbinecasing"
+  }
+ },
+ "bookturbinerotor_coil": {
+  "pattern": [
+   [
+    "       ",
+    "       ",
+    "       ",
+    "   X   ",
+    "       ",
+    "       ",
+    "       "
+   ],
+   [
+    "       ",
+    "       ",
+    "  IGG  ",
+    "  GSI  ",
+    "  GII  ",
+    "       ",
+    "       "
+   ],
+   [
+    "       ",
+    "       ",
+    "   1   ",
+    "  2A4  ",
+    "   3   ",
+    "       ",
+    "       "
+   ],
+   [
+    "       ",
+    "   1   ",
+    "   1   ",
+    " 22A44 ",
+    "   3   ",
+    "   3   ",
+    "       "
+   ],
+   [
+    "   1   ",
+    "   1   ",
+    "   1   ",
+    "   C   ",
+    "   3   ",
+    "   3   ",
+    "   3   "
+   ],
+   [
+    "       ",
+    "       ",
+    "       ",
+    "222B444",
+    "       ",
+    "       ",
+    "       "
+   ],
+   [
+    "   1   ",
+    "   1   ",
+    "   1   ",
+    "222A444",
+    "   3   ",
+    "   3   ",
+    "   3   "
+   ],
+   [
+    "       ",
+    "       ",
+    "       ",
+    "   S   ",
+    "       ",
+    "       ",
+    "       "
+   ],
+   [
+    "       ",
+    "       ",
+    "       ",
+    "   0   ",
+    "       ",
+    "       ",
+    "       "
+   ]
+  ],
+  "mapping": {
+   "0": "bigreactors:basic_turbinerotorbearing",
+   "S": "bigreactors:basic_turbinerotorshaft[shape=y_noblades]",
+   "A": "bigreactors:basic_turbinerotorshaft[shape=y_xz]",
+   "B": "bigreactors:basic_turbinerotorshaft[shape=y_z]",
+   "C": "bigreactors:basic_turbinerotorshaft[shape=y_x]",
+   "1": "bigreactors:basic_turbinerotorblade[shape=y_x_neg]",
+   "3": "bigreactors:basic_turbinerotorblade[shape=y_x_pos]",
+   "2": "bigreactors:basic_turbinerotorblade[shape=y_z_neg]",
+   "4": "bigreactors:basic_turbinerotorblade[shape=y_z_pos]",
+   "X": "bigreactors:basic_turbinecasing",
+   "I": "bigreactors:ludicrite_block",
+   "G": "bigreactors:ridiculite_block"
+  }
+ },
+ "bookreprocessor": {
+  "pattern": [
+   [
+    "CCC",
+    "CWC",
+    "CCC"
+   ],
+   [
+    "CCC",
+    "C C",
+    "CCC"
+   ],
+   [
+    "CCC",
+    "C A",
+    "CCC"
+   ],
+   [
+    "CCC",
+    "C C",
+    "CCC"
+   ],
+   [
+    "CCC",
+    "E C",
+    "CCC"
+   ],
+   [
+    "COC",
+    "C C",
+    "CXC"
+   ],
+   [
+    "CCC",
+    "C0C",
+    "CCC"
+   ]
+  ],
+  "mapping": {
+   "0": "bigreactors:reprocessorcollector",
+   "C": "bigreactors:reprocessorcasing",
+   "W": "bigreactors:reprocessorwasteinjector",
+   "O": "bigreactors:reprocessoroutputport",
+   "A": "bigreactors:reprocessorfluidinjector",
+   "E": "bigreactors:reprocessorpowerport",
+   "X": "bigreactors:reprocessorcontroller"
+  }
+ },
+ "bookfluidizer": {
+  "pattern": [
+   [
+    "CCCCC",
+    "CCCPC",
+    "CCCCC",
+    "CCCCC",
+    "CCCCC"
+   ],
+   [
+    "CGGGC",
+    "O   G",
+    "X   G",
+    "I   G",
+    "CCCCC"
+   ],
+   [
+    "CGGGC",
+    "G   G",
+    "G   G",
+    "G   G",
+    "CCCCC"
+   ],
+   [
+    "CCCCC",
+    "CCCCC",
+    "CC0CC",
+    "CCCCC",
+    "CCCCC"
+   ]
+  ],
+  "mapping": {
+   "0": "bigreactors:fluidizercasing",
+   "C": "bigreactors:fluidizercasing",
+   "G": "bigreactors:fluidizerglass",
+   "P": "bigreactors:fluidizerpowerport",
+   "O": "bigreactors:fluidizeroutputport",
+   "I": "bigreactors:fluidizersolidinjector",
+   "X": "bigreactors:fluidizercontroller"
+  }
+ },
+ "bookenergizer": {
+  "pattern": [
+   [
+    "CCCCC",
+    "CCCPC",
+    "CXCCC",
+    "CICCC",
+    "CCCCC"
+   ],
+   [
+    "CCCCC",
+    "OEEEC",
+    "CEEEC",
+    "IEEEC",
+    "CCCCC"
+   ],
+   [
+    "CCCCC",
+    "CEEEC",
+    "CEEEO",
+    "CEEEC",
+    "CPCCC"
+   ],
+   [
+    "CCCCC",
+    "CEEEP",
+    "PEEEC",
+    "CEEEC",
+    "CCCCC"
+   ],
+   [
+    "CCCCC",
+    "CCCCC",
+    "CC0CC",
+    "CCCCC",
+    "CCCCC"
+   ]
+  ],
+  "mapping": {
+   "0": "bigreactors:energizercasing",
+   "C": "bigreactors:energizercasing",
+   "P": "bigreactors:energizerpowerportfe",
+   "O": "bigreactors:energizerchargingportfe",
+   "I": "bigreactors:energizercomputerport",
+   "X": "bigreactors:energizercontroller",
+   "E": "bigreactors:energizercell"
+  }
+ }
+}

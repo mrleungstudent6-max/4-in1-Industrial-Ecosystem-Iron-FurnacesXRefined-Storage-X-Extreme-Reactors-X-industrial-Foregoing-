@@ -1,0 +1,7 @@
+{
+  "name": "流化器部件",
+  "description": "流化器由以下部件組成。$(br2)除了玻璃和注入口，所有部件都是必需的。玻璃可以在機器四個垂直面代替外殼。$(br2)注入口的種類和數量決定機器的$(l:bigreactors:fluidizer/operational_mode)運作模式$(/l)。",
+  "icon": "bigreactors:fluidizercontroller",
+  "parent": "bigreactors:fluidizer",
+  "sortnum": 5
+}

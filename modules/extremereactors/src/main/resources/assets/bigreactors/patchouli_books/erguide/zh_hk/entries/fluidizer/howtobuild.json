@@ -1,0 +1,67 @@
+{
+  "name": "建造方法",
+  "icon": "bigreactors:fluidizersolidinjector",
+  "category": "bigreactors:fluidizer",
+  "read_by_default": true,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "流化器最小是 3x3x3，由外殼和其他部件組成。$(br)玻璃可以在各個面代替外殼（框架除外）。$(br2)每個部件可以放在哪裡，請看該部件的頁面。"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "bigreactors:textures/gui/guide/bookfluidizer.png"
+      ],
+      "border": true,
+      "text": "圖中把各層分開繪畫。"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "在世界中顯示",
+      "multiblock": {
+        "pattern": [
+          [
+            "CCCCC",
+            "CCCPC",
+            "CCCCC",
+            "CCCCC",
+            "CCCCC"
+          ],
+          [
+            "CGGGC",
+            "O   G",
+            "X   G",
+            "I   G",
+            "CCCCC"
+          ],
+          [
+            "CGGGC",
+            "G   G",
+            "G   G",
+            "G   G",
+            "CCCCC"
+          ],
+          [
+            "CCCCC",
+            "CCCCC",
+            "CC0CC",
+            "CCCCC",
+            "CCCCC"
+          ]
+        ],
+        "mapping": {
+          "0": "bigreactors:fluidizercasing",
+          "C": "bigreactors:fluidizercasing",
+          "G": "bigreactors:fluidizerglass",
+          "P": "bigreactors:fluidizerpowerport",
+          "O": "bigreactors:fluidizeroutputport",
+          "I": "bigreactors:fluidizersolidinjector",
+          "X": "bigreactors:fluidizercontroller"
+        }
+      },
+      "text": "按眼睛圖示，會在世界中顯示這個結構的投影。右鍵點擊方塊可以固定投影的位置，再按一次眼睛就會移除。"
+    }
+  ]
+}

@@ -81,7 +81,9 @@
     "jei.worth": "One item = %s mB",
     "jei.fluid_worth": "1 mB of fluid = 1 mB of reactant",
     "jei.vaporization": "In an actively cooled reactor",
-    "jei.condensation": "In a turbine"
+    "jei.condensation": "In a turbine",
+    "book.name": "The Extreme Book",
+    "book.landing": "Welcome to the Extreme Reactors Fundamentals Handbook, or the Extreme Book for short.$(br2)Extreme Reactors is a mod all about making extreme amounts of energy in an efficient way and this book will be your guide in achieving that!"
   },
   "zh_tw": {
     "auto_eject.on": "自動排廢：開",
@@ -165,6 +167,8 @@
     "jei.worth": "每個 = %s mB",
     "jei.fluid_worth": "1 mB 流體 = 1 mB 反應物",
     "jei.vaporization": "在主動冷卻的反應堆內",
-    "jei.condensation": "在渦輪機內"
+    "jei.condensation": "在渦輪機內",
+    "book.name": "極限之書",
+    "book.landing": "歡迎閱讀《極限反應堆基礎手冊》，簡稱《極限之書》。$(br2)極限反應堆是一個以高效率產生極大量能源的模組，這本書會一步一步教你怎樣做到！"
   }
 }

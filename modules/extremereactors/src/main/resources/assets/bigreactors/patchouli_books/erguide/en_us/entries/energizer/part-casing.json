@@ -1,0 +1,21 @@
+{
+  "name": "Casing",
+  "icon": "bigreactors:energizercasing",
+  "category": "bigreactors:energizer-parts",
+  "read_by_default": true,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:energizercasing",
+      "link_recipe": true,
+      "title": "Casing",
+      "text": "Casing blocks are the building blocks of the Energizer.$(br2)They are required to build its frame and faces, and are also used to craft the other parts."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:energizer/casing",
+      "text": "$(l)Mandatory:$() they are required to build the frame and the faces$(br)$(l)Valid positions:$() any$(br)$(l)Graphical interface:$() no"
+    }
+  ]
+}

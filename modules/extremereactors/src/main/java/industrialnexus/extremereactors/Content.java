@@ -5,6 +5,7 @@ import industrialnexus.extremereactors.block.DeviceBlock;
 import industrialnexus.extremereactors.block.GlassBlock;
 import industrialnexus.extremereactors.block.InnerBlock;
 import industrialnexus.extremereactors.block.PartBlock;
+import industrialnexus.extremereactors.entity.ComputerPortEntity;
 import industrialnexus.extremereactors.entity.AccessPortEntity;
 import industrialnexus.extremereactors.entity.ChargingPortEntity;
 import industrialnexus.extremereactors.entity.ControlRodEntity;
@@ -137,6 +138,7 @@ public final class Content {
                 port(kind, tier, PartType.FLUID_PORT_ACTIVE, "fluidport_forge_active");
                 port(kind, tier, PartType.FLUID_PORT, "fluidport_forge_passive");
                 device(kind, tier, PartType.CREATIVE_SOURCE, "creativewatergenerator");
+                device(kind, tier, PartType.COMPUTER_PORT, "computerport");
             }
             generator(kind, tier);
         }
@@ -149,6 +151,9 @@ public final class Content {
             port(kind, tier, PartType.FLUID_PORT_ACTIVE, "fluidport_forge_active");
             port(kind, tier, PartType.FLUID_PORT, "fluidport_forge_passive");
             device(kind, tier, PartType.CREATIVE_SOURCE, "creativesteamgenerator");
+            if (tier == Tier.REINFORCED) {
+                device(kind, tier, PartType.COMPUTER_PORT, "computerport");
+            }
             generator(kind, tier);
         }
         hull(Kind.REPROCESSOR, Tier.NONE);
@@ -168,6 +173,7 @@ public final class Content {
         port(Kind.ENERGIZER, Tier.NONE, PartType.POWER_PORT_ACTIVE, "powerportfe_active");
         device(Kind.ENERGIZER, Tier.NONE, PartType.CHARGING_PORT, "chargingportfe");
         device(Kind.ENERGIZER, Tier.NONE, PartType.STATUS, "status");
+        device(Kind.ENERGIZER, Tier.NONE, PartType.COMPUTER_PORT, "computerport");
     }
 
     private static void generator(Kind kind, Tier tier) {
@@ -192,7 +198,8 @@ public final class Content {
         ITEM_PORT(ItemPortEntity::new),
         FLUID_INJECTOR(FluidInjectorEntity::new),
         SIMPLE(SimpleEntity::new),
-        STATUS(SimpleEntity::new);
+        STATUS(SimpleEntity::new),
+        COMPUTER_PORT(ComputerPortEntity::new);
 
         final BiFunction<BlockPos, BlockState, PartEntity> factory;
         final DeferredHolder<BlockEntityType<?>, BlockEntityType<PartEntity>> type;
@@ -218,6 +225,7 @@ public final class Content {
                 case CHARGING_PORT -> CHARGING_PORT;
                 case BEARING, COLLECTOR, CREATIVE_SOURCE -> SIMPLE;
                 case STATUS -> STATUS;
+                case COMPUTER_PORT -> COMPUTER_PORT;
                 case CASING, GLASS, FUEL_ROD, SHAFT, BLADE, CELL -> null;
             };
         }

@@ -1,0 +1,7 @@
+{
+  "name": "渦輪機部件",
+  "description": "渦輪機由以下部件組成。$(br2)有些部件是必需的，有些則可有可無；有些適用於所有級別的渦輪機，有些則不是。每個部件的頁面會說明它適用於哪些渦輪機。",
+  "icon": "bigreactors:basic_turbinecontroller",
+  "parent": "bigreactors:turbine",
+  "sortnum": 3
+}

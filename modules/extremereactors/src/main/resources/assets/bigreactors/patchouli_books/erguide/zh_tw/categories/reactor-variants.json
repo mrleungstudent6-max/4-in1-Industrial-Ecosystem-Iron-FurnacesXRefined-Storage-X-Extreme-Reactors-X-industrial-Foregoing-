@@ -1,0 +1,7 @@
+{
+  "name": "級別",
+  "description": "反應堆部件有不同的級別，以下各頁會逐一介紹。$(br2)某些部件可能沒有某個級別，因為該級別不支援它的功能。",
+  "icon": "bigreactors:basic_reactorpowertapfe_active",
+  "parent": "bigreactors:reactor",
+  "sortnum": 2
+}

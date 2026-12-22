@@ -98,6 +98,7 @@
   "block.bigreactors.reinforced_reactorsolidaccessport": "原子炉固体アクセスポート (強化)",
   "block.bigreactors.reinforced_reactorfluidaccessport": "原子炉燃料注入ポート (強化)",
   "block.bigreactors.reinforced_reactorcontrolrod": "原子炉制御棒 (強化)",
+  "block.bigreactors.reinforced_reactorcomputerport": "原子炉コンピューターポート (強化)",
   "block.bigreactors.reinforced_reactorredstoneport": "原子炉レッドストーンポート (強化)",
   "block.bigreactors.reinforced_reactorfuelrod": "原子炉燃料棒 (強化)",
   "block.bigreactors.reinforced_reactorcreativewatergenerator": "原子炉クリエイティブ水生成機 (強化)",
@@ -128,6 +129,7 @@
   "block.bigreactors.reinforced_turbinefluidport_forge_active": "タービンアクティブForge液体ポート (強化)",
   "block.bigreactors.reinforced_turbinefluidport_forge_passive": "タービンパッシブForge液体ポート (強化)",
   "block.bigreactors.reinforced_turbineredstoneport": "タービンレッドストーンポート (強化)",
+  "block.bigreactors.reinforced_turbinecomputerport": "タービンコンピューターポート (強化)",
   "block.bigreactors.reinforced_turbinecreativesteamgenerator": "タービンクリエイティブ蒸気生成機 (強化)",
   "block.bigreactors.reinforced_turbinechargingportfe": "タービンForgeエネルギー充電ポート (強化)",
   "block.bigreactors.reprocessorcasing": "再処理設備外装",
@@ -151,6 +153,7 @@
   "block.bigreactors.energizerchargingportfe": "エナジャイザーFE充電ポート",
   "block.bigreactors.energizerpowerportfe": "エナジャイザーアクティブFE電力ポート",
   "block.bigreactors.energizerpowerportfe_active": "エナジャイザーパッシブFE電力ポート",
+  "block.bigreactors.energizercomputerport": "エナジャイザーコンピューターポート",
   "block.bigreactors.energizercell": "エネルギーセル",
   "part.bigreactors.reactor.controller": "制御装置",
   "part.bigreactors.reactor.controlrod": "制御棒",
@@ -594,5 +597,7 @@
   "gui.bigreactors.rewrite.jei.worth": "One item = %s mB",
   "gui.bigreactors.rewrite.jei.fluid_worth": "1 mB of fluid = 1 mB of reactant",
   "gui.bigreactors.rewrite.jei.vaporization": "In an actively cooled reactor",
-  "gui.bigreactors.rewrite.jei.condensation": "In a turbine"
+  "gui.bigreactors.rewrite.jei.condensation": "In a turbine",
+  "gui.bigreactors.rewrite.book.name": "The Extreme Book",
+  "gui.bigreactors.rewrite.book.landing": "Welcome to the Extreme Reactors Fundamentals Handbook, or the Extreme Book for short.$(br2)Extreme Reactors is a mod all about making extreme amounts of energy in an efficient way and this book will be your guide in achieving that!"
 }

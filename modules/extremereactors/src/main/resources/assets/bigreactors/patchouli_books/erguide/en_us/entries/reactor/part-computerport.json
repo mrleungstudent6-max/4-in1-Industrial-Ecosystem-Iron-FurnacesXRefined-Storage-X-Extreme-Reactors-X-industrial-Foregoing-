@@ -1,0 +1,42 @@
+{
+  "name": "Computer Port",
+  "icon": "bigreactors:reinforced_reactorcomputerport",
+  "category": "bigreactors:reactor-parts",
+  "read_by_default": true,
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_reactorcomputerport",
+      "link_recipe": true,
+      "title": "Computer Port",
+      "text": "The Computer Port allows you to connect your Reactor to a computer for complex automation tasks.$(br2)A standard set of methods is exposed to the connected computer, and you can use them to query the status of the Reactor and control its behavior."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/reinforced/computerport",
+      "recipe2": "bigreactors:reactor/reinforced/computerport_alt",
+      "text": "To use the Computer Port, you need an external mod that adds programmable computers to the game.$(br2)Currently, the only such mod supported (and available) is CC."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Part usage",
+      "text": "$(l)Mandatory:$() no$(br)$(l)Valid positions:$() any face (not on frame)$(br)$(l)Variants:$() Reinforced$(br)$(l)Graphical interface:$() no"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Using it from Lua",
+      "text": "The computer sees this port as $(o)BigReactors-Reactor$(). For example:$(br2)$(o)p = peripheral.find(\"BigReactors-Reactor\")$(br)print(p.getActive())$(br)p.setActive(true)$()$(br2)$(o)peripheral.getMethods()$() lists every method."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Reading values",
+      "text": "getFuelAmount(), getWasteAmount()$(br)getFuelTemperature()$(br)getCasingTemperature()$(br)getEnergyStored()$(br)getEnergyProducedLastTick()$(br)getCoolantAmount()$(br)getHotFluidAmount()$(br)getNumberOfControlRods()"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Giving orders",
+      "text": "setActive(on)$(br)setAllControlRodLevels(percent)$(br)setControlRodLevel(rod, percent)$(br)doEjectWaste()$(br)doEjectFuel()$(br2)Control Rods are counted from 0."
+    }
+  ]
+}

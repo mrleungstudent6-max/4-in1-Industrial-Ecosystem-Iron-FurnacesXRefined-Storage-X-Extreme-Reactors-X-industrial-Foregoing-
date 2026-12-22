@@ -1,0 +1,13 @@
+{
+  "name": "被動冷卻",
+  "icon": "bigreactors:graphite_block",
+  "category": "bigreactors:reactor-operational_mode",
+  "read_by_default": true,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "被動冷卻的反應堆會直接$(l:bigreactors:reactor/innerworking)產生能量$(/l)，不需要外來物質帶走內部的熱力。$(br2)本書開首介紹的$(l:bigreactors:intro/first)第一座反應堆$(/l)就是以被動冷卻模式運作。"
+    }
+  ]
+}

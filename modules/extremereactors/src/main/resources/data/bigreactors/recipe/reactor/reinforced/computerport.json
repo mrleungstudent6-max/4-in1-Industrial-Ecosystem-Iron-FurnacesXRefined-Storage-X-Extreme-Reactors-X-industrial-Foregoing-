@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/steel"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "bigreactors:reinforced_reactorcasing",
+    "G": "#c:storage_blocks/gold",
+    "M": "#c:ingots/steel",
+    "X": "#c:dusts/glowstone",
+    "Z": "#c:gems/lapis"
+  },
+  "pattern": [
+    "CZC",
+    "MGM",
+    "CXC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:reinforced_reactorcomputerport"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "渦輪機",
+  "description": "這部分包含關於渦輪機的一切，以及怎樣用它來生產能量。",
+  "icon": "bigreactors:basic_turbinerotorbearing",
+  "sortnum": 3
+}

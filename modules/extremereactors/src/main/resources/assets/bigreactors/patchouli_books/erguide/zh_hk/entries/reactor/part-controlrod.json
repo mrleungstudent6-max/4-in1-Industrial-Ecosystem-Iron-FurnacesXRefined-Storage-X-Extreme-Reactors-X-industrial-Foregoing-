@@ -1,0 +1,34 @@
+{
+  "name": "控制棒",
+  "icon": "bigreactors:reinforced_reactorcontrolrod",
+  "category": "bigreactors:reactor-parts",
+  "read_by_default": true,
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_reactorcontrolrod",
+      "link_recipe": true,
+      "title": "控制棒",
+      "text": "控制棒可以插入相應的$(l:bigreactors:reactor/part-fuelrod)燃料棒$(/l)柱。它的材料會吸收中子輻射，不讓輻射擊中$(l:bigreactors:reactor/part-fuelrod)燃料棒$(/l)內的反應物，從而減慢或停止燃料消耗，以及熱力和廢料的產生。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "右鍵點擊控制棒打開介面。$(br2)你可以為控制棒命名，之後用$(l:bigreactors:reactor/part-computerport)電腦端口$(/l)管理反應堆時，就可以憑名稱認出它。$(br2)插入百分比代表控制棒插入$(l:bigreactors:reactor/part-fuelrod)燃料棒$(/l)柱的程度。你可以只改變這一支，也可以同時改變所有控制棒。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/controlrod"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/reinforced/controlrod",
+      "recipe2": "bigreactors:reactor/reinforced/controlrod_alt"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "部件用法",
+      "text": "$(l)必需：$() 是$(br)$(l)可放位置：$() 全部在同一面，接在燃料棒後面$(br)$(l)級別：$() 全部$(br)$(l)介面：$() 是"
+    }
+  ]
+}

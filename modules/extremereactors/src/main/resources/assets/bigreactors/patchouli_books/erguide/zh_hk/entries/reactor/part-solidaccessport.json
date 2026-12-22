@@ -1,0 +1,34 @@
+{
+  "name": "固體訪問端口",
+  "icon": "bigreactors:reinforced_reactorsolidaccessport",
+  "category": "bigreactors:reactor-parts",
+  "read_by_default": true,
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_reactorsolidaccessport",
+      "link_recipe": true,
+      "title": "固體訪問端口",
+      "text": "固體訪問端口會把固體材料（通常是錠）變成反應物，填滿$(l:bigreactors:reactor/part-fuelrod)燃料棒$(/l)，為反應堆提供燃料。$(br2)你可以在介面設定端口模式：$(bold)輸入模式$()會接收燃料，$(bold)輸出模式$()會輸出廢料。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "你可以用$(l:bigreactors:misc/wrench)扳手$(/l)切換端口模式。$(br2)你也可以在介面手動放入和取出材料。$(br2)固體訪問端口只會搬動整個錠，所以不足一個錠（1000 mB）的廢料會留在反應堆內。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/basic/solidaccessport"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/reinforced/solidaccessport",
+      "recipe2": "bigreactors:reactor/reinforced/solidaccessport_alt"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "部件用法",
+      "text": "$(l)必需：$() 否，但你總會需要兩個$(br)$(l)可放位置：$() 任何一面（框架除外）$(br)$(l)級別：$() 全部$(br)$(l)介面：$() 是$(br)$(l)扳手：$() 可以用$(l:bigreactors:misc/wrench)扳手$(/l)切換端口模式"
+    }
+  ]
+}

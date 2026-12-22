@@ -1,0 +1,74 @@
+{
+  "name": "建造方法",
+  "icon": "bigreactors:reprocessorcollector",
+  "category": "bigreactors:reprocessor",
+  "read_by_default": true,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "再處理器長闊各 3 格、高 7 格，由外殼和其他部件各一個組成。$(br)玻璃可以在垂直面代替外殼（框架除外）。$(br2)每個部件可以放在哪裡，請看該部件的頁面。"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "bigreactors:textures/gui/guide/bookreprocessor.png"
+      ],
+      "border": true,
+      "text": "圖中把各層分開繪畫：左邊是上面四層，右邊是下面三層。"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "在世界中顯示",
+      "multiblock": {
+        "pattern": [
+          [
+            "CCC",
+            "CWC",
+            "CCC"
+          ],
+          [
+            "CCC",
+            "C C",
+            "CCC"
+          ],
+          [
+            "CCC",
+            "C A",
+            "CCC"
+          ],
+          [
+            "CCC",
+            "C C",
+            "CCC"
+          ],
+          [
+            "CCC",
+            "E C",
+            "CCC"
+          ],
+          [
+            "COC",
+            "C C",
+            "CXC"
+          ],
+          [
+            "CCC",
+            "C0C",
+            "CCC"
+          ]
+        ],
+        "mapping": {
+          "0": "bigreactors:reprocessorcollector",
+          "C": "bigreactors:reprocessorcasing",
+          "W": "bigreactors:reprocessorwasteinjector",
+          "O": "bigreactors:reprocessoroutputport",
+          "A": "bigreactors:reprocessorfluidinjector",
+          "E": "bigreactors:reprocessorpowerport",
+          "X": "bigreactors:reprocessorcontroller"
+        }
+      },
+      "text": "按眼睛圖示，會在世界中顯示這個結構的投影。右鍵點擊方塊可以固定投影的位置，再按一次眼睛就會移除。"
+    }
+  ]
+}

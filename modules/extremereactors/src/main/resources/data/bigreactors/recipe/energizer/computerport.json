@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "bigreactors:energizercasing",
+    "D": "minecraft:glowstone",
+    "G": "#c:ingots/gold",
+    "R": "#c:gems/lapis",
+    "X": "#c:dyes/blue"
+  },
+  "pattern": [
+    "CXC",
+    "DRD",
+    "CGC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:energizercomputerport"
+  }
+}
