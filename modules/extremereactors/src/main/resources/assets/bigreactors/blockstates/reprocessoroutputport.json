@@ -1,0 +1,86 @@
+{
+  "variants": {
+    "assembled=true,facing=north,linked=false": {
+      "model": "bigreactors:block/reprocessor/front/outputport"
+    },
+    "assembled=false,facing=north,linked=false": {
+      "model": "bigreactors:block/reprocessor/outputport"
+    },
+    "assembled=true,facing=east,linked=false": {
+      "model": "bigreactors:block/reprocessor/front/outputport",
+      "y": 90
+    },
+    "assembled=false,facing=east,linked=false": {
+      "model": "bigreactors:block/reprocessor/outputport"
+    },
+    "assembled=true,facing=south,linked=false": {
+      "model": "bigreactors:block/reprocessor/front/outputport",
+      "y": 180
+    },
+    "assembled=false,facing=south,linked=false": {
+      "model": "bigreactors:block/reprocessor/outputport"
+    },
+    "assembled=true,facing=west,linked=false": {
+      "model": "bigreactors:block/reprocessor/front/outputport",
+      "y": 270
+    },
+    "assembled=false,facing=west,linked=false": {
+      "model": "bigreactors:block/reprocessor/outputport"
+    },
+    "assembled=true,facing=up,linked=false": {
+      "model": "bigreactors:block/reprocessor/front/outputport",
+      "x": 270
+    },
+    "assembled=false,facing=up,linked=false": {
+      "model": "bigreactors:block/reprocessor/outputport"
+    },
+    "assembled=true,facing=down,linked=false": {
+      "model": "bigreactors:block/reprocessor/front/outputport",
+      "x": 90
+    },
+    "assembled=false,facing=down,linked=false": {
+      "model": "bigreactors:block/reprocessor/outputport"
+    },
+    "assembled=true,facing=north,linked=true": {
+      "model": "bigreactors:block/reprocessor/front/outputport_connected"
+    },
+    "assembled=false,facing=north,linked=true": {
+      "model": "bigreactors:block/reprocessor/outputport"
+    },
+    "assembled=true,facing=east,linked=true": {
+      "model": "bigreactors:block/reprocessor/front/outputport_connected",
+      "y": 90
+    },
+    "assembled=false,facing=east,linked=true": {
+      "model": "bigreactors:block/reprocessor/outputport"
+    },
+    "assembled=true,facing=south,linked=true": {
+      "model": "bigreactors:block/reprocessor/front/outputport_connected",
+      "y": 180
+    },
+    "assembled=false,facing=south,linked=true": {
+      "model": "bigreactors:block/reprocessor/outputport"
+    },
+    "assembled=true,facing=west,linked=true": {
+      "model": "bigreactors:block/reprocessor/front/outputport_connected",
+      "y": 270
+    },
+    "assembled=false,facing=west,linked=true": {
+      "model": "bigreactors:block/reprocessor/outputport"
+    },
+    "assembled=true,facing=up,linked=true": {
+      "model": "bigreactors:block/reprocessor/front/outputport_connected",
+      "x": 270
+    },
+    "assembled=false,facing=up,linked=true": {
+      "model": "bigreactors:block/reprocessor/outputport"
+    },
+    "assembled=true,facing=down,linked=true": {
+      "model": "bigreactors:block/reprocessor/front/outputport_connected",
+      "x": 90
+    },
+    "assembled=false,facing=down,linked=true": {
+      "model": "bigreactors:block/reprocessor/outputport"
+    }
+  }
+}

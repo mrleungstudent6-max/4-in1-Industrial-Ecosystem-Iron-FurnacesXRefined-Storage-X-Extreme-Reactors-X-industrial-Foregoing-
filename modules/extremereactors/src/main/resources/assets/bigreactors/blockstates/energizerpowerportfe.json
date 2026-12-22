@@ -1,0 +1,168 @@
+{
+  "variants": {
+    "assembled=true,facing=north,linked=false,output=false": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_input"
+    },
+    "assembled=false,facing=north,linked=false,output=false": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=east,linked=false,output=false": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_input",
+      "y": 90
+    },
+    "assembled=false,facing=east,linked=false,output=false": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=south,linked=false,output=false": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_input",
+      "y": 180
+    },
+    "assembled=false,facing=south,linked=false,output=false": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=west,linked=false,output=false": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_input",
+      "y": 270
+    },
+    "assembled=false,facing=west,linked=false,output=false": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=up,linked=false,output=false": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_input",
+      "x": 270
+    },
+    "assembled=false,facing=up,linked=false,output=false": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=down,linked=false,output=false": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_input",
+      "x": 90
+    },
+    "assembled=false,facing=down,linked=false,output=false": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=north,linked=true,output=false": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_input_connected"
+    },
+    "assembled=false,facing=north,linked=true,output=false": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=east,linked=true,output=false": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_input_connected",
+      "y": 90
+    },
+    "assembled=false,facing=east,linked=true,output=false": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=south,linked=true,output=false": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_input_connected",
+      "y": 180
+    },
+    "assembled=false,facing=south,linked=true,output=false": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=west,linked=true,output=false": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_input_connected",
+      "y": 270
+    },
+    "assembled=false,facing=west,linked=true,output=false": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=up,linked=true,output=false": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_input_connected",
+      "x": 270
+    },
+    "assembled=false,facing=up,linked=true,output=false": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=down,linked=true,output=false": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_input_connected",
+      "x": 90
+    },
+    "assembled=false,facing=down,linked=true,output=false": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=north,linked=false,output=true": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_output"
+    },
+    "assembled=false,facing=north,linked=false,output=true": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=east,linked=false,output=true": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_output",
+      "y": 90
+    },
+    "assembled=false,facing=east,linked=false,output=true": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=south,linked=false,output=true": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_output",
+      "y": 180
+    },
+    "assembled=false,facing=south,linked=false,output=true": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=west,linked=false,output=true": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_output",
+      "y": 270
+    },
+    "assembled=false,facing=west,linked=false,output=true": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=up,linked=false,output=true": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_output",
+      "x": 270
+    },
+    "assembled=false,facing=up,linked=false,output=true": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=down,linked=false,output=true": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_output",
+      "x": 90
+    },
+    "assembled=false,facing=down,linked=false,output=true": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=north,linked=true,output=true": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_output_connected"
+    },
+    "assembled=false,facing=north,linked=true,output=true": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=east,linked=true,output=true": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_output_connected",
+      "y": 90
+    },
+    "assembled=false,facing=east,linked=true,output=true": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=south,linked=true,output=true": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_output_connected",
+      "y": 180
+    },
+    "assembled=false,facing=south,linked=true,output=true": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=west,linked=true,output=true": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_output_connected",
+      "y": 270
+    },
+    "assembled=false,facing=west,linked=true,output=true": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=up,linked=true,output=true": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_output_connected",
+      "x": 270
+    },
+    "assembled=false,facing=up,linked=true,output=true": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    },
+    "assembled=true,facing=down,linked=true,output=true": {
+      "model": "bigreactors:block/energizer/front/powerportfe_assembled_output_connected",
+      "x": 90
+    },
+    "assembled=false,facing=down,linked=true,output=true": {
+      "model": "bigreactors:block/energizer/powerportfe_input"
+    }
+  }
+}

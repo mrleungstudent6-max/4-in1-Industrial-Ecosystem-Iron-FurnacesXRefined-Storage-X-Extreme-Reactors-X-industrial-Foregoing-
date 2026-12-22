@@ -1,0 +1,16 @@
+UNOFFICIAL REWRITE
+==================
+This is not the Extreme Reactors 2 published by ZeroNoRyouki. ZeroNoRyouki did not write it, does not support it and has not
+endorsed it. Please do not report problems with it to them.
+
+From Extreme Reactors 2, https://github.com/ZeroNoRyouki/ExtremeReactors2 (branch 1.21, version 2.4.27), whose metadata
+declares the MIT license:
+  - textures, models, translations, loot tables, tags, recipes and world generation data, converted to Minecraft 26.1.2
+    by tools/convert_resources.py (Traditional Chinese was converted from the Simplified Chinese translation);
+  - names, sizes, formulas and other game values.
+
+Written for Industrial Nexus:
+  - all Java code. The parts that Extreme Reactors 2 takes from ZeroCore 2 (multiblock framework, block entities, inventories,
+    networking, user interface, rendering) were written from scratch.
+
+ZeroCore 2 is "All Rights Reserved". Neither its code nor its assets were used, and it is not needed to run this module.

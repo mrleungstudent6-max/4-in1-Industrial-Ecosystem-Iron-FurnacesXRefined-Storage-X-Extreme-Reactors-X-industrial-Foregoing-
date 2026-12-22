@@ -1,0 +1,11 @@
+{
+  "type": "bigreactors:fluidizersolid",
+  "ingredient": {
+    "ingredient": "bigreactors:cyanite_ingot",
+    "count": 1
+  },
+  "result": {
+    "amount": 1000,
+    "id": "bigreactors:cyanite"
+  }
+}

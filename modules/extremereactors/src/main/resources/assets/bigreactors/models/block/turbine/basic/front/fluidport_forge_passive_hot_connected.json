@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "bigreactors:block/turbine/basic/fluidport_forge_passive_hot_connected",
+    "particle": "bigreactors:block/turbine/basic/plating",
+    "south": "bigreactors:block/turbine/basic/plating",
+    "east": "bigreactors:block/turbine/basic/plating",
+    "west": "bigreactors:block/turbine/basic/plating",
+    "up": "bigreactors:block/turbine/basic/plating",
+    "down": "bigreactors:block/turbine/basic/plating"
+  }
+}

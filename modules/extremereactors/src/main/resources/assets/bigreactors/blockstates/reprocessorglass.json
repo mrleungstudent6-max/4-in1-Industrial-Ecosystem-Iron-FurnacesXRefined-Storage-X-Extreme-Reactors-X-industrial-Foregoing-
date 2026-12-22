@@ -1,0 +1,263 @@
+{
+  "variants": {
+    "sides=63": {
+      "model": "bigreactors:block/reprocessor/glass_c5-6"
+    },
+    "sides=33": {
+      "model": "bigreactors:block/reprocessor/glass_c2angle",
+      "x": 180
+    },
+    "sides=5": {
+      "model": "bigreactors:block/reprocessor/glass_c2angle",
+      "x": 180,
+      "y": 270
+    },
+    "sides=9": {
+      "model": "bigreactors:block/reprocessor/glass_c2angle",
+      "x": 180,
+      "y": 90
+    },
+    "sides=17": {
+      "model": "bigreactors:block/reprocessor/glass_c2angle",
+      "x": 180,
+      "y": 180
+    },
+    "sides=36": {
+      "model": "bigreactors:block/reprocessor/glass_c2angle",
+      "x": 90
+    },
+    "sides=40": {
+      "model": "bigreactors:block/reprocessor/glass_c2angle",
+      "x": 270
+    },
+    "sides=34": {
+      "model": "bigreactors:block/reprocessor/glass_c2angle"
+    },
+    "sides=6": {
+      "model": "bigreactors:block/reprocessor/glass_c2angle",
+      "y": 270
+    },
+    "sides=20": {
+      "model": "bigreactors:block/reprocessor/glass_c2angle",
+      "x": 90,
+      "y": 270
+    },
+    "sides=10": {
+      "model": "bigreactors:block/reprocessor/glass_c2angle",
+      "y": 90
+    },
+    "sides=24": {
+      "model": "bigreactors:block/reprocessor/glass_c2angle",
+      "x": 270,
+      "y": 90
+    },
+    "sides=18": {
+      "model": "bigreactors:block/reprocessor/glass_c2angle",
+      "y": 180
+    },
+    "sides=37": {
+      "model": "bigreactors:block/reprocessor/glass_c3angle",
+      "x": 180
+    },
+    "sides=41": {
+      "model": "bigreactors:block/reprocessor/glass_c3angle",
+      "x": 270
+    },
+    "sides=21": {
+      "model": "bigreactors:block/reprocessor/glass_c3angle",
+      "x": 270,
+      "y": 180
+    },
+    "sides=25": {
+      "model": "bigreactors:block/reprocessor/glass_c3angle",
+      "x": 180,
+      "y": 180
+    },
+    "sides=38": {
+      "model": "bigreactors:block/reprocessor/glass_c3angle",
+      "x": 90
+    },
+    "sides=42": {
+      "model": "bigreactors:block/reprocessor/glass_c3angle"
+    },
+    "sides=22": {
+      "model": "bigreactors:block/reprocessor/glass_c3angle",
+      "x": 90,
+      "y": 270
+    },
+    "sides=26": {
+      "model": "bigreactors:block/reprocessor/glass_c3angle",
+      "y": 90
+    },
+    "sides=35": {
+      "model": "bigreactors:block/reprocessor/glass_c3t1",
+      "y": 180
+    },
+    "sides=49": {
+      "model": "bigreactors:block/reprocessor/glass_c3t2",
+      "x": 180
+    },
+    "sides=13": {
+      "model": "bigreactors:block/reprocessor/glass_c3t2",
+      "x": 180,
+      "y": 90
+    },
+    "sides=7": {
+      "model": "bigreactors:block/reprocessor/glass_c3t1",
+      "y": 90
+    },
+    "sides=11": {
+      "model": "bigreactors:block/reprocessor/glass_c3t1",
+      "y": 270
+    },
+    "sides=19": {
+      "model": "bigreactors:block/reprocessor/glass_c3t1"
+    },
+    "sides=44": {
+      "model": "bigreactors:block/reprocessor/glass_c3t1",
+      "x": 270,
+      "y": 180
+    },
+    "sides=52": {
+      "model": "bigreactors:block/reprocessor/glass_c3t2",
+      "x": 90
+    },
+    "sides=56": {
+      "model": "bigreactors:block/reprocessor/glass_c3t2",
+      "x": 270
+    },
+    "sides=50": {
+      "model": "bigreactors:block/reprocessor/glass_c3t2"
+    },
+    "sides=14": {
+      "model": "bigreactors:block/reprocessor/glass_c3t2",
+      "y": 90
+    },
+    "sides=28": {
+      "model": "bigreactors:block/reprocessor/glass_c3t1",
+      "x": 270
+    },
+    "sides=1": {
+      "model": "bigreactors:block/reprocessor/glass_c1",
+      "x": 180
+    },
+    "sides=32": {
+      "model": "bigreactors:block/reprocessor/glass_c1",
+      "x": 90,
+      "y": 90
+    },
+    "sides=4": {
+      "model": "bigreactors:block/reprocessor/glass_c1",
+      "x": 90
+    },
+    "sides=8": {
+      "model": "bigreactors:block/reprocessor/glass_c1",
+      "x": 270
+    },
+    "sides=2": {
+      "model": "bigreactors:block/reprocessor/glass_c1"
+    },
+    "sides=16": {
+      "model": "bigreactors:block/reprocessor/glass_c1",
+      "x": 90,
+      "y": 270
+    },
+    "sides=45": {
+      "model": "bigreactors:block/reprocessor/glass_c4angle",
+      "x": 90,
+      "y": 180
+    },
+    "sides=39": {
+      "model": "bigreactors:block/reprocessor/glass_c4angle",
+      "y": 90
+    },
+    "sides=53": {
+      "model": "bigreactors:block/reprocessor/glass_c4angle",
+      "x": 90,
+      "y": 90
+    },
+    "sides=43": {
+      "model": "bigreactors:block/reprocessor/glass_c4angle",
+      "y": 180
+    },
+    "sides=57": {
+      "model": "bigreactors:block/reprocessor/glass_c4angle",
+      "x": 90,
+      "y": 270
+    },
+    "sides=29": {
+      "model": "bigreactors:block/reprocessor/glass_c4angle",
+      "x": 90
+    },
+    "sides=23": {
+      "model": "bigreactors:block/reprocessor/glass_c4angle"
+    },
+    "sides=27": {
+      "model": "bigreactors:block/reprocessor/glass_c4angle",
+      "y": 270
+    },
+    "sides=46": {
+      "model": "bigreactors:block/reprocessor/glass_c4angle",
+      "x": 270,
+      "y": 180
+    },
+    "sides=54": {
+      "model": "bigreactors:block/reprocessor/glass_c4angle",
+      "x": 270,
+      "y": 90
+    },
+    "sides=58": {
+      "model": "bigreactors:block/reprocessor/glass_c4angle",
+      "x": 270,
+      "y": 270
+    },
+    "sides=30": {
+      "model": "bigreactors:block/reprocessor/glass_c4angle",
+      "x": 270
+    },
+    "sides=0": {
+      "model": "bigreactors:block/reprocessor/glass_c0"
+    },
+    "sides=3": {
+      "model": "bigreactors:block/reprocessor/glass_c2"
+    },
+    "sides=48": {
+      "model": "bigreactors:block/reprocessor/glass_c2",
+      "x": 270,
+      "y": 90
+    },
+    "sides=12": {
+      "model": "bigreactors:block/reprocessor/glass_c2",
+      "x": 270
+    },
+    "sides=51": {
+      "model": "bigreactors:block/reprocessor/glass_c4x"
+    },
+    "sides=15": {
+      "model": "bigreactors:block/reprocessor/glass_c4x",
+      "y": 90
+    },
+    "sides=60": {
+      "model": "bigreactors:block/reprocessor/glass_c4x",
+      "x": 90
+    },
+    "sides=47": {
+      "model": "bigreactors:block/reprocessor/glass_c5-6"
+    },
+    "sides=61": {
+      "model": "bigreactors:block/reprocessor/glass_c5-6"
+    },
+    "sides=55": {
+      "model": "bigreactors:block/reprocessor/glass_c5-6"
+    },
+    "sides=59": {
+      "model": "bigreactors:block/reprocessor/glass_c5-6"
+    },
+    "sides=31": {
+      "model": "bigreactors:block/reprocessor/glass_c5-6"
+    },
+    "sides=62": {
+      "model": "bigreactors:block/reprocessor/glass_c5-6"
+    }
+  }
+}

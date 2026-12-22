@@ -9,7 +9,7 @@ displayName = "Industrial Nexus"
 authors = "mrleungstudent6-max"
 credits = "Refined Storage 2 by Refined Mods, Iron Furnaces by Qelifern (pizzaatime), XenoMustache and Astryxion, Industrial Foregoing by Buuz135. This is an unofficial bundle: please do not report its problems to them."
 description = '''
-Unofficial bundle of Refined Storage 2, Iron Furnaces and Industrial Foregoing. Each module can be switched off on its own.
+Unofficial bundle of Refined Storage 2, Iron Furnaces and Industrial Foregoing, with an unofficial rewrite of Extreme Reactors 2. Each module can be switched off on its own.
 '''
 
 [[dependencies.industrialnexus]]

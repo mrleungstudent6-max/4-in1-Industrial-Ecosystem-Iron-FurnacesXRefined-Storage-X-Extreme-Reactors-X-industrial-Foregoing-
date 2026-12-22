@@ -1,9 +1,9 @@
 # Industrial Nexus
 
-把 Refined Storage 2、Iron Furnaces 和 Industrial Foregoing 放進一個 NeoForge JAR 的**非官方**整合。
+把 Refined Storage 2、Iron Furnaces、Industrial Foregoing 和 Extreme Reactors 2 放進一個 NeoForge JAR 的**非官方**整合。
 每個模組都可以獨立開關，缺少依賴時只會關閉需要它的那一個。
 
-**下載：** [0.1.2 JAR](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-neoforge-26.1.2-0.1.2.jar)（測試版）
+**下載：** [0.2.0 JAR](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-neoforge-26.1.2-0.2.0.jar)（測試版）
 
 > **尚未上傳到 CurseForge。** 上傳之前，需要先取得各原作者的許可。
 
@@ -12,7 +12,7 @@
 | Iron Furnaces | 4.4.2 | 無 |
 | Refined Storage 2 | 3.2.1 | 無 |
 | Industrial Foregoing | 3.7.5 | [Titanium](https://www.curseforge.com/minecraft/mc-mods/titanium) 4.0.18 或以上 |
-| Extreme Reactors 2 | 未包含 | 原作者還沒有推出 26.1.2 版本 |
+| Extreme Reactors 2（**非官方重寫版**） | 以 2.4.27 為準 | 無（不需要 ZeroCore 2） |
 
 需要 Minecraft 26.1.2 和 NeoForge 26.1.2.126 或以上。
 
@@ -28,6 +28,19 @@
 **注意：** 關閉模組（或移除 Titanium）後，現有世界裡屬於它的方塊和物品會消失。請先備份。
 
 Titanium 要直接放在 `mods` 資料夾；如果它只是內嵌在另一個 mod 裡，會偵測不到。
+
+## Extreme Reactors 2 非官方重寫版
+
+原作者 ZeroNoRyouki 還沒有推出 26.1.2 版本，而且原版需要 ZeroCore 2（All Rights Reserved，不可以放進這個 JAR）。
+所以這裡的程式碼是重新寫的：素材、翻譯、配方和計算公式來自 Extreme Reactors 2（MIT），原本由 ZeroCore 2 負責的部分全部自行編寫，沒有使用它的程式碼。
+**這不是官方版本，有問題請不要找原作者。**
+
+- **包含：** 反應堆、渦輪機（基礎和強化）、再處理器、流化器、儲能庫、礦物生成、JEI 配方。
+- **機器砌不成：** 空手右擊任何一個部件，會說明欠缺甚麼。
+- **不包含：** ComputerCraft 和 Mekanism 端口、遊戲內說明書、儲能庫狀態顯示器、JEI 的反應物對照表。
+- **介面和外觀** 與原版相似，但不完全相同。
+- **修改機器時** 拆走部件再補回，內部的燃料、流體和能量會保留；整部機器拆掉就會失去。端口物品欄裡的物品會掉落。
+- **換回官方版時：** 方塊和物品的 ID 相同，但機器內的燃料、能量和設定不會保留。
 
 ## 已知問題
 
@@ -55,4 +68,4 @@ Titanium 要直接放在 `mods` 資料夾；如果它只是內嵌在另一個 mo
 
 ## 授權
 
-本專案自己的程式碼是 MIT。`modules/` 屬於各原作者，詳見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+本專案自己的程式碼是 MIT。`modules/` 屬於各原作者（`modules/extremereactors/` 是重寫的程式碼加上原作的素材），詳見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

@@ -1,0 +1,19 @@
+// Unofficial rewrite of Extreme Reactors 2. It has no dependency on ZeroCore 2 and contains none of its code or assets.
+apply plugin: 'net.neoforged.moddev'
+
+version = extremereactors_version
+
+neoForge { version = neo_version }
+
+dependencies {
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+}
+
+processResources {
+    def props = [version: project.version, minecraft_version: minecraft_version, neo_version: neo_version]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+
+jar { from 'LICENSE.txt', 'NOTICE.txt' }

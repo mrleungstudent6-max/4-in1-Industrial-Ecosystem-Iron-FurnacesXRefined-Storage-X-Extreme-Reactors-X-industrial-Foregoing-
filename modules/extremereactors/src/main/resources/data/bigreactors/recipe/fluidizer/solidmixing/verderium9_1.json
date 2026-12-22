@@ -1,0 +1,15 @@
+{
+  "type": "bigreactors:fluidizersolidmixing",
+  "ingredient1": {
+    "ingredient": "bigreactors:yellorium_block",
+    "count": 2
+  },
+  "ingredient2": {
+    "ingredient": "bigreactors:blutonium_block",
+    "count": 1
+  },
+  "result": {
+    "amount": 18000,
+    "id": "bigreactors:verderium"
+  }
+}

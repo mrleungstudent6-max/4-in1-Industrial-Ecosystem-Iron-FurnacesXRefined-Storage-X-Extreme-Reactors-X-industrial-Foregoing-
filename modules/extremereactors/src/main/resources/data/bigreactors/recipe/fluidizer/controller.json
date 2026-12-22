@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "bigreactors:fluidizercasing",
+    "E": "#c:gems/emerald",
+    "P": "#c:dusts/glowstone",
+    "X": "minecraft:comparator",
+    "Y": "#c:ingots/yellorium"
+  },
+  "pattern": [
+    "CXC",
+    "YEY",
+    "CPC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:fluidizercontroller"
+  }
+}

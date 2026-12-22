@@ -10,6 +10,7 @@ Please report problems with this bundle here, not to them.
 | Refined Storage 2 | 3.2.1 (`fd249f18`) | https://github.com/refinedmods/refinedstorage2 | © 2020 - 2026 Refined Mods | [MIT](modules/refinedstorage/LICENSE.md) |
 | Iron Furnaces | 4.4.2 (`73d9a3fb`) | https://github.com/Qelifern/IronFurnacesNeoForge | © 2025 pizzaatime, XenoMustache, Astryxion | [Apache 2.0](modules/ironfurnaces/LICENSE.txt), [NOTICE](modules/ironfurnaces/NOTICE.txt) |
 | Industrial Foregoing | 3.7.5 (`2545fddb`) | https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing | © 2017 - 2021 Buuz135 | [MIT](modules/industrialforegoing/LICENSE) |
+| Extreme Reactors 2, **assets, data and game values only** | 2.4.27 (branch `1.21`) | https://github.com/ZeroNoRyouki/ExtremeReactors2 | © ZeroNoRyouki; based on Big Reactors © Erogenous Beef | MIT, as declared in its mod metadata; [license](modules/extremereactors/LICENSE.txt), [notice](modules/extremereactors/NOTICE.txt) |
 | abego TreeLayout (inside Refined Storage 2) | | https://github.com/abego/treelayout | © 2011 abego Software GmbH | BSD 3-Clause, full text below |
 
 Each bundled mod jar contains its own license files as well.
@@ -27,16 +28,22 @@ Each bundled mod jar contains its own license files as well.
   - `InfinityBackpackTile`: does nothing while it holds no backpack. A backpack block placed without its item, for
     example with `/setblock`, used to crash the server and then the world on every load.
   - `assets/cat.jpg` is not included. Nothing uses it and its origin is unknown.
+- **Extreme Reactors 2:** this is an **unofficial rewrite**, not a port of the original jar. ZeroNoRyouki did not write,
+  approve or support it. Textures, models, translations, recipes, loot tables, tags, world generation data and formulas
+  come from the original and were converted to 26.1.2. All Java code is new. Everything the original takes from ZeroCore 2
+  was written from scratch.
 
 ## Not bundled
 
 - **Titanium** (LGPL-3.0) is only compiled against. Players install it themselves.
-- **ZeroCore 2** (all rights reserved) and **Extreme Reactors 2** are not used in this version at all.
+- **ZeroCore 2** (all rights reserved): none of its code or assets are included, and it is neither needed nor compiled against.
 
 ## Open questions
 
 - The NOTICE of Iron Furnaces says that it may include software or assets from Actually Additions, Extra Utilities 2,
   McJty, CoFH and others, without saying which files. This has to be cleared up with its authors before a release.
+- Extreme Reactors 2 declares MIT in its mod metadata, but its repository has no license file. Its author should confirm
+  this, and be told about the rewrite, before a release.
 
 ## abego TreeLayout
 

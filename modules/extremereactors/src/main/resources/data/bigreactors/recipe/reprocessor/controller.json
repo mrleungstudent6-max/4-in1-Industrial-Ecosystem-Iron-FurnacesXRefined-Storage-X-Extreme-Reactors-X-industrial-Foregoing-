@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "bigreactors:reprocessorcasing",
+    "E": "#c:gems/emerald",
+    "P": "#c:gems/prismarine",
+    "X": "minecraft:comparator",
+    "Y": "#c:ingots/cyanite"
+  },
+  "pattern": [
+    "CXC",
+    "YEY",
+    "CPC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:reprocessorcontroller"
+  }
+}

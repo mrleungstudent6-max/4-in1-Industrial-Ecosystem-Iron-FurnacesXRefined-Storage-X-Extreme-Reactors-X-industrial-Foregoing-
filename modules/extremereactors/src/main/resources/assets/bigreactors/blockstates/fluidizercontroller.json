@@ -1,0 +1,86 @@
+{
+  "variants": {
+    "assembled=true,facing=north,active=false": {
+      "model": "bigreactors:block/fluidizer/front/controller_off"
+    },
+    "assembled=false,facing=north,active=false": {
+      "model": "bigreactors:block/fluidizer/controller"
+    },
+    "assembled=true,facing=east,active=false": {
+      "model": "bigreactors:block/fluidizer/front/controller_off",
+      "y": 90
+    },
+    "assembled=false,facing=east,active=false": {
+      "model": "bigreactors:block/fluidizer/controller"
+    },
+    "assembled=true,facing=south,active=false": {
+      "model": "bigreactors:block/fluidizer/front/controller_off",
+      "y": 180
+    },
+    "assembled=false,facing=south,active=false": {
+      "model": "bigreactors:block/fluidizer/controller"
+    },
+    "assembled=true,facing=west,active=false": {
+      "model": "bigreactors:block/fluidizer/front/controller_off",
+      "y": 270
+    },
+    "assembled=false,facing=west,active=false": {
+      "model": "bigreactors:block/fluidizer/controller"
+    },
+    "assembled=true,facing=up,active=false": {
+      "model": "bigreactors:block/fluidizer/front/controller_off",
+      "x": 270
+    },
+    "assembled=false,facing=up,active=false": {
+      "model": "bigreactors:block/fluidizer/controller"
+    },
+    "assembled=true,facing=down,active=false": {
+      "model": "bigreactors:block/fluidizer/front/controller_off",
+      "x": 90
+    },
+    "assembled=false,facing=down,active=false": {
+      "model": "bigreactors:block/fluidizer/controller"
+    },
+    "assembled=true,facing=north,active=true": {
+      "model": "bigreactors:block/fluidizer/front/controller_on"
+    },
+    "assembled=false,facing=north,active=true": {
+      "model": "bigreactors:block/fluidizer/controller"
+    },
+    "assembled=true,facing=east,active=true": {
+      "model": "bigreactors:block/fluidizer/front/controller_on",
+      "y": 90
+    },
+    "assembled=false,facing=east,active=true": {
+      "model": "bigreactors:block/fluidizer/controller"
+    },
+    "assembled=true,facing=south,active=true": {
+      "model": "bigreactors:block/fluidizer/front/controller_on",
+      "y": 180
+    },
+    "assembled=false,facing=south,active=true": {
+      "model": "bigreactors:block/fluidizer/controller"
+    },
+    "assembled=true,facing=west,active=true": {
+      "model": "bigreactors:block/fluidizer/front/controller_on",
+      "y": 270
+    },
+    "assembled=false,facing=west,active=true": {
+      "model": "bigreactors:block/fluidizer/controller"
+    },
+    "assembled=true,facing=up,active=true": {
+      "model": "bigreactors:block/fluidizer/front/controller_on",
+      "x": 270
+    },
+    "assembled=false,facing=up,active=true": {
+      "model": "bigreactors:block/fluidizer/controller"
+    },
+    "assembled=true,facing=down,active=true": {
+      "model": "bigreactors:block/fluidizer/front/controller_on",
+      "x": 90
+    },
+    "assembled=false,facing=down,active=true": {
+      "model": "bigreactors:block/fluidizer/controller"
+    }
+  }
+}

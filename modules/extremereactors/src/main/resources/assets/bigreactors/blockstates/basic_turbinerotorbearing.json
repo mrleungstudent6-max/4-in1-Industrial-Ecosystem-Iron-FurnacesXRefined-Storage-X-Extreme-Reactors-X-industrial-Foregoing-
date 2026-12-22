@@ -1,0 +1,45 @@
+{
+  "variants": {
+    "assembled=true,facing=north": {
+      "model": "bigreactors:block/turbine/basic/front/bearing"
+    },
+    "assembled=false,facing=north": {
+      "model": "bigreactors:block/turbine/basic/bearing"
+    },
+    "assembled=true,facing=east": {
+      "model": "bigreactors:block/turbine/basic/front/bearing",
+      "y": 90
+    },
+    "assembled=false,facing=east": {
+      "model": "bigreactors:block/turbine/basic/bearing"
+    },
+    "assembled=true,facing=south": {
+      "model": "bigreactors:block/turbine/basic/front/bearing",
+      "y": 180
+    },
+    "assembled=false,facing=south": {
+      "model": "bigreactors:block/turbine/basic/bearing"
+    },
+    "assembled=true,facing=west": {
+      "model": "bigreactors:block/turbine/basic/front/bearing",
+      "y": 270
+    },
+    "assembled=false,facing=west": {
+      "model": "bigreactors:block/turbine/basic/bearing"
+    },
+    "assembled=true,facing=up": {
+      "model": "bigreactors:block/turbine/basic/front/bearing",
+      "x": 270
+    },
+    "assembled=false,facing=up": {
+      "model": "bigreactors:block/turbine/basic/bearing"
+    },
+    "assembled=true,facing=down": {
+      "model": "bigreactors:block/turbine/basic/front/bearing",
+      "x": 90
+    },
+    "assembled=false,facing=down": {
+      "model": "bigreactors:block/turbine/basic/bearing"
+    }
+  }
+}

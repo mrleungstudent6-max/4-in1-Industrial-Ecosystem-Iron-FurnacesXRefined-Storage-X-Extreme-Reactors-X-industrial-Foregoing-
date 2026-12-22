@@ -1,0 +1,11 @@
+{
+  "type": "bigreactors:fluidizersolid",
+  "ingredient": {
+    "ingredient": "bigreactors:blutonium_block",
+    "count": 1
+  },
+  "result": {
+    "amount": 9000,
+    "id": "bigreactors:blutonium"
+  }
+}

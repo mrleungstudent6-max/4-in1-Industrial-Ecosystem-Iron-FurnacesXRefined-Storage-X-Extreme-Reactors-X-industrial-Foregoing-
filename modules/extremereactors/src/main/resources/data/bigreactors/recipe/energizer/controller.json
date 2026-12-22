@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "bigreactors:energizercasing",
+    "D": "minecraft:glowstone",
+    "G": "#c:ingots/gold",
+    "R": "minecraft:redstone_torch",
+    "X": "minecraft:comparator"
+  },
+  "pattern": [
+    "CXC",
+    "DRD",
+    "CGC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:energizercontroller"
+  }
+}

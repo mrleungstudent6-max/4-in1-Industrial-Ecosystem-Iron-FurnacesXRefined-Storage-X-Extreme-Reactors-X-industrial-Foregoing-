@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "1": "minecraft:sticky_piston",
+    "2": "#c:ingots/yellorium",
+    "3": "#c:dusts/redstone",
+    "C": "bigreactors:fluidizercasing"
+  },
+  "pattern": [
+    "C2C",
+    "313",
+    "C2C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:fluidizersolidinjector"
+  }
+}

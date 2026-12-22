@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "1": "minecraft:repeater",
+    "2": "#c:storage_blocks/redstone",
+    "3": "#c:gems/diamond",
+    "C": "bigreactors:reprocessorcasing"
+  },
+  "pattern": [
+    "C2C",
+    "313",
+    "C2C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:reprocessorpowerport"
+  }
+}

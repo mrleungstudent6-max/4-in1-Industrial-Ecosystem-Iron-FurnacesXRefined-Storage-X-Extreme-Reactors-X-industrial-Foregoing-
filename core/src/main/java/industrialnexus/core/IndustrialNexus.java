@@ -24,7 +24,7 @@ public final class IndustrialNexus {
         MODULES.put("ironfurnaces", "Iron Furnaces");
         MODULES.put("refinedstorage", "Refined Storage 2");
         MODULES.put("industrialforegoing", "Industrial Foregoing");
-        MODULES.put("bigreactors", "Extreme Reactors 2");
+        MODULES.put("bigreactors", "Extreme Reactors 2 (unofficial rewrite)");
     }
 
     public IndustrialNexus() {

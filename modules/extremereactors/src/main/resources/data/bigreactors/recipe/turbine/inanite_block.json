@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bigreactors:coil",
+  "key": {
+    "I": "bigreactors:inanite_ingot",
+    "S": "minecraft:netherite_block"
+  },
+  "pattern": [
+    "III",
+    "ISI",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:inanite_block"
+  }
+}

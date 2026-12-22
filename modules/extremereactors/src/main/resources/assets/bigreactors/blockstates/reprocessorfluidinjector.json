@@ -1,0 +1,86 @@
+{
+  "variants": {
+    "assembled=true,facing=north,linked=false": {
+      "model": "bigreactors:block/reprocessor/front/fluidinjector"
+    },
+    "assembled=false,facing=north,linked=false": {
+      "model": "bigreactors:block/reprocessor/fluidinjector"
+    },
+    "assembled=true,facing=east,linked=false": {
+      "model": "bigreactors:block/reprocessor/front/fluidinjector",
+      "y": 90
+    },
+    "assembled=false,facing=east,linked=false": {
+      "model": "bigreactors:block/reprocessor/fluidinjector"
+    },
+    "assembled=true,facing=south,linked=false": {
+      "model": "bigreactors:block/reprocessor/front/fluidinjector",
+      "y": 180
+    },
+    "assembled=false,facing=south,linked=false": {
+      "model": "bigreactors:block/reprocessor/fluidinjector"
+    },
+    "assembled=true,facing=west,linked=false": {
+      "model": "bigreactors:block/reprocessor/front/fluidinjector",
+      "y": 270
+    },
+    "assembled=false,facing=west,linked=false": {
+      "model": "bigreactors:block/reprocessor/fluidinjector"
+    },
+    "assembled=true,facing=up,linked=false": {
+      "model": "bigreactors:block/reprocessor/front/fluidinjector",
+      "x": 270
+    },
+    "assembled=false,facing=up,linked=false": {
+      "model": "bigreactors:block/reprocessor/fluidinjector"
+    },
+    "assembled=true,facing=down,linked=false": {
+      "model": "bigreactors:block/reprocessor/front/fluidinjector",
+      "x": 90
+    },
+    "assembled=false,facing=down,linked=false": {
+      "model": "bigreactors:block/reprocessor/fluidinjector"
+    },
+    "assembled=true,facing=north,linked=true": {
+      "model": "bigreactors:block/reprocessor/front/fluidinjector_connected"
+    },
+    "assembled=false,facing=north,linked=true": {
+      "model": "bigreactors:block/reprocessor/fluidinjector"
+    },
+    "assembled=true,facing=east,linked=true": {
+      "model": "bigreactors:block/reprocessor/front/fluidinjector_connected",
+      "y": 90
+    },
+    "assembled=false,facing=east,linked=true": {
+      "model": "bigreactors:block/reprocessor/fluidinjector"
+    },
+    "assembled=true,facing=south,linked=true": {
+      "model": "bigreactors:block/reprocessor/front/fluidinjector_connected",
+      "y": 180
+    },
+    "assembled=false,facing=south,linked=true": {
+      "model": "bigreactors:block/reprocessor/fluidinjector"
+    },
+    "assembled=true,facing=west,linked=true": {
+      "model": "bigreactors:block/reprocessor/front/fluidinjector_connected",
+      "y": 270
+    },
+    "assembled=false,facing=west,linked=true": {
+      "model": "bigreactors:block/reprocessor/fluidinjector"
+    },
+    "assembled=true,facing=up,linked=true": {
+      "model": "bigreactors:block/reprocessor/front/fluidinjector_connected",
+      "x": 270
+    },
+    "assembled=false,facing=up,linked=true": {
+      "model": "bigreactors:block/reprocessor/fluidinjector"
+    },
+    "assembled=true,facing=down,linked=true": {
+      "model": "bigreactors:block/reprocessor/front/fluidinjector_connected",
+      "x": 90
+    },
+    "assembled=false,facing=down,linked=true": {
+      "model": "bigreactors:block/reprocessor/fluidinjector"
+    }
+  }
+}

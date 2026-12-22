@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "bigreactors:anglesite_crystal",
+    "E": "minecraft:ender_eye",
+    "M": "#c:storage_blocks/magentite",
+    "R": "#c:storage_blocks/redstone"
+  },
+  "pattern": [
+    "ARA",
+    "EME",
+    "ARA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:energycore"
+  }
+}

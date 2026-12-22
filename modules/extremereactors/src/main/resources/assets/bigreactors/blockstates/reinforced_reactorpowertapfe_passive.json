@@ -1,0 +1,45 @@
+{
+  "variants": {
+    "assembled=true,facing=north": {
+      "model": "bigreactors:block/reactor/reinforced/front/powertap_fe_passive"
+    },
+    "assembled=false,facing=north": {
+      "model": "bigreactors:block/reactor/reinforced/powertap_fe_passive"
+    },
+    "assembled=true,facing=east": {
+      "model": "bigreactors:block/reactor/reinforced/front/powertap_fe_passive",
+      "y": 90
+    },
+    "assembled=false,facing=east": {
+      "model": "bigreactors:block/reactor/reinforced/powertap_fe_passive"
+    },
+    "assembled=true,facing=south": {
+      "model": "bigreactors:block/reactor/reinforced/front/powertap_fe_passive",
+      "y": 180
+    },
+    "assembled=false,facing=south": {
+      "model": "bigreactors:block/reactor/reinforced/powertap_fe_passive"
+    },
+    "assembled=true,facing=west": {
+      "model": "bigreactors:block/reactor/reinforced/front/powertap_fe_passive",
+      "y": 270
+    },
+    "assembled=false,facing=west": {
+      "model": "bigreactors:block/reactor/reinforced/powertap_fe_passive"
+    },
+    "assembled=true,facing=up": {
+      "model": "bigreactors:block/reactor/reinforced/front/powertap_fe_passive",
+      "x": 270
+    },
+    "assembled=false,facing=up": {
+      "model": "bigreactors:block/reactor/reinforced/powertap_fe_passive"
+    },
+    "assembled=true,facing=down": {
+      "model": "bigreactors:block/reactor/reinforced/front/powertap_fe_passive",
+      "x": 90
+    },
+    "assembled=false,facing=down": {
+      "model": "bigreactors:block/reactor/reinforced/powertap_fe_passive"
+    }
+  }
+}

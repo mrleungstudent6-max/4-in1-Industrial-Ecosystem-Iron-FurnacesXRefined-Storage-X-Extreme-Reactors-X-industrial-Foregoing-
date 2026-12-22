@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="bigreactors"
+version="${version}"
+displayName="Extreme Reactors 2 (unofficial rewrite)"
+credits="Based on Extreme Reactors 2 by ZeroNoRyouki, the successor of Big Reactors by Erogenous Beef. Textures, models, translations and game values are theirs (MIT)."
+authors="Industrial Nexus (rewrite), ZeroNoRyouki, Erogenous Beef (original mod)"
+description='''UNOFFICIAL: this is not the Extreme Reactors 2 published by ZeroNoRyouki, and they do not support it.
+Multiblock Reactors, Turbines, Reprocessors, Fluidizers and Energizers, rewritten to work without ZeroCore 2. Please report problems to Industrial Nexus.'''
+
+[[dependencies.bigreactors]]
+modId="neoforge"
+type="required"
+versionRange="[${neo_version},)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.bigreactors]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft_version}]"
+ordering="NONE"
+side="BOTH"

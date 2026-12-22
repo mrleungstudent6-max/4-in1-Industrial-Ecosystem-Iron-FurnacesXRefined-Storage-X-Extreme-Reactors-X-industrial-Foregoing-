@@ -1,0 +1,15 @@
+{
+  "type": "bigreactors:fluidizerfluidmixing",
+  "ingredient1": {
+    "ingredient": "bigreactors:tangerium",
+    "amount": 1000
+  },
+  "ingredient2": {
+    "ingredient": "bigreactors:cryomisi",
+    "amount": 1000
+  },
+  "result": {
+    "amount": 2000,
+    "id": "bigreactors:redfrigium"
+  }
+}

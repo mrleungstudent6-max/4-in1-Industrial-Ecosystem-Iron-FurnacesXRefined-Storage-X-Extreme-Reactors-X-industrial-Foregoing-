@@ -1,0 +1,168 @@
+{
+  "variants": {
+    "assembled=true,facing=north,linked=false,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_cold"
+    },
+    "assembled=false,facing=north,linked=false,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=east,linked=false,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_cold",
+      "y": 90
+    },
+    "assembled=false,facing=east,linked=false,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=south,linked=false,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_cold",
+      "y": 180
+    },
+    "assembled=false,facing=south,linked=false,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=west,linked=false,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_cold",
+      "y": 270
+    },
+    "assembled=false,facing=west,linked=false,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=up,linked=false,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_cold",
+      "x": 270
+    },
+    "assembled=false,facing=up,linked=false,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=down,linked=false,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_cold",
+      "x": 90
+    },
+    "assembled=false,facing=down,linked=false,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=north,linked=true,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_cold_connected"
+    },
+    "assembled=false,facing=north,linked=true,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=east,linked=true,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_cold_connected",
+      "y": 90
+    },
+    "assembled=false,facing=east,linked=true,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=south,linked=true,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_cold_connected",
+      "y": 180
+    },
+    "assembled=false,facing=south,linked=true,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=west,linked=true,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_cold_connected",
+      "y": 270
+    },
+    "assembled=false,facing=west,linked=true,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=up,linked=true,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_cold_connected",
+      "x": 270
+    },
+    "assembled=false,facing=up,linked=true,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=down,linked=true,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_cold_connected",
+      "x": 90
+    },
+    "assembled=false,facing=down,linked=true,output=false": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=north,linked=false,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_hot"
+    },
+    "assembled=false,facing=north,linked=false,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=east,linked=false,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_hot",
+      "y": 90
+    },
+    "assembled=false,facing=east,linked=false,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=south,linked=false,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_hot",
+      "y": 180
+    },
+    "assembled=false,facing=south,linked=false,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=west,linked=false,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_hot",
+      "y": 270
+    },
+    "assembled=false,facing=west,linked=false,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=up,linked=false,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_hot",
+      "x": 270
+    },
+    "assembled=false,facing=up,linked=false,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=down,linked=false,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_hot",
+      "x": 90
+    },
+    "assembled=false,facing=down,linked=false,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=north,linked=true,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_hot_connected"
+    },
+    "assembled=false,facing=north,linked=true,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=east,linked=true,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_hot_connected",
+      "y": 90
+    },
+    "assembled=false,facing=east,linked=true,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=south,linked=true,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_hot_connected",
+      "y": 180
+    },
+    "assembled=false,facing=south,linked=true,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=west,linked=true,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_hot_connected",
+      "y": 270
+    },
+    "assembled=false,facing=west,linked=true,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=up,linked=true,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_hot_connected",
+      "x": 270
+    },
+    "assembled=false,facing=up,linked=true,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    },
+    "assembled=true,facing=down,linked=true,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/front/fluidport_forge_passive_hot_connected",
+      "x": 90
+    },
+    "assembled=false,facing=down,linked=true,output=true": {
+      "model": "bigreactors:block/reactor/reinforced/fluidport_forge_passive_cold"
+    }
+  }
+}

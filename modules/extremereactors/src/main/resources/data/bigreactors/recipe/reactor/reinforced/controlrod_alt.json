@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:tag_empty",
+      "tag": "c:ingots/steel"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "bigreactors:reinforced_reactorcasing",
+    "G": "#c:ingots/graphite",
+    "M": "#c:storage_blocks/iron",
+    "R": "#c:dusts/redstone",
+    "X": "minecraft:piston"
+  },
+  "pattern": [
+    "CRC",
+    "MXM",
+    "CGC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:reinforced_reactorcontrolrod"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "variants": {
+    "assembled=true,facing=north": {
+      "model": "bigreactors:block/turbine/reinforced/front/creative_steam_generator"
+    },
+    "assembled=false,facing=north": {
+      "model": "bigreactors:block/turbine/reinforced/creative_steam_generator"
+    },
+    "assembled=true,facing=east": {
+      "model": "bigreactors:block/turbine/reinforced/front/creative_steam_generator",
+      "y": 90
+    },
+    "assembled=false,facing=east": {
+      "model": "bigreactors:block/turbine/reinforced/creative_steam_generator"
+    },
+    "assembled=true,facing=south": {
+      "model": "bigreactors:block/turbine/reinforced/front/creative_steam_generator",
+      "y": 180
+    },
+    "assembled=false,facing=south": {
+      "model": "bigreactors:block/turbine/reinforced/creative_steam_generator"
+    },
+    "assembled=true,facing=west": {
+      "model": "bigreactors:block/turbine/reinforced/front/creative_steam_generator",
+      "y": 270
+    },
+    "assembled=false,facing=west": {
+      "model": "bigreactors:block/turbine/reinforced/creative_steam_generator"
+    },
+    "assembled=true,facing=up": {
+      "model": "bigreactors:block/turbine/reinforced/front/creative_steam_generator",
+      "x": 270
+    },
+    "assembled=false,facing=up": {
+      "model": "bigreactors:block/turbine/reinforced/creative_steam_generator"
+    },
+    "assembled=true,facing=down": {
+      "model": "bigreactors:block/turbine/reinforced/front/creative_steam_generator",
+      "x": 90
+    },
+    "assembled=false,facing=down": {
+      "model": "bigreactors:block/turbine/reinforced/creative_steam_generator"
+    }
+  }
+}

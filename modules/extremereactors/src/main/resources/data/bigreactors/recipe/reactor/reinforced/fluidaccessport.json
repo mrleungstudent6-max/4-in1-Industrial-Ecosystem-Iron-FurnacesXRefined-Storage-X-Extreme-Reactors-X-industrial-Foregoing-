@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/steel"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "bigreactors:reinforced_reactorcasing",
+    "H": "minecraft:hopper",
+    "M": "#c:ingots/steel",
+    "W": "minecraft:bucket",
+    "X": "minecraft:piston"
+  },
+  "pattern": [
+    "CHC",
+    "MWM",
+    "CXC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:reinforced_reactorfluidaccessport"
+  }
+}

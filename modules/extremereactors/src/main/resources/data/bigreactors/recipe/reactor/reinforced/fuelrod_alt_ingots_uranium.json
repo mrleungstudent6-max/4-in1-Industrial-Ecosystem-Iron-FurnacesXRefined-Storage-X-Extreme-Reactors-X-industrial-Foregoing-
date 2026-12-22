@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:tag_empty",
+      "tag": "c:ingots/steel"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": "#c:ingots/graphite",
+    "L": "#c:glass_blocks",
+    "M": "#c:storage_blocks/iron",
+    "Y": "#c:ingots/uranium"
+  },
+  "pattern": [
+    "MGM",
+    "LYL",
+    "MGM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:reinforced_reactorfuelrod"
+  }
+}

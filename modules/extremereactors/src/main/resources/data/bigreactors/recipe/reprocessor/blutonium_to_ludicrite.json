@@ -1,0 +1,15 @@
+{
+  "type": "bigreactors:reprocessor",
+  "fluid": {
+    "ingredient": "bigreactors:cyanite",
+    "amount": 1000
+  },
+  "result": {
+    "count": 1,
+    "id": "bigreactors:ludicrite_ingot"
+  },
+  "waste": {
+    "ingredient": "bigreactors:blutonium_ingot",
+    "count": 2
+  }
+}

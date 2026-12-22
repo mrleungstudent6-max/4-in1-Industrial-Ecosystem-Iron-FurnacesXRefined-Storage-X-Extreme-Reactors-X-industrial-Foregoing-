@@ -1,0 +1,74 @@
+package industrialnexus.extremereactors.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import industrialnexus.extremereactors.entity.PartEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidStack;
+import org.jspecify.annotations.Nullable;
+
+/** Draws the fluid inside a fluidizer. */
+final class FluidRenderer implements BlockEntityRenderer<PartEntity, FluidRenderer.State> {
+    static final class State extends BlockEntityRenderState {
+        int @Nullable [] box;
+        float level;
+        @Nullable TextureAtlasSprite sprite;
+        int color;
+    }
+
+    FluidRenderer(BlockEntityRendererProvider.Context context) {
+    }
+
+    @Override
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(PartEntity entity, State state, float partial, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
+        BlockEntityRenderer.super.extractRenderState(entity, state, partial, camera, crumbling);
+        state.box = entity.shown().getIntArray("box").filter(b -> b.length == 6).orElse(null);
+        if (state.box != null) {
+            state.level = entity.shown().getIntOr("level", 0) / 100f;
+            var fluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(entity.shown().getStringOr("fluid", "minecraft:water")));
+            var model = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());
+            state.sprite = model.stillMaterial().sprite();
+            state.color = model.fluidTintSource() == null ? -1 : model.fluidTintSource().colorAsStack(new FluidStack(fluid, 1));
+        }
+    }
+
+    @Override
+    public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.box != null && state.sprite != null) {
+            BlockPos at = state.blockPos;
+            int[] b = state.box;
+            float gap = 0.01f;
+            float bottom = b[1] - at.getY() + gap;
+            Boxes.submit(pose, collector, state.sprite, state.color, 0xf000f0, false,
+                    b[0] - at.getX() + gap, bottom, b[2] - at.getZ() + gap,
+                    b[3] - at.getX() - gap, bottom + (b[4] - b[1] - 2 * gap) * Math.min(1, state.level), b[5] - at.getZ() - gap);
+        }
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(PartEntity entity) {
+        return entity.shown().getIntArray("box").filter(b -> b.length == 6)
+                .map(b -> new AABB(b[0], b[1], b[2], b[3], b[4], b[5]).minmax(new AABB(entity.getBlockPos()))).orElse(new AABB(entity.getBlockPos()));
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen() {
+        return true;
+    }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "1": "minecraft:lapis_block",
+    "2": "#c:ingots/iron",
+    "3": "#c:storage_blocks/redstone",
+    "C": "bigreactors:energizercasing"
+  },
+  "pattern": [
+    "C2C",
+    "313",
+    "C2C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:energizerchargingport_fe"
+  }
+}

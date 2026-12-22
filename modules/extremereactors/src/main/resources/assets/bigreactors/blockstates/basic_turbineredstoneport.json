@@ -1,0 +1,86 @@
+{
+  "variants": {
+    "assembled=true,facing=north,lit=false": {
+      "model": "bigreactors:block/turbine/basic/front/redstoneport"
+    },
+    "assembled=false,facing=north,lit=false": {
+      "model": "bigreactors:block/turbine/basic/redstoneport"
+    },
+    "assembled=true,facing=east,lit=false": {
+      "model": "bigreactors:block/turbine/basic/front/redstoneport",
+      "y": 90
+    },
+    "assembled=false,facing=east,lit=false": {
+      "model": "bigreactors:block/turbine/basic/redstoneport"
+    },
+    "assembled=true,facing=south,lit=false": {
+      "model": "bigreactors:block/turbine/basic/front/redstoneport",
+      "y": 180
+    },
+    "assembled=false,facing=south,lit=false": {
+      "model": "bigreactors:block/turbine/basic/redstoneport"
+    },
+    "assembled=true,facing=west,lit=false": {
+      "model": "bigreactors:block/turbine/basic/front/redstoneport",
+      "y": 270
+    },
+    "assembled=false,facing=west,lit=false": {
+      "model": "bigreactors:block/turbine/basic/redstoneport"
+    },
+    "assembled=true,facing=up,lit=false": {
+      "model": "bigreactors:block/turbine/basic/front/redstoneport",
+      "x": 270
+    },
+    "assembled=false,facing=up,lit=false": {
+      "model": "bigreactors:block/turbine/basic/redstoneport"
+    },
+    "assembled=true,facing=down,lit=false": {
+      "model": "bigreactors:block/turbine/basic/front/redstoneport",
+      "x": 90
+    },
+    "assembled=false,facing=down,lit=false": {
+      "model": "bigreactors:block/turbine/basic/redstoneport"
+    },
+    "assembled=true,facing=north,lit=true": {
+      "model": "bigreactors:block/turbine/basic/front/redstoneport_on"
+    },
+    "assembled=false,facing=north,lit=true": {
+      "model": "bigreactors:block/turbine/basic/redstoneport"
+    },
+    "assembled=true,facing=east,lit=true": {
+      "model": "bigreactors:block/turbine/basic/front/redstoneport_on",
+      "y": 90
+    },
+    "assembled=false,facing=east,lit=true": {
+      "model": "bigreactors:block/turbine/basic/redstoneport"
+    },
+    "assembled=true,facing=south,lit=true": {
+      "model": "bigreactors:block/turbine/basic/front/redstoneport_on",
+      "y": 180
+    },
+    "assembled=false,facing=south,lit=true": {
+      "model": "bigreactors:block/turbine/basic/redstoneport"
+    },
+    "assembled=true,facing=west,lit=true": {
+      "model": "bigreactors:block/turbine/basic/front/redstoneport_on",
+      "y": 270
+    },
+    "assembled=false,facing=west,lit=true": {
+      "model": "bigreactors:block/turbine/basic/redstoneport"
+    },
+    "assembled=true,facing=up,lit=true": {
+      "model": "bigreactors:block/turbine/basic/front/redstoneport_on",
+      "x": 270
+    },
+    "assembled=false,facing=up,lit=true": {
+      "model": "bigreactors:block/turbine/basic/redstoneport"
+    },
+    "assembled=true,facing=down,lit=true": {
+      "model": "bigreactors:block/turbine/basic/front/redstoneport_on",
+      "x": 90
+    },
+    "assembled=false,facing=down,lit=true": {
+      "model": "bigreactors:block/turbine/basic/redstoneport"
+    }
+  }
+}

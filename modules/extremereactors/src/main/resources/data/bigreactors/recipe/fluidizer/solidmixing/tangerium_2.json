@@ -1,0 +1,15 @@
+{
+  "type": "bigreactors:fluidizersolidmixing",
+  "ingredient1": {
+    "ingredient": "minecraft:ender_pearl",
+    "count": 4
+  },
+  "ingredient2": {
+    "ingredient": "bigreactors:anglesite_crystal",
+    "count": 1
+  },
+  "result": {
+    "amount": 500,
+    "id": "bigreactors:tangerium"
+  }
+}

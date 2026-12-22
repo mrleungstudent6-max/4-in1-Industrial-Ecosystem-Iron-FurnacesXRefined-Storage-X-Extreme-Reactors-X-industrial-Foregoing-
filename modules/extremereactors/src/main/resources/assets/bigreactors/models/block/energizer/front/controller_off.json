@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "bigreactors:block/energizer/controller_off",
+    "particle": "bigreactors:block/energizer/plating",
+    "south": "bigreactors:block/energizer/plating",
+    "east": "bigreactors:block/energizer/plating",
+    "west": "bigreactors:block/energizer/plating",
+    "up": "bigreactors:block/energizer/plating",
+    "down": "bigreactors:block/energizer/plating"
+  }
+}

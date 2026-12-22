@@ -1,0 +1,15 @@
+{
+  "type": "bigreactors:fluidizersolidmixing",
+  "ingredient1": {
+    "ingredient": "minecraft:redstone",
+    "count": 1
+  },
+  "ingredient2": {
+    "ingredient": "minecraft:snow_block",
+    "count": 1
+  },
+  "result": {
+    "amount": 500,
+    "id": "bigreactors:cryomisi"
+  }
+}

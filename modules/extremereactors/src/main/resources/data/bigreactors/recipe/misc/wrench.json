@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "bigreactors:wrench",
+  "key": {
+    "D": "#c:dyes/green",
+    "I": "#c:ingots/iron",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "DI ",
+    "WII",
+    "IW "
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:wrench"
+  }
+}

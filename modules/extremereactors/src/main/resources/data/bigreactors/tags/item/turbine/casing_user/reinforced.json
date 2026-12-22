@@ -1,0 +1,10 @@
+{
+  "values": [
+    "bigreactors:reinforced_turbinecontroller",
+    "bigreactors:reinforced_turbinepowertapfe_active",
+    "bigreactors:reinforced_turbinepowertapfe_passive",
+    "bigreactors:reinforced_turbinefluidport_forge_active",
+    "bigreactors:reinforced_turbinefluidport_forge_passive",
+    "bigreactors:reinforced_turbinechargingportfe"
+  ]
+}

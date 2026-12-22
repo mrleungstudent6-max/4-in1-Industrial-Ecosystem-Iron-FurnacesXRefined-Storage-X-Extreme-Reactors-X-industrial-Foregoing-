@@ -39,6 +39,7 @@ dependencies {
     bundledMods project(':modules:refinedstorage')
     bundledMods project(':modules:ironfurnaces')
     bundledMods project(':modules:industrialforegoing')
+    bundledMods project(':modules:extremereactors')
 }
 
 // The one file players install. It is an FML early-service jar: the locator in :loader decides, before

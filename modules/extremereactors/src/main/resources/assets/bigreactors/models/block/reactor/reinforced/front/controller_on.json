@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "bigreactors:block/reactor/reinforced/controller_on",
+    "particle": "bigreactors:block/reactor/reinforced/plating",
+    "south": "bigreactors:block/reactor/reinforced/plating",
+    "east": "bigreactors:block/reactor/reinforced/plating",
+    "west": "bigreactors:block/reactor/reinforced/plating",
+    "up": "bigreactors:block/reactor/reinforced/plating",
+    "down": "bigreactors:block/reactor/reinforced/plating"
+  }
+}

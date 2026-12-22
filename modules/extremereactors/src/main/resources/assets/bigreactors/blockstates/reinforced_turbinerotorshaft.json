@@ -1,0 +1,85 @@
+{
+  "variants": {
+    "shape=x_noblades,spinning=false": {
+      "model": "bigreactors:block/turbine/reinforced/rotorshaft_z_0c",
+      "y": 270
+    },
+    "shape=x_noblades,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=x_y,spinning=false": {
+      "model": "bigreactors:block/turbine/reinforced/rotorshaft_z_2cy",
+      "y": 90
+    },
+    "shape=x_y,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=x_yz,spinning=false": {
+      "model": "bigreactors:block/turbine/reinforced/rotorshaft_z_4c",
+      "y": 270
+    },
+    "shape=x_yz,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=x_z,spinning=false": {
+      "model": "bigreactors:block/turbine/reinforced/rotorshaft_z_2c",
+      "y": 270
+    },
+    "shape=x_z,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=y_noblades,spinning=false": {
+      "model": "bigreactors:block/turbine/reinforced/rotorshaft_z_0c",
+      "x": 270
+    },
+    "shape=y_noblades,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=y_x,spinning=false": {
+      "model": "bigreactors:block/turbine/reinforced/rotorshaft_z_2c",
+      "x": 270
+    },
+    "shape=y_x,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=y_xz,spinning=false": {
+      "model": "bigreactors:block/turbine/reinforced/rotorshaft_z_4c",
+      "x": 270
+    },
+    "shape=y_xz,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=y_z,spinning=false": {
+      "model": "bigreactors:block/turbine/reinforced/rotorshaft_z_2c",
+      "x": 270,
+      "y": 90
+    },
+    "shape=y_z,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=z_noblades,spinning=false": {
+      "model": "bigreactors:block/turbine/reinforced/rotorshaft_z_0c"
+    },
+    "shape=z_noblades,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=z_x,spinning=false": {
+      "model": "bigreactors:block/turbine/reinforced/rotorshaft_z_2c"
+    },
+    "shape=z_x,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=z_xy,spinning=false": {
+      "model": "bigreactors:block/turbine/reinforced/rotorshaft_z_4c"
+    },
+    "shape=z_xy,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=z_y,spinning=false": {
+      "model": "bigreactors:block/turbine/reinforced/rotorshaft_z_2cy"
+    },
+    "shape=z_y,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    }
+  }
+}

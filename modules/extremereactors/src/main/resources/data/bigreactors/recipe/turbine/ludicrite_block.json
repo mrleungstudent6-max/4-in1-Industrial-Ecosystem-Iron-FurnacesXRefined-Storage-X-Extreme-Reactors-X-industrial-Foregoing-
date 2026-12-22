@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bigreactors:coil",
+  "key": {
+    "I": "bigreactors:ludicrite_ingot",
+    "S": "minecraft:end_crystal"
+  },
+  "pattern": [
+    "III",
+    "ISI",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:ludicrite_block"
+  }
+}

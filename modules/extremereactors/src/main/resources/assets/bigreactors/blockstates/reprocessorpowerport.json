@@ -1,0 +1,45 @@
+{
+  "variants": {
+    "assembled=true,facing=north": {
+      "model": "bigreactors:block/reprocessor/front/powerport"
+    },
+    "assembled=false,facing=north": {
+      "model": "bigreactors:block/reprocessor/powerport"
+    },
+    "assembled=true,facing=east": {
+      "model": "bigreactors:block/reprocessor/front/powerport",
+      "y": 90
+    },
+    "assembled=false,facing=east": {
+      "model": "bigreactors:block/reprocessor/powerport"
+    },
+    "assembled=true,facing=south": {
+      "model": "bigreactors:block/reprocessor/front/powerport",
+      "y": 180
+    },
+    "assembled=false,facing=south": {
+      "model": "bigreactors:block/reprocessor/powerport"
+    },
+    "assembled=true,facing=west": {
+      "model": "bigreactors:block/reprocessor/front/powerport",
+      "y": 270
+    },
+    "assembled=false,facing=west": {
+      "model": "bigreactors:block/reprocessor/powerport"
+    },
+    "assembled=true,facing=up": {
+      "model": "bigreactors:block/reprocessor/front/powerport",
+      "x": 270
+    },
+    "assembled=false,facing=up": {
+      "model": "bigreactors:block/reprocessor/powerport"
+    },
+    "assembled=true,facing=down": {
+      "model": "bigreactors:block/reprocessor/front/powerport",
+      "x": 90
+    },
+    "assembled=false,facing=down": {
+      "model": "bigreactors:block/reprocessor/powerport"
+    }
+  }
+}

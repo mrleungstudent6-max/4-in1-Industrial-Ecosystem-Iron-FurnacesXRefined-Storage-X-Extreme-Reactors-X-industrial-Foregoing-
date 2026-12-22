@@ -1,0 +1,45 @@
+{
+  "variants": {
+    "assembled=true,facing=north": {
+      "model": "bigreactors:block/reactor/basic/front/controlrod"
+    },
+    "assembled=false,facing=north": {
+      "model": "bigreactors:block/reactor/basic/controlrod"
+    },
+    "assembled=true,facing=east": {
+      "model": "bigreactors:block/reactor/basic/front/controlrod",
+      "y": 90
+    },
+    "assembled=false,facing=east": {
+      "model": "bigreactors:block/reactor/basic/controlrod"
+    },
+    "assembled=true,facing=south": {
+      "model": "bigreactors:block/reactor/basic/front/controlrod",
+      "y": 180
+    },
+    "assembled=false,facing=south": {
+      "model": "bigreactors:block/reactor/basic/controlrod"
+    },
+    "assembled=true,facing=west": {
+      "model": "bigreactors:block/reactor/basic/front/controlrod",
+      "y": 270
+    },
+    "assembled=false,facing=west": {
+      "model": "bigreactors:block/reactor/basic/controlrod"
+    },
+    "assembled=true,facing=up": {
+      "model": "bigreactors:block/reactor/basic/front/controlrod",
+      "x": 270
+    },
+    "assembled=false,facing=up": {
+      "model": "bigreactors:block/reactor/basic/controlrod"
+    },
+    "assembled=true,facing=down": {
+      "model": "bigreactors:block/reactor/basic/front/controlrod",
+      "x": 90
+    },
+    "assembled=false,facing=down": {
+      "model": "bigreactors:block/reactor/basic/controlrod"
+    }
+  }
+}

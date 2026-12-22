@@ -1,0 +1,70 @@
+{
+  "variants": {
+    "shape=0": {
+      "model": "bigreactors:block/turbine/reinforced/casing_00_single"
+    },
+    "shape=1": {
+      "model": "bigreactors:block/turbine/reinforced/casing_01_face"
+    },
+    "shape=2": {
+      "model": "bigreactors:block/turbine/reinforced/casing_02_frame_ds"
+    },
+    "shape=3": {
+      "model": "bigreactors:block/turbine/reinforced/casing_03_frame_de"
+    },
+    "shape=4": {
+      "model": "bigreactors:block/turbine/reinforced/casing_04_frame_dn"
+    },
+    "shape=5": {
+      "model": "bigreactors:block/turbine/reinforced/casing_05_frame_dw"
+    },
+    "shape=6": {
+      "model": "bigreactors:block/turbine/reinforced/casing_06_frame_us"
+    },
+    "shape=7": {
+      "model": "bigreactors:block/turbine/reinforced/casing_07_frame_ue"
+    },
+    "shape=8": {
+      "model": "bigreactors:block/turbine/reinforced/casing_08_frame_un"
+    },
+    "shape=9": {
+      "model": "bigreactors:block/turbine/reinforced/casing_09_frame_uw"
+    },
+    "shape=10": {
+      "model": "bigreactors:block/turbine/reinforced/casing_10_frame_se"
+    },
+    "shape=11": {
+      "model": "bigreactors:block/turbine/reinforced/casing_11_frame_ne"
+    },
+    "shape=12": {
+      "model": "bigreactors:block/turbine/reinforced/casing_12_frame_nw"
+    },
+    "shape=13": {
+      "model": "bigreactors:block/turbine/reinforced/casing_13_frame_sw"
+    },
+    "shape=14": {
+      "model": "bigreactors:block/turbine/reinforced/casing_14_corner_dsw"
+    },
+    "shape=15": {
+      "model": "bigreactors:block/turbine/reinforced/casing_15_corner_dse"
+    },
+    "shape=16": {
+      "model": "bigreactors:block/turbine/reinforced/casing_16_corner_dne"
+    },
+    "shape=17": {
+      "model": "bigreactors:block/turbine/reinforced/casing_17_corner_dnw"
+    },
+    "shape=18": {
+      "model": "bigreactors:block/turbine/reinforced/casing_18_corner_usw"
+    },
+    "shape=19": {
+      "model": "bigreactors:block/turbine/reinforced/casing_19_corner_use"
+    },
+    "shape=20": {
+      "model": "bigreactors:block/turbine/reinforced/casing_20_corner_une"
+    },
+    "shape=21": {
+      "model": "bigreactors:block/turbine/reinforced/casing_21_corner_unw"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "variants": {
+    "assembled=true,facing=north": {
+      "model": "bigreactors:block/energizer/front/charging_assembled"
+    },
+    "assembled=false,facing=north": {
+      "model": "bigreactors:block/energizer/charging"
+    },
+    "assembled=true,facing=east": {
+      "model": "bigreactors:block/energizer/front/charging_assembled",
+      "y": 90
+    },
+    "assembled=false,facing=east": {
+      "model": "bigreactors:block/energizer/charging"
+    },
+    "assembled=true,facing=south": {
+      "model": "bigreactors:block/energizer/front/charging_assembled",
+      "y": 180
+    },
+    "assembled=false,facing=south": {
+      "model": "bigreactors:block/energizer/charging"
+    },
+    "assembled=true,facing=west": {
+      "model": "bigreactors:block/energizer/front/charging_assembled",
+      "y": 270
+    },
+    "assembled=false,facing=west": {
+      "model": "bigreactors:block/energizer/charging"
+    },
+    "assembled=true,facing=up": {
+      "model": "bigreactors:block/energizer/front/charging_assembled",
+      "x": 270
+    },
+    "assembled=false,facing=up": {
+      "model": "bigreactors:block/energizer/charging"
+    },
+    "assembled=true,facing=down": {
+      "model": "bigreactors:block/energizer/front/charging_assembled",
+      "x": 90
+    },
+    "assembled=false,facing=down": {
+      "model": "bigreactors:block/energizer/charging"
+    }
+  }
+}

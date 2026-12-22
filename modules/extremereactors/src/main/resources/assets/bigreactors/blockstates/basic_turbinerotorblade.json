@@ -1,0 +1,93 @@
+{
+  "variants": {
+    "shape=x_y_neg,spinning=false": {
+      "model": "bigreactors:block/turbine/basic/rotorblade_zy",
+      "x": 180,
+      "y": 270
+    },
+    "shape=x_y_neg,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=x_y_pos,spinning=false": {
+      "model": "bigreactors:block/turbine/basic/rotorblade_zy",
+      "y": 90
+    },
+    "shape=x_y_pos,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=x_z_neg,spinning=false": {
+      "model": "bigreactors:block/turbine/basic/rotorblade_z",
+      "y": 270
+    },
+    "shape=x_z_neg,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=x_z_pos,spinning=false": {
+      "model": "bigreactors:block/turbine/basic/rotorblade_z",
+      "y": 90
+    },
+    "shape=x_z_pos,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=y_x_neg,spinning=false": {
+      "model": "bigreactors:block/turbine/basic/rotorblade_z",
+      "x": 270,
+      "y": 180
+    },
+    "shape=y_x_neg,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=y_x_pos,spinning=false": {
+      "model": "bigreactors:block/turbine/basic/rotorblade_z",
+      "x": 90
+    },
+    "shape=y_x_pos,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=y_z_neg,spinning=false": {
+      "model": "bigreactors:block/turbine/basic/rotorblade_z",
+      "x": 270,
+      "y": 270
+    },
+    "shape=y_z_neg,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=y_z_pos,spinning=false": {
+      "model": "bigreactors:block/turbine/basic/rotorblade_z",
+      "x": 90,
+      "y": 90
+    },
+    "shape=y_z_pos,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=z_x_neg,spinning=false": {
+      "model": "bigreactors:block/turbine/basic/rotorblade_z",
+      "x": 180,
+      "y": 180
+    },
+    "shape=z_x_neg,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=z_x_pos,spinning=false": {
+      "model": "bigreactors:block/turbine/basic/rotorblade_z",
+      "x": 180
+    },
+    "shape=z_x_pos,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=z_y_neg,spinning=false": {
+      "model": "bigreactors:block/turbine/basic/rotorblade_zy",
+      "x": 180
+    },
+    "shape=z_y_neg,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    },
+    "shape=z_y_pos,spinning=false": {
+      "model": "bigreactors:block/turbine/basic/rotorblade_zy",
+      "y": 180
+    },
+    "shape=z_y_pos,spinning=true": {
+      "model": "bigreactors:block/transparentblock"
+    }
+  }
+}
