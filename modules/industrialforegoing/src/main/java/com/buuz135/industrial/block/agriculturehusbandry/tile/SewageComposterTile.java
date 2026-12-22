@@ -56,7 +56,7 @@ public class SewageComposterTile extends IndustrialProcessingTile<SewageComposte
         this.addTank(sewage = (SidedFluidTankComponent<SewageComposterTile>) new SidedFluidTankComponent<SewageComposterTile>("sewage", SewageComposterConfig.maxTankSize, 30, 20, 0) {
             @Override
             public boolean isValid(int index, FluidResource resource) {
-                return resource.getFluid().isSame(ModuleCore.SEWAGE.getSourceFluid().get());
+                return resource.getFluid() == ModuleCore.SEWAGE.getSourceFluid().get();
             }
         }.
                 setColor(DyeColor.BROWN).

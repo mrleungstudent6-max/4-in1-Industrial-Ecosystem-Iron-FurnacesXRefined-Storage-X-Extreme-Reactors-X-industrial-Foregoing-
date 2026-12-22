@@ -22,6 +22,8 @@
 
 package com.buuz135.industrial.worlddata;
 
+
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import com.buuz135.industrial.block.generator.mycelial.IMycelialGeneratorType;
 import com.buuz135.industrial.utils.Reference;
 
@@ -36,7 +38,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -52,9 +54,9 @@ public class MycelialDataManager extends SavedData {
 
     public static final String NAME = "IFMycelial";
     private static final SavedDataType<MycelialDataManager> TYPE = new SavedDataType<>(
-            Identifier.fromNamespaceAndPath(Reference.MOD_ID, "mycelial"), level -> new MycelialDataManager(),
-            level -> CompoundTag.CODEC.xmap(tag -> load(level.registryAccess(), tag),
-                    data -> data.save(new CompoundTag(), level.registryAccess())));
+            Identifier.fromNamespaceAndPath(Reference.MOD_ID, "mycelial"), MycelialDataManager::new,
+            CompoundTag.CODEC.xmap(tag -> load(ServerLifecycleHooks.getCurrentServer().registryAccess(), tag),
+                    data -> data.save(new CompoundTag(), ServerLifecycleHooks.getCurrentServer().registryAccess())));
 
     public HashMap<String, HashMap<String, List<GeneratorInfo>>> infos = new HashMap();
 
@@ -109,7 +111,7 @@ public class MycelialDataManager extends SavedData {
         return infos;
     }
 
-    public static MycelialDataManager load(HolderLookup.Provider provider, CompoundTag nbt) {
+    public static MycelialDataManager load(HolderGetter.Provider provider, CompoundTag nbt) {
         MycelialDataManager mycelialDataManager = new MycelialDataManager();
         for (String uuid : nbt.getCompoundOrEmpty("values").keySet()) {
             CompoundTag uuidNbt = nbt.getCompoundOrEmpty("values").getCompoundOrEmpty(uuid);
@@ -151,7 +153,7 @@ public class MycelialDataManager extends SavedData {
         return null;
     }
 
-    public CompoundTag save(CompoundTag compound, HolderLookup.Provider provider) {
+    public CompoundTag save(CompoundTag compound, HolderGetter.Provider provider) {
         CompoundTag values = new CompoundTag();
         for (String uuid : infos.keySet()) {
             CompoundTag uuidNbt = new CompoundTag();
@@ -187,7 +189,7 @@ public class MycelialDataManager extends SavedData {
         public GeneratorInfo() {
         }
 
-        public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        public CompoundTag serializeNBT(HolderGetter.Provider provider) {
             CompoundTag compoundNBT = new CompoundTag();
             compoundNBT.putLong("Run", lastRun);
             compoundNBT.putLong("Track", lastTracked);
@@ -196,7 +198,7 @@ public class MycelialDataManager extends SavedData {
             return compoundNBT;
         }
 
-        public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
             lastRun = nbt.getLongOr("Run", 0L);
             lastTracked = nbt.getLongOr("Track", 0L);
             pos = BlockPos.of(nbt.getLongOr("Pos", 0L));

@@ -60,7 +60,7 @@ public class SludgeRefinerTile extends IndustrialProcessingTile<SludgeRefinerTil
         addTank(sludge = (SidedFluidTankComponent<SludgeRefinerTile>) new SidedFluidTankComponent<SludgeRefinerTile>("sludge", SludgeRefinerConfig.maxSludgeTankSize, 31, 20, 0) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().isSame(ModuleCore.SLUDGE.getSourceFluid().get());
+                        return resource.getFluid() == ModuleCore.SLUDGE.getSourceFluid().get();
                     }
                 }
                 .setColor(DyeColor.MAGENTA)

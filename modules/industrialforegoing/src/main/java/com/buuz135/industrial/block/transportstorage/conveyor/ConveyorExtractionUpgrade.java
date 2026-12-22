@@ -40,7 +40,7 @@ import com.google.common.collect.Sets;
 import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -101,7 +101,7 @@ public class ConveyorExtractionUpgrade extends ConveyorUpgrade {
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
         CompoundTag compound = new CompoundTag();
         compound.putBoolean("fast", fast);
         compound.put("Filter", filter.serializeNBT(provider));
@@ -110,7 +110,7 @@ public class ConveyorExtractionUpgrade extends ConveyorUpgrade {
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
         fast = nbt.getBooleanOr("fast", false);
         if (nbt.contains("Filter")) filter.deserializeNBT(provider, nbt.getCompoundOrEmpty("Filter"));
         whitelist = nbt.getBooleanOr("Whitelist", false);

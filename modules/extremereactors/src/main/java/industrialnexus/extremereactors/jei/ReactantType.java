@@ -1,6 +1,10 @@
 package industrialnexus.extremereactors.jei;
 
 
+
+
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -85,7 +89,7 @@ final class ReactantType implements IIngredientType<Reactant>, IIngredientHelper
     }
 
     @Override
-    public List<Component> getTooltip(Reactant reactant, TooltipFlag flag) {
+    public List<Component> getTooltip(Reactant reactant, Item.TooltipContext context, @Nullable Player player, TooltipFlag flag) {
         return List.of(name(reactant));
     }
 }

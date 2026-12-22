@@ -1,5 +1,6 @@
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
+import net.minecraft.world.level.block.BonemealSource;
 import com.buuz135.industrial.api.plant.PlantRecollectable;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.IndustrialWorkingTile;
@@ -65,7 +66,7 @@ public class HydroponicBedTile extends IndustrialWorkingTile<HydroponicBedTile> 
         addTank(this.water = (SidedFluidTankComponent<HydroponicBedTile>) new SidedFluidTankComponent<HydroponicBedTile>("water", 1000, 43, 20, 0) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().isSame(Fluids.WATER) || resource.getFluid().isSame(Fluids.LAVA);
+                        return resource.getFluid() == Fluids.WATER || resource.getFluid() == Fluids.LAVA;
                     }
                 }
                 .setColor(DyeColor.BLUE)
@@ -75,7 +76,7 @@ public class HydroponicBedTile extends IndustrialWorkingTile<HydroponicBedTile> 
         addTank(this.ether = (SidedFluidTankComponent<HydroponicBedTile>) new SidedFluidTankComponent<HydroponicBedTile>("ether", 10, 43, 57, 1) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().isSame(ModuleCore.ETHER.getSourceFluid().get());
+                        return resource.getFluid() == ModuleCore.ETHER.getSourceFluid().get();
                     }
                 }
                 .setColor(DyeColor.CYAN)
@@ -196,13 +197,13 @@ public class HydroponicBedTile extends IndustrialWorkingTile<HydroponicBedTile> 
             };
             Block block = state.getBlock();
             if (!this.level.isEmptyBlock(up) && this.water.getFluidAmount() >= 10) {
-                //if (block instanceof SpecialPlantable specialPlantable && ((IPlantable) block).getPlantType(this.level, up) == PlantType.NETHER && !this.water.getFluid().getFluid().isSame(Fluids.LAVA))
+                //if (block instanceof SpecialPlantable specialPlantable && ((IPlantable) block).getPlantType(this.level, up) == PlantType.NETHER && !this.water.getFluid().getFluid() == Fluids.LAVA)
                 //    return new WorkAction(1, 0);
                 if (state.getBlock() instanceof BonemealableBlock) {
                     BonemealableBlock growable = (BonemealableBlock) this.level.getBlockState(up).getBlock();
-                    if (growable.isValidBonemealTarget(this.level, up, this.level.getBlockState(up)) || state.getBlock() instanceof StemBlock) {
+                    if (growable.isValidBonemealTarget(this.level, up, this.level.getBlockState(up), BonemealSource.INTERACTION) || state.getBlock() instanceof StemBlock) {
                         if (this.etherBuffer.getProgress() > 0) {
-                            growable.performBonemeal((ServerLevel) this.level, this.level.getRandom(), up, this.level.getBlockState(up));
+                            growable.performBonemeal((ServerLevel) this.level, this.level.getRandom(), up, this.level.getBlockState(up), BonemealSource.INTERACTION);
                             this.etherBuffer.setProgress(this.etherBuffer.getProgress() - 1);
                         } else {
                             for (int i = 0; i < 4; i++) {

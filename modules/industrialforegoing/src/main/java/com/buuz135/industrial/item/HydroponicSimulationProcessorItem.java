@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Objects;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -112,7 +112,7 @@ public class HydroponicSimulationProcessorItem extends IFCustomItem {
             }
         }
 
-        public CompoundTag toNBT(HolderLookup.Provider levelRegistryAccess) {
+        public CompoundTag toNBT(HolderGetter.Provider levelRegistryAccess) {
             CompoundTag nbt = new CompoundTag();
             nbt.put("Crop", ItemStackUtils.writeStack(levelRegistryAccess, crop));
             nbt.putLong("Executions", executions);

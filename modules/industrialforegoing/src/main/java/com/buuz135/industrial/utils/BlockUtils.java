@@ -128,7 +128,7 @@ public class BlockUtils {
     public static List<ItemStack> getBlockDrops(Level world, BlockPos pos, int fortune) {
         BlockState state = world.getBlockState(pos);
         NonNullList<ItemStack> stacks = NonNullList.create();
-        stacks.addAll(Block.getDrops(state, (ServerLevel) world, pos, world.getBlockEntity(pos)));
+        stacks.addAll(Block.getDrops(state, (ServerLevel) world, pos, world.getBlockEntity(pos), null, ItemStack.EMPTY));
         return stacks;
     }
 

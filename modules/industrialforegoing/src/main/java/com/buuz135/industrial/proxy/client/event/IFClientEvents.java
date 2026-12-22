@@ -28,7 +28,6 @@ import com.buuz135.industrial.item.infinity.item.ItemInfinityDrill;
 import com.hrznstudio.titanium.client.screen.addon.LockableOverlayAddon;
 import com.hrznstudio.titanium.client.screen.container.BasicAddonScreen;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
@@ -73,13 +72,14 @@ public class IFClientEvents {
         var camera = event.getCamera().position();
         var outline = event.getLevelRenderState().blockOutlineRenderState;
         int color = outline != null && outline.highContrast() ? 0xFF580061 : ARGB.black(89);
-        float width = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
-        event.addCustomRenderer((state, buffer, poses, translucent, levelState) -> {
-            var lines = buffer.getBuffer(RenderTypes.lines());
+        float width = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
+        event.addCustomRenderer((state, collector, poses, levelState) -> {
             for (var entry : outlines) {
                 var pos = entry.pos();
-                ShapeRenderer.renderShape(poses, lines, entry.shape(), pos.getX() - camera.x, pos.getY() - camera.y,
-                        pos.getZ() - camera.z, color, width);
+                poses.pushPose();
+                poses.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
+                collector.submitShapeOutline(poses, entry.shape(), RenderTypes.lines(), color, width, event.isInTranslucentPass());
+                poses.popPose();
             }
             return true;
         });

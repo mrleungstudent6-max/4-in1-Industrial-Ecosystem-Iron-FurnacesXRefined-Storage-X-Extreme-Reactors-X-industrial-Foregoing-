@@ -1,5 +1,11 @@
 package industrialnexus.extremereactors;
 
+
+
+
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import industrialnexus.extremereactors.block.CasingBlock;
 import industrialnexus.extremereactors.block.DeviceBlock;
 import industrialnexus.extremereactors.block.GlassBlock;
@@ -43,7 +49,6 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -56,7 +61,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -77,7 +81,6 @@ public final class Content {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, ID);
-    private static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
     private static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, ID);
@@ -99,7 +102,7 @@ public final class Content {
         Part part = new Part(kind, tier, type);
         String id = tier.prefix + kind.id + name;
         DeferredBlock<PartBlock> block = BLOCKS.registerBlock(id, p -> factory.apply(part, p), () -> properties.apply(BlockBehaviour.Properties.of()
-                .mapColor(MapColor.METAL).sound(SoundType.METAL).requiresCorrectToolForDrops()
+                .mapColor(MapColor.METAL).sound(BlockSoundSets.METAL).requiresCorrectToolForDrops()
                 .strength(tier == Tier.REINFORCED ? 6 : 3, 6).isValidSpawn((s, l, p, e) -> false)));
         PARTS.put(part, block);
         // The original names the items of the energizer's ports with an underscore more than their blocks.
@@ -122,8 +125,8 @@ public final class Content {
     private static void hull(Kind kind, Tier tier) {
         part(kind, tier, PartType.CASING, "casing", CasingBlock::new, p -> p);
         if (kind != Kind.ENERGIZER) {
-            part(kind, tier, PartType.GLASS, "glass", GlassBlock::new, p -> p.sound(SoundType.GLASS).noOcclusion()
-                    .isRedstoneConductor((s, l, q) -> false).isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q) -> false));
+            part(kind, tier, PartType.GLASS, "glass", GlassBlock::new, p -> p.sound(BlockSoundSets.GLASS).noOcclusion()
+                    .isRedstoneConductor((s, l, q) -> false).isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, box) -> false));
         }
         part(kind, tier, PartType.CONTROLLER, "controller", DeviceBlock.Controller::new, p -> p);
     }
@@ -132,7 +135,7 @@ public final class Content {
         for (Tier tier : new Tier[]{Tier.BASIC, Tier.REINFORCED}) {
             Kind kind = Kind.REACTOR;
             hull(kind, tier);
-            part(kind, tier, PartType.FUEL_ROD, "fuelrod", InnerBlock.FuelRod::new, p -> p.sound(SoundType.GLASS).noOcclusion());
+            part(kind, tier, PartType.FUEL_ROD, "fuelrod", InnerBlock.FuelRod::new, p -> p.sound(BlockSoundSets.GLASS).noOcclusion());
             device(kind, tier, PartType.CONTROL_ROD, "controlrod");
             port(kind, tier, PartType.SOLID_ACCESS_PORT, "solidaccessport");
             if (tier == Tier.REINFORCED) {
@@ -241,6 +244,10 @@ public final class Content {
     }
 
     /** The block entity shared by the parts of this type. */
+    public static Supplier<BlockEntityType<PartEntity>> entityHolder(PartType type) {
+        return Entity.of(PARTS.keySet().stream().filter(part -> part.type() == type).findFirst().orElseThrow()).type;
+    }
+
     public static BlockEntityType<PartEntity> entityType(PartType type) {
         return entityType(PARTS.keySet().stream().filter(part -> part.type() == type).findFirst().orElseThrow());
     }
@@ -275,64 +282,60 @@ public final class Content {
         GENERAL.add(ITEMS.registerSimpleItem("wrench", p -> p.stacksTo(1)));
         METALS.forEach((metal, color) -> metal(metal + "_block", color));
         metal("raw_yellorium_block", MapColor.COLOR_YELLOW);
-        ore("yellorite_ore", SoundType.STONE, 3, 0, 0);
-        ore("deepslate_yellorite_ore", SoundType.DEEPSLATE, 4.5f, 0, 0);
-        ore("anglesite_ore", SoundType.STONE, 3, 3, 5);
-        ore("benitoite_ore", SoundType.STONE, 3, 3, 5);
+        ore("yellorite_ore", BlockSoundSets.STONE, 3, 0, 0);
+        ore("deepslate_yellorite_ore", BlockSoundSets.DEEPSLATE, 4.5f, 0, 0);
+        ore("anglesite_ore", BlockSoundSets.STONE, 3, 3, 5);
+        ore("benitoite_ore", BlockSoundSets.STONE, 3, 3, 5);
     }
 
     private static void metal(String name, MapColor color) {
-        GENERAL.add(ITEMS.registerSimpleBlockItem(BLOCKS.registerSimpleBlock(name, p -> p.mapColor(color).sound(SoundType.METAL)
+        GENERAL.add(ITEMS.registerSimpleBlockItem(BLOCKS.registerSimpleBlock(name, p -> p.mapColor(color).sound(BlockSoundSets.METAL)
                 .requiresCorrectToolForDrops().strength(5, 6))));
     }
 
-    private static void ore(String name, SoundType sound, float hardness, int minXp, int maxXp) {
+    private static void ore(String name, ResourceKey<BlockSoundSet> sound, float hardness, int minXp, int maxXp) {
         GENERAL.add(ITEMS.registerSimpleBlockItem(BLOCKS.registerBlock(name, p -> new DropExperienceBlock(UniformInt.of(minXp, maxXp), p),
                 p -> p.mapColor(MapColor.STONE).sound(sound).requiresCorrectToolForDrops().strength(hardness, 3))));
     }
 
     // --- fluids ---
 
-    public record FluidSet(String name, int color, Supplier<FluidType> type, Supplier<FlowingFluid> source, Supplier<FlowingFluid> flowing,
-                           Supplier<LiquidBlock> block, DeferredItem<BucketItem> bucket) {
+    public record FluidSet(String name, int color, Supplier<FlowingFluid> source, Supplier<LiquidBlock> block, DeferredItem<BucketItem> bucket) {
     }
 
     public static final List<FluidSet> FLUID_SETS = new ArrayList<>();
-    public static final FluidSet STEAM = fluid("steam", 0xffffff, "steam", p -> p.density(1).lightLevel(6).temperature(100)
-            .fallDistanceModifier(0.1f).pathType(PathType.WALKABLE), true);
+    public static final FluidSet STEAM = fluid("steam", 0xffffff, "steam", p -> p.lightEmission(6).pathType(PathType.WALKABLE), true);
 
     static {
         for (Reactant reactant : new Reactant[]{Reactant.YELLORIUM, Reactant.CYANITE, Reactant.BLUTONIUM, Reactant.MAGENTITE,
                 Reactant.VERDERIUM, Reactant.ROSSINITE}) {
-            fluid(reactant.id, reactant.color, p -> p.density(1500).lightLevel(6).temperature(800));
+            fluid(reactant.id, reactant.color, p -> p.lightEmission(6));
         }
-        fluid("cryomisi", 0xf5002d, p -> p.density(1000).lightLevel(6));
-        fluid("tangerium", 0xcf463b, p -> p.density(1500).lightLevel(5));
-        fluid("redfrigium", 0xfcb3c1, p -> p.density(1500).lightLevel(8));
+        fluid("cryomisi", 0xf5002d, p -> p.lightEmission(6));
+        fluid("tangerium", 0xcf463b, p -> p.lightEmission(5));
+        fluid("redfrigium", 0xfcb3c1, p -> p.lightEmission(8));
     }
 
-    private static FluidSet fluid(String name, int color, UnaryOperator<FluidType.Properties> properties) {
+    private static FluidSet fluid(String name, int color, UnaryOperator<Fluid.Properties> properties) {
         return fluid(name, color, name + "_fluid", properties, false);
     }
 
-    private static FluidSet fluid(String name, int color, String blockName, UnaryOperator<FluidType.Properties> properties, boolean gas) {
-        FluidSet[] self = new FluidSet[1];
-        Supplier<FluidType> type = FLUID_TYPES.register(name, () -> new FluidType(properties.apply(FluidType.Properties.create()
-                .descriptionId("fluid." + ID + "." + name).canDrown(false).canSwim(false).canExtinguish(false).canConvertToSource(false)
-                .supportsBoating(false).canHydrate(false).canPushEntity(!gas)
-                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL).sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY))));
-        Supplier<BaseFlowingFluid.Properties> fluidProperties = () -> new BaseFlowingFluid.Properties(type, self[0].source, self[0].flowing)
-                .bucket(self[0].bucket).block(self[0].block);
-        Supplier<FlowingFluid> source = FLUIDS.register(name, () -> new BaseFlowingFluid.Source(fluidProperties.get()));
-        Supplier<FlowingFluid> flowing = FLUIDS.register(name + "_flowing", () -> new BaseFlowingFluid.Flowing(fluidProperties.get()));
+    private static FluidSet fluid(String name, int color, String blockName, UnaryOperator<Fluid.Properties> properties, boolean gas) {
+        Supplier<LiquidBlock>[] ownBlock = new Supplier[1];
+        ResourceKey<Item> bucketKey = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(ID, name + "_bucket"));
+        Supplier<FlowingFluid> source = FLUIDS.register(name, () -> new BaseFlowingFluid(properties.apply(Fluid.Properties.of()
+                .descriptionId("fluid." + ID + "." + name).canDrown(false).canExtinguish(false).supportsBoating(false).canHydrate(false)
+                .canPushEntity(!gas).sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY).bucketItem(bucketKey)),
+                () -> ownBlock[0].get()));
         Supplier<LiquidBlock> block = BLOCKS.registerBlock(blockName, p -> new LiquidBlock(source.get(), p), p -> p.noCollision()
-                .strength(100).noLootTable().replaceable().liquid().pushReaction(PushReaction.POPPED).sound(SoundType.EMPTY).lightLevel(s -> gas ? 6 : 5));
+                .strength(100).noLootTable().replaceable().liquid().pushReaction(PushReaction.POPPED).noSound().lightLevel(s -> gas ? 6 : 5));
+        ownBlock[0] = block;
         DeferredItem<BucketItem> bucket = ITEMS.registerItem(name + "_bucket", p -> new BucketItem(source.get(), p),
                 p -> p.craftRemainder(Items.BUCKET).stacksTo(1));
         GENERAL.add(bucket);
-        self[0] = new FluidSet(name, color, type, source, flowing, block, bucket);
-        FLUID_SETS.add(self[0]);
-        return self[0];
+        FluidSet set = new FluidSet(name, color, source, block, bucket);
+        FLUID_SETS.add(set);
+        return set;
     }
 
     // --- recipes ---
@@ -384,7 +387,7 @@ public final class Content {
 
     static void register(IEventBus bus) {
         Entity.values(); // adds the block entities
-        for (DeferredRegister<?> register : List.of(BLOCKS, ITEMS, FLUID_TYPES, FLUIDS, ENTITIES, MENUS, RECIPE_TYPES, SERIALIZERS, TABS)) {
+        for (DeferredRegister<?> register : List.of(BLOCKS, ITEMS, FLUIDS, ENTITIES, MENUS, RECIPE_TYPES, SERIALIZERS, TABS)) {
             register.register(bus);
         }
     }

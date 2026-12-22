@@ -1,5 +1,6 @@
 package com.buuz135.industrial.block.tool.tile;
 
+import com.buuz135.industrial.utils.DataMenuProvider;
 import com.buuz135.industrial.item.infinity.item.ItemInfinityBackpack;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.module.ModuleTool;
@@ -131,8 +132,8 @@ public class InfinityBackpackTile extends BasicTile<InfinityBackpackTile> implem
         if (!player.isShiftKeyDown() && player instanceof ServerPlayer serverPlayer && !backpack.isEmpty()) {
             ItemInfinityBackpack.sync(getLevel(), this.backpack.get(IFAttachments.INFINITY_BACKPACK_ID), serverPlayer);
             syncObject(this.backpack);
-            serverPlayer.openMenu(this, buffer ->
-                    LocatorFactory.writePacketBuffer(buffer, new TileEntityLocatorInstance(this.worldPosition)));
+            serverPlayer.openMenu(new DataMenuProvider(this, buffer ->
+                    LocatorFactory.writePacketBuffer(buffer, new TileEntityLocatorInstance(this.worldPosition))));
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.SUCCESS;

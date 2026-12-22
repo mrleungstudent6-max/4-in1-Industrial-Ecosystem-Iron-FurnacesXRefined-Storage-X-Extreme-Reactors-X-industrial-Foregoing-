@@ -36,7 +36,7 @@ import java.util.Optional;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -214,7 +214,7 @@ public class LaserDrillOreRecipe extends DrillRecipe<SizedIngredient> {
         var rl = generateRL(BuiltInRegistries.ITEM.getKey(itemLike.asItem()).getPath());
         var key = ResourceKey.create(Registries.RECIPE, rl);
         var advancementHolder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(Registries.RECIPE).getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
         recipeOutput.accept(key, recipe, advancementHolder);
@@ -227,7 +227,7 @@ public class LaserDrillOreRecipe extends DrillRecipe<SizedIngredient> {
         var rl = generateRL(tagString);
         var key = ResourceKey.create(Registries.RECIPE, rl);
         var advancementHolder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(Registries.RECIPE).getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
         recipeOutput.accept(key, recipe, advancementHolder, new NotCondition(new TagEmptyCondition(tag)));
@@ -249,7 +249,7 @@ public class LaserDrillOreRecipe extends DrillRecipe<SizedIngredient> {
 
 
 
-    public ItemStack getResultItem(HolderLookup.Provider provider) {
+    public ItemStack getResultItem(HolderGetter.Provider provider) {
         return ItemStack.EMPTY;
     }
 

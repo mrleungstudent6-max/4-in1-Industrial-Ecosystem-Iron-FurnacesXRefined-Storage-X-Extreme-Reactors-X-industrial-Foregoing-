@@ -51,7 +51,7 @@ public class BiofuelGeneratorTile extends IndustrialGeneratorTile<BiofuelGenerat
         addTank(biofuel = (SidedFluidTankComponent<BiofuelGeneratorTile>) new SidedFluidTankComponent<BiofuelGeneratorTile>("biofuel", BiofuelGeneratorConfig.maxBiofuelTankSize, 43, 20, 0) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().isSame(ModuleCore.BIOFUEL.getSourceFluid().get());
+                        return resource.getFluid() == ModuleCore.BIOFUEL.getSourceFluid().get();
                     }
                 }.
                 setColor(DyeColor.PURPLE).

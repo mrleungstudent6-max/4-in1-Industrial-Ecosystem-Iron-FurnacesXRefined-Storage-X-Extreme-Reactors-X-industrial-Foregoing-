@@ -38,7 +38,7 @@ import java.util.Optional;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -106,7 +106,7 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
         var rl = generateRL(name);
         var key = ResourceKey.create(Registries.RECIPE, rl);
         var advancementHolder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(Registries.RECIPE).getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
         List<ICondition> conditions = new ArrayList<>();
@@ -142,7 +142,7 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
     }
 
 
-    public ItemStack getResultItem(HolderLookup.Provider provider) {
+    public ItemStack getResultItem(HolderGetter.Provider provider) {
         return getItemOutput();
     }
 
@@ -158,7 +158,7 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
     public List<RecipeDisplay> display() {
         var ingredients = new ArrayList<>(input.stream().map(Ingredient::display).toList());
         if (inputFluid != null) {
-            for (var fluid : FluidUtils.ingredientStacks(inputFluid)) ingredients.add(new FluidStackSlotDisplay(fluid));
+            for (var fluid : FluidUtils.ingredientStacks(inputFluid)) ingredients.add(new FluidStackSlotDisplay(FluidStackTemplate.fromNonEmptyStack(fluid)));
         }
         SlotDisplay result = output.<SlotDisplay>map(SlotDisplay.ItemStackSlotDisplay::new)
                 .orElse(SlotDisplay.Empty.INSTANCE);

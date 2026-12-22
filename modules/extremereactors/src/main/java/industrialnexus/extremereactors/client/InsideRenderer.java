@@ -137,17 +137,17 @@ final class InsideRenderer implements BlockEntityRenderer<PartEntity, InsideRend
         if (!state.rotor.isEmpty()) {
             pose.pushPose();
             pose.translate(0.5f, 0.5f, 0.5f);
-            pose.mulPose((switch (state.axis.getAxis()) {
+            pose.rotateDegrees(switch (state.axis.getAxis()) {
                 case X -> Axis.XP;
                 case Y -> Axis.YP;
                 case Z -> Axis.ZP;
-            }).rotationDegrees(state.angle));
+            }, state.angle);
             pose.translate(-0.5f, -0.5f, -0.5f);
             for (MovingBlockRenderState block : state.rotor) {
                 pose.pushPose();
                 BlockPos offset = block.blockPos.subtract(state.blockPos);
                 pose.translate(offset.getX(), offset.getY(), offset.getZ());
-                collector.submitMovingBlock(pose, block);
+                collector.submitMovingBlock(pose, block, 0);
                 pose.popPose();
             }
             pose.popPose();
@@ -155,7 +155,7 @@ final class InsideRenderer implements BlockEntityRenderer<PartEntity, InsideRend
         if (!state.item.isEmpty()) {
             pose.pushPose();
             pose.translate(0.5f, 2.5f, 0.5f);
-            pose.mulPose(Axis.YP.rotationDegrees(state.angle));
+            pose.rotateDegrees(Axis.YP, (state.angle));
             pose.scale(state.size, state.size, state.size);
             state.item.submit(pose, collector, 0xf000f0, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();

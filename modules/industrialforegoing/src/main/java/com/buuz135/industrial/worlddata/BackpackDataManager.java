@@ -22,10 +22,12 @@
 
 package com.buuz135.industrial.worlddata;
 
+
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import com.buuz135.industrial.utils.ItemStackUtils;
 import com.buuz135.industrial.utils.Reference;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -56,9 +58,9 @@ public class BackpackDataManager extends SavedData {
 
     public static final String NAME = "IFBackpack";
     private static final SavedDataType<BackpackDataManager> TYPE = new SavedDataType<>(
-            Identifier.fromNamespaceAndPath(Reference.MOD_ID, "backpack"), level -> new BackpackDataManager(),
-            level -> CompoundTag.CODEC.xmap(tag -> load(level.registryAccess(), tag),
-                    data -> data.save(new CompoundTag(), level.registryAccess())));
+            Identifier.fromNamespaceAndPath(Reference.MOD_ID, "backpack"), BackpackDataManager::new,
+            CompoundTag.CODEC.xmap(tag -> load(ServerLifecycleHooks.getCurrentServer().registryAccess(), tag),
+                    data -> data.save(new CompoundTag(), ServerLifecycleHooks.getCurrentServer().registryAccess())));
 
     public static final int SLOT_AMOUNT = 4 * 8;
     public HashMap<String, BackpackItemHandler> itemHandlers;
@@ -86,7 +88,7 @@ public class BackpackDataManager extends SavedData {
         return itemHandlers.get(id);
     }
 
-    public static BackpackDataManager load(HolderLookup.Provider provider, CompoundTag nbt) {
+    public static BackpackDataManager load(HolderGetter.Provider provider, CompoundTag nbt) {
         BackpackDataManager manager = new BackpackDataManager();
         manager.itemHandlers = new HashMap<>();
         CompoundTag backpacks = nbt.getCompoundOrEmpty("Backpacks");
@@ -123,7 +125,7 @@ public class BackpackDataManager extends SavedData {
         return null;
     }
 
-    public CompoundTag save(CompoundTag compound, HolderLookup.Provider provider) {
+    public CompoundTag save(CompoundTag compound, HolderGetter.Provider provider) {
         CompoundTag nbt = new CompoundTag();
         itemHandlers.forEach((s, iItemHandler) -> nbt.put(s, iItemHandler.serializeNBT(provider)));
         compound.put("Backpacks", nbt);
@@ -145,7 +147,7 @@ public class BackpackDataManager extends SavedData {
             this.dataManager = manager;
         }
 
-        public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        public CompoundTag serializeNBT(HolderGetter.Provider provider) {
             CompoundTag slots = new CompoundTag();
             for (int i = 0; i < definitionList.size(); i++) {
                 slots.put(i + "", definitionList.get(i).serializeNBT(provider));
@@ -156,7 +158,7 @@ public class BackpackDataManager extends SavedData {
             return output;
         }
 
-        public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
             CompoundTag slots = nbt.getCompoundOrEmpty("Slots");
             for (String s : slots.keySet()) {
                 definitionList.get(Integer.parseInt(s)).deserializeNBT(provider, slots.getCompoundOrEmpty(s));
@@ -282,7 +284,7 @@ public class BackpackDataManager extends SavedData {
             parent.markDirty();
         }
 
-        public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        public CompoundTag serializeNBT(HolderGetter.Provider provider) {
             CompoundTag compoundNBT = new CompoundTag();
             compoundNBT.put("Stack", ItemStackUtils.writeStack(provider, stack));
             compoundNBT.putInt("Amount", amount);
@@ -323,7 +325,7 @@ public class BackpackDataManager extends SavedData {
             parent.markDirty();
         }
 
-        public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
             this.stack = ItemStackUtils.readStack(provider, nbt.getCompoundOrEmpty("Stack"));
             this.amount = nbt.getIntOr("Amount", 0);
             this.voidItems = nbt.getBooleanOr("Void", false);

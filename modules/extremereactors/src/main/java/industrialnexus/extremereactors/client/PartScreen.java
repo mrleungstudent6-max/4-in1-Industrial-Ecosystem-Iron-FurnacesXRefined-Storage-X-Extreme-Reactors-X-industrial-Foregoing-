@@ -348,7 +348,12 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     /** A number with a button to set it. */
     private void number(int x, int y, int width, String key, int min) {
         EditBox box = box(x, y + 1, width, 9);
-        box.setFilter(text -> text.chars().allMatch(Character::isDigit));
+        box.setResponder(text -> {
+            String digits = text.replaceAll("[^0-9]", "");
+            if (!digits.equals(text)) {
+                box.setValue(digits);
+            }
+        });
         updates.add(() -> fill(box, "" + state().getIntOr(key, min)));
         button(x + width + 4, y, 40, Component.translatable(R + "set"), null, () -> send(key, parse(box)));
     }
@@ -555,10 +560,10 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         final int mouseX = graphics.mouseX();
         final int mouseY = graphics.mouseY();
-        super.extractTooltip(graphics);
+        super.extractRenderState(graphics);
         for (Widget widget : widgets) {
             if (widget.width > 0 && isHovering(widget.x, widget.y, widget.width, widget.height, mouseX, mouseY)) {
                 List<Component> lines = widget.tooltip.get();

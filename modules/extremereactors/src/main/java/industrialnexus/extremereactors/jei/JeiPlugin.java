@@ -117,7 +117,7 @@ public final class JeiPlugin implements IModPlugin {
     }
 
     private static List<Fluid> fluids(TagKey<Fluid> tag) {
-        return BuiltInRegistries.FLUID.stream().filter(fluid -> fluid.is(tag) && fluid.isSource(fluid.defaultFluidState())).toList();
+        return BuiltInRegistries.FLUID.stream().filter(fluid -> fluid.builtInRegistryHolder().is(tag) && fluid.isSource(fluid.defaultFluidState())).toList();
     }
 
     private static Component note(String key, Object... values) {

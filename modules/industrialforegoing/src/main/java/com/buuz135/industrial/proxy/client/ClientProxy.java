@@ -22,6 +22,16 @@
 
 package com.buuz135.industrial.proxy.client;
 
+
+
+
+
+
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+import net.neoforged.bus.api.IEventBus;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
 import com.buuz135.industrial.api.transporter.TransporterTypeFactory;
@@ -54,7 +64,6 @@ import com.buuz135.industrial.proxy.client.render.item.HydroponicSimProcessorIST
 import com.buuz135.industrial.proxy.network.BackpackOpenMessage;
 import com.buuz135.industrial.utils.ItemStackUtils;
 import com.buuz135.industrial.utils.Reference;
-import com.buuz135.industrial.utils.data.IndustrialBlockstateProvider;
 import com.hrznstudio.titanium.event.handler.EventManager;
 import com.hrznstudio.titanium.fluid.ClientFluidTypeExtensions;
 import com.hrznstudio.titanium.module.BlockWithTile;
@@ -102,7 +111,6 @@ import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.Lazy;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.*;
@@ -124,10 +132,20 @@ public class ClientProxy extends CommonProxy {
         event.enqueueWork(() -> new ClientProxy().run());
     }
 
-    @SubscribeEvent
-    public static void registerMenuScreens(RegisterMenuScreensEvent event) {
-        event.register((MenuType<? extends ContainerTransporter>) ContainerTransporter.TYPE.get(), GuiTransporter::new);
-        event.register((MenuType<? extends ContainerConveyor>) ContainerConveyor.TYPE.get(), GuiConveyor::new);
+    /** The registries of the client; called from the constructor of the mod. */
+    public static void registerClientRegistries(IEventBus bus) {
+        var screens = DependentDeferredRegister.createMenuScreens(Reference.MOD_ID);
+        screens.registerScreen((DeferredHolder<MenuType<?>, MenuType<ContainerTransporter>>) (Object) ContainerTransporter.TYPE, GuiTransporter::new);
+        screens.registerScreen((DeferredHolder<MenuType<?>, MenuType<ContainerConveyor>>) (Object) ContainerConveyor.TYPE, GuiConveyor::new);
+        screens.register(bus);
+        registerRenderers(bus);
+        var itemModels = DeferredRegister.create(ClientRegistries.ITEM_MODEL_TYPE, Reference.MOD_ID);
+        itemModels.register("hydroponic_processor", () -> HydroponicSimProcessorISTER.Unbaked.CODEC);
+        itemModels.register(bus);
+        var tints = DeferredRegister.create(ClientRegistries.ITEM_TINT_SOURCE_TYPE, Reference.MOD_ID);
+        tints.register("infinity_tier", () -> InfinityTierTint.CODEC);
+        tints.register("imprisoned_mob", () -> ImprisonedMobTint.CODEC);
+        tints.register(bus);
     }
 
     @SubscribeEvent
@@ -142,11 +160,6 @@ public class ClientProxy extends CommonProxy {
         if (OPEN_BACKPACK != null && OPEN_BACKPACK.consumeClick()) {
             IndustrialForegoing.NETWORK.sendToServer(new BackpackOpenMessage(Minecraft.getInstance().hasControlDown()));
         }
-    }
-
-    @SubscribeEvent
-    public static void addDatagenModels(GatherDataEvent.Client event) {
-        event.createProvider(output -> new IndustrialBlockstateProvider(output, Lazy.of(IndustrialForegoing::getDatagenBlocks)));
     }
 
     @SubscribeEvent
@@ -197,13 +210,9 @@ public class ClientProxy extends CommonProxy {
         });
     }
 
-    @SubscribeEvent
-    public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
-        MycelialReactorTESR.registerRenderPipelines(event);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    private static void registerRenderers(IEventBus bus) {
+        var event = DependentDeferredRegister.createBlockEntityRenderers(Reference.MOD_ID);
+        var entities = DependentDeferredRegister.createEntityRenderers(Reference.MOD_ID);
         registerAreaRender(event, ModuleCore.FLUID_EXTRACTOR);
         registerAreaRender(event, ModuleAgricultureHusbandry.PLANT_GATHERER);
         registerAreaRender(event, ModuleAgricultureHusbandry.PLANT_SOWER);
@@ -225,19 +234,21 @@ public class ClientProxy extends CommonProxy {
         registerAreaRender(event, ModuleAgricultureHusbandry.MOB_DUPLICATOR);
         registerAreaRender(event, ModuleMisc.MOB_DETECTOR);
 
-        event.registerBlockEntityRenderer((BlockEntityType<? extends MycelialReactorTile>) ModuleGenerator.MYCELIAL_REACTOR.type().get(), MycelialReactorTESR::new);
+        event.registerRenderer((DeferredHolder<BlockEntityType<?>, BlockEntityType<MycelialReactorTile>>) (Object) ModuleGenerator.MYCELIAL_REACTOR.type(), MycelialReactorTESR::new);
 
-        event.registerEntityRenderer((EntityType<? extends InfinityTridentEntity>) ModuleTool.TRIDENT_ENTITY_TYPE.value(), InfinityTridentRenderer::new);
-        event.registerEntityRenderer((EntityType<? extends InfinityNukeEntity>) ModuleTool.INFINITY_NUKE_ENTITY_TYPE.value(), InfinityNukeRenderer::new);
-        event.registerEntityRenderer((EntityType<? extends InfinityLauncherProjectileEntity>) ModuleTool.INFINITY_LAUNCHER_PROJECTILE_ENTITY_TYPE.value(), InfinityLauncherProjectileRenderer::new);
+        entities.registerRenderer((DeferredHolder<EntityType<?>, EntityType<InfinityTridentEntity>>) (Object) ModuleTool.TRIDENT_ENTITY_TYPE, InfinityTridentRenderer::new);
+        entities.registerRenderer((DeferredHolder<EntityType<?>, EntityType<InfinityNukeEntity>>) (Object) ModuleTool.INFINITY_NUKE_ENTITY_TYPE, InfinityNukeRenderer::new);
+        entities.registerRenderer((DeferredHolder<EntityType<?>, EntityType<InfinityLauncherProjectileEntity>>) (Object) ModuleTool.INFINITY_LAUNCHER_PROJECTILE_ENTITY_TYPE, InfinityLauncherProjectileRenderer::new);
 
-        event.registerBlockEntityRenderer(((BlockEntityType<? extends TransporterTile>) ModuleTransportStorage.TRANSPORTER.type().get()), TransporterTESR::new);
+        event.registerRenderer((DeferredHolder<BlockEntityType<?>, BlockEntityType<TransporterTile>>) (Object) ModuleTransportStorage.TRANSPORTER.type(), TransporterTESR::new);
 
-        event.registerBlockEntityRenderer(((BlockEntityType<? extends ConveyorTile>) ModuleTransportStorage.CONVEYOR.type().get()), FluidConveyorTESR::new);
+        event.registerRenderer((DeferredHolder<BlockEntityType<?>, BlockEntityType<ConveyorTile>>) (Object) ModuleTransportStorage.CONVEYOR.type(), FluidConveyorTESR::new);
+        event.register(bus);
+        entities.register(bus);
     }
 
-    private static void registerAreaRender(EntityRenderersEvent.RegisterRenderers event, BlockWithTile pair) {
-        event.registerBlockEntityRenderer((BlockEntityType<? extends IndustrialAreaWorkingTile>) pair.type().get(), WorkingAreaTESR::new);
+    private static void registerAreaRender(DependentDeferredRegister.BlockEntityRenderers event, BlockWithTile pair) {
+        event.registerRenderer((DeferredHolder<BlockEntityType<?>, BlockEntityType<IndustrialAreaWorkingTile>>) (Object) pair.type(), WorkingAreaTESR::new);
     }
 
     @SubscribeEvent
@@ -262,8 +273,8 @@ public class ClientProxy extends CommonProxy {
     @SubscribeEvent
     public static void registerFluidModels(RegisterFluidModelsEvent event) {
         for (var fluid : List.of(ModuleCore.RAW_ORE_MEAT, ModuleCore.FERMENTED_ORE_MEAT)) {
-            event.register(new FluidModel.Unbaked(new Material(fluid.getStillTexture()), new Material(fluid.getFlowingTexture()),
-                    null, new OreTitaniumFluidType.Client()), fluid.getSourceFluid(), fluid.getFlowingFluid());
+            event.register(fluid.getSourceFluid(), new FluidModel.Unbaked(new Material(fluid.getStillTexture()), new Material(fluid.getFlowingTexture()),
+                    null, new OreTitaniumFluidType.Client()));
         }
     }
 
@@ -282,11 +293,6 @@ public class ClientProxy extends CommonProxy {
     }
 
     @SubscribeEvent
-    public static void registerItemModels(RegisterItemModelsEvent event) {
-        event.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "hydroponic_processor"), HydroponicSimProcessorISTER.Unbaked.CODEC);
-    }
-
-    @SubscribeEvent
     public static void registerBlockTints(RegisterColorHandlersEvent.BlockTintSources event) {
         event.register(java.util.List.of(new BlockTintSource() {
             @Override
@@ -299,12 +305,6 @@ public class ClientProxy extends CommonProxy {
                 return level.getBlockEntity(pos) instanceof ConveyorTile conveyor ? ARGB.opaque(conveyor.getColor()) : -1;
             }
         }), ModuleTransportStorage.CONVEYOR.getBlock());
-    }
-
-    @SubscribeEvent
-    public static void registerItemTints(RegisterColorHandlersEvent.ItemTintSources event) {
-        event.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "infinity_tier"), InfinityTierTint.CODEC);
-        event.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "imprisoned_mob"), ImprisonedMobTint.CODEC);
     }
 
     @Override

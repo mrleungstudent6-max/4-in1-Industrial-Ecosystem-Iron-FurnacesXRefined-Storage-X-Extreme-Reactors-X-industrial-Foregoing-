@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.transportstorage.tile;
 
+import com.buuz135.industrial.utils.DataMenuProvider;
 import com.buuz135.industrial.api.IBlockContainer;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgrade;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
@@ -78,7 +79,7 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
         super((BasicTileBlock<ConveyorTile>) ModuleTransportStorage.CONVEYOR.getBlock(), ModuleTransportStorage.CONVEYOR.type().get(), blockPos, blockState);
         this.facing = blockState.getValue(FACING);
         this.type = blockState.getValue(TYPE);
-        this.color = DyeColor.WHITE.getMapColor().col;
+        this.color = net.minecraft.world.level.material.MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE).col;
         this.filter = new ArrayList<>();
         this.sticky = false;
         this.tank = new FluidStacksResourceHandler(1, 250);
@@ -180,7 +181,7 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
     }
 
     public void setColor(DyeColor color) {
-        this.color = color.getMapColor().col;
+        this.color = net.minecraft.world.level.material.MapColor.DYE_TO_DEFAULT_COLOR.pick(color).col;
         markForUpdate();
     }
 
@@ -230,7 +231,7 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
         this.facing = input.getString("Facing").flatMap(FACING::getValue).orElseGet(() -> state.getValue(FACING));
         this.type = input.getString("Type").map(name -> name.toLowerCase(Locale.ROOT)).flatMap(TYPE::getValue)
                 .orElseGet(() -> state.getValue(TYPE));
-        this.color = input.getIntOr("Color", DyeColor.WHITE.getMapColor().col);
+        this.color = input.getIntOr("Color", net.minecraft.world.level.material.MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE).col);
         this.sticky = input.getBooleanOr("Sticky", false);
         var savedUpgrades = input.read("Upgrades", CompoundTag.CODEC);
         if (savedUpgrades.isPresent()) {
@@ -358,10 +359,10 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
 
     public void openGui(Player player, Direction facing) {
         if (player instanceof ServerPlayer) {
-            player.openMenu(this, packetBuffer -> {
+            player.openMenu(new DataMenuProvider(this, packetBuffer -> {
                 packetBuffer.writeBlockPos(worldPosition);
                 packetBuffer.writeEnum(facing);
-            });
+            }));
         }
     }
 

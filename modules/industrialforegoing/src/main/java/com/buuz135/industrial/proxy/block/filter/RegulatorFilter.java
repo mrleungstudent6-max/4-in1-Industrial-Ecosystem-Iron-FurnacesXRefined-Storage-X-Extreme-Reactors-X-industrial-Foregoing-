@@ -23,7 +23,7 @@ package com.buuz135.industrial.proxy.block.filter;
 
 import com.buuz135.industrial.utils.ItemStackUtils;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
@@ -151,7 +151,7 @@ public abstract class RegulatorFilter<TYPE, CAP> {
         }
     }
 
-    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
         CompoundTag compound = new CompoundTag();
         compound.putBoolean("Whitelist", whitelisted);
         compound.putBoolean("Regulated", isRegulated);
@@ -166,7 +166,7 @@ public abstract class RegulatorFilter<TYPE, CAP> {
         return compound;
     }
 
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
         whitelisted = nbt.getBooleanOr("Whitelist", false);
         isRegulated = nbt.getBooleanOr("Regulated", false);
         for (int i = 0; i < this.getFilterSlots().length; i++) {

@@ -1,5 +1,7 @@
 package industrialnexus.extremereactors.computer;
 
+
+import net.neoforged.neoforge.fluids.FluidStack;
 import industrialnexus.extremereactors.machine.Turbine;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -42,6 +44,6 @@ final class TurbineMethods {
     /** The original gives the name of the fluid here, not its id. */
     private static String name(CompoundTag shown, String tank) {
         return shown.getCompoundOrEmpty(tank).getString("fluid")
-                .map(id -> BuiltInRegistries.FLUID.getValue(Identifier.parse(id)).getFluidType().getDescription().getString()).orElse("");
+                .map(id -> new FluidStack(BuiltInRegistries.FLUID.getValue(Identifier.parse(id)), 1).getHoverName().getString()).orElse("");
     }
 }

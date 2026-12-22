@@ -22,6 +22,8 @@
 
 package com.buuz135.industrial.item.infinity.item;
 
+import com.buuz135.industrial.utils.DataMenuProvider;
+import net.minecraft.util.Prediction;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.block.tool.tile.InfinityBackpackTile;
 import com.buuz135.industrial.container.BackpackContainer;
@@ -87,7 +89,6 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -98,7 +99,6 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
@@ -249,8 +249,8 @@ public class ItemInfinityBackpack extends ItemInfinity {
             String id = stack.get(IFAttachments.INFINITY_BACKPACK_ID);
             IndustrialForegoing.NETWORK.sendTo(new BackpackOpenedMessage(player.getInventory().getSelectedSlot(), PlayerInventoryFinder.MAIN), serverPlayer);
             sync(worldIn, id, serverPlayer);
-            serverPlayer.openMenu(this, buffer ->
-                    LocatorFactory.writePacketBuffer(buffer, new HeldStackLocatorInstance(handIn == InteractionHand.MAIN_HAND)));
+            serverPlayer.openMenu(new DataMenuProvider(this, buffer ->
+                    LocatorFactory.writePacketBuffer(buffer, new HeldStackLocatorInstance(handIn == InteractionHand.MAIN_HAND))));
             return InteractionResult.SUCCESS;
         }
         if (IndustrialForegoing.CAT_EARS.getPlayers().contains(player.getUUID())) {
@@ -326,9 +326,9 @@ public class ItemInfinityBackpack extends ItemInfinity {
     public IFactory<InfinityTankStorage> getTankConstructor(ItemAccess access) {
         int y = 88;
         return () -> new InfinityTankStorage(access,
-                new InfinityTankStorage.TankDefinition("biofuel", 1_000_000, -21, y + 25 * 0, fluidStack -> fluidStack.getFluid().isSame(ModuleCore.BIOFUEL.getSourceFluid().get()), true, true, FluidTankComponent.Type.SMALL, new FluidStack(ModuleCore.BIOFUEL.getSourceFluid().get(), 1000)),
+                new InfinityTankStorage.TankDefinition("biofuel", 1_000_000, -21, y + 25 * 0, fluidStack -> fluidStack.getFluid() == ModuleCore.BIOFUEL.getSourceFluid().get(), true, true, FluidTankComponent.Type.SMALL, new FluidStack(ModuleCore.BIOFUEL.getSourceFluid().get(), 1000)),
                 new InfinityTankStorage.TankDefinition("essence", 1_000_000, -21, y + 25 * 1, fluidStack -> fluidStack.is(IndustrialTags.Fluids.EXPERIENCE), true, true, FluidTankComponent.Type.SMALL, new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), 1000)),
-                new InfinityTankStorage.TankDefinition("meat", 1_000_000, -21, y + 25 * 2, fluidStack -> fluidStack.getFluid().isSame(ModuleCore.MEAT.getSourceFluid().get()), false, true, FluidTankComponent.Type.SMALL, new FluidStack(ModuleCore.MEAT.getSourceFluid().get(), 1000))
+                new InfinityTankStorage.TankDefinition("meat", 1_000_000, -21, y + 25 * 2, fluidStack -> fluidStack.getFluid() == ModuleCore.MEAT.getSourceFluid().get(), false, true, FluidTankComponent.Type.SMALL, new FluidStack(ModuleCore.MEAT.getSourceFluid().get(), 1000))
         );
     }
 
@@ -368,7 +368,7 @@ public class ItemInfinityBackpack extends ItemInfinity {
                                 handler.getSlotDefinition(slot).setStack(ItemStack.EMPTY);
                                 handler.getSlotDefinition(slot).setAmount(0);
                             } else {
-                                ItemHandlerHelper.giveItemToPlayer(playerEntity, handler.extractItem(slot, maxStack, false));
+                                playerEntity.getInventory().placeItemBackInInventory(handler.extractItem(slot, maxStack, false), Prediction.SERVER_ONLY);
                             }
                         } else {
                             result = handler.extractItem(slot, maxStack, false);
@@ -568,7 +568,7 @@ public class ItemInfinityBackpack extends ItemInfinity {
                 .pattern("CDC")
                 .pattern("BPB")
                 .pattern("GGG")
-                .define('C', Tags.Items.CHESTS_WOODEN)
+                .define('C', Tags.BlockItems.CHESTS_WOODEN.item())
                 .define('D', IndustrialTags.Items.GEAR_DIAMOND)
                 .define('B', Items.BUCKET)
                 .define('P', Items.ENDER_PEARL)
@@ -618,23 +618,14 @@ public class ItemInfinityBackpack extends ItemInfinity {
                         }
                     }
 
-                    SoundType soundtype = blockstate1.getSoundType(level, blockpos, context.getPlayer());
-                    level.playSound(player, blockpos, this.getPlaceSound(blockstate1, level, blockpos, context.getPlayer()), SoundSource.BLOCKS, (soundtype.getVolume() + 1.0F) / 2.0F, soundtype.getPitch() * 0.8F);
+                    var sounds = blockstate1.getSounds(level, blockpos, context.getPlayer());
+                    sounds.placeSound().ifPresent(sound -> level.playSound(player, blockpos, sound, SoundSource.BLOCKS, (sounds.volume() + 1.0F) / 2.0F, sounds.pitch() * 0.8F));
                     level.gameEvent(GameEvent.BLOCK_PLACE, blockpos, GameEvent.Context.of(player, blockstate1));
                     itemstack.consume(1, player);
                     return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
                 }
             }
         }
-    }
-
-    @Deprecated
-    protected SoundEvent getPlaceSound(BlockState state) {
-        return state.getSoundType().getPlaceSound();
-    }
-
-    protected SoundEvent getPlaceSound(BlockState p_state, Level world, BlockPos pos, Player entity) {
-        return p_state.getSoundType(world, pos, entity).getPlaceSound();
     }
 
     @Nullable

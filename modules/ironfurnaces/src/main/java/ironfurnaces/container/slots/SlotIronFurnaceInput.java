@@ -25,7 +25,7 @@ public class SlotIronFurnaceInput extends Slot {
     private BlockIronFurnaceTileBase te;
 
     public SlotIronFurnaceInput(BlockIronFurnaceTileBase te, int slotIndex, int xPosition, int yPosition) {
-        super(te, slotIndex, xPosition, yPosition);
+        super(te, slotIndex, xPosition, yPosition, Section.INPUT);
         this.te = te;
     }
     @Override

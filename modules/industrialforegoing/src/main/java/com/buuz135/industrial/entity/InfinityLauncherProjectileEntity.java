@@ -21,6 +21,7 @@
  */
 package com.buuz135.industrial.entity;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.item.MobImprisonmentToolItem;
 import com.buuz135.industrial.item.infinity.item.ItemInfinityLauncher;
@@ -155,7 +156,7 @@ public class InfinityLauncherProjectileEntity extends AbstractArrow {
                     ((LivingEntity) entity1).setLastHurtMob(entity);
                 }
             }
-            boolean flag = entity.getType() == EntityType.ENDERMAN;
+            boolean flag = entity.getType() == EntityTypes.ENDERMAN;
             int k = entity.getRemainingFireTicks();
             if (this.isOnFire() && !flag) {
                 entity.igniteForSeconds(5);

@@ -21,6 +21,12 @@
  */
 package com.buuz135.industrial.fluid;
 
+
+
+
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.TypedInstance;
 import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.util.TagUtil;
@@ -38,13 +44,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 
-public class OreTitaniumFluidType extends FluidType {
-
-    public OreTitaniumFluidType(final Properties properties) {
-        super(properties);
-    }
+public class OreTitaniumFluidType {
 
     public static HashMap<String, TagKey<Item>> TAG_CACHE = new HashMap<>();
 
@@ -73,34 +74,6 @@ public class OreTitaniumFluidType extends FluidType {
         return TagUtil.getItemWithPreference(itemTag);
     }
 
-    @Override
-    public Component getDescription(FluidStack stack) {
-        return super.getDescription(stack);
-    }
-
-    @Override
-    public String getDescriptionId(FluidStack stack) {
-        String extra = "";
-        if (stack.has(IFAttachments.ORE_FLUID_TAG)) {
-            String tag = stack.get(IFAttachments.ORE_FLUID_TAG);
-            List<Item> items = TagUtil.getAllEntries(BuiltInRegistries.ITEM, TagUtil.getItemTag(Identifier.parse(tag.replace("c:raw_materials/", "c:dusts/")))).stream().toList();
-            if (items.size() > 0) {
-                extra = " (" + Component.translatable(items.get(0).getDescriptionId()).getString() + ")";
-            }
-        }
-        return Component.translatable(super.getDescriptionId(stack)).getString() + extra;
-    }
-
-    @Override
-    public ItemStack getBucket(FluidStack stack) {
-        ItemStack bucket = super.getBucket(stack);
-        if (stack.has(IFAttachments.ORE_FLUID_TAG)) {
-            String tag = stack.get(IFAttachments.ORE_FLUID_TAG);
-            bucket.set(IFAttachments.ORE_FLUID_TAG, tag);
-        }
-        return bucket;
-    }
-
     public static class Client implements FluidTintSource {
 
         @Override
@@ -109,9 +82,9 @@ public class OreTitaniumFluidType extends FluidType {
         }
 
         @Override
-        public int colorAsStack(FluidStack stack) {
-            if (Minecraft.getInstance().level != null && stack.has(IFAttachments.ORE_FLUID_TAG)) {
-                String tag = stack.get(IFAttachments.ORE_FLUID_TAG);
+        public <T extends TypedInstance<Fluid> & DataComponentGetter> int colorAsStack(T stack) {
+            String tag = stack.get(IFAttachments.ORE_FLUID_TAG);
+            if (Minecraft.getInstance().level != null && tag != null) {
                 List<Item> items = TagUtil.getAllEntries(BuiltInRegistries.ITEM, TagUtil.getItemTag(Identifier.parse(tag.replace("c:raw_materials/", "c:dusts/")))).stream().toList();
                 if (items.size() > 0) {
                     return net.minecraft.util.ARGB.opaque(ItemStackUtils.getColor(new ItemStack(items.get(0))));

@@ -202,7 +202,7 @@ public class ConveyorBlock extends BasicTileBlock<ConveyorTile> implements Simpl
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override
@@ -528,7 +528,7 @@ public class ConveyorBlock extends BasicTileBlock<ConveyorTile> implements Simpl
 
         @Nullable
         @Override
-        public String getCreatorModId(net.minecraft.core.HolderLookup.Provider registries, ItemStack itemStack) {
+        public String getCreatorModId(ItemStack itemStack) {
             return Component.translatable("itemGroup.industrialforegoing_" + this.group.getIdentifier().getPath()).getString();
         }
     }

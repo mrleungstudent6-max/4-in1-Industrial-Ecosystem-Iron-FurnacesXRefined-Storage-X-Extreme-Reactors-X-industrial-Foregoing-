@@ -64,7 +64,7 @@ public class InfinityNukeRenderer extends EntityRenderer<InfinityNukeEntity, Inf
 
     @Override
     public void extractRenderState(InfinityNukeEntity entity, InfinityNukeRenderer.State state, float partialTick) {
-        super.extractRenderState(entity);
+        super.extractRenderState(entity, state, partialTick);
         state.xRot = entity.getXRot(partialTick);
         state.yRot = entity.getYRot(partialTick);
         state.armed = entity.isDataArmed();
@@ -75,17 +75,17 @@ public class InfinityNukeRenderer extends EntityRenderer<InfinityNukeEntity, Inf
     @Override
     public void submit(InfinityNukeRenderer.State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         pose.pushPose();
-        pose.mulPose(Axis.ZP.rotationDegrees(state.xRot - 180.0F));
+        pose.rotateDegrees(Axis.ZP, (state.xRot - 180.0F));
         pose.translate(0, -1.35, 0.05);
         if (state.exploding) {
             float wobble = state.ageInTicks * 3.0F;
             pose.translate(Math.sin(wobble) * 0.06, 0, Math.cos(wobble) * 0.06);
         }
-        collector.submitModel(state.armed ? nukeModelArmed : nukeModel, Unit.INSTANCE, pose, NUKE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        collector.submitModel(state.armed ? nukeModelArmed : nukeModel, Unit.INSTANCE, pose, NUKE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         if (state.exploding) {
             float offset = (state.ageInTicks + 10) * state.ticksExploding / 50000.0F;
             var swirl = RenderTypes.energySwirl(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial_clean.png"), offset, offset);
-            collector.order(1).submitModel(nukeModelArmedBig, Unit.INSTANCE, pose, swirl, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+            collector.order(1).submitModel(nukeModelArmedBig, Unit.INSTANCE, pose, swirl, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         }
         pose.popPose();
         super.submit(state, pose, collector, camera);

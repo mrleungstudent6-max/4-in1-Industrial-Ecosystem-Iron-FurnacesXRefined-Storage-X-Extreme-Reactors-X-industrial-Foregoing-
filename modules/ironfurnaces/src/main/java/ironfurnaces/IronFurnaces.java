@@ -50,7 +50,7 @@ public class IronFurnaces
 
         modEventBus.addListener(ModSetup::init);
         modEventBus.addListener(this::registerCapabilities);
-        modEventBus.addListener(ClientSetup::init);
+        ClientSetup.init(modEventBus);
         modEventBus.register(Messages.class);
 
         Registration.init(modEventBus);

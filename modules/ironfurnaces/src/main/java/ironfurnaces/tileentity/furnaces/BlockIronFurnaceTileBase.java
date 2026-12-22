@@ -16,6 +16,8 @@
 
 package ironfurnaces.tileentity.furnaces;
 
+
+import ironfurnaces.util.FuelTime;
 import com.google.common.collect.Maps;
 import ironfurnaces.Config;
 import ironfurnaces.blocks.furnaces.BlockIronFurnaceBase;
@@ -76,7 +78,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.neoforged.neoforge.common.ModConfigSpec;
-import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -1978,9 +1979,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         if (level == null) {
             return 0;
         }
-        var fuelValues = level.fuelValues();
-        int vanilla = stack.getBurnTime(recipeType, fuelValues);
-        return EventHooks.getItemBurnTime(stack, vanilla, recipeType, fuelValues);
+        return FuelTime.of(stack, level);
     }
 
     public int getBurnTime(ItemStack stack, RecipeType<?> recipeType) {

@@ -1,9 +1,10 @@
 package com.refinedmods.refinedstorage.common.content;
 
+
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public final class BlockProperties {
@@ -13,7 +14,7 @@ public final class BlockProperties {
     public static BlockBehaviour.Properties stone(final Identifier id) {
         return BlockBehaviour.Properties.of()
             .strength(2.0F, 6.0F)
-            .sound(SoundType.STONE)
+            .sound(BlockSoundSets.STONE)
             .setId(ResourceKey.create(Registries.BLOCK, id));
     }
 
@@ -22,7 +23,7 @@ public final class BlockProperties {
             .strength(0.35F, 0.35F)
             .noOcclusion()
             .dynamicShape()
-            .sound(SoundType.GLASS)
+            .sound(BlockSoundSets.GLASS)
             .setId(ResourceKey.create(Registries.BLOCK, id));
     }
 }

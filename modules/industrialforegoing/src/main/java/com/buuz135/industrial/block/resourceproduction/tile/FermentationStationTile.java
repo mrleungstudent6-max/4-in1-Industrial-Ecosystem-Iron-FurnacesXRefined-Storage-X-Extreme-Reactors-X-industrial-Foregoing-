@@ -76,7 +76,7 @@ public class FermentationStationTile extends IndustrialProcessingTile<Fermentati
         addTank(this.input = (SidedFluidTankComponent<FermentationStationTile>) new SidedFluidTankComponent<FermentationStationTile>("input", 4000, 50, 20, 0) {
             @Override
             public boolean isValid(int index, FluidResource resource) {
-                return !isSealed && resource.getFluid().isSame(ModuleCore.RAW_ORE_MEAT.getSourceFluid());
+                return !isSealed && resource.getFluid() == ModuleCore.RAW_ORE_MEAT.getSourceFluid();
             }
 
             @Override
@@ -109,7 +109,7 @@ public class FermentationStationTile extends IndustrialProcessingTile<Fermentati
         addTank(this.catalyst = (SidedFluidTankComponent<FermentationStationTile>) new SidedFluidTankComponent<FermentationStationTile>("catalyst", 2000, 90, 60, 2) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().isSame(ModuleCore.PINK_SLIME.getSourceFluid().get()) || resource.getFluid().isSame(ModuleCore.ETHER.getSourceFluid().get());
+                        return resource.getFluid() == ModuleCore.PINK_SLIME.getSourceFluid().get() || resource.getFluid() == ModuleCore.ETHER.getSourceFluid().get();
                     }
                 }
                 .setColor(DyeColor.LIME)

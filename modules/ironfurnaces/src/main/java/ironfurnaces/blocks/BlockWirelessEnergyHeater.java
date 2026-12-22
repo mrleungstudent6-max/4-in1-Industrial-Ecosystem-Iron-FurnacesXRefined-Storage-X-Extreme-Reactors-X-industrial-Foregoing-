@@ -16,6 +16,7 @@
 
 package ironfurnaces.blocks;
 
+import ironfurnaces.util.PosMenuProvider;
 import ironfurnaces.init.Registration;
 import ironfurnaces.tileentity.BlockWirelessEnergyHeaterTile;
 import net.minecraft.core.BlockPos;
@@ -115,7 +116,7 @@ public class BlockWirelessEnergyHeater extends Block implements EntityBlock {
 
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             BlockEntity be = level.getBlockEntity(pos);
-            serverPlayer.openMenu((MenuProvider) be, buf -> buf.writeBlockPos(pos));
+            serverPlayer.openMenu(new PosMenuProvider((MenuProvider) be, pos));
         }
         return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
     }

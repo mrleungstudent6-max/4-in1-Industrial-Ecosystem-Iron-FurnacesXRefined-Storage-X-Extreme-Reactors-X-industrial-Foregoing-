@@ -114,7 +114,7 @@ public class DeviceBlock extends PartBlock implements EntityBlock {
         }
 
         @Override
-        public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+        protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
             return true;
         }
     }
@@ -177,7 +177,7 @@ public class DeviceBlock extends PartBlock implements EntityBlock {
                 && ItemAccess.forPlayerInteraction(player, hand).getCapability(Capabilities.Fluid.ITEM) != null) {
             var tank = level.getCapability(Capabilities.Fluid.BLOCK, pos, state.getValue(FACING));
             if (tank != null) {
-                FluidUtil.interactWithFluidHandler(player, hand, pos, tank);
+                FluidUtil.interactWithFluidHandler(player, hand, pos, tank, null);
                 return InteractionResult.SUCCESS_SERVER;
             }
         }
@@ -193,7 +193,7 @@ public class DeviceBlock extends PartBlock implements EntityBlock {
             if (entity.machine() == null) {
                 tellProblem(server, pos, player);
             } else if (entity.hasMenu() && player instanceof ServerPlayer serverPlayer) {
-                serverPlayer.openMenu(entity, pos);
+                serverPlayer.openMenu(entity);
             } else {
                 return InteractionResult.PASS;
             }

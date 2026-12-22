@@ -1,6 +1,8 @@
 package industrialnexus.extremereactors.entity;
 
 
+
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.core.HolderGetter;
 import industrialnexus.extremereactors.Content;
 import industrialnexus.extremereactors.Part;
@@ -255,5 +257,10 @@ public class PartEntity extends BlockEntity implements MenuProvider {
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
         return new industrialnexus.extremereactors.net.PartMenu(id, inventory, this);
+    }
+
+    @Override
+    public void writeClientSideData(ServerPlayer player, AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+        buffer.writeBlockPos(worldPosition);
     }
 }

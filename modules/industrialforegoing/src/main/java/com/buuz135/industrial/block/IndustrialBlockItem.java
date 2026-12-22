@@ -35,7 +35,7 @@ public class IndustrialBlockItem extends BlockItem{
 
     @Nullable
     @Override
-    public String getCreatorModId(net.minecraft.core.HolderLookup.Provider registries, ItemStack itemStack) {
+    public String getCreatorModId(ItemStack itemStack) {
         return Component.translatable("itemGroup.industrialforegoing_" + this.group.getIdentifier().getPath()).getString();
     }
 }

@@ -79,7 +79,7 @@ public enum Reactant {
 
     public static @Nullable Reactant of(Fluid fluid, boolean fuel) {
         for (Reactant reactant : values()) {
-            if (reactant.isFuel() == fuel && fluid.is(reactant.fluid)) {
+            if (reactant.isFuel() == fuel && fluid.builtInRegistryHolder().is(reactant.fluid)) {
                 return reactant;
             }
         }

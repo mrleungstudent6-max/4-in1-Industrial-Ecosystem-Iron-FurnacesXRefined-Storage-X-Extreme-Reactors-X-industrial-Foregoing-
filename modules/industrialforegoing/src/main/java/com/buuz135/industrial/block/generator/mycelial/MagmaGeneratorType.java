@@ -65,7 +65,7 @@ public class MagmaGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public List<Predicate<FluidStack>> getTankInputPredicates() {
-        return Arrays.asList(fluidStack -> fluidStack.getFluid().isSame(Fluids.LAVA), null);
+        return Arrays.asList(fluidStack -> fluidStack.getFluid() == Fluids.LAVA, null);
     }
 
     @Override
@@ -114,7 +114,7 @@ public class MagmaGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public TitaniumShapedRecipeBuilder addIngredients(TitaniumShapedRecipeBuilder recipeBuilder) {
-        recipeBuilder = recipeBuilder.define('B', Tags.Items.STORAGE_BLOCKS_REDSTONE)
+        recipeBuilder = recipeBuilder.define('B', Tags.BlockItems.STORAGE_BLOCKS_REDSTONE.item())
                 .define('C', Items.LAVA_BUCKET)
                 .define('M', IndustrialTags.Items.MACHINE_FRAME_ADVANCED);
         return recipeBuilder;

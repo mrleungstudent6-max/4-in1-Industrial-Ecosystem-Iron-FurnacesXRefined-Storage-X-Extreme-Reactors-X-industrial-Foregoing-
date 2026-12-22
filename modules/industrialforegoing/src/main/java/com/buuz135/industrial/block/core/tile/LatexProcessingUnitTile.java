@@ -57,7 +57,7 @@ public class LatexProcessingUnitTile extends IndustrialProcessingTile<LatexProce
         this.addTank(latex = (SidedFluidTankComponent<LatexProcessingUnitTile>) new SidedFluidTankComponent<LatexProcessingUnitTile>("latex", LatexProcessingUnitConfig.maxLatexTankSize, 29, 20, 0) {
             @Override
             public boolean isValid(int index, FluidResource resource) {
-                return resource.getFluid().isSame(ModuleCore.LATEX.getSourceFluid().get());
+                return resource.getFluid() == ModuleCore.LATEX.getSourceFluid().get();
             }
         }.
                 setColor(DyeColor.LIGHT_GRAY).
@@ -65,7 +65,7 @@ public class LatexProcessingUnitTile extends IndustrialProcessingTile<LatexProce
         this.addTank(water = (SidedFluidTankComponent<LatexProcessingUnitTile>) new SidedFluidTankComponent<LatexProcessingUnitTile>("water", LatexProcessingUnitConfig.maxWaterTankSize, 30 + 18, 20, 1) {
             @Override
             public boolean isValid(int index, FluidResource resource) {
-                return resource.getFluid().isSame(Fluids.WATER);
+                return resource.getFluid() == Fluids.WATER;
             }
         }.
                 setColor(DyeColor.BLUE).

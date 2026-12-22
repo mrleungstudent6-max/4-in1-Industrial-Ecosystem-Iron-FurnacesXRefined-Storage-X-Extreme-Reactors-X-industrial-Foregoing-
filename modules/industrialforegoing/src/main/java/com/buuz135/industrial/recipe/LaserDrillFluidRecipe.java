@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.recipe;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.recipe.data.EntityData;
 import com.buuz135.industrial.utils.Reference;
@@ -35,7 +36,7 @@ import java.util.Optional;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -81,7 +82,7 @@ public class LaserDrillFluidRecipe extends DrillRecipe<SizedFluidIngredient> {
                         new LaserDrillRarity.DimensionRarity(List.of(BuiltinDimensionTypes.NETHER), new ArrayList<>()),
                         5, 20, 8)));
         createRecipe(output, "ether", "minecraft", new LaserDrillFluidRecipe(new SizedFluidIngredient(FluidIngredient.of(ModuleCore.ETHER.getSourceFluid().get()), 10), 10,
-                Optional.of(EntityData.of(EntityType.WITHER)),
+                Optional.of(EntityData.of(EntityTypes.WITHER)),
                 new LaserDrillRarity(
                         new LaserDrillRarity.BiomeRarity(new ArrayList<>(), new ArrayList<>()),
                         new LaserDrillRarity.DimensionRarity(new ArrayList<>(), new ArrayList<>()),
@@ -100,7 +101,7 @@ public class LaserDrillFluidRecipe extends DrillRecipe<SizedFluidIngredient> {
         var rl = generateRL(name);
         var key = ResourceKey.create(Registries.RECIPE, rl);
         var advancementHolder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(Registries.RECIPE).getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
         recipeOutput.accept(key, recipe, advancementHolder, new ModLoadedCondition(modIdCondition));
@@ -121,7 +122,7 @@ public class LaserDrillFluidRecipe extends DrillRecipe<SizedFluidIngredient> {
     }
 
 
-    public ItemStack getResultItem(HolderLookup.Provider provider) {
+    public ItemStack getResultItem(HolderGetter.Provider provider) {
         return ItemStack.EMPTY;
     }
 

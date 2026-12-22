@@ -60,7 +60,7 @@ public class SporesRecreatorTile extends IndustrialProcessingTile<SporesRecreato
         addTank(tank = (SidedFluidTankComponent<SporesRecreatorTile>) new SidedFluidTankComponent<SporesRecreatorTile>("water", SporeRecreatorConfig.maxWaterTankSize, 31, 20, 0) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().isSame(Fluids.WATER) || resource.getFluid().isSame(Fluids.LAVA);
+                        return resource.getFluid() == Fluids.WATER || resource.getFluid() == Fluids.LAVA;
                     }
                 }.
                 setColor(DyeColor.CYAN).
@@ -86,7 +86,7 @@ public class SporesRecreatorTile extends IndustrialProcessingTile<SporesRecreato
     @Override
     public boolean canIncrease() {
         return !ItemHandlerUtil.getFirstItem(input).isEmpty() && tank.getFluidAmount() >= 100
-                && (ItemHandlerUtil.getFirstItem(input).is(Tags.Items.MUSHROOMS) ? tank.getFluid().getFluid().isSame(Fluids.WATER) : tank.getFluid().getFluid().isSame(Fluids.LAVA))
+                && (ItemHandlerUtil.getFirstItem(input).is(Tags.Items.MUSHROOMS) ? tank.getFluid().getFluid() == Fluids.WATER : tank.getFluid().getFluid() == Fluids.LAVA)
                 && ItemStackUtils.insertForced(output, new ItemStack(ItemHandlerUtil.getFirstItem(input).getItem(), 2), true).isEmpty();
     }
 

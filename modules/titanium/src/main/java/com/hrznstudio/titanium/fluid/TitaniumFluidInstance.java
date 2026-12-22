@@ -7,6 +7,8 @@
 
 package com.hrznstudio.titanium.fluid;
 
+
+import net.minecraft.util.Util;
 import com.hrznstudio.titanium.module.DeferredRegistryHelper;
 import com.hrznstudio.titanium.tab.TitaniumTab;
 import net.minecraft.core.registries.Registries;
@@ -39,7 +41,7 @@ public class TitaniumFluidInstance {
         this.fluid = fluid;
         this.renderProperties = renderProperties;
         INSTANCES.add(this);
-        this.sourceFluid = helper.registerGeneric(Registries.FLUID, fluid, () -> new TitaniumFluid(this, fluidProperties.explosionResistance(1).bucketItem(this.bucketFluid.key())));
+        this.sourceFluid = helper.registerGeneric(Registries.FLUID, fluid, () -> new TitaniumFluid(this, fluidProperties.descriptionId(Util.makeDescriptionId("fluid_type", this.sourceFluid.getId())).explosionResistance(1).bucketItem(this.bucketFluid.key())));
         this.bucketFluid = helper.registerGeneric(Registries.ITEM, fluid + "_bucket", () -> {
             var item = new BucketItem(this.sourceFluid.get(), DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties()).craftRemainder(Items.BUCKET).stacksTo(1));
             if (group != null) group.getTabList().add(item);

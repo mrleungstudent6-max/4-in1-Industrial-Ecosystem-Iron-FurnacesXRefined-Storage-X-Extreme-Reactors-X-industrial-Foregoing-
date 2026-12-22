@@ -21,6 +21,7 @@
  */
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.RangeManager;
@@ -102,7 +103,7 @@ public class MobCrusherTile extends IndustrialAreaWorkingTile<MobCrusherTile> {
         this.addTank(tank = (SidedFluidTankComponent<MobCrusherTile>) new SidedFluidTankComponent<MobCrusherTile>("essence", MobCrusherConfig.tankSize, 43, 20, 0) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().is(IndustrialTags.Fluids.EXPERIENCE);
+                        return resource.is(IndustrialTags.Fluids.EXPERIENCE);
                     }
                 }.
                 setColor(DyeColor.LIME).

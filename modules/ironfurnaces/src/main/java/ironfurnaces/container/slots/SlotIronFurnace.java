@@ -29,7 +29,7 @@ public class SlotIronFurnace extends Slot {
     private BlockIronFurnaceTileBase te;
 
     public SlotIronFurnace(Player player, BlockIronFurnaceTileBase te, int slotIndex, int xPosition, int yPosition) {
-        super(te, slotIndex, xPosition, yPosition);
+        super(te, slotIndex, xPosition, yPosition, Section.RESULT);
         this.player = player;
         this.te = te;
     }

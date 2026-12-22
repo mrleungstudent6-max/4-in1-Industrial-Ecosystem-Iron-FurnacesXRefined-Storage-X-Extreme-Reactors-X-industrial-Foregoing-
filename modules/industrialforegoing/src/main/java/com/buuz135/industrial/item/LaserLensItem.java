@@ -47,10 +47,10 @@ public class LaserLensItem extends IFCustomItem {
     @Override
     public void registerRecipe(RecipeOutput consumer) {
         DissolutionChamberRecipe.createRecipe(consumer, color.getName() + "_laser_lens", new DissolutionChamberRecipe(List.of(
-                CraftingUtils.ingredient(Tags.Items.GLASS_PANES),
-                CraftingUtils.ingredient(Tags.Items.GLASS_PANES),
-                CraftingUtils.ingredient(Tags.Items.GLASS_PANES),
-                CraftingUtils.ingredient(Tags.Items.GLASS_PANES),
+                CraftingUtils.ingredient(Tags.BlockItems.GLASS_PANES.item()),
+                CraftingUtils.ingredient(Tags.BlockItems.GLASS_PANES.item()),
+                CraftingUtils.ingredient(Tags.BlockItems.GLASS_PANES.item()),
+                CraftingUtils.ingredient(Tags.BlockItems.GLASS_PANES.item()),
                 CraftingUtils.ingredient(color.getTag())
         ), new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 250), 100, Optional.of(new ItemStack(this)), Optional.empty()));
 

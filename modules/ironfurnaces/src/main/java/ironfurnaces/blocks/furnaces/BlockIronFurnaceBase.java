@@ -16,6 +16,7 @@
 
 package ironfurnaces.blocks.furnaces;
 
+import ironfurnaces.util.PosMenuProvider;
 import ironfurnaces.Config;
 import ironfurnaces.init.Registration;
 import ironfurnaces.items.ItemFurnaceCopy;
@@ -198,7 +199,7 @@ public abstract class BlockIronFurnaceBase extends Block implements EntityBlock 
     private InteractionResult interactWith(Level level, BlockPos pos, Player player, BlockState state) {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             BlockEntity be = level.getBlockEntity(pos);
-            serverPlayer.openMenu((MenuProvider) be, buf -> buf.writeBlockPos(pos));
+            serverPlayer.openMenu(new PosMenuProvider((MenuProvider) be, pos));
             if (be instanceof BlockIronFurnaceTileBase)
             {
                 ((BlockIronFurnaceTileBase) be).furnaceSettings.setShowAugmentGUISetting(false);

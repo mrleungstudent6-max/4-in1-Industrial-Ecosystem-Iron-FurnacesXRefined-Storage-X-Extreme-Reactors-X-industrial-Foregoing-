@@ -85,7 +85,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
         this.addTank(tank = (SidedFluidTankComponent<EnchantmentFactoryTile>) new SidedFluidTankComponent<EnchantmentFactoryTile>("essence", EnchantmentFactoryConfig.tankSize, 34, 20, 0) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().is(IndustrialTags.Fluids.EXPERIENCE);
+                        return resource.is(IndustrialTags.Fluids.EXPERIENCE);
                     }
                 }.
                 setColor(DyeColor.LIME).
@@ -207,7 +207,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
                 var edit = new EditBox(Minecraft.getInstance().font, 0, 0, 40, 12,
                         Component.translatable("text.industrialforegoing.display.enchantment_level"));
                 edit.setValue(Integer.toString(tile.selectedLevel));
-                edit.setFilter(string -> {
+                java.util.function.Predicate<String> valid = string -> {
                     if (string.isEmpty()) return true;
                     try {
                         Integer.decode(string);
@@ -215,7 +215,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
                     } catch (NumberFormatException e) {
                         return false;
                     }
-                });
+                };
                 Consumer<String> sendLevel = string -> {
                     if (!string.isEmpty()) {
                         CompoundTag compoundTag = new CompoundTag();

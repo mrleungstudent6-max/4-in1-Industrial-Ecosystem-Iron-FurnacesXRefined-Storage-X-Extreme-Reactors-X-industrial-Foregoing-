@@ -54,7 +54,7 @@ public class WaterCondensatorTile extends IndustrialWorkingTile<WaterCondensator
         this.addTank(water = (SidedFluidTankComponent<WaterCondensatorTile>) new SidedFluidTankComponent<WaterCondensatorTile>("water", WaterCondensatorConfig.maxWaterTankSize, 30 + 13, 20, 0) {
             @Override
             public boolean isValid(int index, FluidResource resource) {
-                return resource.getFluid().isSame(Fluids.WATER);
+                return resource.getFluid() == Fluids.WATER;
             }
         }.
                 setColor(DyeColor.BLUE).

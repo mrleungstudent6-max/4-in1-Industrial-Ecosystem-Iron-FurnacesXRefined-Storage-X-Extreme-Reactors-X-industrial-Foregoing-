@@ -204,7 +204,7 @@ public abstract class AccessPortEntity extends PartEntity {
 
         @Override
         public int give(Reactant reactant, int amount) {
-            if (wasteTank.amount() > 0 && !wasteTank.fluid().is(reactant.fluid)) {
+            if (wasteTank.amount() > 0 && !wasteTank.fluid().builtInRegistryHolder().is(reactant.fluid)) {
                 return 0;
             }
             int given = Math.min(amount, wasteTank.space());

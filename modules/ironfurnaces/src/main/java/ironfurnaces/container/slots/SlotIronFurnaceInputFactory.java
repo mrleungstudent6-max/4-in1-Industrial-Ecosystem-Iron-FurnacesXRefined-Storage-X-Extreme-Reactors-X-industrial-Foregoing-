@@ -25,7 +25,7 @@ public class SlotIronFurnaceInputFactory extends Slot {
     BlockIronFurnaceTileBase te;
     public int index;
     public SlotIronFurnaceInputFactory(int index, BlockIronFurnaceTileBase te, int slotIndex, int x, int y) {
-        super(te, slotIndex, x, y);
+        super(te, slotIndex, x, y, Section.INPUT);
         this.te = te;
         this.index = index;
     }

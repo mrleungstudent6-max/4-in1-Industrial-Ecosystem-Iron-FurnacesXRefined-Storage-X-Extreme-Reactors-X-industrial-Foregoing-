@@ -107,7 +107,7 @@ public class EnchantmentExtractorTile extends IndustrialProcessingTile<Enchantme
         this.addTank(tank = (SidedFluidTankComponent<EnchantmentExtractorTile>) new SidedFluidTankComponent<EnchantmentExtractorTile>("essence", EnchantmentExtractorConfig.tankSize, 150, 20, 4) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().is(IndustrialTags.Fluids.EXPERIENCE);
+                        return resource.is(IndustrialTags.Fluids.EXPERIENCE);
                     }
                 }.
                 setColor(DyeColor.LIME).

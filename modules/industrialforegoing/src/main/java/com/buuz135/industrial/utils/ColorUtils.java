@@ -23,7 +23,6 @@
 package com.buuz135.industrial.utils;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -39,7 +38,7 @@ public class ColorUtils {
 
 
     public static int getColorFrom(Identifier location) {
-        AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
+        var texture = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
         if (texture instanceof TextureAtlas) {
             return getColorFrom(((TextureAtlas) texture).getSprite(location));
         }
@@ -52,7 +51,7 @@ public class ColorUtils {
         float total = 0, red = 0, blue = 0, green = 0;
         for (int x = 0; x < sprite.contents().width(); x++) {
             for (int y = 0; y < sprite.contents().height(); y++) {
-                int color = sprite.getPixelRGBA(0, x, y);
+                int color = sprite.getPixelARGB(0, x, y);
                 int alpha = color >> 24 & 0xFF;
                 // if (alpha != 255) continue; // this creates problems for translucent textures
                 total += alpha;

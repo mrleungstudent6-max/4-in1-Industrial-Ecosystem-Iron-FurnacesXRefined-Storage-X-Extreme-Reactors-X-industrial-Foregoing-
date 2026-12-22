@@ -21,6 +21,7 @@
  */
 package com.buuz135.industrial.entity;
 
+import net.minecraft.util.Prediction;
 import com.buuz135.industrial.item.infinity.item.ItemInfinityNuke;
 import com.buuz135.industrial.module.ModuleTool;
 import com.buuz135.industrial.proxy.client.sound.TickeableSound;
@@ -123,7 +124,7 @@ public class InfinityNukeEntity extends Entity {
         if (!player.level().isClientSide() && hand == InteractionHand.MAIN_HAND) {
             if (player.getItemInHand(hand).isEmpty()) {
                 if (player.isShiftKeyDown()) {
-                    player.getInventory().placeItemBackInInventory(this.original.copy());
+                    player.getInventory().placeItemBackInInventory(this.original.copy(), Prediction.SERVER_ONLY);
                     this.remove(RemovalReason.KILLED);
                     this.onClientRemoval();
                     return InteractionResult.SUCCESS;

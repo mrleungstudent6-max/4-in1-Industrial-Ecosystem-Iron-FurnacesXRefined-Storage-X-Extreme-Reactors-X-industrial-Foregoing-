@@ -30,7 +30,7 @@ import com.buuz135.industrial.utils.ItemStackUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -51,9 +51,9 @@ public interface IFilter<T extends Entity> {
 
     GhostSlot[] getFilter();
 
-    CompoundTag serializeNBT(HolderLookup.Provider provider);
+    CompoundTag serializeNBT(HolderGetter.Provider provider);
 
-    void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt);
+    void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt);
 
     public static class GhostSlot {
 

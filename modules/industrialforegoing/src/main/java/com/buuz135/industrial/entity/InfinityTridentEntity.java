@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.entity;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.buuz135.industrial.item.infinity.ItemInfinity;
 import com.buuz135.industrial.item.infinity.item.ItemInfinityTrident;
 import com.buuz135.industrial.module.ModuleTool;
@@ -133,7 +134,7 @@ public class InfinityTridentEntity extends AbstractArrow {
 
         SoundEvent soundevent = SoundEvents.TRIDENT_HIT;
         if (level() instanceof ServerLevel serverLevel && target.hurtServer(serverLevel, damagesource, damageHit)) {
-            if (target.getType() == EntityType.ENDERMAN) {
+            if (target.getType() == EntityTypes.ENDERMAN) {
                 return;
             }
 
@@ -168,7 +169,7 @@ public class InfinityTridentEntity extends AbstractArrow {
         if (this.level() instanceof ServerLevel && this.entityData.get(CHANNELING)) {
             BlockPos blockpos = target.blockPosition();
             if (this.level().canSeeSky(blockpos)) {
-                LightningBolt lightningboltentity = EntityType.LIGHTNING_BOLT.create(this.level(), EntitySpawnReason.TRIGGERED);
+                LightningBolt lightningboltentity = EntityTypes.LIGHTNING_BOLT.create(this.level(), EntitySpawnReason.TRIGGERED);
                 lightningboltentity.snapTo(Vec3.atBottomCenterOf(blockpos));
                 lightningboltentity.setCause(owner instanceof ServerPlayer ? (ServerPlayer) owner : null);
                 this.level().addFreshEntity(lightningboltentity);
@@ -176,7 +177,7 @@ public class InfinityTridentEntity extends AbstractArrow {
                 f1 = 5.0F;
                 mobs.forEach(mobEntity -> {
                     if (this.level().canSeeSky(mobEntity.blockPosition())) {
-                        LightningBolt lightningboltentity1 = EntityType.LIGHTNING_BOLT.create(this.level(), EntitySpawnReason.TRIGGERED);
+                        LightningBolt lightningboltentity1 = EntityTypes.LIGHTNING_BOLT.create(this.level(), EntitySpawnReason.TRIGGERED);
                         lightningboltentity1.snapTo(Vec3.atBottomCenterOf(mobEntity.blockPosition()));
                         lightningboltentity1.setCause(owner instanceof ServerPlayer ? (ServerPlayer) owner : null);
                         this.level().addFreshEntity(lightningboltentity1);

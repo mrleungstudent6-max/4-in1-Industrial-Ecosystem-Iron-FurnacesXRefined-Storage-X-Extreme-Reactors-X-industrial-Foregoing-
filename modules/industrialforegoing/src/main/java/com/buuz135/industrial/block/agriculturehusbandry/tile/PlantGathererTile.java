@@ -79,7 +79,7 @@ public class PlantGathererTile extends IndustrialAreaWorkingTile<PlantGathererTi
         addTank(ether = (SidedFluidTankComponent<PlantGathererTile>) new SidedFluidTankComponent<PlantGathererTile>("ether", PlantGathererConfig.maxEtherTankSize, 43, 57, 2) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().isSame(ModuleCore.ETHER.getSourceFluid().get());
+                        return resource.getFluid() == ModuleCore.ETHER.getSourceFluid().get();
                     }
                 }
                 .setColor(DyeColor.CYAN)

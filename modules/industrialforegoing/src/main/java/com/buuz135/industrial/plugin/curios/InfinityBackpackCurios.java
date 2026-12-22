@@ -59,7 +59,7 @@ public class InfinityBackpackCurios implements ICurioItem {
 
     public static final class Renderer implements ICurioRenderer {
         public static void register() {
-            top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(ModuleTool.INFINITY_BACKPACK.get(), Renderer::new);
+            ICurioRenderer.register(ModuleTool.INFINITY_BACKPACK.get(), Renderer::new);
         }
 
         @Override
@@ -72,9 +72,9 @@ public class InfinityBackpackCurios implements ICurioItem {
             pose.pushPose();
             if (entity.isCrouching()) {
                 pose.translate(0, 0.2, 0);
-                pose.mulPose(Axis.XP.rotationDegrees((float) (90F / Math.PI)));
+                pose.rotateDegrees(Axis.XP, ((float) (90F / Math.PI)));
             }
-            pose.mulPose(Axis.XP.rotationDegrees(180));
+            pose.rotateDegrees(Axis.XP, (180));
             pose.translate(0, -0.4, -0.2);
             pose.scale(0.65F, 0.65F, 0.65F);
             item.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);

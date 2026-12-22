@@ -118,7 +118,7 @@ public class MaterialStoneWorkFactoryTile extends IndustrialProcessingTile<Mater
         addTank(water = (SidedFluidTankComponent<MaterialStoneWorkFactoryTile>) new SidedFluidTankComponent<MaterialStoneWorkFactoryTile>("water", MaterialStoneWorkFactoryConfig.maxWaterTankSize, 30, 23, 0) {
             @Override
             public boolean isValid(int index, FluidResource resource) {
-                return resource.getFluid().isSame(Fluids.WATER);
+                return resource.getFluid() == Fluids.WATER;
             }
         }
                 .setColor(DyeColor.BLUE)
@@ -128,7 +128,7 @@ public class MaterialStoneWorkFactoryTile extends IndustrialProcessingTile<Mater
         addTank(lava = (SidedFluidTankComponent<MaterialStoneWorkFactoryTile>) new SidedFluidTankComponent<MaterialStoneWorkFactoryTile>("lava", MaterialStoneWorkFactoryConfig.maxLavaTankSize, 30, 55, 1) {
             @Override
             public boolean isValid(int index, FluidResource resource) {
-                return resource.getFluid().isSame(Fluids.LAVA);
+                return resource.getFluid() == Fluids.LAVA;
             }
         }
                 .setColor(DyeColor.ORANGE)

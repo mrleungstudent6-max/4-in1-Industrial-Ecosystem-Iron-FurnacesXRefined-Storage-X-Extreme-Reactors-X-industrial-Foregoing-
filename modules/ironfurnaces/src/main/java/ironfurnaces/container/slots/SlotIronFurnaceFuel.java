@@ -26,7 +26,7 @@ public class SlotIronFurnaceFuel extends Slot {
     BlockIronFurnaceTileBase te;
 
     public SlotIronFurnaceFuel(BlockIronFurnaceTileBase te, int index, int x, int y) {
-        super(te, index, x, y);
+        super(te, index, x, y, Section.FUEL);
         this.te = te;
     }
 

@@ -25,13 +25,10 @@ import com.buuz135.industrial.module.*;
 import com.buuz135.industrial.proxy.CommonProxy;
 import com.buuz135.industrial.proxy.network.*;
 import com.buuz135.industrial.recipe.LaserDrillRarity;
-import com.buuz135.industrial.recipe.provider.IndustrialRecipeProvider;
-import com.buuz135.industrial.recipe.provider.IndustrialTagsProvider;
 import com.buuz135.industrial.registry.IFRegistries;
 import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.IFFakePlayer;
 import com.buuz135.industrial.utils.Reference;
-import com.hrznstudio.titanium.datagenerator.loot.TitaniumLootTableProvider;
 import com.hrznstudio.titanium.event.handler.EventManager;
 import com.hrznstudio.titanium.module.ModuleController;
 import com.hrznstudio.titanium.network.NetworkHandler;
@@ -57,7 +54,6 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.Lazy;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
@@ -158,18 +154,6 @@ public class IndustrialForegoing extends ModuleController {
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public void addDataProvider(GatherDataEvent event) {
-        super.addDataProvider(event);
-        Lazy<List<Block>> blocksToProcess = Lazy.of(IndustrialForegoing::getDatagenBlocks);
-        var blockProvider = new IndustrialTagsProvider.Blocks(event.getGenerator(), event.getLookupProvider(), Reference.MOD_ID);
-        event.getGenerator().addProvider(true, blockProvider);
-        event.getGenerator().addProvider(true, new IndustrialTagsProvider.Items(event.getGenerator(), event.getLookupProvider(), Reference.MOD_ID));
-        event.getGenerator().addProvider(true, IndustrialRecipeProvider.runner(event.getGenerator().getPackOutput(),
-                event.getLookupProvider(), blocksToProcess, event.getResourceManager(PackType.SERVER_DATA)));
-        //event.getGenerator().addProvider(true, new IndustrialSerializableProvider(event.getGenerator(), Reference.MOD_ID));
-        event.getGenerator().addProvider(true, new TitaniumLootTableProvider(event.getGenerator(), blocksToProcess, event.getLookupProvider()));
-    }
 
     @Override
     protected void initModules() {

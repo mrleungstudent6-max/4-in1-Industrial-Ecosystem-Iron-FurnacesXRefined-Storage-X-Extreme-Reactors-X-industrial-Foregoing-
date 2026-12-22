@@ -22,6 +22,12 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+
+
+
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.BrewingInput;
+import net.minecraft.server.level.ServerLevel;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.ResourcefulFurnaceConfig;
 import com.buuz135.industrial.module.ModuleResourceProduction;
@@ -101,7 +107,7 @@ public class PotionBrewerTile extends IndustrialProcessingTile<PotionBrewerTile>
         addTank(water = (SidedFluidTankComponent<PotionBrewerTile>) new SidedFluidTankComponent<PotionBrewerTile>("water", 1000, 75, 40, 0) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().isSame(Fluids.WATER);
+                        return resource.getFluid() == Fluids.WATER;
                     }
                 }
                 .setColor(DyeColor.CYAN)
@@ -209,23 +215,20 @@ public class PotionBrewerTile extends IndustrialProcessingTile<PotionBrewerTile>
         return new EnergyStorageComponent<>(ResourcefulFurnaceConfig.maxStoredPower, 10, 20);
     }
 
-    private boolean canBrew(int slot) {
-        var potionBrewing = this.level.potionBrewing();
-        ItemStack ingredient = this.brewingItems.getInventory().getStackInSlot(slot);
-        if (ingredient.isEmpty()) {
-            return false;
-        } else if (!potionBrewing.isIngredient(ingredient)) {
-            return false;
-        } else {
-            for (int i = 0; i < 3; ++i) {
-                ItemStack itemstack1 = this.output.getStackInSlot(i);
-                if (!itemstack1.isEmpty() && potionBrewing.hasMix(itemstack1, ingredient)) {
-                    return true;
-                }
-            }
+    /** What the ingredient makes of the potion, or an empty stack when the two do not mix. */
+    private ItemStack mix(ItemStack ingredient, ItemStack potion) {
+        if (potion.isEmpty() || !(this.level instanceof ServerLevel server)) return ItemStack.EMPTY;
+        var input = new BrewingInput(potion, ingredient);
+        return server.recipeAccess().getRecipeFor(RecipeType.BREWING, input, server).map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+    }
 
-            return false;
+    private boolean canBrew(int slot) {
+        ItemStack ingredient = this.brewingItems.getInventory().getStackInSlot(slot);
+        if (ingredient.isEmpty()) return false;
+        for (int i = 0; i < 3; ++i) {
+            if (!mix(ingredient, this.output.getStackInSlot(i)).isEmpty()) return true;
         }
+        return false;
     }
 
     private void brewPotions(int slot) {
@@ -237,7 +240,10 @@ public class PotionBrewerTile extends IndustrialProcessingTile<PotionBrewerTile>
 
         if (EventHooks.onPotionAttemptBrew(input)) return;
 
-        input.replaceAll(potionItem -> potionItem.isEmpty() ? ItemStack.EMPTY : this.level.potionBrewing().mix(ingredient, potionItem));
+        input.replaceAll(potionItem -> {
+            ItemStack mixed = mix(ingredient, potionItem);
+            return mixed.isEmpty() ? potionItem : mixed;
+        });
 
         if (ItemStackUtils.extractForced(this.brewingItems.getInventory(), slot, 1).isEmpty()) return;
 

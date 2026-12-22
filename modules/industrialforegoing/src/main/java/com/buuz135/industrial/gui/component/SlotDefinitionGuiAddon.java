@@ -22,6 +22,8 @@
 
 package com.buuz135.industrial.gui.component;
 
+
+import com.mojang.blaze3d.platform.InputConstants;
 import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.NumberUtils;
 import com.buuz135.industrial.worlddata.BackpackDataManager;
@@ -99,7 +101,7 @@ public abstract class SlotDefinitionGuiAddon extends BasicButtonAddon {
         CompoundTag click = new CompoundTag();
         click.putString("Id", backpackId);
         click.putInt("Slot", slotId);
-        click.putInt("Button", event.button());
+        click.putInt("Button", event.button() == InputConstants.MOUSE_BUTTON_LEFT ? 0 : event.button() == InputConstants.MOUSE_BUTTON_RIGHT ? 1 : 2);
         click.putBoolean("Shift", event.hasShiftDown());
         click.putBoolean("Ctrl", event.hasControlDown());
         Titanium.NETWORK.sendToServer(new ButtonClickNetworkMessage(locatable.getLocatorInstance(), getButton().getId(), click));

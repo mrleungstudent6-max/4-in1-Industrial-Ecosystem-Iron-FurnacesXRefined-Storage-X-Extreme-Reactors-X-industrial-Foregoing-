@@ -28,7 +28,7 @@ public class SlotIronFurnaceAugmentBlue extends Slot {
     private BlockIronFurnaceTileBase te;
 
     public SlotIronFurnaceAugmentBlue(BlockIronFurnaceTileBase te, int slotIndex, int xPosition, int yPosition) {
-        super(te, slotIndex, xPosition, yPosition);
+        super(te, slotIndex, xPosition, yPosition, Section.CONTAINER);
         this.te = te;
     }
 

@@ -28,7 +28,7 @@ public class SlotIronFurnaceInputGenerator extends Slot {
 
     BlockIronFurnaceTileBase te;
     public SlotIronFurnaceInputGenerator(BlockIronFurnaceTileBase te, int index, int x, int y) {
-        super(te, index, x, y);
+        super(te, index, x, y, Section.FUEL);
         this.te = te;
     }
 

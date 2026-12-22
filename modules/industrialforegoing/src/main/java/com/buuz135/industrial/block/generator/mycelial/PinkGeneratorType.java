@@ -90,7 +90,7 @@ public class PinkGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public Item getDisplay() {
-        return Items.PINK_DYE;
+        return Items.DYE.pick(DyeColor.PINK);
     }
 
     @Override
@@ -110,7 +110,7 @@ public class PinkGeneratorType implements IMycelialGeneratorType {
     @Override
     public TitaniumShapedRecipeBuilder addIngredients(TitaniumShapedRecipeBuilder recipeBuilder) {
         recipeBuilder = recipeBuilder.define('B', Tags.Items.DYES_PINK)
-                .define('C', Blocks.PINK_WOOL)
+                .define('C', Blocks.WOOL.pick(DyeColor.PINK))
                 .define('M', IndustrialTags.Items.MACHINE_FRAME_SIMPLE);
         return recipeBuilder;
     }

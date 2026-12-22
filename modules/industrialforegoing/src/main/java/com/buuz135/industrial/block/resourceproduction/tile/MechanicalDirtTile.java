@@ -61,7 +61,7 @@ public class MechanicalDirtTile extends IndustrialWorkingTile<MechanicalDirtTile
         addTank(meat = (SidedFluidTankComponent<MechanicalDirtTile>) new SidedFluidTankComponent<MechanicalDirtTile>("meat", MechanicalDirtConfig.maxMeatTankSize, 43, 20, 0) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().isSame(ModuleCore.MEAT.getSourceFluid().get());
+                        return resource.getFluid() == ModuleCore.MEAT.getSourceFluid().get();
                     }
                 }.
                 setColor(DyeColor.BROWN).
@@ -93,7 +93,7 @@ public class MechanicalDirtTile extends IndustrialWorkingTile<MechanicalDirtTile
     }
 
     private Mob getMobToSpawn() {
-        var spawnListEntries = ((ServerLevel) this.level).getChunkSource().getGenerator().getMobsAt(this.level.getBiome(this.worldPosition.above()), ((ServerLevel) this.level).structureManager(), MobCategory.MONSTER, this.worldPosition.above());
+        var spawnListEntries = ((ServerLevel) this.level).getChunkSource().getGenerator().getMobsAt(this.level, ((ServerLevel) this.level).structureManager(), MobCategory.MONSTER, this.worldPosition.above());
         var spawnListEntry = spawnListEntries.getRandom(level.getRandom()).orElse(null);
         if (spawnListEntry == null) return null;
         if (!SpawnPlacements.checkSpawnRules(spawnListEntry.type(), (ServerLevelAccessor) this.level, EntitySpawnReason.NATURAL, worldPosition.above(), level.getRandom()))

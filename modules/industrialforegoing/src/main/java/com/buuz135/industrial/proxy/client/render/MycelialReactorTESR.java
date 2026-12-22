@@ -22,6 +22,10 @@
 
 package com.buuz135.industrial.proxy.client.render;
 
+
+
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.buuz135.industrial.block.generator.tile.MycelialReactorTile;
 import com.buuz135.industrial.utils.Reference;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
@@ -49,24 +53,7 @@ import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 public class MycelialReactorTESR implements BlockEntityRenderer<MycelialReactorTile, MycelialReactorTESR.State> {
 
-    private static final RenderPipeline GLOW_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "pipeline/mycelial_reactor_glow"))
-            .withVertexShader("core/position_tex_color")
-            .withFragmentShader("core/position_tex_color")
-            .withSampler("Sampler0")
-            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
-            .withCull(false)
-            .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-            .build();
-    private static final RenderType TYPE = RenderType.create("mycelial_reactor_glow", RenderSetup.builder(GLOW_PIPELINE)
-            .withTexture("Sampler0", Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial.png"))
-            .sortOnUpload()
-            .createRenderSetup());
-
-    public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(GLOW_PIPELINE);
-    }
+    private static final RenderType TYPE = RenderTypes.eyes(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial.png"));
 
     public MycelialReactorTESR(BlockEntityRendererProvider.Context p_173540_) {
 
@@ -92,9 +79,9 @@ public class MycelialReactorTESR implements BlockEntityRenderer<MycelialReactorT
         stack.pushPose();
         stack.scale(1.5F, 1.5F, 1.5F);
         stack.translate(0.30, 1.75, 0.3D);
-        stack.mulPose(camera.orientation);
-        stack.mulPose(Axis.ZP.rotationDegrees((state.time / 20F) % 360));
-        stack.mulPose(Axis.XP.rotationDegrees(-90f));
+        stack.rotate(camera.orientation);
+        stack.rotateDegrees(Axis.ZP, ((state.time / 20F) % 360));
+        stack.rotateDegrees(Axis.XP, (-90f));
 
         float wobble = (float) Math.sin(state.time / 20F) * 0.05F;
         drawGlow(stack, collector, wobble, 0F, 0xFF00FFFF);
@@ -106,10 +93,10 @@ public class MycelialReactorTESR implements BlockEntityRenderer<MycelialReactorT
         collector.submitCustomGeometry(pose, TYPE, (transform, buffer) -> {
             float min = -0.75F + wobble;
             float max = 0.75F - wobble;
-            buffer.addVertex(transform, min, height, min).setUv(0, 0).setColor(color);
-            buffer.addVertex(transform, max, height, min).setUv(1, 0).setColor(color);
-            buffer.addVertex(transform, max, height, max).setUv(1, 1).setColor(color);
-            buffer.addVertex(transform, min, height, max).setUv(0, 1).setColor(color);
+            buffer.addVertex(transform, min, height, min).setColor(color).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(transform, 0, 1, 0);
+            buffer.addVertex(transform, max, height, min).setColor(color).setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(transform, 0, 1, 0);
+            buffer.addVertex(transform, max, height, max).setColor(color).setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(transform, 0, 1, 0);
+            buffer.addVertex(transform, min, height, max).setColor(color).setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(transform, 0, 1, 0);
         });
     }
 

@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.proxy.network;
 
+import com.buuz135.industrial.utils.DataMenuProvider;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.item.infinity.item.ItemInfinityBackpack;
 import com.buuz135.industrial.module.ModuleTool;
@@ -85,8 +86,8 @@ public class BackpackOpenMessage extends Message {
                     } else {
                         ItemInfinityBackpack.sync(entity.level(), id, serverPlayer);
                         IndustrialForegoing.NETWORK.sendTo(new BackpackOpenedMessage(target.getSlot(), target.getName()), serverPlayer);
-                        serverPlayer.openMenu(((ItemInfinityBackpack) ModuleTool.INFINITY_BACKPACK.get()), buffer ->
-                                LocatorFactory.writePacketBuffer(buffer, new InventoryStackLocatorInstance(target.getName(), target.getSlot())));
+                        serverPlayer.openMenu(new DataMenuProvider(((ItemInfinityBackpack) ModuleTool.INFINITY_BACKPACK.get()), buffer ->
+                                LocatorFactory.writePacketBuffer(buffer, new InventoryStackLocatorInstance(target.getName(), target.getSlot()))));
                         return;
                     }
                 }

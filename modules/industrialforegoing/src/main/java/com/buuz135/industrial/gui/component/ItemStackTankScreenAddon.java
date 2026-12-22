@@ -73,7 +73,7 @@ public class ItemStackTankScreenAddon extends BasicScreenAddon {
             int filledHeight = capacity > 0 ? (int) (height * fluidStack.getAmount() / capacity) : 0;
             var model = screen.getMinecraft().getModelManager().getFluidStateModelSet().get(fluidStack.getFluid().defaultFluidState());
             int color = model.fluidTintSource() == null ? -1 : model.fluidTintSource().colorAsStack(fluidStack);
-            int top = fluidStack.getFluid().is(Tags.Fluids.GASEOUS) ? 0 : height - filledHeight;
+            int top = fluidStack.is(Tags.Fluids.GASEOUS) ? 0 : height - filledHeight;
             guiGraphics.blitSprite(GuiPipeline.TEXTURED, model.stillMaterial().sprite(),
                     guiX + getPosX() + asset.getFluidRenderPadding(Direction.WEST),
                     guiY + getPosY() + asset.getFluidRenderPadding(Direction.UP) + top,

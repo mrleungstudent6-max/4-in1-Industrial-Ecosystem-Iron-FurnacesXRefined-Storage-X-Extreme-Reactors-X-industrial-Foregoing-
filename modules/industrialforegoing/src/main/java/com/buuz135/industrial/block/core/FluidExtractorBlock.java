@@ -58,7 +58,7 @@ public class FluidExtractorBlock extends IndustrialBlock<FluidExtractorTile> {
                 .pattern("IGI").pattern("CMC").pattern("IPI")
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('G', Items.LIGHT_WEIGHTED_PRESSURE_PLATE)
-                .define('C', Tags.Items.COBBLESTONES)
+                .define('C', Tags.BlockItems.COBBLESTONES.item())
                 .define('M', IndustrialTags.Items.MACHINE_FRAME_PITY)
                 .define('P', Blocks.PISTON)
                 .save(consumer);

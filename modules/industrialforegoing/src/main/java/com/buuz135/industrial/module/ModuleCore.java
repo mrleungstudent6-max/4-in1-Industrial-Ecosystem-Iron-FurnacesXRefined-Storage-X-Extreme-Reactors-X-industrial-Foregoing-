@@ -22,6 +22,8 @@
 
 package com.buuz135.industrial.module;
 
+
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.buuz135.industrial.block.IndustrialBlockItem;
 import com.buuz135.industrial.block.MachineFrameBlock;
 import com.buuz135.industrial.block.core.DissolutionChamberBlock;
@@ -56,12 +58,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 
@@ -123,7 +124,7 @@ public class ModuleCore implements IModule {
     public static DeferredHolder<Block, Block> PINK_SLIME_BLOCK;
 
     private static TitaniumFluidInstance registerFluid(DeferredRegistryHelper helper, String name, int density) {
-        var properties = FluidType.Properties.create().density(density);
+        var properties = Fluid.Properties.of();
         var renderProperties = FMLEnvironment.getDist().isClient() ? ClientProxy.createFluidRenderProperties(name) : null;
         return new TitaniumFluidInstance(helper, name, properties, renderProperties, TAB_CORE);
     }
@@ -178,8 +179,8 @@ public class ModuleCore implements IModule {
         PINK_SLIME = registerFluid(helper, "pink_slime", 1000);
         BIOFUEL = registerFluid(helper, "biofuel", 1000);
         ETHER = registerFluid(helper, "ether_gas", 0);
-        RAW_ORE_MEAT = new OreFluidInstance(helper, "raw_ore_meat", FluidType.Properties.create().density(1000), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/raw_ore_meat_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/raw_ore_meat_flow"), TAB_CORE);
-        FERMENTED_ORE_MEAT = new OreFluidInstance(helper, "fermented_ore_meat", FluidType.Properties.create().density(1000), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_flow"), TAB_CORE);
+        RAW_ORE_MEAT = new OreFluidInstance(helper, "raw_ore_meat", Fluid.Properties.of(), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/raw_ore_meat_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/raw_ore_meat_flow"), TAB_CORE);
+        FERMENTED_ORE_MEAT = new OreFluidInstance(helper, "fermented_ore_meat", Fluid.Properties.of(), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_flow"), TAB_CORE);
 
         IRON_GEAR = helper.registerGeneric(Registries.ITEM, "iron_gear", () -> new RecipelessCustomItem("iron_gear", TAB_CORE));
         GOLD_GEAR = helper.registerGeneric(Registries.ITEM, "gold_gear", () -> new RecipelessCustomItem("gold_gear", TAB_CORE));
@@ -219,7 +220,7 @@ public class ModuleCore implements IModule {
         CRUSHER_SERIALIZER = helper.registerTyped(Registries.RECIPE_SERIALIZER, "crusher", () -> new RecipeSerializer<>(CrusherRecipe.CODEC, net.minecraft.network.codec.ByteBufCodecs.fromCodecWithRegistries(CrusherRecipe.CODEC.codec())));
         CRUSHER_TYPE = helper.registerTyped(Registries.RECIPE_TYPE, "crusher", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "crusher")));
 
-        PINK_SLIME_BLOCK = helper.registerBlockWithItem("pink_slime_block", () -> new PinkSlimeBlock(DeferredRegistryHelper.applyBlockRegistrationId(BlockBehaviour.Properties.of()).mapColor(MapColor.GRASS).friction(0.8F).sound(SoundType.SLIME_BLOCK).noOcclusion()), (block) -> () -> new BlockItem(block.get(), DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties().useBlockDescriptionPrefix())), ModuleCore.TAB_CORE);
+        PINK_SLIME_BLOCK = helper.registerBlockWithItem("pink_slime_block", () -> new PinkSlimeBlock(DeferredRegistryHelper.applyBlockRegistrationId(BlockBehaviour.Properties.of()).mapColor(MapColor.GRASS).friction(0.8F).sound(BlockSoundSets.SLIME_BLOCK).noOcclusion()), (block) -> () -> new BlockItem(block.get(), DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties().useBlockDescriptionPrefix())), ModuleCore.TAB_CORE);
     }
 
 }

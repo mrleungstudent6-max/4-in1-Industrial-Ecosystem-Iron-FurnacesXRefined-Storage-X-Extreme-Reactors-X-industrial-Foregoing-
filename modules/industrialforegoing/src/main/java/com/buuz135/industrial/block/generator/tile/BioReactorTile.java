@@ -98,7 +98,7 @@ public class BioReactorTile extends IndustrialWorkingTile<BioReactorTile> {
         addTank(biofuel = (SidedFluidTankComponent<BioReactorTile>) new SidedFluidTankComponent<BioReactorTile>("biofuel", BioReactorConfig.maxBioFuelTankStorage, 74 + 18 * 3, 20, 2) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().isSame(ModuleCore.BIOFUEL.getSourceFluid().get());
+                        return resource.getFluid() == ModuleCore.BIOFUEL.getSourceFluid().get();
                     }
                 }.
                 setColor(DyeColor.PURPLE).

@@ -54,8 +54,8 @@ public class Turbine extends Machine implements FluidUser {
     private int fluidPerBlade;
 
     private final EnergyStore energy = new EnergyStore();
-    private final Tank vapor = new Tank(0, fluid -> fluid.is(Content.STEAM_TAG));
-    private final Tank coolant = new Tank(0, fluid -> fluid.is(FluidTags.WATER));
+    private final Tank vapor = new Tank(0, fluid -> fluid.builtInRegistryHolder().is(Content.STEAM_TAG));
+    private final Tank coolant = new Tank(0, fluid -> fluid.builtInRegistryHolder().is(FluidTags.WATER));
     private float rotorEnergy;
     private boolean engaged = true;
     private Vent vent = Vent.OVERFLOW;

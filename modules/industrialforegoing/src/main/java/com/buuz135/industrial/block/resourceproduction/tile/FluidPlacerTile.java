@@ -65,7 +65,7 @@ public class FluidPlacerTile extends IndustrialAreaWorkingTile<FluidPlacerTile> 
         if (hasEnergy(getPowerPerOperation)) {
             BlockPos pointed = getPointedBlockPos();
             if (isLoaded(pointed) && BlockUtils.canBlockBeBroken(this.level, pointed, this.getUuid()) && !level.getFluidState(pointed).isSource() && tank.getFluidAmount() >= FluidInstance.BUCKET_VOLUME) {
-                if (tank.getFluid().getFluid().isSame(Fluids.WATER) && level.getBlockState(pointed).hasProperty(BlockStateProperties.WATERLOGGED) && !level.getBlockState(pointed).getValue(BlockStateProperties.WATERLOGGED)) {
+                if (tank.getFluid().getFluid() == Fluids.WATER && level.getBlockState(pointed).hasProperty(BlockStateProperties.WATERLOGGED) && !level.getBlockState(pointed).getValue(BlockStateProperties.WATERLOGGED)) {
                     level.setBlockAndUpdate(pointed, level.getBlockState(pointed).setValue(BlockStateProperties.WATERLOGGED, true));
                     FluidUtils.extractForced(tank, FluidInstance.BUCKET_VOLUME, false);
                     increasePointer();

@@ -26,7 +26,7 @@ public class SlotHeater extends Slot {
     private BlockWirelessEnergyHeaterTile te;
 
     public SlotHeater(BlockWirelessEnergyHeaterTile te, int slotIndex, int xPosition, int yPosition) {
-        super(te, slotIndex, xPosition, yPosition);
+        super(te, slotIndex, xPosition, yPosition, Section.CONTAINER);
     }
 
     @Override

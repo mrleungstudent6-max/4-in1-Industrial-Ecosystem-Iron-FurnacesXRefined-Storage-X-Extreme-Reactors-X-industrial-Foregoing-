@@ -25,7 +25,7 @@ package com.buuz135.industrial.utils;
 import com.hrznstudio.titanium.component.inventory.InventoryComponent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
@@ -45,11 +45,11 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public class ItemStackUtils {
 
-    public static CompoundTag writeStack(HolderLookup.Provider provider, ItemStack stack) {
+    public static CompoundTag writeStack(HolderGetter.Provider provider, ItemStack stack) {
         return (CompoundTag) ItemStack.OPTIONAL_CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), stack).getOrThrow();
     }
 
-    public static ItemStack readStack(HolderLookup.Provider provider, CompoundTag tag) {
+    public static ItemStack readStack(HolderGetter.Provider provider, CompoundTag tag) {
         return ItemStack.OPTIONAL_CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), tag).result().orElse(ItemStack.EMPTY);
     }
 

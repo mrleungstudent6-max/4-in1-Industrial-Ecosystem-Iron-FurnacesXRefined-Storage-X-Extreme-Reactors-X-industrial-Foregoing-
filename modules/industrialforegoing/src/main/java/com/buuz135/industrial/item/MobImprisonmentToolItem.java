@@ -21,6 +21,10 @@
  */
 package com.buuz135.industrial.item;
 
+
+
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.component.SwingAnimation;
 import com.buuz135.industrial.config.item.core.MobImprisonmentToolConfig;
 import com.buuz135.industrial.recipe.data.EntityData;
 import com.buuz135.industrial.utils.IFAttachments;
@@ -71,7 +75,7 @@ public class MobImprisonmentToolItem extends IFCustomItem {
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player playerIn, LivingEntity target, InteractionHand hand) {
         if (!capture(stack, target,playerIn)) return InteractionResult.FAIL;
-        playerIn.swing(hand);
+        playerIn.swing(hand, SwingAnimation.DEFAULT, false);
         playerIn.setItemInHand(hand, stack);
         return InteractionResult.SUCCESS;
     }
@@ -165,7 +169,7 @@ public class MobImprisonmentToolItem extends IFCustomItem {
     public Entity getEntityFromStack(ItemStack stack, Level world, boolean withInfo, boolean applyDuplicatorFilter) {
         if (stack.has(IFAttachments.MOB_IMPRISONMENT_TOOL)) {
             var nbt = stack.get(IFAttachments.MOB_IMPRISONMENT_TOOL);
-            EntityType type = EntityType.byString(nbt.getStringOr("entity", "")).orElse(null);
+            EntityType type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(nbt.getStringOr("entity", ""))).orElse(null);
             if (type != null && !(applyDuplicatorFilter && TagUtil.hasTag(BuiltInRegistries.ENTITY_TYPE, type, IndustrialTags.EntityTypes.MOB_DUPLICATOR_BLACKLIST))) {
                 Entity entity = type.create(world, EntitySpawnReason.MOB_SUMMONED);
                 if (withInfo) {

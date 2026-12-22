@@ -39,7 +39,7 @@ public class PartMenu extends AbstractContainerMenu {
         int[] positions = entity.slotPositions();
         slotCount = items == null ? 0 : positions.length / 2;
         for (int i = 0; i < slotCount; i++) {
-            addSlot(new ResourceHandlerSlot(items, items::set, i, positions[2 * i], positions[2 * i + 1]));
+            addSlot(new ResourceHandlerSlot(items, items::set, i, positions[2 * i], positions[2 * i + 1], Slot.Section.CONTAINER));
         }
         if (slotCount > 0) {
             addStandardInventorySlots(inventory, INVENTORY_X, INVENTORY_Y);

@@ -58,16 +58,16 @@ public class ContainerTransporter extends AbstractContainerMenu {
 
     private void createPlayerInventory(Inventory player) {
         for (int k = 0; k < 9; k++) {
-            addSlot(new Slot(player, k, 8 + k * 18, 142));
+            addSlot(new Slot(player, k, 8 + k * 18, 142, Slot.Section.HOTBAR));
         }
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(player, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+                addSlot(new Slot(player, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
             }
         }
         var augment = transporterTile.getAugmentInventory();
         for (int i = 0; i < augment.getSlots(); i++) {
-            addSlot(new ResourceHandlerSlot(augment, augment::set, i, augment.getXPos() + augment.getSlotPosition().apply(i).getLeft(), augment.getYPos() + augment.getSlotPosition().apply(i).getRight()));
+            addSlot(new ResourceHandlerSlot(augment, augment::set, i, augment.getXPos() + augment.getSlotPosition().apply(i).getLeft(), augment.getYPos() + augment.getSlotPosition().apply(i).getRight(), Slot.Section.CONTAINER));
         }
     }
 

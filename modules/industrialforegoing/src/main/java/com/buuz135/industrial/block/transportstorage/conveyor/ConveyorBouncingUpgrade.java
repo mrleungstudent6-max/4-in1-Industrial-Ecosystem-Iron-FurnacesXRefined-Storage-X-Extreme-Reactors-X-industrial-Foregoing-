@@ -43,7 +43,7 @@ import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -106,7 +106,7 @@ public class ConveyorBouncingUpgrade extends ConveyorUpgrade {
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
         CompoundTag compound = super.serializeNBT(provider) == null ? new CompoundTag() : super.serializeNBT(provider);
         compound.put("Filter", filter.serializeNBT(provider));
         compound.putBoolean("Whitelist", whitelist);
@@ -116,7 +116,7 @@ public class ConveyorBouncingUpgrade extends ConveyorUpgrade {
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
         super.deserializeNBT(provider, nbt);
         if (nbt.contains("Filter")) filter.deserializeNBT(provider, nbt.getCompoundOrEmpty("Filter"));
         whitelist = nbt.getBooleanOr("Whitelist", false);

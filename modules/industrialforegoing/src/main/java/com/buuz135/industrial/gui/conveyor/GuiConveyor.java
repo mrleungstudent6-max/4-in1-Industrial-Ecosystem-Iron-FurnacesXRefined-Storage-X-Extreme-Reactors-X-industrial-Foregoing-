@@ -101,7 +101,6 @@ public class GuiConveyor extends AbstractContainerScreen<ContainerConveyor> impl
         for (IGuiComponent iGuiComponent : componentList) {
             iGuiComponent.drawGuiForegroundLayer(guiGraphics, x, y, mouseX, mouseY);
         }
-        extractTooltip(guiGraphics, mouseX - x, mouseY - y);
         for (IGuiComponent iGuiComponent : componentList) {
             if (iGuiComponent.isInside(mouseX - x, mouseY - y)) {
                 List<Component> tooltips = iGuiComponent.getTooltip(x, y, mouseX, mouseY);

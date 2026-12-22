@@ -58,7 +58,7 @@ public class ItemMillionFurnace extends BlockItem {
             String name = Component.translatable("block.ironfurnaces.million_furnace").getString();
             ArrayList<Component> names = Lists.newArrayList();
             for (int i = 0; i < name.length(); i++) {
-                names.add((Component) Component.literal("" + name.charAt(i)).withStyle(ChatFormatting.getById(getIDRandom(rand.nextInt(6)))));
+                names.add((Component) Component.literal("" + name.charAt(i)).withStyle(ChatFormatting.values()[getIDRandom(rand.nextInt(6))]));
             }
             MutableComponent component = Component.literal("");
             for (int i = 0; i < names.size(); i++) {

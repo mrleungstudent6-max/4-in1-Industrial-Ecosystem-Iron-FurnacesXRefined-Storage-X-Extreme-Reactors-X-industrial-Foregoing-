@@ -55,8 +55,8 @@ public class Reactor extends Machine implements FluidUser {
     private double fuelToReactor;
 
     private final EnergyStore energy = new EnergyStore();
-    private final Tank coolant = new Tank(0, fluid -> fluid.is(FluidTags.WATER));
-    private final Tank vapor = new Tank(0, fluid -> fluid.is(Content.STEAM_TAG));
+    private final Tank coolant = new Tank(0, fluid -> fluid.builtInRegistryHolder().is(FluidTags.WATER));
+    private final Tank vapor = new Tank(0, fluid -> fluid.builtInRegistryHolder().is(Content.STEAM_TAG));
 
     private double fuelHeat = AMBIENT;
     private double reactorHeat = AMBIENT;

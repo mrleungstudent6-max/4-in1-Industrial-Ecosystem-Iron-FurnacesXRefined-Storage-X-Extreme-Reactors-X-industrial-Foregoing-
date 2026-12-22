@@ -76,7 +76,7 @@ public class WashingFactoryTile extends IndustrialProcessingTile<WashingFactoryT
         addTank(this.meatInput = (SidedFluidTankComponent<WashingFactoryTile>) new SidedFluidTankComponent<WashingFactoryTile>("meat", WashingFactoryConfig.maxTankSize, 70, 20, 1) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().isSame(ModuleCore.MEAT.getSourceFluid().get());
+                        return resource.getFluid() == ModuleCore.MEAT.getSourceFluid().get();
                     }
                 }
                 .setColor(DyeColor.BROWN)

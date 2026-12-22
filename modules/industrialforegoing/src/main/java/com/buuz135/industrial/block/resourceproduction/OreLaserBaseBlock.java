@@ -49,7 +49,7 @@ public class OreLaserBaseBlock extends IndustrialBlock<OreLaserBaseTile> {
         TitaniumShapedRecipeBuilder.shapedRecipe(this).pattern("pfp").pattern("bmb").pattern("grg")
                 .define('p', IndustrialTags.Items.PLASTIC)
                 .define('f', Items.DIAMOND_PICKAXE)
-                .define('b', Tags.Items.ORES_IRON)
+                .define('b', Tags.BlockItems.ORES_IRON.item())
                 .define('m', IndustrialTags.Items.MACHINE_FRAME_ADVANCED)
                 .define('g', IndustrialTags.Items.GEAR_DIAMOND)
                 .define('r', Tags.Items.DUSTS_REDSTONE)

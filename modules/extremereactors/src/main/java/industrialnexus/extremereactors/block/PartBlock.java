@@ -1,6 +1,5 @@
 package industrialnexus.extremereactors.block;
 
-import com.mojang.serialization.MapCodec;
 import industrialnexus.extremereactors.Part;
 import industrialnexus.extremereactors.machine.Machine;
 import industrialnexus.extremereactors.machine.MachineManager;
@@ -25,11 +24,6 @@ public abstract class PartBlock extends Block {
     protected PartBlock(Part part, Properties properties) {
         super(properties);
         this.part = part;
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        throw new UnsupportedOperationException("Part blocks have no codec");
     }
 
     /** The state to show while the block is in a complete machine; {@code outward} holds the sides of the hull it is on. */

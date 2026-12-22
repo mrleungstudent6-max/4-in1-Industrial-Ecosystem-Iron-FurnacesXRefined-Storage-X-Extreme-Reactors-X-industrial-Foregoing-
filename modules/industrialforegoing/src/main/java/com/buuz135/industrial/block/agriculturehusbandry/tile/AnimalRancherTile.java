@@ -94,7 +94,7 @@ public class AnimalRancherTile extends IndustrialAreaWorkingTile<AnimalRancherTi
                         }
                     }
                     if (mob instanceof Squid && !ItemStackUtils.isInventoryFull(output) && level.getRandom().nextBoolean() && level.getRandom().nextBoolean() && level.getRandom().nextBoolean() && level.getRandom().nextBoolean()) {
-                        ItemUtil.insertItemReturnRemaining(output, new ItemStack(Items.BLACK_DYE), false, null);
+                        ItemUtil.insertItemReturnRemaining(output, new ItemStack(Items.DYE.pick(DyeColor.BLACK)), false, null);
                         return new WorkAction(0.35f, powerPerOperation);
                     }
                     //BUCKET INTERACTION

@@ -94,7 +94,7 @@ public class ItemInfinityDrill extends ItemInfinity {
     @Override
     public boolean canPerformAction(ItemInstance stack, ItemAbility itemAbility) {
         // Lets other mods (e.g. Apotheosis' "breaker" loot category) recognise the drill as a pickaxe and shovel.
-        return ItemAbilities.DEFAULT_SHOVEL_ACTIONS.contains(itemAbility);
+        return itemAbility == ItemAbilities.SHOVEL_DOUSE;
     }
 
     /**

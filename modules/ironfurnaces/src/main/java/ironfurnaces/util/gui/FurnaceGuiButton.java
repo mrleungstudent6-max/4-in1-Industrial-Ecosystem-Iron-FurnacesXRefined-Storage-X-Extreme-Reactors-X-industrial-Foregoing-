@@ -30,7 +30,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
@@ -77,10 +76,10 @@ public class FurnaceGuiButton {
     }
 
     public void onClick(double mouseX, double mouseY, int button, boolean condition, Runnable action) {
-        if (button == GLFW.GLFW_MOUSE_BUTTON_1) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             if (condition) {
                 if (hovering(mouseX, mouseY)) {
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 0.6F, 0.3F));
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.6F, 0.3F));
                     action.run();
                 }
             }
@@ -88,10 +87,10 @@ public class FurnaceGuiButton {
     }
 
     public void onRightClick(double mouseX, double mouseY, int button, boolean condition, Runnable action) {
-        if (button == GLFW.GLFW_MOUSE_BUTTON_2) {
+        if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
             if (condition) {
                 if (hovering(mouseX, mouseY)) {
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 0.3F, 0.3F));
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.3F, 0.3F));
                     action.run();
                 }
             }
@@ -144,21 +143,8 @@ public class FurnaceGuiButton {
         return isKeyDown(InputConstants.KEY_LSHIFT) || isKeyDown(InputConstants.KEY_RSHIFT);
     }
 
-    public static boolean isKeyDown(int glfw) {
-        InputConstants.Key key = InputConstants.Type.KEYSYM.getOrCreate(glfw);
-        int keyCode = key.getValue();
-        if (keyCode != InputConstants.UNKNOWN.getValue()) {
-            var window = Minecraft.getInstance().getWindow();
-            try {
-                if (key.getType() == InputConstants.Type.KEYSYM) {
-                    return InputConstants.isKeyDown(window, keyCode);
-                } /**else if (key.getType() == InputMappings.Type.MOUSE) {
-                 return GLFW.glfwGetMouseButton(windowHandle, keyCode) == GLFW.GLFW_PRESS;
-                 }**/
-            } catch (Exception ignored) {
-            }
-        }
-        return false;
+    public static boolean isKeyDown(int key) {
+        return InputConstants.isKeyDown(key);
     }
 
 

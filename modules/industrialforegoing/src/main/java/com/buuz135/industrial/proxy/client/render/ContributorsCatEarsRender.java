@@ -62,8 +62,8 @@ public class ContributorsCatEarsRender extends RenderLayer<AvatarRenderState, Pl
         pose.pushPose();
         getParentModel().head.translateAndRotate(pose);
         pose.translate(0, state.headEquipment.isEmpty() ? -0.015F : -0.035F, 0);
-        pose.mulPose(Axis.YP.rotationDegrees(90));
-        pose.mulPose(Axis.XP.rotationDegrees(180));
+        pose.rotateDegrees(Axis.YP, (90));
+        pose.rotateDegrees(Axis.XP, (180));
         var manager = Minecraft.getInstance().getModelManager();
         int month = Calendar.getInstance().get(Calendar.MONTH);
         boolean spooky = variant.equalsIgnoreCase("spooky") || variant.equalsIgnoreCase("normal") && month == Calendar.OCTOBER;
@@ -71,7 +71,7 @@ public class ContributorsCatEarsRender extends RenderLayer<AvatarRenderState, Pl
         if (spooky || snowy) {
             var block = snowy ? Blocks.CAKE : state.ageInTicks % 200 < 100 ? Blocks.CARVED_PUMPKIN : Blocks.JACK_O_LANTERN;
             var model = manager.getBlockStateModelSet().get(block.defaultBlockState());
-            pose.mulPose(Axis.YN.rotationDegrees(90));
+            pose.rotateDegrees(Axis.YN, (90));
             pose.translate(0.08F, 0.485F, -0.1F);
             pose.scale(0.125F, 0.125F, 0.125F);
             submitModel(model, pose, collector, light);

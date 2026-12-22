@@ -31,7 +31,7 @@ import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.ItemStackUtils;
 import com.buuz135.industrial.utils.Reference;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 
@@ -102,14 +102,14 @@ public abstract class FilteredTransporterType<TYPE, CAP> extends TransporterType
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
         CompoundTag compoundNBT = super.serializeNBT(provider);
         compoundNBT.put("Filter", filter.serializeNBT(provider));
         return compoundNBT;
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
         super.deserializeNBT(provider, nbt);
         if (nbt.contains("Filter")) filter.deserializeNBT(provider, nbt.getCompoundOrEmpty("Filter"));
     }

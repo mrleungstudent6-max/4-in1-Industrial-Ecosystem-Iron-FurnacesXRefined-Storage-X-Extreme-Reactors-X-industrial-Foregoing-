@@ -21,6 +21,7 @@
  */
 package com.buuz135.industrial.block.transportstorage.tile;
 
+import com.buuz135.industrial.utils.DataMenuProvider;
 import com.buuz135.industrial.api.IBlockContainer;
 import com.buuz135.industrial.api.transporter.TransporterType;
 import com.buuz135.industrial.api.transporter.TransporterTypeFactory;
@@ -171,10 +172,10 @@ public class TransporterTile extends ActiveTile<TransporterTile> implements IBlo
 
     public void openGui(Player player, Direction facing) {
         if (player instanceof ServerPlayer) {
-            player.openMenu(this, packetBuffer -> {
+            player.openMenu(new DataMenuProvider(this, packetBuffer -> {
                 packetBuffer.writeBlockPos(worldPosition);
                 packetBuffer.writeEnum(facing);
-            });
+            }));
         }
     }
 

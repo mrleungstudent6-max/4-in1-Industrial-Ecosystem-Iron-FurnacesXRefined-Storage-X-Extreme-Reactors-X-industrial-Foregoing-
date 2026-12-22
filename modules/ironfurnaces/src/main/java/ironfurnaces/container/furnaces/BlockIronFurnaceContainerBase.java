@@ -36,9 +36,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 
 public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMenu {
@@ -768,7 +765,7 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
 
     protected void addInventoryHotbarSlots(Container inventory, int left, int top) {
         for(int x = 0; x < 9; ++x) {
-            this.addSlot(new Slot(inventory, x, left + x * 18, top));
+            this.addSlot(new Slot(inventory, x, left + x * 18, top, Slot.Section.HOTBAR));
         }
 
     }
@@ -776,7 +773,7 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
     protected void addInventoryExtendedSlots(Container inventory, int left, int top) {
         for(int y = 0; y < 3; ++y) {
             for(int x = 0; x < 9; ++x) {
-                this.addSlot(new Slot(inventory, x + (y + 1) * 9, left + x * 18, top + y * 18));
+                this.addSlot(new Slot(inventory, x + (y + 1) * 9, left + x * 18, top + y * 18, Slot.Section.INVENTORY));
             }
         }
 

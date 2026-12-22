@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+import com.buuz135.industrial.gui.component.EditBoxFilter;
 import com.buuz135.industrial.block.tile.IndustrialMachineTile;
 import com.buuz135.industrial.config.machine.resourceproduction.OreLaserBaseConfig;
 import com.buuz135.industrial.module.ModuleCore;
@@ -260,7 +261,7 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
                     }
                 };
                 edit.setValue(tile.miningDepth + "");
-                edit.setFilter(string -> {
+                java.util.function.Predicate<String> valid = string -> {
                     if (string.isEmpty() || string.equals("-")) return true;
                     try {
                         Integer.decode(string);
@@ -268,14 +269,14 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
                     } catch (NumberFormatException e) {
                         return false;
                     }
-                });
-                edit.setResponder(string -> {
+                };
+                edit.setResponder(EditBoxFilter.of(edit, valid, string -> {
                     if (!string.isEmpty() && !string.equals("-")) {
                         CompoundTag compoundTag = new CompoundTag();
                         compoundTag.putInt("MiningLevel", Integer.decode(string));
                         Titanium.NETWORK.sendToServer(new ButtonClickNetworkMessage(new TileEntityLocatorInstance(tile.getBlockPos()), 5487, compoundTag));
                     }
-                });
+                }));
                 return new WidgetScreenAddon(102, 85, edit);
             });
         }

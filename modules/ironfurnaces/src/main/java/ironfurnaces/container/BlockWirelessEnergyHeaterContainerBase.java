@@ -97,7 +97,7 @@ public class BlockWirelessEnergyHeaterContainerBase extends AbstractContainerMen
 
     protected void addInventoryHotbarSlots(Container inventory, int left, int top) {
         for(int x = 0; x < 9; ++x) {
-            this.addSlot(new Slot(inventory, x, left + x * 18, top));
+            this.addSlot(new Slot(inventory, x, left + x * 18, top, Slot.Section.HOTBAR));
         }
 
     }
@@ -105,7 +105,7 @@ public class BlockWirelessEnergyHeaterContainerBase extends AbstractContainerMen
     protected void addInventoryExtendedSlots(Container inventory, int left, int top) {
         for(int y = 0; y < 3; ++y) {
             for(int x = 0; x < 9; ++x) {
-                this.addSlot(new Slot(inventory, x + (y + 1) * 9, left + x * 18, top + y * 18));
+                this.addSlot(new Slot(inventory, x + (y + 1) * 9, left + x * 18, top + y * 18, Slot.Section.INVENTORY));
             }
         }
 

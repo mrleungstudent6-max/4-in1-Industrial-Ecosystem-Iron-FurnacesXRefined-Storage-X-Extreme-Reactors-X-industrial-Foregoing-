@@ -26,7 +26,6 @@ import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.block.entity.FuelValues;
 import org.jspecify.annotations.Nullable;
 
 public class ItemRainbowCoal extends Item {
@@ -49,11 +48,6 @@ public class ItemRainbowCoal extends Item {
     public int getBarColor(ItemStack p_150901_) {
         float f = Math.max(0.0F, ((float) 5120 - (float) p_150901_.getDamageValue()) / (float) 5120);
         return Mth.hsvToRgb(f / 3.0F, 1.0F, 1.0F);
-    }
-
-    @Override
-    public int getBurnTime(ItemStack itemStack, @Nullable RecipeType<?> recipeType, FuelValues fuelValues) {
-        return 200;
     }
 
     @Override

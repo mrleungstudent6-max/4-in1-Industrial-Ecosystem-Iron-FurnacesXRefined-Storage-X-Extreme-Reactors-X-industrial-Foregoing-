@@ -62,7 +62,7 @@ public class FluidSievingMachineTile extends IndustrialProcessingTile<FluidSievi
         addTank(this.input = (SidedFluidTankComponent<FluidSievingMachineTile>) new SidedFluidTankComponent<FluidSievingMachineTile>("input", FluidSievingMachineConfig.maxTankSize, 35, 20, 0) {
             @Override
             public boolean isValid(int index, FluidResource resource) {
-                return resource.getFluid().isSame(ModuleCore.FERMENTED_ORE_MEAT.getSourceFluid());
+                return resource.getFluid() == ModuleCore.FERMENTED_ORE_MEAT.getSourceFluid();
             }
 
             @Override

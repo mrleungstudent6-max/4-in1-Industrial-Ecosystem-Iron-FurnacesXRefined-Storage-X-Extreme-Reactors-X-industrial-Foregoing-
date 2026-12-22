@@ -67,7 +67,7 @@ public class SlimeyGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public List<Predicate<FluidStack>> getTankInputPredicates() {
-        return Arrays.asList(fluidStack -> fluidStack.getFluid().isSame(NeoForgeMod.MILK.get()), null);
+        return Arrays.asList(fluidStack -> fluidStack.getFluid() == NeoForgeMod.MILK.get(), null);
     }
 
     @Override

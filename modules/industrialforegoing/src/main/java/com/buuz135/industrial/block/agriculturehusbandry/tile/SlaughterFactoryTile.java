@@ -64,7 +64,7 @@ public class SlaughterFactoryTile extends IndustrialAreaWorkingTile<SlaughterFac
         addTank(meat = (SidedFluidTankComponent<SlaughterFactoryTile>) new SidedFluidTankComponent<SlaughterFactoryTile>("meat", SlaughterFactoryConfig.maxMeatTankSize, 43, 20, 0) {
                     @Override
                     public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().isSame(ModuleCore.MEAT.getSourceFluid().get());
+                        return resource.getFluid() == ModuleCore.MEAT.getSourceFluid().get();
                     }
                 }.
                 setColor(DyeColor.BROWN).
@@ -74,7 +74,7 @@ public class SlaughterFactoryTile extends IndustrialAreaWorkingTile<SlaughterFac
         addTank(pinkSlime = (SidedFluidTankComponent<SlaughterFactoryTile>) new SidedFluidTankComponent<SlaughterFactoryTile>("pink_slime", SlaughterFactoryConfig.maxPinkSlimeTankSize, 63, 20, 1) {
             @Override
             public boolean isValid(int index, FluidResource resource) {
-                return resource.getFluid().isSame(ModuleCore.PINK_SLIME.getSourceFluid().get());
+                return resource.getFluid() == ModuleCore.PINK_SLIME.getSourceFluid().get();
             }
         }.
                 setColor(DyeColor.PINK).

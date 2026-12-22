@@ -66,7 +66,7 @@ public class MeatallurgicGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public List<Predicate<FluidStack>> getTankInputPredicates() {
-        return Arrays.asList(fluidStack -> fluidStack.getFluid().isSame(ModuleCore.MEAT.getSourceFluid().get()), null);
+        return Arrays.asList(fluidStack -> fluidStack.getFluid() == ModuleCore.MEAT.getSourceFluid().get(), null);
     }
 
     @Override
