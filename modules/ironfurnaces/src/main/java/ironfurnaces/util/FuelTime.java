@@ -16,6 +16,8 @@
 
 package ironfurnaces.util;
 
+
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
@@ -49,9 +51,13 @@ public final class FuelTime {
         if (!(level instanceof ServerLevel server)) {
             return 200;
         }
-        // The state of a vanilla furnace, so that every fuel lasts as long as it does there.
+        // A vanilla furnace that is not in the world, so that every fuel lasts as long as it does there.
+        FurnaceBlockEntity furnace = new FurnaceBlockEntity(BlockPos.ZERO, Blocks.FURNACE.defaultBlockState());
+        furnace.setLevel(server);
         LootParams params = new LootParams.Builder(server)
-                .withParameter(LootContextParams.BLOCK_STATE, Blocks.FURNACE.defaultBlockState())
+                .withParameter(LootContextParams.BLOCK_STATE, furnace.getBlockState())
+                .withParameter(LootContextParams.BLOCK_ENTITY, furnace)
+                .withParameter(LootContextParams.CONTAINER, furnace)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(BlockPos.ZERO))
                 .withOptionalParameter(NeoForgeLootContextParams.QUERIED_STACK, stack)
                 .create(LootContextParamSets.CONTAINER_PROCESS);
