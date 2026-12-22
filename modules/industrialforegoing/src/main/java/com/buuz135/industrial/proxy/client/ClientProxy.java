@@ -27,6 +27,10 @@ package com.buuz135.industrial.proxy.client;
 
 
 
+
+
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -248,7 +252,14 @@ public class ClientProxy extends CommonProxy {
     }
 
     private static void registerAreaRender(DependentDeferredRegister.BlockEntityRenderers event, BlockWithTile pair) {
-        event.registerRenderer((DeferredHolder<BlockEntityType<?>, BlockEntityType<IndustrialAreaWorkingTile>>) (Object) pair.type(), WorkingAreaTESR::new);
+        event.registerRenderer((DeferredHolder<BlockEntityType<?>, BlockEntityType<IndustrialAreaWorkingTile>>) (Object) pair.type(),
+                // A new object every time: a registry does not accept the same value twice.
+                new BlockEntityRendererProvider<IndustrialAreaWorkingTile, WorkingAreaTESR.State>() {
+                    @Override
+                    public BlockEntityRenderer<IndustrialAreaWorkingTile, WorkingAreaTESR.State> create(Context context) {
+                        return new WorkingAreaTESR(context);
+                    }
+                });
     }
 
     @SubscribeEvent
