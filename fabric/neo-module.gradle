@@ -13,6 +13,7 @@ def relocate = tasks.register('relocateSources', Sync) {
     }
     from("$moduleRoot/src/multiloader/java") {
     }
+    inputs.file(file('../neo-module.gradle'))
     into relocated
     includeEmptyDirs = false
     filteringCharset = 'UTF-8'
@@ -30,7 +31,8 @@ def relocate = tasks.register('relocateSources', Sync) {
                 .replace('BoneMealItem.applyBonemeal(itemstack, worldIn, pos, player)', 'BoneMealItem.growCrop(itemstack, worldIn, pos)')
                 .replaceAll(/^import .*client\.gui\.ConfigurationScreen;$/, '')
                 .replaceAll(/^.*ConfigurationScreen::new.*$/, '')
-                .replace('model.fluidTintSource()', '((industrialnexus.neo.neoforge.client.fluid.FluidTintSource) model.tintSource())')
+                .replace('model.fluidTintSource()', 'industrialnexus.neo.ext.client.ClientHooks.fluidTint(model)')
+                .replace('.withOptionalParameter(NeoForgeLootContextParams.QUERIED_STACK, stack)', '')
                 .replaceAll(/^\s*\.withTabsBefore\(.*\)\s*$/, '')
     }
 }

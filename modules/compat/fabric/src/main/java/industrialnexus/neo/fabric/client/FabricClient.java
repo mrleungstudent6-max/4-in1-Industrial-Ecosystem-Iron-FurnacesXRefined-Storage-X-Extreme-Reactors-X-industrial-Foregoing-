@@ -56,10 +56,9 @@ public final class FabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientHooks.registerContent();
-        ClientHooks.registerContent();
-        ClientHooks.registerContent();
         BuiltInClientRegistries.REGISTRY.forEach(ModLoader::register);
         ModLoader.post(new RegisterKeyMappingsEvent(KeyMappingHelper::registerKeyMapping));
+        ClientHooks.registerFluidModels(FluidRenderingRegistry::register);
         ModLoader.post(new RegisterFluidModelsEvent(FluidRenderingRegistry::register));
         ModLoader.post(new RegisterClientExtensionsEvent());
         ModLoader.post(new RegisterColorHandlersEvent.BlockTintSources(BlockColorRegistry::register));

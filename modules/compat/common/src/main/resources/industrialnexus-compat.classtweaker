@@ -49,3 +49,4 @@ accessible field net/minecraft/world/item/crafting/RecipeManager recipes Lnet/mi
 accessible field net/minecraft/client/renderer/texture/SpriteContents originalImage Lcom/mojang/blaze3d/platform/NativeImage;
 accessible method net/minecraft/client/renderer/entity/LivingEntityRenderer addLayer (Lnet/minecraft/client/renderer/entity/layers/RenderLayer;)Z
 accessible method net/minecraft/world/item/crafting/RecipeMap <init> (Lcom/google/common/collect/Multimap;Ljava/util/Map;)V
+inject-interface net/minecraft/world/entity/Shearable industrialnexus/neo/neoforge/common/IShearable

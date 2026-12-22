@@ -36,7 +36,7 @@ public final class NeoForgeMod {
         CONDITIONS.register("not", () -> NotCondition.CODEC);
         CONDITIONS.register("registered", () -> RegisteredCondition.CODEC);
         CONDITIONS.register("tag_empty", () -> TagEmptyCondition.CODEC);
-        FLUIDS.register("milk", () -> new BaseFlowingFluid(Fluid.Properties.of().bucketItem(BuiltInRegistries.ITEM.getResourceKey(Items.MILK_BUCKET).orElseThrow()).descriptionId("block.minecraft.milk"), null));
+        FLUIDS.register("milk", () -> new BaseFlowingFluid(Fluid.Properties.of().bucketItem(BuiltInRegistries.ITEM.getResourceKey(Items.MILK_BUCKET).orElseThrow()).descriptionId("fluid.industrialnexus.milk"), null));
     }
 
     private NeoForgeMod() {}

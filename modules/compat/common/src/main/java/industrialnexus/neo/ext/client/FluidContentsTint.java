@@ -19,8 +19,8 @@ public record FluidContentsTint() implements ItemTintSource {
     public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
         FluidStack fluid = FluidUtil.getFirstStackContained(stack);
         if (fluid.isEmpty()) return -1;
-        var tint = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.getFluid().defaultFluidState()).tintSource();
-        return tint instanceof FluidTintSource source ? source.colorAsStack(fluid) : -1;
+        FluidTintSource tint = ClientHooks.fluidTint(Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.getFluid().defaultFluidState()));
+        return tint == null ? -1 : tint.colorAsStack(fluid);
     }
 
     @Override

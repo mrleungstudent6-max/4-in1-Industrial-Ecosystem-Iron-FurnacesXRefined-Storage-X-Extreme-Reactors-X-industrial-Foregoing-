@@ -68,10 +68,6 @@ public final class FabricMain implements ModInitializer {
         BuiltInRegistries.RECIPE_SERIALIZER.entrySet().stream().filter(e -> modules.contains(e.getKey().identifier().getNamespace())).forEach(e -> RecipeSynchronization.synchronizeRecipeSerializer(e.getValue()));
         // Industrial Foregoing reads crafting and smelting recipes on the client as well.
         for (String vanilla : new String[]{"crafting_shaped", "crafting_shapeless", "smelting"}) RecipeSynchronization.synchronizeRecipeSerializer(BuiltInRegistries.RECIPE_SERIALIZER.getValue(Identifier.withDefaultNamespace(vanilla)));
-        // Industrial Foregoing reads crafting and smelting recipes on the client as well.
-        for (String vanilla : new String[]{"crafting_shaped", "crafting_shapeless", "smelting"}) RecipeSynchronization.synchronizeRecipeSerializer(BuiltInRegistries.RECIPE_SERIALIZER.getValue(Identifier.withDefaultNamespace(vanilla)));
-        // Industrial Foregoing reads crafting and smelting recipes on the client as well.
-        for (String vanilla : new String[]{"crafting_shaped", "crafting_shapeless", "smelting"}) RecipeSynchronization.synchronizeRecipeSerializer(BuiltInRegistries.RECIPE_SERIALIZER.getValue(Identifier.withDefaultNamespace(vanilla)));
         world();
         players();
         server();

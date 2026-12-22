@@ -30,6 +30,20 @@ public final class ClientHooks {
         net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, net.minecraft.resources.Identifier.fromNamespaceAndPath("industrialnexus", "fluid_contents"), FluidContentsTint.CODEC);
     }
 
+    public static void registerFluidModels(java.util.function.BiConsumer<net.minecraft.world.level.material.Fluid, net.minecraft.client.renderer.block.FluidModel.Unbaked> to) {
+        to.accept(industrialnexus.neo.neoforge.common.NeoForgeMod.MILK.get(), new net.minecraft.client.renderer.block.FluidModel.Unbaked(milk("still"), milk("flowing"), null, null));
+    }
+
+    /** The tint of a fluid's model as something that also knows the colour of a stack. Vanilla's water has its colour from the biome. */
+    public static industrialnexus.neo.neoforge.client.fluid.@org.jspecify.annotations.Nullable FluidTintSource fluidTint(net.minecraft.client.renderer.block.FluidModel model) {
+        var source = model.tintSource();
+        if (source == null || source instanceof industrialnexus.neo.neoforge.client.fluid.FluidTintSource) return (industrialnexus.neo.neoforge.client.fluid.FluidTintSource) source;
+        var water = net.minecraft.client.Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(net.minecraft.world.level.material.Fluids.WATER.defaultFluidState());
+        return source == water.tintSource() ? industrialnexus.neo.neoforge.client.fluid.FluidTintSources.water() : industrialnexus.neo.neoforge.client.fluid.FluidTintSources.of(source);
+    }
+
+    private static net.minecraft.client.resources.model.sprite.Material milk(String name) { return new net.minecraft.client.resources.model.sprite.Material(net.minecraft.resources.Identifier.fromNamespaceAndPath("industrialnexus", "block/milk_" + name)); }
+
     public static net.minecraft.world.item.crafting.RecipeMap recipes(java.util.Collection<net.minecraft.world.item.crafting.RecipeHolder<?>> recipes) {
         var byType = com.google.common.collect.ImmutableMultimap.<net.minecraft.world.item.crafting.RecipeType<?>, net.minecraft.world.item.crafting.RecipeHolder<?>>builder();
         var byKey = new java.util.LinkedHashMap<net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>>, net.minecraft.world.item.crafting.RecipeHolder<?>>();

@@ -3,6 +3,7 @@ package industrialnexus.neo.fabric;
 import industrialnexus.neo.neoforge.capabilities.BlockCapability;
 import industrialnexus.neo.neoforge.capabilities.Capabilities;
 import industrialnexus.neo.neoforge.capabilities.ItemCapability;
+import industrialnexus.neo.neoforge.common.NeoForgeMod;
 import industrialnexus.neo.neoforge.model.data.ModelData;
 import industrialnexus.neo.neoforge.network.handling.IPayloadContext;
 import industrialnexus.neo.neoforge.network.handling.IPayloadHandler;
@@ -23,7 +24,11 @@ import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
 import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.base.EmptyItemFluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.base.FullItemFluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -39,6 +44,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -157,6 +163,9 @@ public final class FabricPlatform implements Platform {
 
     @Override
     public void exposeCapabilities() {
+        // Vanilla's milk is not a fluid, so Fabric does not know its bucket.
+        FluidStorage.combinedItemApiProvider(Items.BUCKET).register(context -> new EmptyItemFluidStorage(context, Items.MILK_BUCKET, NeoForgeMod.MILK.get(), FluidConstants.BUCKET));
+        FluidStorage.combinedItemApiProvider(Items.MILK_BUCKET).register(context -> new FullItemFluidStorage(context, Items.BUCKET, FluidVariant.of(NeoForgeMod.MILK.get()), FluidConstants.BUCKET));
         if (!Capabilities.Item.BLOCK.providedBlocks().isEmpty()) ItemStorage.SIDED.registerForBlocks((level, pos, state, entity, side) -> {
             ResourceHandler<ItemResource> handler = Capabilities.Item.BLOCK.getCapability(level, pos, state, entity, side);
             return handler == null ? null : new HandlerStorage<>(handler, Kind.ITEM);

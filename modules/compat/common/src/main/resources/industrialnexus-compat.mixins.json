@@ -14,6 +14,7 @@
     "LevelChunkMixin",
     "LevelMixin",
     "LivingEntityMixin",
+    "MushroomCowMixin",
     "PlayerMixin",
     "ServerLevelMixin",
     "ServerPlayerGameModeMixin",
@@ -34,6 +35,7 @@
     "ext.RecipeManagerExt",
     "ext.RecipeOutputExt",
     "ext.ServerPlayerExt",
+    "ext.ShearableExt",
     "ext.SlotExt"
   ],
   "client": [
