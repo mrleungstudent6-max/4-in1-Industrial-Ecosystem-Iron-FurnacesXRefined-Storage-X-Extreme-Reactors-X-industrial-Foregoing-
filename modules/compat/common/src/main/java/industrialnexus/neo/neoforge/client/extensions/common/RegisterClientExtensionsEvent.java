@@ -1,0 +1,16 @@
+package industrialnexus.neo.neoforge.client.extensions.common;
+
+import industrialnexus.neo.bus.api.Event;
+import industrialnexus.neo.fml.event.IModBusEvent;
+import net.minecraft.world.level.material.Fluid;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public final class RegisterClientExtensionsEvent extends Event implements IModBusEvent {
+    public static final Map<Fluid, IClientFluidExtensions> FLUIDS = new HashMap<>();
+
+    public void registerFluid(IClientFluidExtensions extensions, Fluid... fluids) {
+        for (Fluid fluid : fluids) FLUIDS.put(fluid, extensions);
+    }
+}

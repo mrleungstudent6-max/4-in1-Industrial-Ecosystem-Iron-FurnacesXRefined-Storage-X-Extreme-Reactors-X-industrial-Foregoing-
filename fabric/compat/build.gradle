@@ -1,0 +1,16 @@
+def root = file('../../modules/compat')
+version = nexus_version
+
+sourceSets.main {
+    java.srcDirs = ['neoforge', 'common', 'fabric'].collect { "$root/$it/src/main/java" }
+    resources.srcDirs = ['neoforge', 'common', 'fabric'].collect { "$root/$it/src/main/resources" }
+}
+
+dependencies {
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+    api "com.electronwill.night-config:toml:${night_config_version}"
+    include "com.electronwill.night-config:toml:${night_config_version}"
+    include "com.electronwill.night-config:core:${night_config_version}"
+}
+
+loom.accessWidenerPath = file("$root/common/src/main/resources/industrialnexus-compat.classtweaker")
