@@ -17,8 +17,8 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
-import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -92,7 +92,12 @@ public final class ForgePlatform implements Platform {
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public <T> void registerRegistry(Registry<T> registry, boolean synced) {
-        ((WritableRegistry) BuiltInRegistries.REGISTRY).register((ResourceKey) registry.key(), registry, RegistrationInfo.BUILT_IN);
+        MappedRegistry root = (MappedRegistry) BuiltInRegistries.REGISTRY;
+        synchronized (root) {
+            root.unfreeze();
+            root.register((ResourceKey) registry.key(), registry, RegistrationInfo.BUILT_IN);
+            root.freeze();
+        }
     }
 
     @Override

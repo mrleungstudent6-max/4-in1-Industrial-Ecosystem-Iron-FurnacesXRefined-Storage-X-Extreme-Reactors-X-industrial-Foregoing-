@@ -63,6 +63,8 @@ processResources {
     def values = [version: project.version.toString(), minecraft: minecraft_version, compat: nexus_version]
     inputs.properties values
     filesMatching('META-INF/mods.toml') { expand values }
+    // The version of Mixin that comes with Forge does not know newer ones.
+    filesMatching('**/*.mixins.json') { filter { it.replace('JAVA_25', 'JAVA_21') } }
     doLast {
         fileTree(destinationDir) { include 'data/**/*.json' }.each { File file ->
             if (!file.getText('UTF-8').contains('neoforge:conditions')) return
