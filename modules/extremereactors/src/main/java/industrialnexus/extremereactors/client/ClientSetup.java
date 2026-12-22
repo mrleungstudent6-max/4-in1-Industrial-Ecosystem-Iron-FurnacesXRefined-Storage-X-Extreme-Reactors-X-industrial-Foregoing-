@@ -52,5 +52,6 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(Content.entityType(PartType.CONTROL_ROD), FuelRenderer::new);
         event.registerBlockEntityRenderer(Content.entityType(PartType.BEARING), InsideRenderer::new);
         event.registerBlockEntityRenderer(Content.entityType(PartType.CONTROLLER), FluidRenderer::new);
+        event.registerBlockEntityRenderer(Content.entityType(PartType.STATUS), StatusRenderer::new);
     }
 }

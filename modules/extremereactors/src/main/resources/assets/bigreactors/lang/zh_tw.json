@@ -589,5 +589,12 @@
   "bigreactors.configuration.maxFluidizerHeight": "流化器：最大高度（Y）",
   "bigreactors.configuration.maxEnergizerSize": "儲能庫：最大尺寸（X/Z）",
   "bigreactors.configuration.maxEnergizerHeight": "儲能庫：最大高度（Y）",
-  "bigreactors.configuration.title": "Extreme Reactors 2（非官方重寫版）"
+  "bigreactors.configuration.title": "Extreme Reactors 2（非官方重寫版）",
+  "gui.bigreactors.rewrite.jei.reactivity": "活性：%s",
+  "gui.bigreactors.rewrite.jei.moderation": "慢化：%s",
+  "gui.bigreactors.rewrite.jei.absorption": "吸收：%s",
+  "gui.bigreactors.rewrite.jei.worth": "每個 = %s mB",
+  "gui.bigreactors.rewrite.jei.fluid_worth": "1 mB 流體 = 1 mB 反應物",
+  "gui.bigreactors.rewrite.jei.vaporization": "在主動冷卻的反應堆內",
+  "gui.bigreactors.rewrite.jei.condensation": "在渦輪機內"
 }

@@ -27,7 +27,8 @@ public enum PartType {
     OUTPUT_PORT(Place.FACE),
     COLLECTOR(Place.FACE),
     // energizer
-    CELL(Place.INSIDE);
+    CELL(Place.INSIDE),
+    STATUS(Place.FACE);
 
     public enum Place { ANYWHERE_OUTSIDE, FACE, INSIDE }
 

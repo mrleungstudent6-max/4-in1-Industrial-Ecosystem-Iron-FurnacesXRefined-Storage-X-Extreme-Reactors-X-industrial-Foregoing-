@@ -74,7 +74,14 @@
     "bigreactors.configuration.maxFluidizerHeight": "Fluidizer: max height (Y)",
     "bigreactors.configuration.maxEnergizerSize": "Energizer: max size (X/Z)",
     "bigreactors.configuration.maxEnergizerHeight": "Energizer: max height (Y)",
-    "bigreactors.configuration.title": "Extreme Reactors 2 (unofficial rewrite)"
+    "bigreactors.configuration.title": "Extreme Reactors 2 (unofficial rewrite)",
+    "jei.reactivity": "Reactivity: %s",
+    "jei.moderation": "Moderation: %s",
+    "jei.absorption": "Absorption: %s",
+    "jei.worth": "One item = %s mB",
+    "jei.fluid_worth": "1 mB of fluid = 1 mB of reactant",
+    "jei.vaporization": "In an actively cooled reactor",
+    "jei.condensation": "In a turbine"
   },
   "zh_tw": {
     "auto_eject.on": "自動排廢：開",
@@ -151,6 +158,13 @@
     "bigreactors.configuration.maxFluidizerHeight": "流化器：最大高度（Y）",
     "bigreactors.configuration.maxEnergizerSize": "儲能庫：最大尺寸（X/Z）",
     "bigreactors.configuration.maxEnergizerHeight": "儲能庫：最大高度（Y）",
-    "bigreactors.configuration.title": "Extreme Reactors 2（非官方重寫版）"
+    "bigreactors.configuration.title": "Extreme Reactors 2（非官方重寫版）",
+    "jei.reactivity": "活性：%s",
+    "jei.moderation": "慢化：%s",
+    "jei.absorption": "吸收：%s",
+    "jei.worth": "每個 = %s mB",
+    "jei.fluid_worth": "1 mB 流體 = 1 mB 反應物",
+    "jei.vaporization": "在主動冷卻的反應堆內",
+    "jei.condensation": "在渦輪機內"
   }
 }

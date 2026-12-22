@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "bigreactors:energizercasing",
+    "D": "minecraft:glowstone_dust",
+    "G": "#c:glass_panes",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "CGC",
+    "DRD",
+    "CGC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:energizerstatus"
+  }
+}

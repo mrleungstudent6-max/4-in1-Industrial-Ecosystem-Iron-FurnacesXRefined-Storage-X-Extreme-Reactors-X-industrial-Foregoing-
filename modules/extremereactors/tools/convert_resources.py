@@ -164,6 +164,22 @@ SIMPLE = [m + '_block' for m in METALS] + ['raw_yellorium_block', 'energizercell
 for block in SIMPLE:
     shutil.copyfile(f'{GEN}/{A}/blockstates/{block}.json', f'{OUT}/{A}/blockstates/{block}.json')
 
+# The original registers the status display but never finished it: it has no model, no recipe and no function.
+states = load(f'{OUT}/{A}/blockstates/energizercontroller.json')['variants']
+save(f'{A}/blockstates/energizerstatus.json', {'variants': {
+    key.replace(',active=false', ''): {k: v.replace('controller_off', 'status').replace('controller', 'status') if k == 'model' else v
+                                       for k, v in value.items()}
+    for key, value in states.items() if 'active=false' in key}})
+for name, target in (('controller', 'status'), ('front/controller_off', 'front/status')):
+    model = json.dumps(load(f'{OUT}/{A}/models/block/energizer/{name}.json'))
+    save(f'{A}/models/block/energizer/{target}.json',
+         json.loads(re.sub(r'textures?/?block/energizer/controller\w*|block/energizer/controller\w*', 'block/energizer/status', model)))
+shutil.copyfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'status.png'), f'{OUT}/{A}/textures/block/energizer/status.png')
+save(f'data/{NS}/recipe/energizer/status.json', {
+    'type': 'minecraft:crafting_shaped', 'category': 'building',
+    'key': {'C': f'{NS}:energizercasing', 'D': 'minecraft:glowstone_dust', 'G': '#c:glass_panes', 'R': 'minecraft:redstone'},
+    'pattern': ['CGC', 'DRD', 'CGC'], 'result': {'count': 1, 'id': f'{NS}:energizerstatus'}})
+
 # These items are named differently from their blocks in the original.
 ITEM_NAMES = {'energizerpowerportfe': 'energizerpowerport_fe', 'energizerpowerportfe_active': 'energizerpowerport_fe_active',
               'energizerchargingportfe': 'energizerchargingport_fe'}
@@ -251,7 +267,7 @@ for root, _, files in os.walk(f'{GEN}/{D}/advancement'):
 for root, _, files in os.walk(f'{GEN}/{D}/loot_table'):
     for name in files:
         rel = os.path.relpath(os.path.join(root, name), f'{GEN}/{D}/loot_table')
-        if re.search(r'mekanism|computerport|energizerstatus', rel):
+        if re.search(r'mekanism|computerport', rel):
             continue
         table = load(os.path.join(root, name))
         for pool in table['pools']:
@@ -270,7 +286,7 @@ def tags(src, rel):
         for name in files:
             data = load(os.path.join(root, name))
             values = data['values'] = [v for v in dict.fromkeys(json.dumps(v) for v in data['values'])
-                                       if not re.search(r'mekanism|computerport|energizerstatus|erguide', v)]
+                                       if not re.search(r'mekanism|computerport|erguide', v)]
             data['values'] = [json.loads(v) for v in values]
             if data['values']:
                 save(f'{rel}/' + os.path.relpath(os.path.join(root, name), src), data)

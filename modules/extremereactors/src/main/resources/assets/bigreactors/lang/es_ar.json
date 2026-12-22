@@ -560,5 +560,12 @@
   "bigreactors.configuration.maxFluidizerHeight": "Fluidizer: max height (Y)",
   "bigreactors.configuration.maxEnergizerSize": "Energizer: max size (X/Z)",
   "bigreactors.configuration.maxEnergizerHeight": "Energizer: max height (Y)",
-  "bigreactors.configuration.title": "Extreme Reactors 2 (unofficial rewrite)"
+  "bigreactors.configuration.title": "Extreme Reactors 2 (unofficial rewrite)",
+  "gui.bigreactors.rewrite.jei.reactivity": "Reactivity: %s",
+  "gui.bigreactors.rewrite.jei.moderation": "Moderation: %s",
+  "gui.bigreactors.rewrite.jei.absorption": "Absorption: %s",
+  "gui.bigreactors.rewrite.jei.worth": "One item = %s mB",
+  "gui.bigreactors.rewrite.jei.fluid_worth": "1 mB of fluid = 1 mB of reactant",
+  "gui.bigreactors.rewrite.jei.vaporization": "In an actively cooled reactor",
+  "gui.bigreactors.rewrite.jei.condensation": "In a turbine"
 }

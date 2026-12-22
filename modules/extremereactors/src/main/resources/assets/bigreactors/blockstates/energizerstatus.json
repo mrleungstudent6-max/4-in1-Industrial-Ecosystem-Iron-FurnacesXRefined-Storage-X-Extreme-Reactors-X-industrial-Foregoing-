@@ -1,0 +1,45 @@
+{
+  "variants": {
+    "assembled=true,facing=north": {
+      "model": "bigreactors:block/energizer/front/status"
+    },
+    "assembled=false,facing=north": {
+      "model": "bigreactors:block/energizer/status"
+    },
+    "assembled=true,facing=east": {
+      "model": "bigreactors:block/energizer/front/status",
+      "y": 90
+    },
+    "assembled=false,facing=east": {
+      "model": "bigreactors:block/energizer/status"
+    },
+    "assembled=true,facing=south": {
+      "model": "bigreactors:block/energizer/front/status",
+      "y": 180
+    },
+    "assembled=false,facing=south": {
+      "model": "bigreactors:block/energizer/status"
+    },
+    "assembled=true,facing=west": {
+      "model": "bigreactors:block/energizer/front/status",
+      "y": 270
+    },
+    "assembled=false,facing=west": {
+      "model": "bigreactors:block/energizer/status"
+    },
+    "assembled=true,facing=up": {
+      "model": "bigreactors:block/energizer/front/status",
+      "x": 270
+    },
+    "assembled=false,facing=up": {
+      "model": "bigreactors:block/energizer/status"
+    },
+    "assembled=true,facing=down": {
+      "model": "bigreactors:block/energizer/front/status",
+      "x": 90
+    },
+    "assembled=false,facing=down": {
+      "model": "bigreactors:block/energizer/status"
+    }
+  }
+}

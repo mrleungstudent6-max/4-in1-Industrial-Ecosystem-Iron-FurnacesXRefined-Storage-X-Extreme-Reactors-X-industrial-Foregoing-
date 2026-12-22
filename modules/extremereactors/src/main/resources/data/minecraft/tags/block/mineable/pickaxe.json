@@ -84,6 +84,7 @@
     "bigreactors:energizercontroller",
     "bigreactors:energizerpowerportfe",
     "bigreactors:energizerpowerportfe_active",
-    "bigreactors:energizerchargingportfe"
+    "bigreactors:energizerchargingportfe",
+    "bigreactors:energizerstatus"
   ]
 }

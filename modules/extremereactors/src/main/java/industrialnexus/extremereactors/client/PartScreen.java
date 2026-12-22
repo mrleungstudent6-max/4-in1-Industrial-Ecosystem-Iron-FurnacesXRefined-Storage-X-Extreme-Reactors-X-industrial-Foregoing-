@@ -469,7 +469,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
 
     // --- words ---
 
-    private static double fraction(double amount, double capacity) {
+    static double fraction(double amount, double capacity) {
         return capacity <= 0 ? 0 : Math.clamp(amount / capacity, 0, 1);
     }
 
@@ -488,7 +488,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         return Component.translatable(key).withStyle(ChatFormatting.GRAY);
     }
 
-    private static String percent(double fraction) {
+    static String percent(double fraction) {
         return String.format(Locale.ROOT, "%.0f%%", fraction * 100);
     }
 
@@ -500,7 +500,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         return String.format(Locale.ROOT, "%.0f RPM", state().getFloatOr("rpm", 0));
     }
 
-    private static String fe(double amount) {
+    static String fe(double amount) {
         return number(amount) + "FE";
     }
 

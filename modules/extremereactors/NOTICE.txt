@@ -10,6 +10,7 @@ declares the MIT license:
   - names, sizes, formulas and other game values.
 
 Written for Industrial Nexus:
+  - the energizer status display: its texture, recipe and function (the original only registers an unfinished block);
   - all Java code. The parts that Extreme Reactors 2 takes from ZeroCore 2 (multiblock framework, block entities, inventories,
     networking, user interface, rendering) were written from scratch.
 

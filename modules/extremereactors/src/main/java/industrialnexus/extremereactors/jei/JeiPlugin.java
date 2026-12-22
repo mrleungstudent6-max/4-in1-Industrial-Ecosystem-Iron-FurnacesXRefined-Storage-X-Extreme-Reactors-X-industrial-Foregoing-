@@ -14,6 +14,16 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import mezz.jei.api.recipe.types.IRecipeHolderType;
+import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.gui.placement.HorizontalAlignment;
+import mezz.jei.api.registration.IModIngredientRegistration;
+import industrialnexus.extremereactors.Reactant;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -26,6 +36,7 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Shows the recipes of the reprocessor and the fluidizer in JEI. */
@@ -55,6 +66,92 @@ public final class JeiPlugin implements IModPlugin {
         public void createRecipeExtras(IRecipeExtrasBuilder builder, RecipeHolder<T> recipe, IFocusGroup focuses) {
             builder.addAnimatedRecipeArrow(ticks.applyAsInt(recipe.value())).setPosition(56, 9);
         }
+    }
+
+    /** One line of the tables about reactants and coolants: what goes in, what it is worth, and what comes out. */
+    private record Entry(Object input, Object output, List<Component> notes) {
+    }
+
+    private static IRecipeType<Entry> table(String name) {
+        return IRecipeType.create(ExtremeReactors.ID, "jei_" + name, Entry.class);
+    }
+
+    private static final IRecipeType<Entry> REACTIONS = table("reactions");
+    private static final IRecipeType<Entry> SOLIDS = table("reactantsmappings_solid");
+    private static final IRecipeType<Entry> FLUIDS = table("reactantsmappings_fluid");
+    private static final IRecipeType<Entry> VAPORIZATION = table("vaporizations");
+    private static final IRecipeType<Entry> CONDENSATION = table("condensations");
+
+    private static final class Table extends AbstractRecipeCategory<Entry> {
+        Table(IGuiHelper gui, IRecipeType<Entry> type, String title, String icon) {
+            super(type, Component.translatable("compat.bigreactors.jei." + title + ".recipecategory.title"),
+                    gui.createDrawableItemLike(Content.item(icon)), 150, type == REACTIONS ? 64 : 42);
+        }
+
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder builder, Entry entry, IFocusGroup focuses) {
+            fill(builder.addInputSlot(37, 5).setStandardSlotBackground(), entry.input);
+            fill(builder.addOutputSlot(97, 5).setStandardSlotBackground(), entry.output);
+        }
+
+        private static void fill(IRecipeSlotBuilder slot, Object content) {
+            if (content instanceof Reactant reactant) {
+                slot.addIngredient(ReactantType.INSTANCE, reactant);
+            } else {
+                for (Object one : (List<?>) content) {
+                    if (one instanceof Fluid fluid) {
+                        slot.setFluidRenderer(1000, false, 16, 16).addFluidStack(fluid, 1000);
+                    } else {
+                        slot.add(new ItemStack((Item) one));
+                    }
+                }
+            }
+        }
+
+        @Override
+        public void createRecipeExtras(IRecipeExtrasBuilder builder, Entry entry, IFocusGroup focuses) {
+            builder.addRecipeArrow().setPosition(63, 5);
+            builder.addText(List.copyOf(entry.notes), 150, getHeight() - 26).setPosition(0, 27).setTextAlignment(HorizontalAlignment.CENTER)
+                    .setColor(0xff404040).setShadow(false);
+        }
+    }
+
+    private static List<Fluid> fluids(TagKey<Fluid> tag) {
+        return BuiltInRegistries.FLUID.stream().filter(fluid -> fluid.is(tag) && fluid.isSource(fluid.defaultFluidState())).toList();
+    }
+
+    private static Component note(String key, Object... values) {
+        return Component.translatable("gui.bigreactors.rewrite." + key, values);
+    }
+
+    private static void addTables(IRecipeRegistration registration) {
+        List<Entry> reactions = new ArrayList<>(), solids = new ArrayList<>(), melted = new ArrayList<>();
+        for (Reactant reactant : Reactant.values()) {
+            if (reactant.isFuel()) {
+                reactions.add(new Entry(reactant, reactant.waste, List.of(note("jei.reactivity", reactant.reactivity),
+                        note("jei.moderation", reactant.moderation), note("jei.absorption", reactant.absorption))));
+            }
+            for (int amount : new int[]{Reactant.INGOT, 9 * Reactant.INGOT}) {
+                List<Item> items = BuiltInRegistries.ITEM.stream().filter(item -> reactant.amountIn(item) == amount).toList();
+                if (!items.isEmpty()) {
+                    solids.add(new Entry(items, reactant, List.of(note("jei.worth", amount))));
+                }
+            }
+            List<Fluid> fluids = fluids(reactant.fluid);
+            if (!fluids.isEmpty()) {
+                melted.add(new Entry(fluids, reactant, List.of(note("jei.fluid_worth"))));
+            }
+        }
+        registration.addRecipes(REACTIONS, reactions);
+        registration.addRecipes(SOLIDS, solids);
+        registration.addRecipes(FLUIDS, melted);
+        registration.addRecipes(VAPORIZATION, List.of(new Entry(fluids(FluidTags.WATER), List.of(Content.STEAM.source().get()), List.of(note("jei.vaporization")))));
+        registration.addRecipes(CONDENSATION, List.of(new Entry(fluids(Content.STEAM_TAG), List.of(Fluids.WATER), List.of(note("jei.condensation")))));
+    }
+
+    @Override
+    public void registerIngredients(IModIngredientRegistration registration) {
+        registration.register(ReactantType.INSTANCE, List.of(Reactant.values()), ReactantType.INSTANCE, ReactantType.INSTANCE, ReactantType.CODEC);
     }
 
     private static void input(IRecipeLayoutBuilder builder, int x, SizedIngredient ingredient) {
@@ -99,7 +196,12 @@ public final class JeiPlugin implements IModPlugin {
                     input(builder, 6, recipe.ingredient1());
                     input(builder, 28, recipe.ingredient2());
                     output(builder, recipe.result());
-                }));
+                }),
+                new Table(gui, REACTIONS, "reactantsreactions", "basic_reactorfuelrod"),
+                new Table(gui, SOLIDS, "reactantsmappings.solid", "basic_reactorsolidaccessport"),
+                new Table(gui, FLUIDS, "reactantsmappings.fluid", "reinforced_reactorfluidaccessport"),
+                new Table(gui, VAPORIZATION, "vaporization", "reinforced_reactorfluidport_forge_passive"),
+                new Table(gui, CONDENSATION, "condensation", "reinforced_turbinefluidport_forge_passive"));
     }
 
     @Override
@@ -108,6 +210,7 @@ public final class JeiPlugin implements IModPlugin {
         add(registration, Content.FLUIDIZER_SOLID_RECIPE.get());
         add(registration, Content.FLUIDIZER_SOLID_MIX_RECIPE.get());
         add(registration, Content.FLUIDIZER_FLUID_MIX_RECIPE.get());
+        addTables(registration);
     }
 
     private static <T extends MachineRecipe> void add(IRecipeRegistration registration, RecipeType<T> type) {
@@ -120,6 +223,11 @@ public final class JeiPlugin implements IModPlugin {
         for (RecipeType<?> type : List.of(Content.FLUIDIZER_SOLID_RECIPE.get(), Content.FLUIDIZER_SOLID_MIX_RECIPE.get(), Content.FLUIDIZER_FLUID_MIX_RECIPE.get())) {
             station(registration, type);
         }
+        for (IRecipeType<?> type : List.of(REACTIONS, SOLIDS, FLUIDS)) {
+            registration.addCraftingStation(type, Content.item("basic_reactorcontroller"), Content.item("reinforced_reactorcontroller"));
+        }
+        registration.addCraftingStation(VAPORIZATION, Content.item("reinforced_reactorcontroller"));
+        registration.addCraftingStation(CONDENSATION, Content.item("basic_turbinecontroller"), Content.item("reinforced_turbinecontroller"));
     }
 
     @SuppressWarnings("unchecked")

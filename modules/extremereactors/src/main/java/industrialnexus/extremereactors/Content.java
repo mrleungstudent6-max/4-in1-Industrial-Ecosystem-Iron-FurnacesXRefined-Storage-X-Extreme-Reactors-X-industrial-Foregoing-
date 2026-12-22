@@ -167,6 +167,7 @@ public final class Content {
         port(Kind.ENERGIZER, Tier.NONE, PartType.POWER_PORT, "powerportfe");
         port(Kind.ENERGIZER, Tier.NONE, PartType.POWER_PORT_ACTIVE, "powerportfe_active");
         device(Kind.ENERGIZER, Tier.NONE, PartType.CHARGING_PORT, "chargingportfe");
+        device(Kind.ENERGIZER, Tier.NONE, PartType.STATUS, "status");
     }
 
     private static void generator(Kind kind, Tier tier) {
@@ -190,7 +191,8 @@ public final class Content {
         CHARGING_PORT(ChargingPortEntity::new),
         ITEM_PORT(ItemPortEntity::new),
         FLUID_INJECTOR(FluidInjectorEntity::new),
-        SIMPLE(SimpleEntity::new);
+        SIMPLE(SimpleEntity::new),
+        STATUS(SimpleEntity::new);
 
         final BiFunction<BlockPos, BlockState, PartEntity> factory;
         final DeferredHolder<BlockEntityType<?>, BlockEntityType<PartEntity>> type;
@@ -215,6 +217,7 @@ public final class Content {
                 case REDSTONE_PORT -> REDSTONE_PORT;
                 case CHARGING_PORT -> CHARGING_PORT;
                 case BEARING, COLLECTOR, CREATIVE_SOURCE -> SIMPLE;
+                case STATUS -> STATUS;
                 case CASING, GLASS, FUEL_ROD, SHAFT, BLADE, CELL -> null;
             };
         }

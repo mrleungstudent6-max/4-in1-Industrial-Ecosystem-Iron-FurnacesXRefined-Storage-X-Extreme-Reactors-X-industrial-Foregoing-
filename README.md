@@ -3,7 +3,7 @@
 把 Refined Storage 2、Iron Furnaces、Industrial Foregoing 和 Extreme Reactors 2 放進一個 NeoForge JAR 的**非官方**整合。
 每個模組都可以獨立開關，缺少依賴時只會關閉需要它的那一個。
 
-**下載：** [0.2.0 JAR](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-neoforge-26.1.2-0.2.0.jar)（測試版）
+**下載：** [0.3.0 JAR](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-neoforge-26.1.2-0.3.0.jar)（測試版）
 
 > **尚未上傳到 CurseForge。** 上傳之前，需要先取得各原作者的許可。
 
@@ -35,9 +35,10 @@ Titanium 要直接放在 `mods` 資料夾；如果它只是內嵌在另一個 mo
 所以這裡的程式碼是重新寫的：素材、翻譯、配方和計算公式來自 Extreme Reactors 2（MIT），原本由 ZeroCore 2 負責的部分全部自行編寫，沒有使用它的程式碼。
 **這不是官方版本，有問題請不要找原作者。**
 
-- **包含：** 反應堆、渦輪機（基礎和強化）、再處理器、流化器、儲能庫、礦物生成、JEI 配方。
+- **包含：** 反應堆、渦輪機（基礎和強化）、再處理器、流化器、儲能庫、礦物生成、JEI 配方和反應物對照表。
+- **儲能庫狀態顯示器：** 裝在儲能庫外牆，直接顯示電量和每 tick 的輸入輸出。原版的這個方塊沒有完成（沒有外觀、配方和功能），所以外觀、配方和功能都是這裡自行設計的。
 - **機器砌不成：** 空手右擊任何一個部件，會說明欠缺甚麼。
-- **不包含：** ComputerCraft 和 Mekanism 端口、遊戲內說明書、儲能庫狀態顯示器、JEI 的反應物對照表。
+- **不包含：** ComputerCraft 和 Mekanism 端口、遊戲內說明書。
 - **介面和外觀** 與原版相似，但不完全相同。
 - **修改機器時** 拆走部件再補回，內部的燃料、流體和能量會保留；整部機器拆掉就會失去。端口物品欄裡的物品會掉落。
 - **換回官方版時：** 方塊和物品的 ID 相同，但機器內的燃料、能量和設定不會保留。

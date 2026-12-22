@@ -66,6 +66,19 @@ public class Energizer extends Machine {
         averageIn += (energy.inserted - averageIn) / 10;
         averageOut += (energy.extracted - averageOut) / 10;
         energy.inserted = energy.extracted = 0;
+        if (age % 10 == 0) {
+            showStatus();
+        }
+    }
+
+    private void showStatus() {
+        CompoundTag tag = new CompoundTag();
+        tag.putLong("energy", energy.amount());
+        tag.putLong("energy_capacity", energy.capacity());
+        tag.putLong("in", Math.round(averageIn));
+        tag.putLong("out", Math.round(averageOut));
+        tag.putBoolean("active", active);
+        parts(PartType.STATUS).forEach(display -> display.showClients(tag));
     }
 
     @Override
