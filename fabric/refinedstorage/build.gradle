@@ -23,6 +23,14 @@ processResources {
     inputs.property 'version', version
     filesMatching('fabric.mod.json') { expand version: version }
     duplicatesStrategy = DuplicatesStrategy.FAIL
+    doLast {
+        // The generated files name the kind of a block model in the way of NeoForge.
+        fileTree("$destinationDir/assets/refinedstorage/blockstates").each { File file ->
+            def text = file.getText('UTF-8')
+            def changed = text.replace('"type": "refinedstorage:', '"fabric:type": "refinedstorage:')
+            if (changed != text) file.setText(changed, 'UTF-8')
+        }
+    }
 }
 
 jar { from "$root/LICENSE.md" }
