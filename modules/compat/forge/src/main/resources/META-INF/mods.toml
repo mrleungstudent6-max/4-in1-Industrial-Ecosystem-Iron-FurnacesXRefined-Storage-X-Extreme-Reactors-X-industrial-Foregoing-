@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[0,)"
+license="LGPL-2.1-only"
+
+[[mods]]
+modId="industrialnexus_compat"
+version="${version}"
+displayName="Industrial Nexus Compatibility Layer"
+description='''Lets modules of Industrial Nexus that were written for NeoForge run on Forge. Contains code of NeoForge under LGPL-2.1.'''
+
+[[dependencies.industrialnexus_compat]]
+modId="forge"
+mandatory=true
+versionRange="[68.0.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.industrialnexus_compat]]
+modId="minecraft"
+mandatory=true
+versionRange="[26.4.1]"
+ordering="NONE"
+side="BOTH"

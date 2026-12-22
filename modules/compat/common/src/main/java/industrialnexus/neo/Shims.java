@@ -41,5 +41,7 @@ public final class Shims {
         return new SavedDataType<>(id, factory, codec, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
     }
 
+    public static <T extends SavedData> SavedDataType<T> savedData(Identifier id, Supplier<T> factory, Codec<T> codec, @org.jspecify.annotations.Nullable DataFixTypes fixes) { return savedData(id, factory, codec); }
+
     public static net.minecraft.tags.TagKey<net.minecraft.world.item.Item> itemTag(Identifier id) { return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, id); }
 }

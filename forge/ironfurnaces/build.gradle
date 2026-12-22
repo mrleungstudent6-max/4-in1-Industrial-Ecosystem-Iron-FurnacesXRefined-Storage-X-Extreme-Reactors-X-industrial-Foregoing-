@@ -1,0 +1,1 @@
+apply from: '../neo-module.gradle'

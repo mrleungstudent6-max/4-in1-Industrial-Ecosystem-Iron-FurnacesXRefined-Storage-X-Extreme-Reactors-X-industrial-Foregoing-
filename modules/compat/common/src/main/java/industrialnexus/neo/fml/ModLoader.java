@@ -33,19 +33,31 @@ public final class ModLoader {
 
     private ModLoader() {}
 
-    /** Everything up to the registration of content. */
+    /** Everything up to the registration of content, for loaders that do it all at once. */
     public static synchronized void load() {
         if (loaded) return;
         loaded = true;
+        construct();
+        registerAll();
+        setup();
+    }
+
+    public static void construct() {
         industrialnexus.neo.neoforge.registries.NeoForgeRegistries.init();
         NeoForgeMod.register(INTERNAL);
         for (ModContainer container : ModList.get().containers()) with(container, () -> construct(container));
+    }
+
+    public static void registerAll() {
         NewRegistryEvent registries = new NewRegistryEvent();
         post(registries);
         List<Registry<?>> order = new ArrayList<>(List.of(BuiltInRegistries.DATA_COMPONENT_TYPE, BuiltInRegistries.FLUID, BuiltInRegistries.BLOCK, BuiltInRegistries.ENTITY_TYPE, BuiltInRegistries.ITEM));
         for (Registry<?> registry : BuiltInRegistries.REGISTRY) if (!order.contains(registry)) order.add(registry);
         for (Registry<?> registry : registries.created()) if (!order.contains(registry)) order.add(registry);
         for (Registry<?> registry : order) register(registry);
+    }
+
+    public static void setup() {
         ModConfig.loadAll(ModConfig.Type.LOCAL);
         if (Services.PLATFORM.isClient()) ModConfig.loadAll(ModConfig.Type.CLIENT);
         Services.PLATFORM.registerPayload(industrialnexus.neo.neoforge.common.extensions.MenuDataPayload.TYPE, industrialnexus.neo.neoforge.common.extensions.MenuDataPayload.CODEC,

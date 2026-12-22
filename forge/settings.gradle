@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        gradlePluginPortal()
+    }
+}
+rootProject.name = 'industrialnexus-forge'
+include 'game', 'core', 'compat', 'refinedstorage', 'ironfurnaces', 'titanium', 'extremereactors', 'industrialforegoing'
+// Tests that are not part of the release live outside of the repository.
+def nexusQa = System.getenv('NEXUS_QA')
+if (nexusQa) {
+    include 'qa', 'qart'
+    project(':qa').projectDir = file(nexusQa)
+    project(':qart').projectDir = file("${nexusQa}/../qartfo")
+}

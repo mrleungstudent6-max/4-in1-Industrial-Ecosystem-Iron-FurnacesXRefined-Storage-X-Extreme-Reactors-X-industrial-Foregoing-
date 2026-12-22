@@ -1,0 +1,23 @@
+def game = file('game/build')
+
+subprojects {
+    apply plugin: 'java-library'
+    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+    tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '5000', '-Xlint:-removal', '-Xlint:-deprecation', '-proc:none'] }
+    tasks.withType(AbstractArchiveTask).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+    if (name == 'game') return
+    repositories {
+        maven { url = 'https://repo1.maven.org/maven2/' }
+        exclusiveContent {
+            forRepository { maven { url = 'https://maven.blamejared.com/' } }
+            filter { includeGroup 'mezz.jei' }
+        }
+    }
+    dependencies {
+        compileOnly files(new File(game, 'tweaked/forge.jar')) { builtBy ':game:tweak' }
+        compileOnly(fileTree(new File(game, 'libraries')) { builtBy ':game:libraries' })
+    }
+}
