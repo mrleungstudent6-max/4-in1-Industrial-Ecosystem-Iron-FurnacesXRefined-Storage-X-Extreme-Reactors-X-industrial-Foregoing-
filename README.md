@@ -1,9 +1,15 @@
 # Industrial Nexus
 
-把 Refined Storage 2、Iron Furnaces、Industrial Foregoing 和 Extreme Reactors 2 放進一個 NeoForge JAR 的**非官方**整合。
+把 Refined Storage 2、Iron Furnaces、Industrial Foregoing 和 Extreme Reactors 2 放進一個 JAR 的**非官方**整合，有 NeoForge、Fabric 和 Forge 三個版本。
 每個模組都可以獨立開關，缺少依賴時只會關閉需要它的那一個。
 
-**Minecraft 26.4.1 下載：** [0.6.0 JAR](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-neoforge-26.4.1-0.6.0.jar)（測試版）
+**Minecraft 26.4.1 下載**（測試版，按你用的 loader 選**一個**）：
+
+| Loader | 下載 | 需要 |
+|---|---|---|
+| NeoForge | [0.6.0](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-neoforge-26.4.1-0.6.0.jar) | NeoForge 26.4.1.5-beta 或以上 |
+| Fabric | [0.7.0](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-fabric-26.4.1-0.7.0.jar) | Fabric Loader 0.20.1 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.170.1 或以上 |
+| Forge | [0.7.0](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-forge-26.4.1-0.7.0.jar) | Forge 26.4.1-68.0.1 或以上 |
 
 玩 26.1.2 的話，請看 [`main` 分支](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/main)。
 
@@ -16,11 +22,11 @@
 | Industrial Foregoing | 3.7.5 | 無（已包含非官方移植的 Titanium） |
 | Extreme Reactors 2（**非官方重寫版**） | 以 2.4.27 為準 | 無（不需要 ZeroCore 2） |
 
-需要 Minecraft 26.4.1 和 NeoForge 26.4.1.5-beta 或以上。**NeoForge 26.4.1 仍是 beta 版。**
+需要 Minecraft 26.4.1，三個版本的內容和功能相同，分別見下面。**NeoForge 26.4.1 仍是 beta 版。**
 
 這幾個 mod 都還沒有官方的 26.4.1 版，這裡全部是自行移植的。**有問題請在這裡回報，不要找原作者。**
 
-可選：[JEI](https://modrinth.com/mod/jei)（26.4.1 版的 JEI 還需要 [MezzConfig](https://modrinth.com/mod/mezzconfig)）。
+可選：[JEI](https://modrinth.com/mod/jei)（26.4.1 版的 JEI 還需要 [MezzConfig](https://modrinth.com/mod/mezzconfig)）。Forge 還沒有 26.4.1 版的 JEI。
 
 ### 26.4.1 暫時沒有的功能
 
@@ -33,9 +39,19 @@
 
 Refined Storage 2 供開發者使用的網絡除錯畫面已移除。
 
+### Fabric 和 Forge 版的分別
+
+這四個 mod 原本是為 NeoForge 寫的（Refined Storage 2 也有官方 Fabric 版）。Fabric 和 Forge 版靠一個相容層運作，以下地方和 NeoForge 版不同：
+
+- **兩個版本都沒有：** Curios 支援、Extreme Reactors 2 的遊戲內設定畫面（請直接改 `config` 裡的檔案）、浸在模組流體裡時的畫面效果。
+- **Forge 沒有：** JEI 配方顯示、Jade 支援、Refined Storage 2 的設定畫面。
+- **Forge 與其他 mod：** 帶有額外資料的流體（例如藥水）不能送到其他 mod 的容器。
+- **Forge 的「實驗性設定」警告：** 第一次開啟世界時可能會出現，因為這裡有礦物生成。這是 Forge 對這類 mod 的正常提示。
+- **轉換 loader：** 沒有測試過把同一個世界由一個 loader 搬到另一個。請先備份。
+
 ## 使用
 
-1. 把 `industrialnexus-neoforge-26.4.1-*.jar` 放進 `mods` 資料夾，不用另外安裝 Titanium。
+1. 把 `industrialnexus-<loader>-26.4.1-*.jar` 放進 `mods` 資料夾，不用另外安裝 Titanium。
 2. 想關閉某個模組，在 `config/industrialnexus-modules.properties` 把它改成 `false`，然後重新啟動。伺服器和所有玩家的設定要一致。
 
 在遊戲輸入 `/industrialnexus` 可以看到哪些模組已啟用。關閉的原因寫在 log，搜尋 `[Industrial Nexus]`。
@@ -82,13 +98,25 @@ Industrial Foregoing 需要前置 mod Titanium，而它還沒有 26.4.1 版。Ti
 ./gradlew bundle
 ```
 
-成品在 `build/libs/`。
+Fabric 和 Forge 是獨立的 Gradle 專案，用同一份 `modules/` 原始碼：
+
+```bash
+cd fabric && ./gradlew :core:bundle
+```
+
+```bash
+cd forge && ./gradlew :core:bundle
+```
+
+成品在各自的 `build/libs/`。編譯 Forge 版還需要 JDK 8。
 
 ## 架構
 
 - `loader/`：在 NeoForge 掃描 mod 之前執行，決定載入哪些內嵌 JAR。沒有載入的模組，它的 class、mixin、配方和素材完全不會被碰到。
 - `core/`：一定會載入的小型 mod，提供 `/industrialnexus` 指令。
 - `modules/`：各 mod（和 Titanium）的原始碼，保留原本的 mod ID。
+- `modules/compat/`：Fabric 和 Forge 的相容層，讓為 NeoForge 寫的程式碼在它們上面運作。
+- `fabric/`、`forge/`：這兩個版本的編譯設定和啟動部分。
 - 模組清單和依賴寫在 `loader/src/main/resources/META-INF/nexus-modules.properties`。
 
 ## 授權
