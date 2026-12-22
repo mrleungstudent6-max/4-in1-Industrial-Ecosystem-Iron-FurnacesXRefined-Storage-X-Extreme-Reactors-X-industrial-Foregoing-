@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.support.Sprites.ICON_SIZE;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class ActionButton extends Button {
     @Nullable
@@ -28,7 +28,7 @@ public class ActionButton extends Button {
     protected void extractContents(final GuiGraphicsExtractor graphics) {
         extractDefaultSprite(graphics);
         if (icon != null) {
-            graphics.blitSprite(GUI_TEXTURED, icon.getSprite(), getX() + 4, getY() + 4, ICON_SIZE, ICON_SIZE);
+            graphics.blitSprite(TEXTURED, icon.getSprite(), getX() + 4, getY() + 4, ICON_SIZE, ICON_SIZE);
         }
         extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
     }

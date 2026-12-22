@@ -5,10 +5,12 @@ import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.renderer.item.ItemModel;
@@ -70,7 +72,7 @@ public class DiskDriveItemModel implements ItemModel {
         renderState.appendModelIdentityElement(this);
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
-        layer.prepareQuadList().addAll(baseQuads);
+        layer.setQuads(ItemQuads.split(baseQuads));
         final TypedEntityData<BlockEntityType<?>> customData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (customData == null) {
             return;
@@ -97,8 +99,7 @@ public class DiskDriveItemModel implements ItemModel {
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
         layer.setItemTransform(diskTransforms.get(itemDisplayContext).get(idx));
-        layer.prepareQuadList().addAll(diskQuads);
-        layer.prepareQuadList().addAll(ledQuads);
+        layer.setQuads(ItemQuads.split(Stream.concat(diskQuads.stream(), ledQuads.stream()).toList()));
     }
 
     private static Matrix4f getOffsetTransform(final ItemTransform baseTransform) {

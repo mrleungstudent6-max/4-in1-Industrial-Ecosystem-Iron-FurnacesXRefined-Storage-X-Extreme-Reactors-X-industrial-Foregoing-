@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 class TreePreviewWidget extends AbstractWidget {
     private static final Identifier BACKGROUND = createIdentifier("autocrafting_preview/tree_background");
@@ -156,7 +156,7 @@ class TreePreviewWidget extends AbstractWidget {
     }
 
     private void renderBackground(final GuiGraphicsExtractor graphics) {
-        graphics.blitSprite(GUI_TEXTURED, BACKGROUND, 0, 0, width, height);
+        graphics.blitSprite(TEXTURED, BACKGROUND, 0, 0, width, height);
     }
 
     private boolean renderNode(final GuiGraphicsExtractor graphics, final TreePreviewNode node,
@@ -198,7 +198,7 @@ class TreePreviewWidget extends AbstractWidget {
             graphics.setTooltipForNextFrame(getTooltip(node, rendering), (int) mouseX, (int) mouseY);
         }
         final Identifier background = getNodeBackground(node, hovering);
-        graphics.blitSprite(GUI_TEXTURED, background, (int) bounds.x, (int) bounds.y,
+        graphics.blitSprite(TEXTURED, background, (int) bounds.x, (int) bounds.y,
             (int) bounds.width, (int) bounds.height);
         rendering.render(node.getResource(), graphics, (int) bounds.x + 5, (int) bounds.y + 5);
         final boolean large = Minecraft.getInstance().isEnforceUnicode()

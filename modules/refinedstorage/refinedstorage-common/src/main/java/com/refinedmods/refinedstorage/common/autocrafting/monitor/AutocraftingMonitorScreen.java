@@ -30,7 +30,7 @@ import static com.refinedmods.refinedstorage.common.support.Sprites.ERROR;
 import static com.refinedmods.refinedstorage.common.support.Sprites.ICON_SIZE;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocraftingMonitorContainerMenu>
     implements AutocraftingMonitorListener {
@@ -134,7 +134,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
                 final AutocraftingTaskButton taskButton = taskButtons.get(i);
                 final int y = getTaskButtonY(i) - scrollOffset;
                 taskButton.setY(y);
-                taskButton.visible = isTaskButtonVisible(y);
+                taskButton.setVisible(isTaskButtonVisible(y));
             }
         });
         updateTaskButtonsScrollbar();
@@ -148,7 +148,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
                 menu::setCurrentTaskId,
                 menu
             );
-            button.visible = isTaskButtonVisible(buttonY);
+            button.setVisible(isTaskButtonVisible(buttonY));
             taskButtons.add(addWidget(button));
         }
     }
@@ -185,7 +185,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         final int mouseY = graphics.mouseY();
         final float partialTicks = graphics.partialTicks();
         super.extractBackground(graphics);
-        graphics.blitSprite(GUI_TEXTURED, TASKS, leftPos - TASKS_WIDTH + 4, topPos, TASKS_WIDTH, TASKS_HEIGHT);
+        graphics.blitSprite(TEXTURED, TASKS, leftPos - TASKS_WIDTH + 4, topPos, TASKS_WIDTH, TASKS_HEIGHT);
         final List<TaskStatus.Item> items = getMenu().getCurrentItems();
         if (items.isEmpty() || taskItemsScrollbar == null || !getMenu().isActive()) {
             return;
@@ -227,7 +227,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         if (y <= topPos + 20 - ROW_HEIGHT || y > topPos + 20 + ITEMS_AREA_HEIGHT) {
             return;
         }
-        graphics.blitSprite(GUI_TEXTURED, ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
+        graphics.blitSprite(TEXTURED, ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
         for (int column = i * COLUMNS; column < Math.min(i * COLUMNS + COLUMNS, items.size()); ++column) {
             final TaskStatus.Item item = items.get(column);
             final int xx = x + (column % COLUMNS) * 74;
@@ -293,7 +293,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
 
     private static void renderItemErrorIcon(final GuiGraphicsExtractor graphics, final int x, final int y) {
         graphics.blitSprite(
-            GUI_TEXTURED,
+            TEXTURED,
             ERROR,
             x + 73 - ICON_SIZE - 3,
             y + 29 - ICON_SIZE - 3,
@@ -434,7 +434,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         for (final AutocraftingTaskButton taskButton : taskButtons) {
             taskButton.active = taskStatus == null
                 || !taskButton.getTaskId().equals(taskStatus.info().id());
-            taskButton.visible = getMenu().isActive();
+            taskButton.setVisible(getMenu().isActive());
         }
     }
 
@@ -476,7 +476,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
             menu::setCurrentTaskId,
             menu
         );
-        button.visible = isTaskButtonVisible(buttonY);
+        button.setVisible(isTaskButtonVisible(buttonY));
         taskButtons.add(addWidget(button));
     }
 
@@ -490,7 +490,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         for (int i = 0; i < taskButtons.size(); i++) {
             final AutocraftingTaskButton button = taskButtons.get(i);
             button.setY(getTaskButtonY(i));
-            button.visible = isTaskButtonVisible(button.getY());
+            button.setVisible(isTaskButtonVisible(button.getY()));
         }
     }
 

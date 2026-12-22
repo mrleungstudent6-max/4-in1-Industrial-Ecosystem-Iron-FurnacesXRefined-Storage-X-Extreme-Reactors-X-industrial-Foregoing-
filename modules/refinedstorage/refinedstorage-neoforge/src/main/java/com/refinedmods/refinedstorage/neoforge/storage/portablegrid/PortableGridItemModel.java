@@ -10,10 +10,12 @@ import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.renderer.item.ItemModel;
@@ -73,7 +75,7 @@ public class PortableGridItemModel implements ItemModel {
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
         final PortableGridBlockItemRenderInfo renderInfo = PortableGridBlockItem.getRenderInfo(stack);
         renderState.appendModelIdentityElement(renderInfo);
-        layer.prepareQuadList().addAll(renderInfo.active() ? activeBaseQuads : inactiveBaseQuads);
+        layer.setQuads(ItemQuads.split(renderInfo.active() ? activeBaseQuads : inactiveBaseQuads));
         addDisk(renderState, itemDisplayContext, renderInfo.disk());
     }
 
@@ -89,8 +91,7 @@ public class PortableGridItemModel implements ItemModel {
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
         layer.setItemTransform(diskTransforms.get(itemDisplayContext));
-        layer.prepareQuadList().addAll(diskQuads);
-        layer.prepareQuadList().addAll(ledQuadsByState.get(disk.state()));
+        layer.setQuads(ItemQuads.split(Stream.concat(diskQuads.stream(), ledQuadsByState.get(disk.state()).stream()).toList()));
     }
 
     private static Matrix4f getOffsetTransform(final ItemTransform baseTransform) {

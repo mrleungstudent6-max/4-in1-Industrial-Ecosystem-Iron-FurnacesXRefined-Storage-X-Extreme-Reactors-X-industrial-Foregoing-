@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class PortableGridScreen extends AbstractGridScreen<AbstractPortableGridContainerMenu> {
     private static final int DISK_SLOT_WIDTH = 30;
@@ -44,14 +44,12 @@ public class PortableGridScreen extends AbstractGridScreen<AbstractPortableGridC
 
     @Override
     protected boolean hasClickedOutside(final double mouseX,
-                                        final double mouseY,
-                                        final int leftPos,
-                                        final int topPos) {
+                                        final double mouseY) {
         if (mouseX >= leftPos - DISK_SLOT_WIDTH + 3 && mouseX <= leftPos
             && mouseY >= topPos + 3 && mouseY <= topPos + 3 + DISK_SLOT_HEIGHT) {
             return false;
         }
-        return super.hasClickedOutside(mouseX, mouseY, leftPos, topPos);
+        return super.hasClickedOutside(mouseX, mouseY);
     }
 
     @Override
@@ -89,7 +87,7 @@ public class PortableGridScreen extends AbstractGridScreen<AbstractPortableGridC
         super.extractBackground(graphics);
         final int x = (width - imageWidth) / 2;
         final int y = (height - imageHeight) / 2;
-        graphics.blit(GUI_TEXTURED, ENERGY_AND_DISK_SLOT_TEXTURE, x - DISK_SLOT_WIDTH + 3, y + 3, 226, 0,
+        graphics.blit(TEXTURED, ENERGY_AND_DISK_SLOT_TEXTURE, x - DISK_SLOT_WIDTH + 3, y + 3, 226, 0,
             DISK_SLOT_WIDTH, DISK_SLOT_HEIGHT, 256, 256);
     }
 

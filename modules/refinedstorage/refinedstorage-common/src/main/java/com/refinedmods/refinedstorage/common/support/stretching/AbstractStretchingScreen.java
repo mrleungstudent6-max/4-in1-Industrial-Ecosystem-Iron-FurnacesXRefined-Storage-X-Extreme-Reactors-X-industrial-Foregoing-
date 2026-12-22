@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.jspecify.annotations.Nullable;
 
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMenu & ScreenSizeListener>
     extends AbstractBaseScreen<T> {
@@ -117,10 +117,10 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
     }
 
     private void renderBackground(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        graphics.blit(GUI_TEXTURED, getTexture(), x, y, 0, 0, imageWidth, TOP_HEIGHT, 256, 256);
+        graphics.blit(TEXTURED, getTexture(), x, y, 0, 0, imageWidth, TOP_HEIGHT, 256, 256);
         renderStretchingBackground(graphics, x, y + TOP_HEIGHT, visibleRows);
         graphics.blit(
-            GUI_TEXTURED,
+            TEXTURED,
             getTexture(),
             x,
             y + TOP_HEIGHT + (ROW_SIZE * visibleRows),

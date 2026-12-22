@@ -247,14 +247,9 @@ public class ModInitializer extends AbstractModInitializer {
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             AbstractClientModInitializer.initializeClientPlatformApi();
             eventBus.addListener(ClientModInitializer::onClientSetup);
-            eventBus.addListener(ClientModInitializer::onRegisterItemModels);
-            eventBus.addListener(ClientModInitializer::onRegisterBlockStateModels);
-            eventBus.addListener(ClientModInitializer::onRegisterMenuScreens);
+            eventBus.addListener(ClientModInitializer::onRegister);
             eventBus.addListener(ClientModInitializer::onRegisterKeyMappings);
             eventBus.addListener(ClientModInitializer::onRegisterTooltipFactories);
-            eventBus.addListener(ClientModInitializer::registerRangeItemProperties);
-            eventBus.addListener(ClientModInitializer::registerConditionalItemProperties);
-            eventBus.addListener(ClientModInitializer::registerSelectItemProperties);
             NeoForge.EVENT_BUS.addListener(ClientModInitializer::onRecipesReceived);
             modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         }

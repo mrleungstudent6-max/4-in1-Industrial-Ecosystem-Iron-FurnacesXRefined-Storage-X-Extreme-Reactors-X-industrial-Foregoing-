@@ -19,7 +19,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING_SIZE;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public abstract class AbstractFilterScreen<T extends AbstractBaseContainerMenu> extends AbstractBaseScreen<T> {
     public static final Identifier TEXTURE = createIdentifier("textures/gui/generic_filter.png");
@@ -57,7 +57,7 @@ public abstract class AbstractFilterScreen<T extends AbstractBaseContainerMenu> 
             final int yy = topPos + 19 + 18 - 10 + 1;
             final Identifier sprite = indicator.getSprite();
             if (sprite != null) {
-                graphics.blitSprite(GUI_TEXTURED, sprite, xx, yy, WARNING_SIZE, WARNING_SIZE);
+                graphics.blitSprite(TEXTURED, sprite, xx, yy, WARNING_SIZE, WARNING_SIZE);
             }
             final boolean hovering =
                 mouseX >= xx && mouseX <= xx + WARNING_SIZE && mouseY >= yy && mouseY <= yy + WARNING_SIZE;
@@ -68,7 +68,7 @@ public abstract class AbstractFilterScreen<T extends AbstractBaseContainerMenu> 
                     mouseX,
                     mouseY,
                     DefaultTooltipPositioner.INSTANCE,
-                    null
+                    null, 0
                 );
                 return true;
             }

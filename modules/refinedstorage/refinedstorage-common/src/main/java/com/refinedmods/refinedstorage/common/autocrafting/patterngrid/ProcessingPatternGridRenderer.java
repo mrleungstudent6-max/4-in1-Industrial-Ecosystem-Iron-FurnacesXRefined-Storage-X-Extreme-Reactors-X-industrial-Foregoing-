@@ -26,7 +26,7 @@ import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.Pat
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_WIDTH;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 class ProcessingPatternGridRenderer implements PatternGridRenderer {
     private static final Identifier PROCESSING = createIdentifier("pattern_grid/processing");
@@ -111,7 +111,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
             ScrollbarWidget.Type.SMALL,
             52
         );
-        s.visible = isScrollbarVisible(menu);
+        s.setVisible(isScrollbarVisible(menu));
         s.setListener(offset -> onScrollbarChanged((int) offset));
         return s;
     }
@@ -179,7 +179,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
                                  final float partialTicks,
                                  final int mouseX,
                                  final int mouseY) {
-        graphics.blitSprite(GUI_TEXTURED, PROCESSING,
+        graphics.blitSprite(TEXTURED, PROCESSING,
             x + INSET_PADDING, y + INSET_PADDING + PROCESSING_INSET_Y_PADDING, 130, 54);
         renderMatrix(
             graphics,
@@ -230,7 +230,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
                 continue;
             }
             graphics.blitSprite(
-                GUI_TEXTURED,
+                TEXTURED,
                 PROCESSING_MATRIX,
                 xx,
                 yy,
@@ -337,7 +337,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
     @Override
     public void patternTypeChanged(final PatternType newPatternType) {
         if (scrollbar != null) {
-            scrollbar.visible = isScrollbarVisible(menu);
+            scrollbar.setVisible(isScrollbarVisible(menu));
         }
     }
 }

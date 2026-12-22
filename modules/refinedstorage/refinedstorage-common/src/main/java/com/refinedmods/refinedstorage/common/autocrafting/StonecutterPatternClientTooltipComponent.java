@@ -19,7 +19,7 @@ import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW;
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_HEIGHT;
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_WIDTH;
 import static com.refinedmods.refinedstorage.common.support.Sprites.SLOT;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 class StonecutterPatternClientTooltipComponent implements ClientTooltipComponent {
     private static final Identifier STONECUTTER_RECIPE_SELECTED_SPRITE = Identifier.withDefaultNamespace(
@@ -42,11 +42,11 @@ class StonecutterPatternClientTooltipComponent implements ClientTooltipComponent
                              final GuiGraphicsExtractor graphics) {
         graphics.text(font, outputText, x, y, 0xFFAAAAAA);
         final int slotY = y + 9 + 2;
-        graphics.blitSprite(GUI_TEXTURED, SLOT, x, slotY, 18, 18);
+        graphics.blitSprite(TEXTURED, SLOT, x, slotY, 18, 18);
         final ResourceRendering rendering = RefinedStorageClientApi.INSTANCE.getResourceRendering(ItemResource.class);
         rendering.render(input, graphics, x + 1, y + 9 + 2 + 1);
         graphics.blitSprite(
-            GUI_TEXTURED,
+            TEXTURED,
             LIGHT_ARROW,
             x + 18 + ARROW_SPACING,
             y + 9 + 2 + (18 / 2) - (LIGHT_ARROW_HEIGHT / 2),
@@ -55,7 +55,7 @@ class StonecutterPatternClientTooltipComponent implements ClientTooltipComponent
         );
         final int slotX = x + 18 + ARROW_SPACING + LIGHT_ARROW_WIDTH + ARROW_SPACING;
         graphics.blitSprite(
-            GUI_TEXTURED,
+            TEXTURED,
             STONECUTTER_RECIPE_SELECTED_SPRITE,
             slotX,
             slotY,

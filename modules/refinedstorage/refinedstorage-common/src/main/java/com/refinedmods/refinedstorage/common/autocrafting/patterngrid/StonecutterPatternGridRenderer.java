@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_PADDING;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 class StonecutterPatternGridRenderer implements PatternGridRenderer {
     private static final Identifier STONECUTTER_RECIPE_SELECTED_SPRITE = Identifier.withDefaultNamespace(
@@ -78,7 +78,7 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
             ScrollbarWidget.Type.NORMAL,
             54
         );
-        scrollbar.visible = isScrollbarVisible(menu);
+        scrollbar.setVisible(isScrollbarVisible(menu));
         return scrollbar;
     }
 
@@ -128,7 +128,7 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
         if (level == null) {
             return;
         }
-        graphics.blitSprite(GUI_TEXTURED, SPRITE, x + INSET_PADDING, y + INSET_PADDING + 4, 116, 56);
+        graphics.blitSprite(TEXTURED, SPRITE, x + INSET_PADDING, y + INSET_PADDING + 4, 116, 56);
         graphics.enableScissor(x + 40, y + 9, x + 40 + 64, y + 9 + 54);
         final boolean isOverArea = isOverStonecutterArea(mouseX, mouseY);
         final ContextMap context = SlotDisplayContext.fromLevel(level);
@@ -157,7 +157,7 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
         } else {
             buttonSprite = STONECUTTER_RECIPE_SPRITE;
         }
-        graphics.blitSprite(GUI_TEXTURED, buttonSprite, xx, yy, 16, 18);
+        graphics.blitSprite(TEXTURED, buttonSprite, xx, yy, 16, 18);
         final ItemStack output = recipe.recipe().optionDisplay().resolveForFirstStack(context);
         graphics.item(output, xx, yy + 1);
         ResourceSlotRendering.renderAmount(graphics, xx - 1, yy + 1, output.count(),
@@ -223,7 +223,7 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
     @Override
     public void patternTypeChanged(final PatternType newPatternType) {
         if (scrollbar != null) {
-            scrollbar.visible = isScrollbarVisible(menu);
+            scrollbar.setVisible(isScrollbarVisible(menu));
         }
     }
 
@@ -246,7 +246,7 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
             if (mouseX >= xx && mouseY >= yy && mouseX < xx + 16 && mouseY < yy + 18) {
                 menu.setStonecutterSelectedRecipe(i);
                 Minecraft.getInstance().getSoundManager().play(
-                    SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F)
+                    SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F, 0.25F)
                 );
                 return true;
             }

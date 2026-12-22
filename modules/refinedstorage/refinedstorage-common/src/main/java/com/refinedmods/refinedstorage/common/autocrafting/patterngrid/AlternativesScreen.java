@@ -30,7 +30,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class AlternativesScreen extends AbstractAmountScreen<AlternativeContainerMenu, Double> {
     static final int ALTERNATIVE_ROW_HEIGHT = 18;
@@ -173,7 +173,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     private void addWidgetsForAlternative(final int idx, final int x) {
         final Alternative alternative = getMenu().getAlternatives().get(idx);
         final int y = getAlternativeY(idx);
-        final boolean hasTranslation = I18n.exists(alternative.getTranslationKey());
+        final boolean hasTranslation = Language.getInstance().has(alternative.getTranslationKey());
         final MutableComponent id = Component.literal(alternative.getId().toString());
         final CheckboxWidget alternativeCheckbox = new CheckboxWidget(
             x + 2,
@@ -227,8 +227,8 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
             final Button expandButton = expandButtons.get(i);
 
             if (!alternative.isVisible()) {
-                alternativeCheckbox.visible = false;
-                expandButton.visible = false;
+                alternativeCheckbox.setVisible(false);
+                expandButton.setVisible(false);
                 updateAlternativeSlots(alternative.getMainSlots(), y, 0, false);
                 updateAlternativeSlots(alternative.getOverflowSlots(), y, 1, false);
                 continue;
@@ -257,14 +257,14 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
 
     private void updateAlternativeCheckbox(final CheckboxWidget alternativeCheckbox, final int y) {
         alternativeCheckbox.setY(y + (ALTERNATIVE_ROW_HEIGHT / 2) - (9 / 2));
-        alternativeCheckbox.visible = alternativeCheckbox.getY() >= getInsetY() - alternativeCheckbox.getHeight()
-            && alternativeCheckbox.getY() < getInsetY() + INSET_HEIGHT;
+        alternativeCheckbox.setVisible(alternativeCheckbox.getY() >= getInsetY() - alternativeCheckbox.getHeight()
+            && alternativeCheckbox.getY() < getInsetY() + INSET_HEIGHT);
     }
 
     private void updateExpandButton(final Button expandButton, final int y) {
         expandButton.setY(y + 1);
-        expandButton.visible = expandButton.getY() >= getInsetY() - expandButton.getHeight()
-            && expandButton.getY() < getInsetY() + INSET_HEIGHT;
+        expandButton.setVisible(expandButton.getY() >= getInsetY() - expandButton.getHeight()
+            && expandButton.getY() < getInsetY() + INSET_HEIGHT);
     }
 
     private void updateAlternativeSlots(final List<AlternativeSlot> slots,
@@ -388,7 +388,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
         if (y >= startY - ALTERNATIVE_ROW_HEIGHT && y < startY + INSET_HEIGHT) {
             for (int col = 0; col < Math.min(alternative.getResources().size(), RESOURCES_PER_ROW); ++col) {
                 final int slotX = x + 1 + (col * 18);
-                graphics.blitSprite(GUI_TEXTURED, Sprites.SLOT, slotX, y, 18, 18);
+                graphics.blitSprite(TEXTURED, Sprites.SLOT, slotX, y, 18, 18);
             }
         }
     }
@@ -418,7 +418,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
                     break;
                 }
                 final int slotX = x + 1 + (col * 18);
-                graphics.blitSprite(GUI_TEXTURED, Sprites.SLOT, slotX, rowY, 18, 18);
+                graphics.blitSprite(TEXTURED, Sprites.SLOT, slotX, rowY, 18, 18);
             }
         }
         renderSlots(alternative.getOverflowSlots(), graphics, mouseX, mouseY);

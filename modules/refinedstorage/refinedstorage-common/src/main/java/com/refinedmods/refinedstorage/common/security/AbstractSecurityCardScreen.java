@@ -21,7 +21,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardContainerMenu>
     extends AbstractStretchingScreen<T> {
@@ -79,7 +79,7 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
             menuPermission.allowed(),
             CheckboxWidget.Size.REGULAR
         );
-        checkbox.visible = visible;
+        checkbox.setVisible(visible);
         checkbox.setTooltip(getPermissionTooltip(menuPermission));
         return checkbox;
     }
@@ -111,7 +111,7 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
             .pos(leftPos + imageWidth - RESET_BUTTON_RIGHT_PADDING - RESET_BUTTON_WIDTH - 11, y)
             .size(RESET_BUTTON_WIDTH, 16)
             .build();
-        resetButton.visible = visible;
+        resetButton.setVisible(visible);
         resetButton.active = menuPermission.dirty();
         return resetButton;
     }
@@ -187,7 +187,7 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
             } else if (row == rows - 1) {
                 textureY = 55;
             }
-            graphics.blit(GUI_TEXTURED, getTexture(), x, y + (ROW_SIZE * row), 0, textureY, imageWidth, ROW_SIZE,
+            graphics.blit(TEXTURED, getTexture(), x, y + (ROW_SIZE * row), 0, textureY, imageWidth, ROW_SIZE,
                 256, 256);
         }
     }
@@ -214,8 +214,8 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
         }
 
         private void setVisible(final boolean visible) {
-            checkbox.visible = visible;
-            resetButton.visible = visible;
+            checkbox.setVisible(visible);
+            resetButton.setVisible(visible);
         }
 
         private void render(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {

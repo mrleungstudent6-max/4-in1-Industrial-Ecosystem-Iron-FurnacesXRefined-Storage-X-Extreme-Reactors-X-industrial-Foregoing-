@@ -1,6 +1,8 @@
 package com.refinedmods.refinedstorage.common.autocrafting.autocraftermanager;
 
 
+
+import com.refinedmods.refinedstorage.common.support.RefinedStorageSlotWidget;
 import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.autocrafting.PatternOutputRenderingScreen;
@@ -32,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class AutocrafterManagerScreen extends AbstractStretchingScreen<AutocrafterManagerContainerMenu>
     implements PatternOutputRenderingScreen {
@@ -186,7 +188,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
                 continue;
             }
             if (!isOutOfFrame(y, topHeight, rows, rowY)) {
-                graphics.blitSprite(GUI_TEXTURED, AUTOCRAFTER_NAME, rowX, rowY, 162, ROW_SIZE);
+                graphics.blitSprite(TEXTURED, AUTOCRAFTER_NAME, rowX, rowY, 162, ROW_SIZE);
                 graphics.text(font, group.getName(), rowX + 4, rowY + 6, -12566464, false);
             }
             renderGroup(graphics, y, topHeight, rows, group, rowX, rowY);
@@ -207,7 +209,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
                 final int slotX = rowX + ((j % COLUMNS) * 18);
                 final int slotY = rowY + 18 + ((j / COLUMNS) * 18);
                 if (!isOutOfFrame(y, topHeight, rows, slotY)) {
-                    graphics.blitSprite(GUI_TEXTURED, Sprites.SLOT, slotX, slotY, 18, 18);
+                    graphics.blitSprite(TEXTURED, Sprites.SLOT, slotX, slotY, 18, 18);
                 }
                 ++j;
             }
@@ -220,34 +222,21 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
                                     final int y,
                                     final int topHeight,
                                     final int rows) {
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(leftPos, topPos);
-        for (final Slot slot : menu.getAutocrafterSlots()) {
-            if (isOutOfFrame(y, topHeight, rows, topPos + slot.y)) {
+        for (final RefinedStorageSlotWidget slotWidget : getSlotWidgets()) {
+            if (!(slotWidget.slot() instanceof AutocrafterManagerSlot)
+                || isOutOfFrame(y, topHeight, rows, topPos + slotWidget.slot().y)) {
                 continue;
             }
-            final boolean hovering = mouseX >= slot.x + leftPos
-                && mouseX < slot.x + leftPos + 16
-                && mouseY >= slot.y + topPos
-                && mouseY < slot.y + topPos + 16;
-            if (slot.isActive() && hovering) {
-                ClientPlatformUtil.renderSlotHighlightBack(graphics, slot.x, slot.y);
-            }
-            super.extractSlot(graphics, slot, mouseX, mouseY);
-            if (slot.isActive() && hovering) {
-                ClientPlatformUtil.renderSlotHighlightFront(graphics, slot.x, slot.y);
-            }
+            slotWidget.extractSlotContents(graphics);
         }
-        graphics.pose().popMatrix();
     }
 
     @Override
-    protected void extractSlot(final GuiGraphicsExtractor graphics, final Slot slot, final int mouseX,
-                               final int mouseY) {
-        if (slot instanceof AutocrafterManagerSlot) {
+    protected void extractSlot(final GuiGraphicsExtractor graphics, final RefinedStorageSlotWidget slotWidget) {
+        if (slotWidget.slot() instanceof AutocrafterManagerSlot) {
             return;
         }
-        super.extractSlot(graphics, slot, mouseX, mouseY);
+        super.extractSlot(graphics, slotWidget);
     }
 
     private static boolean isOutOfFrame(final int y,
@@ -268,7 +257,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
             } else if (row == rows - 1) {
                 textureY = 55;
             }
-            graphics.blit(GUI_TEXTURED, getTexture(), x, y + (ROW_SIZE * row), 0, textureY, imageWidth, ROW_SIZE, 256,
+            graphics.blit(TEXTURED, getTexture(), x, y + (ROW_SIZE * row), 0, textureY, imageWidth, ROW_SIZE, 256,
                 256);
         }
     }

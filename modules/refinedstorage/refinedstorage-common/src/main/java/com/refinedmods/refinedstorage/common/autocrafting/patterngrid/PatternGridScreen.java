@@ -244,7 +244,7 @@ public class PatternGridScreen extends AbstractGridScreen<PatternGridContainerMe
         final int mouseY = graphics.mouseY();
         super.extractLabels(graphics);
         if (renderer != null) {
-            renderer.extractLabels(graphics);
+            renderer.extractLabels(graphics, font, mouseX, mouseY);
         }
     }
 

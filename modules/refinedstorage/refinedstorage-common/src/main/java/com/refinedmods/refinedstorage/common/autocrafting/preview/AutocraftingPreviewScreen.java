@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
 import static com.refinedmods.refinedstorage.common.autocrafting.monitor.AutocraftingMonitorScreen.darkenARGB;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class AutocraftingPreviewScreen extends AbstractAmountScreen<AutocraftingPreviewContainerMenu, Double>
     implements AutocraftingPreviewListener {
@@ -206,7 +206,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
             ScrollbarWidget.Type.NORMAL,
             PREVIEW_AREA_CONTENTS_HEIGHT
         );
-        scrollbar.visible = false;
+        scrollbar.setVisible(false);
         scrollbar.setEnabled(false);
 
         if (requestsButtonsVisible) {
@@ -296,7 +296,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         if (scrollbar == null || zoomButton == null) {
             return;
         }
-        scrollbar.visible = newStyle == AutocraftingPreviewStyle.LIST;
+        scrollbar.setVisible(newStyle == AutocraftingPreviewStyle.LIST);
         zoomButton.active = false;
     }
 
@@ -327,7 +327,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
                 final AutocraftingRequestButton requestButton = requestButtons.get(i);
                 final int y = getCraftingRequestButtonY(i) - scrollOffset;
                 requestButton.setY(y);
-                requestButton.visible = isCraftingRequestButtonVisible(y);
+                requestButton.setVisible(isCraftingRequestButtonVisible(y));
             }
         });
         updateRequestsScrollbar();
@@ -340,7 +340,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
                 request,
                 this::changeCurrentRequest
             );
-            button.visible = isCraftingRequestButtonVisible(buttonY);
+            button.setVisible(isCraftingRequestButtonVisible(buttonY));
             requestButtons.add(addWidget(button));
         }
     }
@@ -447,7 +447,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         final int mouseY = graphics.mouseY();
         super.extractBackground(graphics);
         if (requestsButtonsVisible) {
-            graphics.blitSprite(GUI_TEXTURED, CRAFTING_REQUESTS, leftPos - REQUESTS_WIDTH + 4, topPos, REQUESTS_WIDTH,
+            graphics.blitSprite(TEXTURED, CRAFTING_REQUESTS, leftPos - REQUESTS_WIDTH + 4, topPos, REQUESTS_WIDTH,
                 REQUESTS_HEIGHT);
         }
         final int contentsX = leftPos + 8;
@@ -466,10 +466,10 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     private void extractContentsBackground(final GuiGraphicsExtractor graphics, final AutocraftingPreviewStyle style,
                                            final int contentsX, final int contentsY) {
         if (style == AutocraftingPreviewStyle.LIST) {
-            graphics.blitSprite(GUI_TEXTURED, LIST_PREVIEW, contentsX - 1, contentsY - 1, PREVIEW_AREA_WIDTH,
+            graphics.blitSprite(TEXTURED, LIST_PREVIEW, contentsX - 1, contentsY - 1, PREVIEW_AREA_WIDTH,
                 PREVIEW_AREA_HEIGHT);
         } else if (style == AutocraftingPreviewStyle.TREE) {
-            graphics.blitSprite(GUI_TEXTURED, TREE_PREVIEW, contentsX - 1, contentsY - 1, PREVIEW_AREA_WIDTH,
+            graphics.blitSprite(TEXTURED, TREE_PREVIEW, contentsX - 1, contentsY - 1, PREVIEW_AREA_WIDTH,
                 PREVIEW_AREA_HEIGHT);
         }
     }
@@ -669,7 +669,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         if (y <= topPos + 98 - ROW_HEIGHT || y > topPos + 98 + PREVIEW_AREA_CONTENTS_HEIGHT) {
             return;
         }
-        graphics.blitSprite(GUI_TEXTURED, ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
+        graphics.blitSprite(TEXTURED, ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
         for (int column = i * COLUMNS; column < Math.min(i * COLUMNS + COLUMNS, items.size()); ++column) {
             final PreviewItem item = items.get(column);
             final int xx = x + (column % COLUMNS) * 74;
@@ -757,7 +757,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
 
     private void renderTreePreviewVignette(final GuiGraphicsExtractor graphics, final int contentsX,
                                            final int contentsY) {
-        graphics.blitSprite(GUI_TEXTURED, TREE_PREVIEW_VIGNETTE, contentsX, contentsY, PREVIEW_AREA_CONTENTS_TREE_WIDTH,
+        graphics.blitSprite(TEXTURED, TREE_PREVIEW_VIGNETTE, contentsX, contentsY, PREVIEW_AREA_CONTENTS_TREE_WIDTH,
             PREVIEW_AREA_CONTENTS_HEIGHT);
     }
 
@@ -773,7 +773,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
                 x,
                 y,
                 DefaultTooltipPositioner.INSTANCE,
-                null
+                null, 0
             );
         }
     }
@@ -816,7 +816,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     public boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
         final double mouseX = event.x();
         final double mouseY = event.y();
-        if (tree != null && tree.visible && isHoveringOverPreviewArea(mouseX, mouseY)
+        if (tree != null && tree.isVisible() && isHoveringOverPreviewArea(mouseX, mouseY)
             && tree.mouseDragged(event, dx, dy)) {
             return true;
         }
@@ -838,7 +838,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
 
     private boolean didScrollTreePreview(final double x, final double y, final double scrollX, final double scrollY) {
         return tree != null
-            && tree.visible
+            && tree.isVisible()
             && isHoveringOverPreviewArea(x, y)
             && tree.mouseScrolled(x, y, scrollX, scrollY);
     }
@@ -846,7 +846,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     private boolean didScrollPreviewItemsScrollbar(final double x, final double y,
                                                    final double scrollX, final double scrollY) {
         return scrollbar != null
-            && scrollbar.visible
+            && scrollbar.isVisible()
             && isHoveringOverPreviewArea(x, y)
             && scrollbar.mouseScrolled(x, y, scrollX, scrollY);
     }
@@ -976,7 +976,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
             final AutocraftingRequestButton requestButton = requestButtons.get(i);
             final int buttonY = getCraftingRequestButtonY(i);
             requestButton.setY(buttonY);
-            requestButton.visible = isCraftingRequestButtonVisible(buttonY);
+            requestButton.setVisible(isCraftingRequestButtonVisible(buttonY));
         }
     }
 

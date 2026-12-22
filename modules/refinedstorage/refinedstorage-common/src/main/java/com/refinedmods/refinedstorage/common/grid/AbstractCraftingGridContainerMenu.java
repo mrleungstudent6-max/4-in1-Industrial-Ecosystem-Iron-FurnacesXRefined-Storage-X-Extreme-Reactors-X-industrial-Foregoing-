@@ -96,7 +96,8 @@ public abstract class AbstractCraftingGridContainerMenu extends AbstractGridCont
                 final int slotY = playerInventoryY
                     - Y_OFFSET_BETWEEN_PLAYER_INVENTORY_AND_FIRST_CRAFTING_MATRIX_SLOT
                     + ((y % 3) * 18);
-                craftingMatrixSlots.add(addSlot(new Slot(craftingGrid.getCraftingMatrix(), x + y * 3, slotX, slotY)));
+                craftingMatrixSlots.add(addSlot(new Slot(craftingGrid.getCraftingMatrix(), x + y * 3, slotX, slotY,
+                    Slot.Section.INPUT)));
             }
         }
         addSlot(new CraftingGridResultSlot(

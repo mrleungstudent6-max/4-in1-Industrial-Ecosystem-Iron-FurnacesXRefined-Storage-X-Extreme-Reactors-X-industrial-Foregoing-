@@ -7,6 +7,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
@@ -16,7 +17,7 @@ public class StorageBlockLootItemFunction implements LootItemFunction {
 
     @Override
     public ItemStack apply(final ItemStack stack, final LootContext lootContext) {
-        final BlockEntity blockEntity = lootContext.getParameter(LootContextParams.BLOCK_ENTITY);
+        final BlockEntity blockEntity = lootContext.getOptional(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof StorageBlockEntity transferable) {
             RefinedStorageApi.INSTANCE.getStorageContainerItemHelper().transferFromBlockEntity(stack, transferable);
         }
@@ -26,5 +27,10 @@ public class StorageBlockLootItemFunction implements LootItemFunction {
     @Override
     public MapCodec<? extends LootItemFunction> codec() {
         return FUNCTION_CODEC;
+    }
+
+    @Override
+    public void validate(final ValidationContext context) {
+        // nothing to validate
     }
 }

@@ -6,7 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 class TransmittingIcon {
     private static final int WIDTH_0 = 11;
@@ -45,20 +45,20 @@ class TransmittingIcon {
 
     void render(final GuiGraphicsExtractor graphics, final int x3, final int y3) {
         if (!active) {
-            graphics.blitSprite(GUI_TEXTURED, NOT_TRANSMITTING, x3, y3 + 4, WIDTH_0, 4);
+            graphics.blitSprite(TEXTURED, NOT_TRANSMITTING, x3, y3 + 4, WIDTH_0, 4);
             return;
         }
         final int frame = cycle % 3;
         switch (frame) {
             case 1:
-                graphics.blitSprite(GUI_TEXTURED, TRANSMITTING_2, x3, y3 + 1, 17, 10);
+                graphics.blitSprite(TEXTURED, TRANSMITTING_2, x3, y3 + 1, 17, 10);
                 break;
             case 2:
-                graphics.blitSprite(GUI_TEXTURED, TRANSMITTING_3, x3, y3, WIDTH_3, 12);
+                graphics.blitSprite(TEXTURED, TRANSMITTING_3, x3, y3, WIDTH_3, 12);
                 break;
             case 0:
             default:
-                graphics.blitSprite(GUI_TEXTURED, TRANSMITTING_1, x3, y3 + 3, 14, 6);
+                graphics.blitSprite(TEXTURED, TRANSMITTING_1, x3, y3 + 3, 14, 6);
                 break;
         }
     }

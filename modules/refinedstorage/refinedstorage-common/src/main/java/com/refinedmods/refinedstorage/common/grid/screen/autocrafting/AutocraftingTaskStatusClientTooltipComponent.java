@@ -24,7 +24,7 @@ import net.minecraft.resources.Identifier;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class AutocraftingTaskStatusClientTooltipComponent implements ClientTooltipComponent {
     private static final int COLUMNS = 3;
@@ -126,7 +126,7 @@ public class AutocraftingTaskStatusClientTooltipComponent implements ClientToolt
                            final int x,
                            final int y,
                            final int i) {
-        graphics.blitSprite(GUI_TEXTURED, ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
+        graphics.blitSprite(TEXTURED, ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
         for (int column = i * COLUMNS; column < Math.min(i * COLUMNS + COLUMNS, items.size()); ++column) {
             final TaskStatus.Item item = items.get(column);
             final int xx = x + (column % COLUMNS) * 74;

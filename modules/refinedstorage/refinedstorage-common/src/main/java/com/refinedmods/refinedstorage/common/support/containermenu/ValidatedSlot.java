@@ -16,7 +16,7 @@ public class ValidatedSlot extends Slot {
                          final int x,
                          final int y,
                          final Predicate<ItemStack> predicate) {
-        super(container, index, x, y);
+        super(container, index, x, y, Section.CONTAINER);
         this.predicate = predicate;
     }
 

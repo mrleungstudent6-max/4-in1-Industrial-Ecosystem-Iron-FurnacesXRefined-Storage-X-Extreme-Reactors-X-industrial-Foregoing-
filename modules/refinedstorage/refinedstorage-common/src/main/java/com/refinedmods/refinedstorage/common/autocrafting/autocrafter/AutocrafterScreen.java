@@ -34,7 +34,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createId
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslationAsHeading;
 import static java.util.Objects.requireNonNull;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMenu>
     implements AutocrafterContainerMenu.Listener, PatternOutputRenderingScreen {
@@ -101,7 +101,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     public void extractBackground(final GuiGraphicsExtractor graphics) {
         super.extractBackground(graphics);
         if (editName) {
-            graphics.blitSprite(GUI_TEXTURED, NAME_BACKGROUND, leftPos + 7, topPos + 5, 162, 12);
+            graphics.blitSprite(TEXTURED, NAME_BACKGROUND, leftPos + 7, topPos + 5, 162, 12);
         }
     }
 
@@ -155,7 +155,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     private void setEditName(final boolean editName) {
         this.editName = editName;
         if (nameField != null) {
-            nameField.visible = editName;
+            nameField.setVisible(editName);
             nameField.setFocused(editName);
             nameField.setCanLoseFocus(!editName);
             if (editName) {
@@ -165,7 +165,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
             }
         }
         if (editButton != null) {
-            editButton.visible = !editName;
+            editButton.setVisible(!editName);
         }
     }
 
@@ -236,7 +236,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
         if (hoveredSlot instanceof PatternSlot patternSlot
             && !patternSlot.hasItem()
             && getMenu().getCarried().isEmpty()) {
-            graphics.tooltip(font, EMPTY_PATTERN_SLOT, x, y, DefaultTooltipPositioner.INSTANCE, null);
+            graphics.tooltip(font, EMPTY_PATTERN_SLOT, x, y, DefaultTooltipPositioner.INSTANCE, null, 0);
             return;
         }
         final Component chainingTitle = getChainingTitle(getMenu());
@@ -250,7 +250,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
                 x,
                 y,
                 DefaultTooltipPositioner.INSTANCE,
-                null
+                null, 0
             );
             return;
         }

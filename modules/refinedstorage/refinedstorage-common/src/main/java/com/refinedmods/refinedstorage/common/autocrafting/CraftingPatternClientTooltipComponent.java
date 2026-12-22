@@ -22,7 +22,7 @@ import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_WIDTH;
 import static com.refinedmods.refinedstorage.common.support.Sprites.SLOT;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
     private static final long CYCLE_MS = 1000;
@@ -103,7 +103,7 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
 
     private void renderInputSlot(final int x, final int y, final GuiGraphicsExtractor graphics, final int sx,
                                  final int sy) {
-        graphics.blitSprite(GUI_TEXTURED, SLOT, x + sx * 18, y + sy * 18, 18, 18);
+        graphics.blitSprite(TEXTURED, SLOT, x + sx * 18, y + sy * 18, 18, 18);
         final int index = sy * width + sx;
         final List<ResourceKey> inputs = pattern.inputs().get(index);
         if (inputs.isEmpty()) {
@@ -121,7 +121,7 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
 
     private void renderArrow(final int x, final int y, final GuiGraphicsExtractor graphics) {
         graphics.blitSprite(
-            GUI_TEXTURED,
+            TEXTURED,
             LIGHT_ARROW,
             x + width * 18 + ARROW_SPACING,
             y + ((height * 18) / 2) - (LIGHT_ARROW_HEIGHT / 2),
@@ -133,7 +133,7 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
     private void renderResultSlot(final Font font, final int x, final int y, final GuiGraphicsExtractor graphics) {
         final int slotX = x + width * 18 + ARROW_SPACING + LIGHT_ARROW_WIDTH + ARROW_SPACING;
         final int slotY = y + ((height * 18) / 2) - (LARGE_SLOT_HEIGHT / 2);
-        graphics.blitSprite(GUI_TEXTURED, LARGE_SLOT, slotX, slotY, LARGE_SLOT_WIDTH, LARGE_SLOT_HEIGHT);
+        graphics.blitSprite(TEXTURED, LARGE_SLOT, slotX, slotY, LARGE_SLOT_WIDTH, LARGE_SLOT_HEIGHT);
         if (outputStack != null) {
             final int stackX = slotX + 5;
             final int stackY = slotY + 5;

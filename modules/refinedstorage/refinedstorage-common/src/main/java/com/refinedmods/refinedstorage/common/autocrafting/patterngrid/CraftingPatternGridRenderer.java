@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_PADDING;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 class CraftingPatternGridRenderer implements PatternGridRenderer {
     private static final Identifier CRAFTING = createIdentifier("pattern_grid/crafting");
@@ -59,7 +59,7 @@ class CraftingPatternGridRenderer implements PatternGridRenderer {
         );
         checkbox.setOnPressed((c, selected) -> menu.setFuzzyMode(selected));
         checkbox.setHelpTooltip(getFuzzyModeTooltip(menu.isFuzzyMode()));
-        checkbox.visible = isFuzzyModeCheckboxVisible();
+        checkbox.setVisible(isFuzzyModeCheckboxVisible());
         return checkbox;
     }
 
@@ -80,7 +80,7 @@ class CraftingPatternGridRenderer implements PatternGridRenderer {
     @Override
     public void patternTypeChanged(final PatternType newPatternType) {
         if (fuzzyModeCheckbox != null) {
-            fuzzyModeCheckbox.visible = isFuzzyModeCheckboxVisible();
+            fuzzyModeCheckbox.setVisible(isFuzzyModeCheckboxVisible());
         }
     }
 
@@ -102,6 +102,6 @@ class CraftingPatternGridRenderer implements PatternGridRenderer {
                                  final float partialTicks,
                                  final int mouseX,
                                  final int mouseY) {
-        graphics.blitSprite(GUI_TEXTURED, CRAFTING, x + INSET_PADDING, y + INSET_PADDING, 130, 54);
+        graphics.blitSprite(TEXTURED, CRAFTING, x + INSET_PADDING, y + INSET_PADDING, 130, 54);
     }
 }

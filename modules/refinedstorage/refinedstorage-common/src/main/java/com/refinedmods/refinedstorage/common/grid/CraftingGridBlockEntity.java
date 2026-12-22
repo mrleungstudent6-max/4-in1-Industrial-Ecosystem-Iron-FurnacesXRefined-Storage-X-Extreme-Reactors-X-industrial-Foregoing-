@@ -15,6 +15,7 @@ import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
 import java.util.List;
 import java.util.Optional;
 
+import net.minecraft.util.Prediction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -117,7 +118,7 @@ public class CraftingGridBlockEntity extends AbstractGridBlockEntity
         if (inserted != craftedStack.getCount()) {
             final long remainder = craftedStack.getCount() - inserted;
             final ItemStack remainderStack = craftedStack.copyWithCount((int) remainder);
-            player.drop(remainderStack, false);
+            player.drop(remainderStack, false, Prediction.SERVER_ONLY);
         }
     }
 

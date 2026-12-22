@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 class PinClientTooltipComponent implements ClientTooltipComponent {
     public static final PinClientTooltipComponent INSTANCE = new PinClientTooltipComponent();
@@ -54,6 +54,6 @@ class PinClientTooltipComponent implements ClientTooltipComponent {
     @Override
     public void extractImage(final Font font, final int x, final int y, final int w, final int h,
                              final GuiGraphicsExtractor graphics) {
-        graphics.blitSprite(GUI_TEXTURED, ICON, x - 2, y, ICON_SIZE, ICON_SIZE);
+        graphics.blitSprite(TEXTURED, ICON, x - 2, y, ICON_SIZE, ICON_SIZE);
     }
 }

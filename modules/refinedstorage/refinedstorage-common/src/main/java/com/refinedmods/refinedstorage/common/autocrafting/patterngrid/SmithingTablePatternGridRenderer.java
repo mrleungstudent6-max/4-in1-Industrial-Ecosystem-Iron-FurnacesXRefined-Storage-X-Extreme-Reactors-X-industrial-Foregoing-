@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -37,7 +37,7 @@ import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.Pat
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_PADDING;
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_WIDTH;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 class SmithingTablePatternGridRenderer implements PatternGridRenderer {
     private static final Identifier EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM =
@@ -87,7 +87,7 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
         if (level == null) {
             return;
         }
-        this.armorStandPreview.entityType = EntityType.ARMOR_STAND;
+        this.armorStandPreview.entityType = EntityTypes.ARMOR_STAND;
         this.armorStandPreview.showBasePlate = false;
         this.armorStandPreview.showArms = true;
         this.armorStandPreview.xRot = 25.0F;
@@ -125,7 +125,7 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
                                  final int mouseX,
                                  final int mouseY) {
         graphics.enableScissor(x, y, x + INSET_WIDTH, y + INSET_HEIGHT);
-        graphics.blitSprite(GUI_TEXTURED, SPRITE, x + INSET_PADDING, y + 26, 98, 18);
+        graphics.blitSprite(TEXTURED, SPRITE, x + INSET_PADDING, y + 26, 98, 18);
         renderIcons(graphics, partialTicks);
         final int x0 = x + 106;
         final int y0 = y + 15;
@@ -137,9 +137,9 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
     }
 
     private void renderIcons(final GuiGraphicsExtractor graphics, final float partialTicks) {
-        templateIcon.extractRenderState(menu, graphics, partialTicks, leftPos, topPos);
-        baseIcon.extractRenderState(menu, graphics, partialTicks, leftPos, topPos);
-        additionalIcon.extractRenderState(menu, graphics, partialTicks, leftPos, topPos);
+        templateIcon.extractRenderState(menu, graphics, leftPos, topPos);
+        baseIcon.extractRenderState(menu, graphics, leftPos, topPos);
+        additionalIcon.extractRenderState(menu, graphics, leftPos, topPos);
     }
 
     @Override
@@ -155,15 +155,15 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
         menu.getSmithingTableTemplateItem().ifPresentOrElse(template -> {
             if (hoveredSlot.index == firstSlotIndex + 1) {
                 graphics.tooltip(font, split(font, template.getBaseSlotDescription()), mouseX, mouseY,
-                    DefaultTooltipPositioner.INSTANCE, null);
+                    DefaultTooltipPositioner.INSTANCE, null, 0);
             } else if (hoveredSlot.index == firstSlotIndex + 2) {
                 graphics.tooltip(font, split(font, template.getAdditionSlotDescription()), mouseX, mouseY,
-                    DefaultTooltipPositioner.INSTANCE, null);
+                    DefaultTooltipPositioner.INSTANCE, null, 0);
             }
         }, () -> {
             if (hoveredSlot.index == firstSlotIndex) {
                 graphics.tooltip(font, split(font, MISSING_SMITHING_TEMPLATE_TOOLTIP), mouseX, mouseY,
-                    DefaultTooltipPositioner.INSTANCE, null);
+                    DefaultTooltipPositioner.INSTANCE, null, 0);
             }
         });
     }

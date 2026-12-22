@@ -1,6 +1,8 @@
 package com.refinedmods.refinedstorage.common.support.widget;
 
 
+
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.Platform;
 
@@ -15,7 +17,7 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class ScrollbarWidget extends AbstractWidget {
     private static final int SCROLLER_HEIGHT = 15;
@@ -70,7 +72,7 @@ public class ScrollbarWidget extends AbstractWidget {
             updateScrollingAnimation(partialTicks);
         }
         graphics.blitSprite(
-            GUI_TEXTURED,
+            TEXTURED,
             getTexture(),
             getX(),
             getY() + (int) ((float) offset / (float) maxOffset * (height - SCROLLER_HEIGHT)),
@@ -127,7 +129,7 @@ public class ScrollbarWidget extends AbstractWidget {
             && mouseY >= getY()
             && mouseX <= getX() + width
             && mouseY <= getY() + height;
-        if (button == 0 && inBounds) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && inBounds) {
             updateOffset(mouseY);
             clicked = true;
             return true;

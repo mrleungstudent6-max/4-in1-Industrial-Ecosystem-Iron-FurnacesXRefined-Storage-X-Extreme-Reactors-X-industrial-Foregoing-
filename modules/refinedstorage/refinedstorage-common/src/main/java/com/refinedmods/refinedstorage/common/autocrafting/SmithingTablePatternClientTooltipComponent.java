@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW;
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_HEIGHT;
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_WIDTH;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 class SmithingTablePatternClientTooltipComponent implements ClientTooltipComponent {
     private static final int ARROW_SPACING = 8;
@@ -34,14 +34,14 @@ class SmithingTablePatternClientTooltipComponent implements ClientTooltipCompone
                              final GuiGraphicsExtractor graphics) {
         graphics.text(font, outputText, x, y, 0xFFAAAAAA);
         final int slotsY = y + 9 + 2;
-        graphics.blitSprite(GUI_TEXTURED, Sprites.SLOT, x, slotsY, 18, 18);
+        graphics.blitSprite(TEXTURED, Sprites.SLOT, x, slotsY, 18, 18);
         final ResourceRendering rendering = RefinedStorageClientApi.INSTANCE.getResourceRendering(ItemResource.class);
         rendering.render(pattern.template(), graphics, x + 1, slotsY + 1);
-        graphics.blitSprite(GUI_TEXTURED, Sprites.SLOT, x + 18, slotsY, 18, 18);
+        graphics.blitSprite(TEXTURED, Sprites.SLOT, x + 18, slotsY, 18, 18);
         rendering.render(pattern.base(), graphics, x + 18 + 1, slotsY + 1);
-        graphics.blitSprite(GUI_TEXTURED, Sprites.SLOT, x + 18 + 18, slotsY, 18, 18);
+        graphics.blitSprite(TEXTURED, Sprites.SLOT, x + 18 + 18, slotsY, 18, 18);
         rendering.render(pattern.addition(), graphics, x + 18 + 18 + 1, slotsY + 1);
-        graphics.blitSprite(GUI_TEXTURED,
+        graphics.blitSprite(TEXTURED,
             LIGHT_ARROW,
             x + (18 * 3) + ARROW_SPACING,
             y + 9 + 2 + (18 / 2) - (LIGHT_ARROW_HEIGHT / 2),
@@ -49,7 +49,7 @@ class SmithingTablePatternClientTooltipComponent implements ClientTooltipCompone
             LIGHT_ARROW_HEIGHT
         );
         final int lastSlotX = x + (18 * 3) + ARROW_SPACING + LIGHT_ARROW_WIDTH + ARROW_SPACING;
-        graphics.blitSprite(GUI_TEXTURED, Sprites.SLOT, lastSlotX, slotsY, 18, 18);
+        graphics.blitSprite(TEXTURED, Sprites.SLOT, lastSlotX, slotsY, 18, 18);
         rendering.render(pattern.output(), graphics, lastSlotX + 1, slotsY + 1);
     }
 

@@ -79,7 +79,7 @@ public class CableBlock extends AbstractColoredBlock<CableBlock>
     @Override
     public FluidState getFluidState(final BlockState state) {
         return Boolean.TRUE.equals(state.getValue(BlockStateProperties.WATERLOGGED))
-            ? Fluids.WATER.getSource(false)
+            ? Fluids.WATER.getSource()
             : super.getFluidState(state);
     }
 

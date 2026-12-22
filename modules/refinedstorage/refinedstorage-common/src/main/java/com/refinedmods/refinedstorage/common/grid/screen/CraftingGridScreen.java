@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridContainerMenu> {
     private static final Identifier TEXTURE = createIdentifier("textures/gui/crafting_grid.png");
@@ -97,7 +97,7 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
                 continue;
             }
             graphics.blitSprite(
-                GUI_TEXTURED,
+                TEXTURED,
                 CRAFTING_MATRIX_FILTERING_SLOT_HIGHLIGHT,
                 leftPos + slot.x - 1,
                 topPos + slot.y - 1,
@@ -212,7 +212,7 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
             && hoveredSlot.hasItem();
         if (getMenu().getCarried().isEmpty() && hoveredSlotValidForHelp && !filteringBasedOnCraftingMatrixItems) {
             final ItemStack stack = hoveredSlot.getItem();
-            final List<Component> lines = getTooltipFromContainerItem(stack);
+            final List<Component> lines = getTooltipFromItem(minecraft, stack);
             final List<ClientTooltipComponent> processedLines = Platform.INSTANCE.processTooltipComponents(
                 stack,
                 graphics,
@@ -225,7 +225,7 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
                 "gui",
                 "crafting_grid.press_shift_" + key + "_to_only_show_items_used_in_crafting"
             )));
-            graphics.tooltip(font, processedLines, x, y, DefaultTooltipPositioner.INSTANCE, null);
+            graphics.tooltip(font, processedLines, x, y, DefaultTooltipPositioner.INSTANCE, null, 0);
             return;
         }
         super.extractTooltip(graphics);

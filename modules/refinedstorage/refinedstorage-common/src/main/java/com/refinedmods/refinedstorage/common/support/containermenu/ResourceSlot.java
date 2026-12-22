@@ -52,7 +52,7 @@ public class ResourceSlot extends Slot {
                         final int x,
                         final int y,
                         final ResourceSlotType type) {
-        super(resourceContainerAsContainer, index, x, y);
+        super(resourceContainerAsContainer, index, x, y, Section.CONTAINER);
         this.resourceContainer = resourceContainer;
         this.helpText = helpText;
         this.cachedResource = resourceContainer.get(index);

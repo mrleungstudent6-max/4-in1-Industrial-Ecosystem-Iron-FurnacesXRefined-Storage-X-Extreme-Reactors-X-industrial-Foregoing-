@@ -14,7 +14,7 @@ class PlayerInventorySlot extends Slot {
                         final int x,
                         final int y,
                         @Nullable final PlayerInventoryListener listener) {
-        super(container, slot, x, y);
+        super(container, slot, x, y, slot < 9 ? Section.HOTBAR : Section.INVENTORY);
         this.listener = listener;
     }
 

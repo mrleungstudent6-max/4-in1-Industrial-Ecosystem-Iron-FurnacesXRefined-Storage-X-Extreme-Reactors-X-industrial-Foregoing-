@@ -1,6 +1,11 @@
 package com.refinedmods.refinedstorage.common.support;
 
 
+
+
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
@@ -41,7 +46,7 @@ import org.apiguardian.api.API;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslationAsHeading;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
     protected static final int TITLE_MAX_WIDTH = 162;
@@ -63,6 +68,11 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
 
     private final Inventory playerInventory;
     private final List<Rect2i> exclusionZones = new ArrayList<>();
+
+    @Nullable
+    protected Slot hoveredSlot;
+
+    private final List<RefinedStorageSlotWidget> slotWidgets = new ArrayList<>();
 
     private int sideButtonY;
 
@@ -108,13 +118,38 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
     protected abstract Identifier getTexture();
 
     @Override
-    protected void extractSlot(final GuiGraphicsExtractor graphics, final Slot slot, final int mouseX,
-                               final int mouseY) {
+    protected void updateSlotWidgets() {
+        slotWidgets.clear();
+        for (final Slot slot : menu.slots) {
+            slotWidgets.add(new RefinedStorageSlotWidget(this, slot, minecraft, imageWidth, leftPos, topPos));
+        }
+        setSlotWidgets(new ArrayList<>(slotWidgets));
+    }
+
+    protected final List<RefinedStorageSlotWidget> getSlotWidgets() {
+        return slotWidgets;
+    }
+
+    protected void extractSlot(final GuiGraphicsExtractor graphics, final RefinedStorageSlotWidget slotWidget) {
         // This slot is already rendered somewhere else. Don't render items twice.
-        if (slot instanceof ResourceSlot resourceSlot && resourceSlot.supportsItemSlotInteractions()) {
+        if (slotWidget.slot() instanceof ResourceSlot resourceSlot && resourceSlot.supportsItemSlotInteractions()) {
+            slotWidget.extractHighlightOnly(graphics);
             return;
         }
-        super.extractSlot(graphics, slot, mouseX, mouseY);
+        slotWidget.extractSlotContents(graphics);
+    }
+
+    @Override
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        if (!slotWidgets.stream().map(RefinedStorageSlotWidget::slot).toList().equals(menu.slots)) {
+            // The menu has replaced its slots, for example after resizing the screen.
+            updateSlotWidgets();
+        }
+        slotWidgets.forEach(slotWidget -> slotWidget.updatePosition(leftPos, topPos));
+        hoveredSlot = getRawHoveredSlot();
+        super.extractRenderState(graphics);
+        hoveredSlot = getRawHoveredSlot();
+        extractTooltip(graphics);
     }
 
     @Override
@@ -126,7 +161,7 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
     protected void extractDefaultBackground(final GuiGraphicsExtractor graphics) {
         final int x = (width - imageWidth) / 2;
         final int y = (height - imageHeight) / 2;
-        graphics.blit(GUI_TEXTURED, getTexture(), x, y, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(TEXTURED, getTexture(), x, y, 0, 0, imageWidth, imageHeight, 256, 256);
     }
 
     @Override
@@ -178,29 +213,33 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
         return exclusionZones;
     }
 
-    @Override
     protected void extractTooltip(final GuiGraphicsExtractor graphics) {
         final int x = graphics.mouseX();
         final int y = graphics.mouseY();
         if (hoveredSlot instanceof UpgradeSlot upgradeSlot) {
             final List<ClientTooltipComponent> tooltip = getUpgradeTooltip(menu.getCarried(), upgradeSlot);
             if (!tooltip.isEmpty()) {
-                graphics.tooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
+                graphics.tooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null, 0);
                 return;
             }
         }
         if (hoveredSlot instanceof ResourceSlot resourceSlot && canInteractWithResourceSlot(resourceSlot, x, y)) {
             final List<ClientTooltipComponent> tooltip = getResourceSlotTooltip(menu.getCarried(), resourceSlot);
             if (!tooltip.isEmpty()) {
-                graphics.tooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
+                graphics.tooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null, 0);
                 return;
             }
         }
         if (deferredTooltip != null) {
-            graphics.tooltip(font, deferredTooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
+            graphics.tooltip(font, deferredTooltip, x, y, DefaultTooltipPositioner.INSTANCE, null, 0);
             deferredTooltip = null;
         }
-        super.extractTooltip(graphics);
+        if (getHoveredSlot() instanceof RefinedStorageSlotWidget slotWidget) {
+            slotWidget.extractSlotTooltip(graphics);
+        } else if (getFocused() instanceof ContainerEventHandler group
+            && group.getFocused() instanceof RefinedStorageSlotWidget slotWidget) {
+            slotWidget.extractSlotTooltip(graphics);
+        }
     }
 
     public void setDeferredTooltip(@Nullable final List<ClientTooltipComponent> deferredTooltip) {
@@ -306,7 +345,7 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
             && canInteractWithResourceSlot(resourceSlot, event.x(), event.y())) {
             if (!tryOpenResourceAmountScreen(resourceSlot)
                 && getMenu() instanceof AbstractResourceContainerMenu resourceMenu) {
-                resourceMenu.sendResourceSlotChange(hoveredSlot.index, event.button() == 1);
+                resourceMenu.sendResourceSlotChange(hoveredSlot.index, event.button() == InputConstants.MOUSE_BUTTON_RIGHT);
             }
             return true;
         }

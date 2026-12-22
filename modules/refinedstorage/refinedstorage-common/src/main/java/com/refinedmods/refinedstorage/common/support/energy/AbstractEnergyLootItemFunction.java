@@ -7,13 +7,14 @@ import com.refinedmods.refinedstorage.common.api.support.energy.TransferableBloc
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public abstract class AbstractEnergyLootItemFunction implements LootItemFunction {
     @Override
     public ItemStack apply(final ItemStack stack, final LootContext lootContext) {
-        final BlockEntity blockEntity = lootContext.getParameter(LootContextParams.BLOCK_ENTITY);
+        final BlockEntity blockEntity = lootContext.getOptional(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof TransferableBlockEntityEnergy transferableBlockEntityEnergy) {
             final long stored = transferableBlockEntityEnergy.getEnergyStorage().getStored();
             final SimpleEnergyItemContext context = new SimpleEnergyItemContext(stack);
@@ -23,5 +24,10 @@ public abstract class AbstractEnergyLootItemFunction implements LootItemFunction
             return context.copyStack();
         }
         return stack;
+    }
+
+    @Override
+    public void validate(final ValidationContext context) {
+        // nothing to validate
     }
 }

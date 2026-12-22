@@ -84,7 +84,7 @@ public class DetectorBlock extends AbstractDirectionalBlock<Direction>
     @Override
     public FluidState getFluidState(final BlockState state) {
         return Boolean.TRUE.equals(state.getValue(BlockStateProperties.WATERLOGGED))
-            ? Fluids.WATER.getSource(false)
+            ? Fluids.WATER.getSource()
             : super.getFluidState(state);
     }
 

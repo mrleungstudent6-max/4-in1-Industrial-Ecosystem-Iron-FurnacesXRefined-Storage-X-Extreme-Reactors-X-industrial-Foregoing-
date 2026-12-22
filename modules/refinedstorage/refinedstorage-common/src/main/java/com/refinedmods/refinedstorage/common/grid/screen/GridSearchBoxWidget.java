@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.grid.screen;
 
+
+import org.jspecify.annotations.Nullable;
 import com.refinedmods.refinedstorage.common.grid.GridSearchBox;
 import com.refinedmods.refinedstorage.common.support.widget.History;
 import com.refinedmods.refinedstorage.common.support.widget.SearchFieldWidget;
@@ -68,8 +70,18 @@ class GridSearchBoxWidget extends SearchFieldWidget implements GridSearchBox {
     }
 
     private Component toComponent(final SyntaxHighlightedCharacter character) {
-        final ChatFormatting color = ChatFormatting.getByName(character.getColor());
+        final ChatFormatting color = findColor(character.getColor());
         return Component.literal(character.getCharacter()).withStyle(color == null ? ChatFormatting.WHITE : color);
+    }
+
+    @Nullable
+    private static ChatFormatting findColor(final String name) {
+        for (final ChatFormatting formatting : ChatFormatting.values()) {
+            if (formatting.name().equalsIgnoreCase(name)) {
+                return formatting;
+            }
+        }
+        return null;
     }
 
     private Lexer createLexer(final String text) {

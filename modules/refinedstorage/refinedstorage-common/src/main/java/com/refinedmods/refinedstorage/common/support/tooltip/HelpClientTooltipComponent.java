@@ -16,7 +16,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslationAsHeading;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class HelpClientTooltipComponent implements ClientTooltipComponent {
     private static final Identifier SPRITE = createIdentifier("help");
@@ -69,7 +69,7 @@ public class HelpClientTooltipComponent implements ClientTooltipComponent {
     @Override
     public void extractImage(final Font font, final int x, final int y, final int w, final int h,
                              final GuiGraphicsExtractor graphics) {
-        graphics.blitSprite(GUI_TEXTURED, SPRITE, x, y + (paddingTop / 2), HELP_ICON_SIZE, HELP_ICON_SIZE);
+        graphics.blitSprite(TEXTURED, SPRITE, x, y + (paddingTop / 2), HELP_ICON_SIZE, HELP_ICON_SIZE);
     }
 
     public static ClientTooltipComponent create(final Component text) {

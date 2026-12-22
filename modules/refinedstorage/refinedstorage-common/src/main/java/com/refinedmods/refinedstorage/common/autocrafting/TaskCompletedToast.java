@@ -16,7 +16,7 @@ import net.minecraft.resources.Identifier;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class TaskCompletedToast implements Toast {
     private static final Identifier SPRITE = createIdentifier("autocrafting_task_completed_toast");
@@ -56,7 +56,7 @@ public class TaskCompletedToast implements Toast {
 
     @Override
     public void extractRenderState(final GuiGraphicsExtractor graphics, final Font font, final long l) {
-        graphics.blitSprite(GUI_TEXTURED, SPRITE, 0, 0, width(), height());
+        graphics.blitSprite(TEXTURED, SPRITE, 0, 0, width(), height());
         rendering.render(resource, graphics, 8, 8);
         graphics.text(font, TITLE, 8 + 18 + MARGIN, 7, 0xFFFFA500);
         graphics.text(font, resourceTitle, 8 + 18 + MARGIN, 7 + 2 + 9, 0xFFFFFFFF);

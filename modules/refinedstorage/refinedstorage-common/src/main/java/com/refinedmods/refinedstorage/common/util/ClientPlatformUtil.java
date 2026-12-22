@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.UUID;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Window;
 import com.mojang.math.OctahedralGroup;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -53,8 +52,8 @@ public final class ClientPlatformUtil {
 
     public static void addMessageToast(final Component title, final Component message) {
         final Minecraft minecraft = Minecraft.getInstance();
-        final SystemToast toast = SystemToast.multiline(minecraft, MESSAGE_TOAST_ID, title, message);
-        minecraft.getToastManager().addToast(toast);
+        final SystemToast toast = new SystemToast(MESSAGE_TOAST_ID, title, message);
+        minecraft.gui.toastManager().addToast(toast);
     }
 
     public static void autocraftingPreviewResponseReceived(final UUID id, final Preview preview) {
@@ -101,7 +100,7 @@ public final class ClientPlatformUtil {
     }
 
     public static void autocraftingTaskCompleted(final PlatformResourceKey resource, final long amount) {
-        Minecraft.getInstance().getToastManager().addToast(new TaskCompletedToast(resource, amount));
+        Minecraft.getInstance().gui.toastManager().addToast(new TaskCompletedToast(resource, amount));
     }
 
     public static void renderSlotHighlightBack(final GuiGraphicsExtractor graphics, final int x, final int y) {
@@ -152,9 +151,8 @@ public final class ClientPlatformUtil {
 
     public static boolean isCommandOrControlDown() {
         if (isCommand()) {
-            final Window window = Minecraft.getInstance().getWindow();
-            return InputConstants.isKeyDown(window, InputConstants.KEY_LEFT_SUPER)
-                || InputConstants.isKeyDown(window, InputConstants.KEY_RIGHT_SUPER);
+            return InputConstants.isKeyDown(InputConstants.KEY_LGUI)
+                || InputConstants.isKeyDown(InputConstants.KEY_RGUI);
         }
         return Minecraft.getInstance().hasControlDown();
     }

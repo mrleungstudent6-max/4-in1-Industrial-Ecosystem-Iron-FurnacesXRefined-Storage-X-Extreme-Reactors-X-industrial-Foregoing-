@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.pipeline.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class ProgressWidget extends AbstractWidget {
     private static final Identifier SPRITE = createIdentifier("widget/progress_bar");
@@ -47,7 +47,7 @@ public class ProgressWidget extends AbstractWidget {
         final int correctedY = getY() + height - correctedHeight;
         final int u = 0;
         final int v = height - correctedHeight;
-        graphics.blitSprite(GUI_TEXTURED, SPRITE, 16, 70, u, v, getX(), correctedY, width, correctedHeight);
+        graphics.blitSprite(TEXTURED, SPRITE, 16, 70, u, v, getX(), correctedY, width, correctedHeight);
         if (isHovered) {
             graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, tooltipSupplier.get(), mouseX,
                 mouseY);

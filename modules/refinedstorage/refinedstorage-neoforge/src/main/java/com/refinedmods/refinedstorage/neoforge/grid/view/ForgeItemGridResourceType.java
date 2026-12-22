@@ -26,7 +26,7 @@ public class ForgeItemGridResourceType extends AbstractItemGridResourceType {
     @Override
     public String getModId(final ItemStack itemStack) {
         final HolderLookup.Provider registries = requireNonNull(Minecraft.getInstance().level).registryAccess();
-        final String creatorModId = itemStack.getItem().getCreatorModId(registries, itemStack);
+        final String creatorModId = itemStack.getItem().getCreatorModId(itemStack);
         if (creatorModId == null) {
             return "";
         }

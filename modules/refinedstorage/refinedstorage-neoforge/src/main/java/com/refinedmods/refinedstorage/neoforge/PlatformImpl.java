@@ -126,7 +126,6 @@ public final class PlatformImpl extends AbstractPlatform {
     @Override
     public boolean isKeyDown(final KeyMapping keyMapping) {
         return !keyMapping.isUnbound() && InputConstants.isKeyDown(
-            Minecraft.getInstance().getWindow(),
             keyMapping.getKey().getValue()
         );
     }
@@ -266,7 +265,7 @@ public final class PlatformImpl extends AbstractPlatform {
             return false;
         }
         final net.neoforged.neoforge.transfer.fluid.FluidResource platformResource = toPlatform(fluidResource);
-        return FluidUtil.tryPlaceFluid(platformResource, player, level, InteractionHand.MAIN_HAND, pos);
+        return FluidUtil.tryPlaceFluid(platformResource, player, level, pos, true);
     }
 
     @Override
