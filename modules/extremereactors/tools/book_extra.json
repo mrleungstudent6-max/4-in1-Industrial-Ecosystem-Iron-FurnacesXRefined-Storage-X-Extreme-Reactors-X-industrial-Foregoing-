@@ -52,6 +52,13 @@
     "title": "Reading values",
     "text": "getEnergyStored()$(br)getEnergyCapacity()$(br)getEnergyInsertedLastTick()$(br)getEnergyExtractedLastTick()$(br)getEnergyIoLastTick()$(br2)Add $(o)AsText$() to these names for a short text such as 1.50 MFE."
    }
+  ],
+  "reactor/part-mekanismfluidport": [
+   {
+    "type": "patchouli:text",
+    "title": "Connecting it",
+    "text": "The Port does not push anything out by itself. Set the end of the Pressurized Tube at the Port to pull with a Configurator, or place a machine that takes the gas by itself."
+   }
   ]
  },
  "files": {

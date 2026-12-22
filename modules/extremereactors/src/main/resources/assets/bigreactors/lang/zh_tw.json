@@ -104,6 +104,7 @@
   "block.bigreactors.reinforced_reactorcreativewatergenerator": "反應堆創造模式水生成器（強化）",
   "block.bigreactors.reinforced_reactorfluidport_forge_active": "反應堆主動流體端口（強化）",
   "block.bigreactors.reinforced_reactorfluidport_forge_passive": "反應堆被動流體端口（強化）",
+  "block.bigreactors.reinforced_reactorfluidport_mekanism_passive": "反應堆被動通用機械流體端口（強化）",
   "block.bigreactors.reinforced_reactorchargingportfe": "反應堆FE充能端口（強化）",
   "block.bigreactors.basic_turbineglass": "渦輪機玻璃（基礎）",
   "block.bigreactors.basic_turbinecasing": "渦輪機外殼（基礎）",

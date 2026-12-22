@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": "minecraft:lava_bucket",
+    "C": "bigreactors:reinforced_reactorcasing",
+    "S": "minecraft:water_bucket",
+    "X": "minecraft:emerald_block"
+  },
+  "pattern": [
+    "CSC",
+    "BXB",
+    "CSC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bigreactors:reinforced_reactorfluidport_mekanism_passive"
+  }
+}

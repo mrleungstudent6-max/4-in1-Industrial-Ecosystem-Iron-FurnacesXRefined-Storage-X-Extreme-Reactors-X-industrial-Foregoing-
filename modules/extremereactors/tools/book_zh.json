@@ -70,7 +70,9 @@
   "In the world": "在世界中顯示",
   "The eye shows this structure in the world, as a ghost. Right-click a block to put the ghost there. Click the eye again to remove it.": "按眼睛圖示，會在世界中顯示這個結構的投影。右鍵點擊方塊可以固定投影的位置，再按一次眼睛就會移除。",
   "The layers are drawn apart.": "圖中把各層分開繪畫。",
-  "The layers are drawn apart: the upper four on the left, the lower three on the right.": "圖中把各層分開繪畫：左邊是上面四層，右邊是下面三層。"
+  "The layers are drawn apart: the upper four on the left, the lower three on the right.": "圖中把各層分開繪畫：左邊是上面四層，右邊是下面三層。",
+  "Mekanism Fluid Port": "通用機械流體端口",
+  "Connecting it": "連接方法"
  },
  "usage": {
   "Creative mode:": "創造模式：",
@@ -432,6 +434,10 @@
   ],
   "entries/energizer/part-status": [
    "狀態顯示器會在正面顯示儲能庫是否開啟、儲存了多少，以及有多少能量流入流出。數量不限。"
+  ],
+  "entries/reactor/part-mekanismfluidport": [
+   "通用機械流體端口可以把$(l:bigreactors:reactor/active)主動冷卻$(/l)反應堆的蒸汽，以通用機械（Mekanism）的氣體形式抽出。$(br2)只要通用機械有相應的「回旋式氣液轉換機」配方，端口就會自動把反應堆內的蒸汽轉換成氣體，轉換比例與配方相同。",
+   "端口不會自己送出氣體。用調整器把加壓管道接着端口的一端設為抽取模式，或連接會自行抽取氣體的機器。"
   ]
  }
 }

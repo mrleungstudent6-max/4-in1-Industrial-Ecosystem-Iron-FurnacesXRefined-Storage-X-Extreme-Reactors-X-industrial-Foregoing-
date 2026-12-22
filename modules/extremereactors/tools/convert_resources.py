@@ -35,17 +35,14 @@ def copy_tree(src, rel, keep=lambda p: True):
                 shutil.copyfile(path, target)
 
 
-# Things that only exist to talk to mods that this module does not support.
-DROPPED = re.compile(r'mekanism')
-
 shutil.rmtree(os.path.join(OUT, 'assets'), ignore_errors=True)
 shutil.rmtree(os.path.join(OUT, 'data'), ignore_errors=True)
 
 # --- assets ---------------------------------------------------------------------------------------------------------
 A = f'assets/{NS}'
-copy_tree(f'{MAIN}/{A}/textures', f'{A}/textures', lambda p: not re.search(r'^book|mekanism|gui/jei', p))
+copy_tree(f'{MAIN}/{A}/textures', f'{A}/textures', lambda p: not re.search(r'^book|gui/jei', p))
 copy_tree(f'{MAIN}/{A}/models/block', f'{A}/models/block')
-copy_tree(f'{GEN}/{A}/models/block', f'{A}/models/block', lambda p: not re.search(r'mekanism', p))
+copy_tree(f'{GEN}/{A}/models/block', f'{A}/models/block')
 copy_tree(f'{MAIN}/{A}/blockstates', f'{A}/blockstates')
 save('assets/minecraft/atlases/blocks.json', {'sources': [
     {'type': 'minecraft:single', 'resource': f'{NS}:fluid/fluid.fuelcolumn.{s}'} for s in ('still', 'flowing')]})
@@ -142,6 +139,8 @@ for tier in ('basic', 'reinforced'):
         variants(f'{pre}rotor{part}', table)
 for kind in ('reactor', 'turbine'):
     device(f'reinforced_{kind}computerport', f'{kind}/reinforced', 'computerport', {'': 'computerport_connected'})
+device('reinforced_reactorfluidport_mekanism_passive', 'reactor/reinforced', 'fluidport_mekanism_passive_cold', {
+    'linked=false': 'fluidport_mekanism_passive_hot', 'linked=true': 'fluidport_mekanism_passive_hot_connected'})
 io('reactor/reinforced', 'reinforced_reactorfluidaccessport', 'accessport_fluid_in', 'accessport_fluid_out', 'accessport_fluid_in')
 device('reinforced_reactorcreativewatergenerator', 'reactor/reinforced', 'creative_water_generator', {'': 'creative_water_generator'})
 
@@ -214,7 +213,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 extra = {code: {k if k.startswith('bigreactors.') else f'gui.bigreactors.rewrite.{k}': v for k, v in lang.items()} for code, lang in load(HERE + '/extra_lang.json').items()}
 for name in sorted(os.listdir(f'{MAIN}/{A}/lang')):
     lang = {k: v for k, v in load(f'{MAIN}/{A}/lang/{name}').items()
-            if k != '_comment' and not re.search(r'patchouli|erguide|mekanism', k)}
+            if k != '_comment' and not re.search(r'patchouli|erguide', k)}
     code = name[:-5]
     if code == 'zh_cn':
         from opencc import OpenCC
@@ -260,9 +259,8 @@ kept = set()
 for root, _, files in os.walk(f'{GEN}/{D}/recipe'):
     for name in files:
         rel = os.path.relpath(os.path.join(root, name), f'{GEN}/{D}/recipe')
-        if not DROPPED.search(rel):
-            save(f'{D}/recipe/{rel}', recipe(load(os.path.join(root, name))))
-            kept.add(f'{NS}:{rel[:-5]}')
+        save(f'{D}/recipe/{rel}', recipe(load(os.path.join(root, name))))
+        kept.add(f'{NS}:{rel[:-5]}')
 for root, _, files in os.walk(f'{GEN}/{D}/advancement'):
     for name in files:
         data = load(os.path.join(root, name))
@@ -271,8 +269,6 @@ for root, _, files in os.walk(f'{GEN}/{D}/advancement'):
 for root, _, files in os.walk(f'{GEN}/{D}/loot_table'):
     for name in files:
         rel = os.path.relpath(os.path.join(root, name), f'{GEN}/{D}/loot_table')
-        if re.search(r'mekanism', rel):
-            continue
         table = load(os.path.join(root, name))
         for pool in table['pools']:
             for entry in pool['entries']:
@@ -280,6 +276,9 @@ for root, _, files in os.walk(f'{GEN}/{D}/loot_table'):
                 if 'minecraft:copy_components' in [f['function'] for f in entry.get('functions', [])]:
                     del entry['functions']
         save(f'{D}/loot_table/{rel}', table)
+        if name == 'reinforced_reactorfluidport_forge_passive.json':  # the original has no table for the port for Mekanism either
+            save(f'{D}/loot_table/blocks/reinforced_reactorfluidport_mekanism_passive.json',
+                 json.loads(json.dumps(table).replace('fluidport_forge', 'fluidport_mekanism')))
         if name == 'energizerpowerportfe.json':  # the original has no table for the active port, so it drops nothing
             save(f'{D}/loot_table/blocks/energizerpowerportfe_active.json',
                  json.loads(json.dumps(table).replace('powerport_fe', 'powerport_fe_active').replace('powerportfe', 'powerportfe_active')))
@@ -290,7 +289,7 @@ def tags(src, rel):
         for name in files:
             data = load(os.path.join(root, name))
             values = data['values'] = [v for v in dict.fromkeys(json.dumps(v) for v in data['values'])
-                                       if not re.search(r'mekanism|erguide', v)]
+                                       if not re.search(r'erguide', v)]
             data['values'] = [json.loads(v) for v in values]
             if data['values']:
                 save(f'{rel}/' + os.path.relpath(os.path.join(root, name), src), data)

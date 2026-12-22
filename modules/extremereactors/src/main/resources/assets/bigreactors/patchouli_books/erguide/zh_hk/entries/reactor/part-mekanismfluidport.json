@@ -1,0 +1,28 @@
+{
+  "name": "通用機械流體端口",
+  "icon": "bigreactors:reinforced_reactorfluidport_mekanism_passive",
+  "category": "bigreactors:reactor-parts",
+  "read_by_default": true,
+  "sortnum": 11,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "bigreactors:reinforced_reactorfluidport_mekanism_passive",
+      "link_recipe": true,
+      "title": "通用機械流體端口",
+      "text": "通用機械流體端口可以把$(l:bigreactors:reactor/active)主動冷卻$(/l)反應堆的蒸汽，以通用機械（Mekanism）的氣體形式抽出。$(br2)只要通用機械有相應的「回旋式氣液轉換機」配方，端口就會自動把反應堆內的蒸汽轉換成氣體，轉換比例與配方相同。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "bigreactors:reactor/reinforced/passivefluidport_mekanism",
+      "text": "$(l)必需：$() 否$(br)$(l)可放位置：$() 任何一面（框架除外）$(br)$(l)級別：$() 強化級$(br)$(l)介面：$() 否",
+      "title": "通用機械流體端口"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "連接方法",
+      "text": "端口不會自己送出氣體。用調整器把加壓管道接着端口的一端設為抽取模式，或連接會自行抽取氣體的機器。"
+    }
+  ],
+  "flag": "mod:mekanism"
+}

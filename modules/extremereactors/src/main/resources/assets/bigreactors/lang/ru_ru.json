@@ -100,6 +100,7 @@
   "block.bigreactors.reinforced_reactorcreativewatergenerator": "Творческий генератор воды реактора (усиленный)",
   "block.bigreactors.reinforced_reactorfluidport_forge_active": "Активный порт жидкости Forge для реактора (усиленный)",
   "block.bigreactors.reinforced_reactorfluidport_forge_passive": "Пассивный порт жидкости Forge для реактора (усиленный)",
+  "block.bigreactors.reinforced_reactorfluidport_mekanism_passive": "Пассивный порт жидкости Mekanism для реактора (усиленный)",
   "block.bigreactors.reinforced_reactorchargingportfe": "Порт зарядки Forge для реактора (усиленный)",
   "block.bigreactors.basic_turbineglass": "Стекло турбины (основное)",
   "block.bigreactors.basic_turbinecasing": "Корпус турбины (основной)",

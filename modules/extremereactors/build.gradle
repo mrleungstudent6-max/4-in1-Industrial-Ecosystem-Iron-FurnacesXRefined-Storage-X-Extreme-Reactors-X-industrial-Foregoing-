@@ -10,9 +10,16 @@ repositories {
     }
 }
 
-neoForge { version = neo_version }
+// Declarations of the few parts of the Mekanism API that are used; see src/mekanismApi/README.txt.
+sourceSets { mekanismApi }
+
+neoForge {
+    version = neo_version
+    addModdingDependenciesTo(sourceSets.mekanismApi)
+}
 
 dependencies {
+    compileOnly sourceSets.mekanismApi.output
     compileOnly "maven.modrinth:cc-tweaked:${cctweaked_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"

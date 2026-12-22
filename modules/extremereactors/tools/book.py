@@ -6,7 +6,6 @@ import json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NS = 'bigreactors'
-SKIP = {'reactor/part-mekanismfluidport'}
 MULTIBLOCKS = json.load(open(HERE + '/book_multiblocks.json', encoding='utf-8'))
 EXTRA = json.load(open(HERE + '/book_extra.json', encoding='utf-8'))
 
@@ -129,14 +128,15 @@ class Book:
             data['description'] = self.text(data['description'], name.split('-')[0].split('.')[0])
             files['categories/' + name[:-5]] = data
         for entry in sorted(self.entries):
-            if entry in SKIP:
-                continue
             data = json.load(open(f'{self.root}/entries/{entry}.json', encoding='utf-8'))
             data['pages'] = [new for old in data['pages'] for new in self.page(old, entry)]
             shown = [p['images'][0].split('/')[-1][:-4] for p in data['pages'] if 'images' in p]
             if shown:  # the last one is the most complete one
                 data['pages'].append({'type': 'patchouli:multiblock', 'name': GHOST, 'multiblock': MULTIBLOCKS[shown[-1]], 'text': GHOST_TEXT})
             data['pages'] += EXTRA['pages'].get(entry, [])
+            if 'mekanism' in entry:
+                data['flag'] = 'mod:mekanism'
+                next(p for p in data['pages'] if p['type'] == 'patchouli:crafting')['title'] = data['name']  # the block's is too long
             files['entries/' + entry] = data
         files.update(EXTRA['files'])
         missing = [old for old, new in FIXES if old != new and old not in self.used]

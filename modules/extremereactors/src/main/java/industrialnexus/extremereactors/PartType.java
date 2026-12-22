@@ -13,6 +13,7 @@ public enum PartType {
     FLUID_PORT_ACTIVE(Place.FACE),
     CREATIVE_SOURCE(Place.FACE),
     COMPUTER_PORT(Place.FACE),
+    MEKANISM_PORT(Place.FACE),
     // reactor
     CONTROL_ROD(Place.FACE),
     SOLID_ACCESS_PORT(Place.FACE),

@@ -3,7 +3,7 @@
 把 Refined Storage 2、Iron Furnaces、Industrial Foregoing 和 Extreme Reactors 2 放進一個 NeoForge JAR 的**非官方**整合。
 每個模組都可以獨立開關，缺少依賴時只會關閉需要它的那一個。
 
-**下載：** [0.4.0 JAR](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-neoforge-26.1.2-0.4.0.jar)（測試版）
+**下載：** [0.5.0 JAR](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-neoforge-26.1.2-0.5.0.jar)（測試版）
 
 > **尚未上傳到 CurseForge。** 上傳之前，需要先取得各原作者的許可。
 
@@ -12,7 +12,7 @@
 | Iron Furnaces | 4.4.2 | 無 |
 | Refined Storage 2 | 3.2.1 | 無 |
 | Industrial Foregoing | 3.7.5 | [Titanium](https://www.curseforge.com/minecraft/mc-mods/titanium) 4.0.18 或以上 |
-| Extreme Reactors 2（**非官方重寫版**） | 以 2.4.27 為準 | 無（不需要 ZeroCore 2）。可選：[Patchouli](https://modrinth.com/mod/patchouli)（說明書）、[CC: Tweaked](https://modrinth.com/mod/cc-tweaked)（電腦端口） |
+| Extreme Reactors 2（**非官方重寫版**） | 以 2.4.27 為準 | 無（不需要 ZeroCore 2）。可選：[Patchouli](https://modrinth.com/mod/patchouli)（說明書）、[CC: Tweaked](https://modrinth.com/mod/cc-tweaked)（電腦端口）、Mekanism（氣體端口，見下文） |
 
 需要 Minecraft 26.1.2 和 NeoForge 26.1.2.126 或以上。26.1.2 的 Patchouli 是 beta 版，CC: Tweaked 是 alpha 版；測試時用的是 Patchouli 26.1-94 和 CC: Tweaked 1.120.0。
 
@@ -40,7 +40,8 @@ Titanium 要直接放在 `mods` 資料夾；如果它只是內嵌在另一個 mo
 - **遊戲內說明書：** 裝了 Patchouli 才會出現，用一本書和一個黃鈾錠合成。繁體中文是這裡自行翻譯的，其他語言顯示英文。每部機器都有拆解圖，也可以在世界中顯示投影，跟着砌。
 - **電腦端口：** 裝了 CC: Tweaked 才有作用，可以用 Lua 讀取和控制強化級反應堆、強化級渦輪機和儲能庫。用法寫在說明書的「電腦端口」頁。
 - **機器砌不成：** 空手右擊任何一個部件，會說明欠缺甚麼。
-- **不包含：** Mekanism 端口。
+- **Mekanism 端口：** 裝了 Mekanism 才能合成，把主動冷卻反應堆的蒸汽以 Mekanism 氣體形式抽出，接加壓管道使用（管道要設為抽取）。
+  **Mekanism 還沒有推出 26.1.2 版。** 端口是按它原始碼庫 [`26.1` 分支](https://github.com/mekanism/Mekanism/tree/26.1)（10.8.0，未發佈）編寫和測試的。日後正式版的 API 如果不同，只有這個端口會失效，並在 log 說明，不影響其他部分。
 - **介面和外觀** 與原版相似，但不完全相同。
 - **修改機器時** 拆走部件再補回，內部的燃料、流體和能量會保留；整部機器拆掉就會失去。端口物品欄裡的物品會掉落。
 - **換回官方版時：** 方塊和物品的 ID 相同，但機器內的燃料、能量和設定不會保留。

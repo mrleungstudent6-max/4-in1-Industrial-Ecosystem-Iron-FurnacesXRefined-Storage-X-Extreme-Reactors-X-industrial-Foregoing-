@@ -20,6 +20,8 @@ import industrialnexus.extremereactors.entity.SimpleEntity;
 import industrialnexus.extremereactors.net.PartMenu;
 import industrialnexus.extremereactors.recipe.FluidizerRecipe;
 import industrialnexus.extremereactors.recipe.ReprocessorRecipe;
+import industrialnexus.extremereactors.mekanism.Mekanism;
+import industrialnexus.extremereactors.mekanism.MekanismPortEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -137,6 +139,7 @@ public final class Content {
                 port(kind, tier, PartType.FLUID_ACCESS_PORT, "fluidaccessport");
                 port(kind, tier, PartType.FLUID_PORT_ACTIVE, "fluidport_forge_active");
                 port(kind, tier, PartType.FLUID_PORT, "fluidport_forge_passive");
+                part(kind, tier, PartType.MEKANISM_PORT, "fluidport_mekanism_passive", DeviceBlock.Injector::new, p -> p);
                 device(kind, tier, PartType.CREATIVE_SOURCE, "creativewatergenerator");
                 device(kind, tier, PartType.COMPUTER_PORT, "computerport");
             }
@@ -199,7 +202,8 @@ public final class Content {
         FLUID_INJECTOR(FluidInjectorEntity::new),
         SIMPLE(SimpleEntity::new),
         STATUS(SimpleEntity::new),
-        COMPUTER_PORT(ComputerPortEntity::new);
+        COMPUTER_PORT(ComputerPortEntity::new),
+        MEKANISM_PORT(MekanismPortEntity::new);
 
         final BiFunction<BlockPos, BlockState, PartEntity> factory;
         final DeferredHolder<BlockEntityType<?>, BlockEntityType<PartEntity>> type;
@@ -226,6 +230,7 @@ public final class Content {
                 case BEARING, COLLECTOR, CREATIVE_SOURCE -> SIMPLE;
                 case STATUS -> STATUS;
                 case COMPUTER_PORT -> COMPUTER_PORT;
+                case MEKANISM_PORT -> MEKANISM_PORT;
                 case CASING, GLASS, FUEL_ROD, SHAFT, BLADE, CELL -> null;
             };
         }
@@ -362,7 +367,10 @@ public final class Content {
     }
 
     private static List<Item> partItems(java.util.function.Predicate<Kind> kinds) {
-        return PARTS.entrySet().stream().filter(e -> kinds.test(e.getKey().kind())).map(e -> e.getValue().asItem()).toList();
+        // The port for Mekanism has no use and no recipe without Mekanism.
+        return PARTS.entrySet().stream().filter(e -> kinds.test(e.getKey().kind()))
+                .filter(e -> e.getKey().type() != PartType.MEKANISM_PORT || Mekanism.works())
+               .map(e -> e.getValue().asItem()).toList();
     }
 
     private static void tab(String name, Supplier<ItemStack> icon, Supplier<List<Item>> items) {

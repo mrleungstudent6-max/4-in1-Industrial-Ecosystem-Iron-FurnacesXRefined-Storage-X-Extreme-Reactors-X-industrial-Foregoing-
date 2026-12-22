@@ -100,6 +100,7 @@
   "block.bigreactors.reinforced_reactorcreativewatergenerator": "Generatore d'acqua creativo del Reattore (Rinforzato)",
   "block.bigreactors.reinforced_reactorfluidport_forge_active": "Porta attiva per fluidi Forge del Reattore (Rinforzato)",
   "block.bigreactors.reinforced_reactorfluidport_forge_passive": "Porta passiva per fluidi Forge del Reattore (Rinforzato)",
+  "block.bigreactors.reinforced_reactorfluidport_mekanism_passive": "Porta passiva per fluidi Mekanism del Reattore (Rinforzato)",
   "block.bigreactors.reinforced_reactorchargingportfe": "Porta di ricarica Forge del Reattore (Rinforzato)",
   "block.bigreactors.basic_turbineglass": "Vetro della Turbina (Base)",
   "block.bigreactors.basic_turbinecasing": "Guscio della Turbina (Base)",

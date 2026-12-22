@@ -2,6 +2,7 @@ package industrialnexus.extremereactors;
 
 import industrialnexus.extremereactors.computer.ComputerCraft;
 import industrialnexus.extremereactors.machine.MachineManager;
+import industrialnexus.extremereactors.mekanism.Mekanism;
 import industrialnexus.extremereactors.net.Payloads;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -45,6 +46,7 @@ public final class ExtremeReactors {
         if (ModList.get().isLoaded("computercraft")) {
             ComputerCraft.capabilities(event);
         }
+        Mekanism.capabilities(event);
         for (var type : Content.entityTypes()) {
             // Ports only work in a complete machine, and only on their outer side.
             event.registerBlockEntity(Capabilities.Energy.BLOCK, type, (part, side) ->

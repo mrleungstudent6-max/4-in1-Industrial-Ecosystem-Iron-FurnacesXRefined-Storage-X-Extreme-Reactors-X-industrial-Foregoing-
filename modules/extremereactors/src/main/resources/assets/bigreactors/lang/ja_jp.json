@@ -104,6 +104,7 @@
   "block.bigreactors.reinforced_reactorcreativewatergenerator": "原子炉クリエイティブ水生成機 (強化)",
   "block.bigreactors.reinforced_reactorfluidport_forge_active": "原子炉アクティブForge液体ポート (強化)",
   "block.bigreactors.reinforced_reactorfluidport_forge_passive": "原子炉パッシブForge液体ポート (強化)",
+  "block.bigreactors.reinforced_reactorfluidport_mekanism_passive": "原子炉パッシブMekanism液体ポート (強化)",
   "block.bigreactors.reinforced_reactorchargingportfe": "原子炉Forgeエネルギー充電ポート (強化)",
   "block.bigreactors.basic_turbineglass": "タービンガラス (基本)",
   "block.bigreactors.basic_turbinecasing": "タービン筐体 (基本)",

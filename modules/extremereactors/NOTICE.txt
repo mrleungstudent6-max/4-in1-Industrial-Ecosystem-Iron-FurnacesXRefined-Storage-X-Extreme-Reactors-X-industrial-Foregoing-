@@ -22,3 +22,6 @@ ZeroCore 2 is "All Rights Reserved". Neither its code nor its assets were used, 
 
 The handbook is shown by Patchouli and the computer ports are used by CC: Tweaked. Both are optional, are not included and
 have to be installed separately.
+
+The port for Mekanism is compiled against declarations written after the Mekanism API (src/mekanismApi, MIT license, Copyright
+(c) 2017-2025 Aidan C. Brady), which are not part of the jar. Mekanism is optional and not included.
