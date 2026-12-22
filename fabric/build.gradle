@@ -1,0 +1,23 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.20.2' apply false }
+
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'net.fabricmc.fabric-loom'
+    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+    tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '5000', '-Xlint:-removal', '-Xlint:-deprecation'] }
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        // Loom adds Maven Central under its other address, which limits the number of requests.
+        configureEach { if (it instanceof MavenArtifactRepository && it.url.host == 'repo.maven.apache.org') it.url = 'https://repo1.maven.org/maven2/' }
+        exclusiveContent {
+            forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+            filter { includeGroup 'maven.modrinth' }
+        }
+    }
+    dependencies {
+        minecraft "com.mojang:minecraft:${minecraft_version}"
+        implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+        implementation("teamreborn:energy:${energy_version}") { transitive = false }
+    }
+}

@@ -5,6 +5,7 @@ package com.refinedmods.refinedstorage.common.support;
 
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -146,10 +147,16 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
             updateSlotWidgets();
         }
         slotWidgets.forEach(slotWidget -> slotWidget.updatePosition(leftPos, topPos));
-        hoveredSlot = getRawHoveredSlot();
+        hoveredSlot = getSlotUnderMouse();
         super.extractRenderState(graphics);
-        hoveredSlot = getRawHoveredSlot();
+        hoveredSlot = getSlotUnderMouse();
         extractTooltip(graphics);
+    }
+
+    @Nullable
+    private Slot getSlotUnderMouse() {
+        final SlotWidget widget = getHoveredSlot();
+        return widget == null ? null : widget.slot();
     }
 
     @Override
