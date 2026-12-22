@@ -29,6 +29,7 @@ import com.hrznstudio.titanium.tab.TitaniumTab;
 
 import javax.annotation.Nullable;
 
+import com.buuz135.industrial.utils.CustomRarity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -56,10 +57,17 @@ public class MachineFrameBlock extends BasicBlock {
     public static class MachineFrameItem extends BlockItem {
 
         private TitaniumTab group;
+        private final Rarity rarity;
 
         public MachineFrameItem(Block blockIn, Rarity rarity, TitaniumTab group) {
             super(blockIn, DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties().rarity(rarity).useBlockDescriptionPrefix()));
             this.group = group;
+            this.rarity = rarity;
+        }
+
+        @Override
+        public Component getName(ItemStack stack) {
+            return CustomRarity.name(super.getName(stack), rarity);
         }
 
         @Nullable

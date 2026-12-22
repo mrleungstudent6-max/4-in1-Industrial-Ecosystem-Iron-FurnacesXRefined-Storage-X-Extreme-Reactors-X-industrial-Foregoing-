@@ -25,6 +25,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
@@ -48,10 +49,10 @@ public final class ClientSetup {
         renderers.registerRenderer(type(PartType.CONTROLLER), FluidRenderer::new);
         renderers.registerRenderer(type(PartType.STATUS), StatusRenderer::new);
         renderers.register(bus);
-        bus.addListener(ClientSetup::fluids);
-        NeoForge.EVENT_BUS.addListener(Tooltips::add);
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RecipesReceivedEvent event) -> recipes = event.getRecipeMap());
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> recipes = RecipeMap.EMPTY);
+        bus.addListener(RegisterFluidModelsEvent.class, ClientSetup::fluids);
+        NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, Tooltips::add);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RecipesReceivedEvent.class, event -> recipes = event.getRecipeMap());
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> recipes = RecipeMap.EMPTY);
     }
 
     public static RecipeMap recipes() {

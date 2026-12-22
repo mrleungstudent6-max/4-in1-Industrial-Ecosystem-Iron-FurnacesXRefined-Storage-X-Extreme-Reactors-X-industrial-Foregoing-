@@ -40,7 +40,7 @@ import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.buuz135.industrial.plugin.jei.JeiFluids;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -98,7 +98,7 @@ public class SludgeRefinerCategory implements IRecipeCategory<SludgeRefinerCateg
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Recipe recipe, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.INPUT, 24 + 3, 3 + 3).setFluidRenderer(SludgeRefinerConfig.maxSludgeTankSize, false, 12, 50).setOverlay(bigTank, 0, 0).addIngredient(NeoForgeTypes.FLUID_STACK, new FluidStack(ModuleCore.SLUDGE.getSourceFluid(), 500));
+        builder.addSlot(RecipeIngredientRole.INPUT, 24 + 3, 3 + 3).setFluidRenderer(JeiFluids.amount(SludgeRefinerConfig.maxSludgeTankSize), false, 12, 50).setOverlay(bigTank, 0, 0).addIngredient(JeiFluids.TYPE, JeiFluids.of(new FluidStack(ModuleCore.SLUDGE.getSourceFluid(), 500)));
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, 80, 5).addIngredients(CraftingUtils.ingredient(IndustrialTags.Items.SLUDGE_OUTPUT));
     }

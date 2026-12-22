@@ -10,6 +10,10 @@ subprojects {
         // Loom adds Maven Central under its other address, which limits the number of requests.
         configureEach { if (it instanceof MavenArtifactRepository && it.url.host == 'repo.maven.apache.org') it.url = 'https://repo1.maven.org/maven2/' }
         exclusiveContent {
+            forRepository { maven { url = 'https://maven.blamejared.com/' } }
+            filter { includeGroup 'mezz.jei' }
+        }
+        exclusiveContent {
             forRepository { maven { url = 'https://api.modrinth.com/maven' } }
             filter { includeGroup 'maven.modrinth' }
         }

@@ -1,0 +1,48 @@
+// Builds a module of the NeoForge version against the compatibility layer: the sources are copied and the NeoForge packages renamed.
+def moduleRoot = file("../../modules/${project.name}")
+def relocated = layout.buildDirectory.dir('relocated')
+
+def relocate = tasks.register('relocateSources', Sync) {
+    from("$moduleRoot/src/main/java") {
+        exclude project.findProperty('nexusExclude') ?: []
+        // Files that also exist for other loaders are taken from there.
+        ["$moduleRoot/src/multiloader/java", file('src/main/java')].each { root ->
+            fileTree(root).visit { if (!it.directory) exclude it.path }
+        }
+    }
+    from("$moduleRoot/src/multiloader/java") {
+    }
+    into relocated
+    includeEmptyDirs = false
+    filteringCharset = 'UTF-8'
+    // Static methods and constructors that NeoForge adds to the game are not there on other loaders.
+    filter { String line ->
+        line.replace('net.neoforged.', 'industrialnexus.neo.')
+                .replace('CreativeModeTab.builder()', 'industrialnexus.neo.Shims.creativeTab()')
+                .replace('new BlockEntityType<>(', 'industrialnexus.neo.Shims.blockEntityType(')
+                .replace('RecipeType.simple(', 'industrialnexus.neo.Shims.recipeType(')
+                .replace('new SavedDataType<>(', 'industrialnexus.neo.Shims.savedData(')
+                .replace('ItemTags.create(', 'industrialnexus.neo.Shims.itemTag(')
+                .replace('net.minecraft.tags.industrialnexus', 'industrialnexus')
+                .replace('level.getModelData(pos)', 'industrialnexus.neo.platform.Services.PLATFORM.modelData(level, pos)')
+                .replace('sprite.getPixelARGB(0, x, y)', 'sprite.contents().originalImage.getPixel(x, y)')
+                .replace('BoneMealItem.applyBonemeal(itemstack, worldIn, pos, player)', 'BoneMealItem.growCrop(itemstack, worldIn, pos)')
+                .replaceAll(/^import .*client\.gui\.ConfigurationScreen;$/, '')
+                .replaceAll(/^.*ConfigurationScreen::new.*$/, '')
+                .replace('model.fluidTintSource()', '((industrialnexus.neo.neoforge.client.fluid.FluidTintSource) model.tintSource())')
+                .replaceAll(/^\s*\.withTabsBefore\(.*\)\s*$/, '')
+    }
+}
+
+sourceSets.main {
+    java.srcDirs = [relocate, "src/main/java"]
+    resources.srcDirs = ["$moduleRoot/src/main/resources", 'src/main/resources']
+}
+
+loom.accessWidenerPath = file("../../modules/compat/common/src/main/resources/industrialnexus-compat.classtweaker")
+
+dependencies {
+    implementation project(':compat')
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+}

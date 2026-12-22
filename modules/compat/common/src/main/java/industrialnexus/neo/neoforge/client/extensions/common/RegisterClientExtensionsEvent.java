@@ -13,4 +13,9 @@ public final class RegisterClientExtensionsEvent extends Event implements IModBu
     public void registerFluid(IClientFluidExtensions extensions, Fluid... fluids) {
         for (Fluid fluid : fluids) FLUIDS.put(fluid, extensions);
     }
+
+    @SafeVarargs
+    public final void registerFluid(IClientFluidExtensions extensions, net.minecraft.core.Holder<Fluid>... fluids) {
+        for (var fluid : fluids) FLUIDS.put(fluid.value(), extensions);
+    }
 }

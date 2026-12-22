@@ -15,6 +15,11 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
  * An unofficial rewrite of Extreme Reactors 2 that needs no other mod. Game values, textures and translations come from the
@@ -27,14 +32,14 @@ public final class ExtremeReactors {
     public ExtremeReactors(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SYNCED, Config.SPEC);
         Content.register(bus);
-        bus.addListener(ExtremeReactors::capabilities);
-        bus.addListener(Payloads::register);
-        NeoForge.EVENT_BUS.addListener(MachineManager::onNotify);
-        NeoForge.EVENT_BUS.addListener(MachineManager::onTick);
-        NeoForge.EVENT_BUS.addListener(MachineManager::onUnload);
-        NeoForge.EVENT_BUS.addListener(MachineManager::onStopped);
-        NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> GameData.tagsChanged());
-        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> event.sendRecipes(Content.REPROCESSOR_RECIPE.get(),
+        bus.addListener(RegisterCapabilitiesEvent.class, ExtremeReactors::capabilities);
+        bus.addListener(RegisterPayloadHandlersEvent.class, Payloads::register);
+        NeoForge.EVENT_BUS.addListener(BlockEvent.NeighborNotifyEvent.class, MachineManager::onNotify);
+        NeoForge.EVENT_BUS.addListener(LevelTickEvent.Post.class, MachineManager::onTick);
+        NeoForge.EVENT_BUS.addListener(LevelEvent.Unload.class, MachineManager::onUnload);
+        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, MachineManager::onStopped);
+        NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, event -> GameData.tagsChanged());
+        NeoForge.EVENT_BUS.addListener(OnDatapackSyncEvent.class, event -> event.sendRecipes(Content.REPROCESSOR_RECIPE.get(),
                 Content.FLUIDIZER_SOLID_RECIPE.get(), Content.FLUIDIZER_SOLID_MIX_RECIPE.get(), Content.FLUIDIZER_FLUID_MIX_RECIPE.get()));
     }
 

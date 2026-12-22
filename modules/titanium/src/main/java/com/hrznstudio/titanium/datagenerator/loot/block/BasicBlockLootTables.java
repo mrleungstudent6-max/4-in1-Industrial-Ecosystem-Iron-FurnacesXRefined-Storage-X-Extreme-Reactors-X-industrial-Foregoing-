@@ -42,7 +42,7 @@ public class BasicBlockLootTables extends BlockLootSubProvider {
     }
 
     @Override
-    protected void generate() {
+    public void generate() {
         blocksToProcess.get()
             .forEach(block -> {
                 if (block instanceof IBlockLootTableProvider) {
@@ -51,7 +51,6 @@ public class BasicBlockLootTables extends BlockLootSubProvider {
             });
     }
 
-    @Override
     protected Iterable<Block> getKnownBlocks() {
         return blocksToProcess.get();
     }

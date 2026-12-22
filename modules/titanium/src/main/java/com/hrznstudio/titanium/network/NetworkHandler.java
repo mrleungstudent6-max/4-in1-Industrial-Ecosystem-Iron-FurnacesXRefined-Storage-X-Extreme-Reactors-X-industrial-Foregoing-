@@ -39,7 +39,7 @@ public class NetworkHandler {
         i = 0;
         namespace = modid;
         ModList.get().getModContainerById(modid).orElseThrow()
-            .getEventBus().addListener((final RegisterPayloadHandlersEvent event) -> {
+            .getEventBus().addListener(RegisterPayloadHandlersEvent.class, event -> {
                 final var reg = event.registrar(modid)
                     .versioned(String.valueOf(i));
                 registrar.forEach(c -> c.accept(reg));
@@ -90,6 +90,6 @@ public class NetworkHandler {
     }
 
     public void sendTo(Message message, ServerPlayer player) {
-        player.connection.send(wrap(message));
+        PacketDistributor.sendToPlayer(player, wrap(message));
     }
 }

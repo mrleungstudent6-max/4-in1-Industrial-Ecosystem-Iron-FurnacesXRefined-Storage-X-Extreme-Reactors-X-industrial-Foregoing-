@@ -5,7 +5,9 @@ import industrialnexus.neo.neoforge.capabilities.ItemCapability;
 import industrialnexus.neo.neoforge.common.extensions.ExtendedMenuSupplier;
 import industrialnexus.neo.neoforge.network.handling.IPayloadHandler;
 import industrialnexus.neo.neoforge.transfer.access.ItemAccess;
+import industrialnexus.neo.neoforge.model.data.ModelData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -28,7 +30,7 @@ import java.util.function.Consumer;
 /** What the compatibility layer needs from a mod loader. */
 public interface Platform {
     /** A mod: {@code nexus} is true for those that were written against the NeoForge interfaces and are loaded by this layer. */
-    record ModInfo(String id, String name, String version, List<Path> roots, boolean nexus) {}
+    record ModInfo(String id, String name, String version, List<Path> roots, String authors, boolean nexus) {}
 
     boolean isClient();
 
@@ -58,4 +60,7 @@ public interface Platform {
 
     /** Called when the abilities of the bundled mods are known, to show them to other mods. */
     void exposeCapabilities();
+
+    /** What a block entity gives to the model of its block, taken when its chunk section is drawn. */
+    ModelData modelData(BlockGetter level, BlockPos pos);
 }

@@ -12,4 +12,10 @@ public interface IModInfo {
         @Override
         public String toString() { return text; }
     }
+
+    ModConfig getConfig();
+
+    record ModConfig(String authors) {
+        public java.util.Optional<Object> getConfigElement(String key) { return key.equals("authors") ? java.util.Optional.of(authors) : java.util.Optional.empty(); }
+    }
 }

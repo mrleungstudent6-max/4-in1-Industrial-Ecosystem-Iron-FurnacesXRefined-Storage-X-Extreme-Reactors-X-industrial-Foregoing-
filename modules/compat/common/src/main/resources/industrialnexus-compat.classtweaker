@@ -21,3 +21,30 @@ accessible method net/minecraft/core/Holder$Reference <init> (Lnet/minecraft/cor
 accessible method net/minecraft/client/particle/ParticleResources$MutableSpriteSet <init> ()V
 accessible method net/minecraft/client/particle/ParticleResources particleTypeKey (Lnet/minecraft/core/particles/ParticleType;)Lnet/minecraft/resources/ResourceKey;
 extendable method net/minecraft/server/PlayerAdvancements load (Lnet/minecraft/server/ServerAdvancementManager;)V
+inject-interface net/minecraft/world/MenuProvider industrialnexus/neo/ext/IMenuProviderExt
+inject-interface net/minecraft/server/level/ServerPlayer industrialnexus/neo/ext/IServerPlayerExt
+inject-interface net/minecraft/world/inventory/Slot industrialnexus/neo/ext/ISlotExt
+inject-interface net/minecraft/client/gui/screens/inventory/AbstractContainerScreen industrialnexus/neo/ext/IContainerScreenExt
+inject-interface net/minecraft/client/gui/screens/Screen industrialnexus/neo/ext/IScreenExt
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen leftPos I
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen topPos I
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageHeight I
+accessible field net/minecraft/client/gui/screens/Screen minecraft Lnet/minecraft/client/Minecraft;
+mutable field net/minecraft/world/inventory/Slot x I
+mutable field net/minecraft/world/inventory/Slot y I
+accessible method net/minecraft/client/gui/components/EditBox isEditable ()Z
+accessible method net/minecraft/world/item/CreativeModeTab$Builder <init> (Lnet/minecraft/world/item/CreativeModeTab$Row;I)V
+inject-interface net/minecraft/data/recipes/RecipeOutput industrialnexus/neo/ext/IRecipeOutputExt
+inject-interface net/minecraft/world/item/Item industrialnexus/neo/ext/IItemExt
+inject-interface net/minecraft/world/level/block/Block industrialnexus/neo/ext/IBlockExt
+inject-interface net/minecraft/world/level/block/state/BlockState industrialnexus/neo/ext/IBlockStateExt
+inject-interface net/minecraft/core/HolderLookup$Provider industrialnexus/neo/ext/IHolderProviderExt
+inject-interface net/minecraft/world/item/crafting/RecipeManager industrialnexus/neo/ext/IRecipeManagerExt
+inject-interface net/minecraft/world/item/DyeColor industrialnexus/neo/ext/IDyeColorExt
+inject-interface net/minecraft/client/renderer/blockentity/BlockEntityRenderer industrialnexus/neo/ext/IBlockEntityRendererExt<TT;>
+inject-interface net/minecraft/client/renderer/entity/state/EntityRenderState industrialnexus/neo/ext/IEntityRenderStateExt
+inject-interface net/minecraft/client/resources/model/ModelManager industrialnexus/neo/ext/IModelManagerExt
+accessible field net/minecraft/world/item/crafting/RecipeManager recipes Lnet/minecraft/world/item/crafting/RecipeMap;
+accessible field net/minecraft/client/renderer/texture/SpriteContents originalImage Lcom/mojang/blaze3d/platform/NativeImage;
+accessible method net/minecraft/client/renderer/entity/LivingEntityRenderer addLayer (Lnet/minecraft/client/renderer/entity/layers/RenderLayer;)Z

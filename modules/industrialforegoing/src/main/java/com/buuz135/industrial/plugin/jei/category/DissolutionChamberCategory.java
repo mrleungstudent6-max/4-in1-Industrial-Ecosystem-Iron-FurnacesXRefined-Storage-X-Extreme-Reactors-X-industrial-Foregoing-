@@ -41,7 +41,7 @@ import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.buuz135.industrial.plugin.jei.JeiFluids;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -104,9 +104,9 @@ public class DissolutionChamberCategory implements IRecipeCategory<DissolutionCh
         }
         if (recipe.inputFluid != null && !recipe.inputFluid.ingredient().fluids().isEmpty()) {
             builder.addSlot(RecipeIngredientRole.INPUT, 33 + 12 + 3, 32 + 3)
-                .setFluidRenderer(1000, false, 12, 13)
+                .setFluidRenderer(JeiFluids.amount(1000), false, 12, 13)
                 .setOverlay(smallTank, 0, 0)
-                    .addIngredients(NeoForgeTypes.FLUID_STACK, Arrays.asList(FluidUtils.ingredientStacks(recipe.inputFluid)));
+                    .addIngredients(JeiFluids.TYPE, JeiFluids.of(Arrays.asList(FluidUtils.ingredientStacks(recipe.inputFluid))));
         }
         var stack = recipe.getItemOutput();
         if (!stack.isEmpty()) {
@@ -114,7 +114,7 @@ public class DissolutionChamberCategory implements IRecipeCategory<DissolutionCh
         }
         var fluid = recipe.getFluidOutput();
         if (!fluid.isEmpty()) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 139 + 3, 14 + 3).setFluidRenderer(1000, false, 12, 50).setOverlay(bigTank, 0, 0).addIngredient(NeoForgeTypes.FLUID_STACK, fluid);
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 139 + 3, 14 + 3).setFluidRenderer(JeiFluids.amount(1000), false, 12, 50).setOverlay(bigTank, 0, 0).addIngredient(JeiFluids.TYPE, JeiFluids.of(fluid));
         }
     }
 

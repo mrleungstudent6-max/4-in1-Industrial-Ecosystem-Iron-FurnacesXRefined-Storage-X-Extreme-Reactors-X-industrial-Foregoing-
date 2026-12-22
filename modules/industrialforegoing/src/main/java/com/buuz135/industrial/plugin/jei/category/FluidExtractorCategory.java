@@ -33,7 +33,7 @@ import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import com.buuz135.industrial.plugin.jei.JeiFluids;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -93,7 +93,7 @@ public class FluidExtractorCategory implements IRecipeCategory<FluidExtractorRec
         if (!out.isEmpty()) {
             builder.addSlot(RecipeIngredientRole.OUTPUT, 27, 34).addIngredient(VanillaTypes.ITEM_STACK, out).setBackground(guiHelper.getSlotDrawable(), -1, -1);
         }
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 57, 1).setFluidRenderer(20, false, 12, 48).setOverlay(tankOverlay, 0, 0).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getFluidOutput());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 57, 1).setFluidRenderer(JeiFluids.amount(20), false, 12, 48).setOverlay(tankOverlay, 0, 0).addIngredient(JeiFluids.TYPE, JeiFluids.of(recipe.getFluidOutput()));
 
     }
 

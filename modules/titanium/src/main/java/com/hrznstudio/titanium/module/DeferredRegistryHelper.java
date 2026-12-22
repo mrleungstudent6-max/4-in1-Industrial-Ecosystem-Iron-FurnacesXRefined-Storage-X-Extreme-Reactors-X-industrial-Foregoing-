@@ -93,7 +93,7 @@ public class DeferredRegistryHelper {
     public <T> DeferredHolder<T, T> registerGeneric(ResourceKey<? extends Registry<T>> key, String name, Supplier<T> object) {
         DeferredHolder<T, T> holder = this.register(key, name, object);
         if (Registries.ITEM.equals(key)) {
-            bus.addListener((RegisterCapabilitiesEvent event) -> {
+            bus.addListener(RegisterCapabilitiesEvent.class, event -> {
                 Item item = (Item) holder.value();
                 if (item instanceof com.hrznstudio.titanium.item.EnergyItem energyItem) {
                     event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> energyItem.initEnergy(access), item);
@@ -148,7 +148,7 @@ public class DeferredRegistryHelper {
     }
 
     public void registerCapabilities(Holder<BlockEntityType<?>> type) {
-        bus.addListener((final RegisterCapabilitiesEvent event) -> {
+        bus.addListener(RegisterCapabilitiesEvent.class, event -> {
             event.registerBlockEntity(
                 Capabilities.Energy.BLOCK, type.value(), (object, context) -> {
                     if (object instanceof PoweredTile<?> powered) {

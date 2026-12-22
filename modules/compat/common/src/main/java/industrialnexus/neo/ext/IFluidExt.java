@@ -32,6 +32,8 @@ public interface IFluidExt {
 
     default Component getDescription(FluidStack stack) { return getDescription(); }
 
+    default String getDescriptionId(FluidStack stack) { return getDescriptionId(); }
+
     default int getLightEmission() { return self() == Fluids.LAVA ? 15 : nexus$extra().light; }
 
     default @Nullable SoundEvent getSound(SoundAction action) {

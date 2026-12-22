@@ -13,7 +13,7 @@ public final class ModList {
     private final Map<String, ModContainer> containers = new LinkedHashMap<>();
     private final List<IModInfo> mods = new ArrayList<>();
 
-    private record Info(String getModId, String getDisplayName, IModInfo.ModVersion getVersion) implements IModInfo {}
+    private record Info(String getModId, String getDisplayName, IModInfo.ModVersion getVersion, IModInfo.ModConfig getConfig) implements IModInfo {}
 
     /** A mod that this layer loads. */
     public record ModFile(ModFileScanData scan) {
@@ -24,7 +24,7 @@ public final class ModList {
 
     private ModList() {
         for (Platform.ModInfo mod : Services.PLATFORM.mods()) {
-            IModInfo info = new Info(mod.id(), mod.name(), new IModInfo.ModVersion(mod.version()));
+            IModInfo info = new Info(mod.id(), mod.name(), new IModInfo.ModVersion(mod.version()), new IModInfo.ModConfig(mod.authors()));
             mods.add(info);
             if (!mod.nexus()) continue;
             files.put(mod.id(), new ModFile(ModScanner.scan(mod.roots())));

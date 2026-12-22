@@ -58,9 +58,9 @@ public class TitaniumClient {
                 new EditBox(Minecraft.getInstance().font, 0, 0, 120, 20, Component.literal(""))
             ))
         );
-        bus.addListener((RegisterFluidModelsEvent event) -> TitaniumFluidModelRegistrar.registerModels(event));
-        bus.addListener((RegisterClientExtensionsEvent event) -> TitaniumFluidModelRegistrar.registerClientExtensions(event));
-        bus.addListener(this::clientSetup);
+        bus.addListener(RegisterFluidModelsEvent.class, event -> TitaniumFluidModelRegistrar.registerModels(event));
+        bus.addListener(RegisterClientExtensionsEvent.class, event -> TitaniumFluidModelRegistrar.registerClientExtensions(event));
+        bus.addListener(FMLClientSetupEvent.class, this::clientSetup);
         DependentDeferredRegister.MenuScreen screens = DependentDeferredRegister.createMenuScreens(Titanium.MODID);
         screens.register((DeferredHolder) BasicAddonContainer.TYPE, () -> (MenuScreens.ScreenConstructor<BasicAddonContainer, BasicAddonScreen>) BasicAddonScreen::new);
         screens.register(bus);

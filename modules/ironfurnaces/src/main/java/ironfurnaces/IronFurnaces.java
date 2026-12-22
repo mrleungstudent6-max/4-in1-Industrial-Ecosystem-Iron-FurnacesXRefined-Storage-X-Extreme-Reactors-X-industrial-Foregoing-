@@ -51,8 +51,8 @@ public class IronFurnaces
         modContainer.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
 
 
-        modEventBus.addListener(ModSetup::init);
-        modEventBus.addListener(this::registerCapabilities);
+        modEventBus.addListener(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.class, ModSetup::init);
+        modEventBus.addListener(RegisterCapabilitiesEvent.class, this::registerCapabilities);
         if (FMLEnvironment.getDist().isClient()) {
             ClientSetup.init(modEventBus);
         }

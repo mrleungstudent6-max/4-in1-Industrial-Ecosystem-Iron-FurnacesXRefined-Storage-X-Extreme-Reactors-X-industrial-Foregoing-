@@ -45,7 +45,7 @@ public final class ModLoader {
         for (Registry<?> registry : BuiltInRegistries.REGISTRY) if (!order.contains(registry)) order.add(registry);
         for (Registry<?> registry : registries.created()) if (!order.contains(registry)) order.add(registry);
         for (Registry<?> registry : order) register(registry);
-        ModConfig.loadAll(ModConfig.Type.COMMON);
+        ModConfig.loadAll(ModConfig.Type.LOCAL);
         if (Services.PLATFORM.isClient()) ModConfig.loadAll(ModConfig.Type.CLIENT);
         post(new RegisterPayloadHandlersEvent());
         CapabilityHooks.init();

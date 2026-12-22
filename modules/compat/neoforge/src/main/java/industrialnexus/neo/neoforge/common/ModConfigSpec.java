@@ -1399,7 +1399,7 @@ public class ModConfigSpec implements IConfigSpec {
          * <p>
          * Cannot be used for {@linkplain ModConfig.Type#SYNCED server configs}.
          */
-        GAME(ModConfig.Type.SERVER);
+        GAME(ModConfig.Type.SYNCED);
 
         private final Set<ModConfig.Type> invalidTypes;
 

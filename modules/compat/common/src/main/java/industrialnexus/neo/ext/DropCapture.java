@@ -9,4 +9,5 @@ import java.util.Collection;
 public interface DropCapture {
     /** @return the list that was set before */
     @Nullable Collection<ItemEntity> nexus$capture(@Nullable Collection<ItemEntity> into);
+
 }

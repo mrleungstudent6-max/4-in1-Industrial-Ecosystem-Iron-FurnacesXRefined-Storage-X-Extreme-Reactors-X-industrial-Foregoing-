@@ -11,6 +11,9 @@ public interface IBlockEntityExt {
     /** The block entity is in the level and may look around. Called before its first tick. */
     default void onLoad() { requestModelDataUpdate(); }
 
+    /** An update packet from the server. */
+    default void onDataPacket(net.minecraft.network.Connection connection, net.minecraft.world.level.storage.ValueInput input) { self().loadWithComponents(input); }
+
     default void onChunkUnloaded() {}
 
     default void invalidateCapabilities() { if (self().getLevel() != null) CapabilityHooks.invalidate(self().getLevel(), self().getBlockPos()); }

@@ -1,0 +1,8 @@
+apply from: '../neo-module.gradle'
+
+version = titanium_version
+
+dependencies {
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+
+}
