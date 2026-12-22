@@ -3,7 +3,9 @@
 把 Refined Storage 2、Iron Furnaces、Industrial Foregoing 和 Extreme Reactors 2 放進一個 NeoForge JAR 的**非官方**整合。
 每個模組都可以獨立開關，缺少依賴時只會關閉需要它的那一個。
 
-**下載：** [0.5.0 JAR](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-neoforge-26.1.2-0.5.0.jar)（測試版）
+**Minecraft 26.4.1：** [0.6.0 JAR](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-neoforge-26.4.1-0.6.0.jar)（測試版，詳情看 [`26.4.1` 分支](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/26.4.1)）
+
+**Minecraft 26.1.2：** [0.5.0 JAR](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-neoforge-26.1.2-0.5.0.jar)（測試版）
 
 > **尚未上傳到 CurseForge。** 上傳之前，需要先取得各原作者的許可。
 
