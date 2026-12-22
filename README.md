@@ -3,7 +3,9 @@
 把 Refined Storage 2、Iron Furnaces 和 Industrial Foregoing 放進一個 NeoForge JAR 的**非官方**整合。
 每個模組都可以獨立開關，缺少依賴時只會關閉需要它的那一個。
 
-> **尚未發佈。** 上傳到 CurseForge 之前，需要先取得各原作者的許可。
+**下載：** [0.1.2 JAR](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-neoforge-26.1.2-0.1.2.jar)（測試版）
+
+> **尚未上傳到 CurseForge。** 上傳之前，需要先取得各原作者的許可。
 
 | 模組 | 版本 | 需要另外安裝 |
 |---|---|---|
