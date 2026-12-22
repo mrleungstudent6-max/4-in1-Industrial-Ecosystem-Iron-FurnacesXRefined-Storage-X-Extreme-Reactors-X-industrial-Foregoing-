@@ -16,7 +16,8 @@ Each bundled mod jar contains its own license files as well.
 
 ## What was changed
 
-- **Refined Storage 2:** nothing. Its tests, Fabric version and build scripts are not included.
+- **Refined Storage 2:** the `silk_touch_upgrade` recipe asked for a book with Silk Touch level 0, so a real Silk Touch
+  book was refused. It now asks for level 1. Nothing else was changed. Its tests, Fabric version and build scripts are not included.
 - **Iron Furnaces:** removed the `@OnlyIn` annotations, which only caused a warning at startup. Every changed file says so.
 - **Industrial Foregoing:**
   - `ExplosionHelper`, `ProcessExplosion` and `ShortPos2` are **not included**. Upstream marks them as adapted from
