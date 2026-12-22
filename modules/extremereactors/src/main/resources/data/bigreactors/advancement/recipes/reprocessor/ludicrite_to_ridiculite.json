@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reprocessor/ludicrite_to_ridiculite"
+        "recipes": "bigreactors:reprocessor/ludicrite_to_ridiculite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

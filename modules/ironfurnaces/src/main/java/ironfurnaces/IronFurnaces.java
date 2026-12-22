@@ -16,6 +16,8 @@
 
 package ironfurnaces;
 
+
+import net.neoforged.fml.loading.FMLEnvironment;
 import com.mojang.logging.LogUtils;
 import ironfurnaces.init.ClientSetup;
 import ironfurnaces.init.ModSetup;
@@ -50,7 +52,9 @@ public class IronFurnaces
 
         modEventBus.addListener(ModSetup::init);
         modEventBus.addListener(this::registerCapabilities);
-        ClientSetup.init(modEventBus);
+        if (FMLEnvironment.getDist().isClient()) {
+            ClientSetup.init(modEventBus);
+        }
         modEventBus.register(Messages.class);
 
         Registration.init(modEventBus);

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reactor/reinforced/redstoneport_alt"
+        "recipes": "bigreactors:reactor/reinforced/redstoneport_alt"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

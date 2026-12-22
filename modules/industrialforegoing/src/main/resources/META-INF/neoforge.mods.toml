@@ -71,12 +71,12 @@ side = "BOTH"
 [[dependencies."${mod_id}"]] #optional
 modId = "titanium" #mandatory
 type = "required"
-versionRange = "[4.0.18,)" #mandatory
+versionRange = "[4.0.19-nexus.1,)" #mandatory
 ordering = "NONE"
 side = "BOTH"
 [[dependencies."${mod_id}"]] #optional
 modId = "jei" #mandatory
 type = "optional"
-versionRange = "[29.47.0,)" #mandatory
+versionRange = "[32.5,)" #mandatory
 ordering = "NONE"
 side = "CLIENT"

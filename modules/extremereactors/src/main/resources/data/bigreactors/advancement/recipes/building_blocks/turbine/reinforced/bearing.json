@@ -22,7 +22,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:turbine/reinforced/bearing"
+        "recipes": "bigreactors:turbine/reinforced/bearing"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

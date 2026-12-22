@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:fluidizer/solid/blutonium"
+        "recipes": "bigreactors:fluidizer/solid/blutonium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

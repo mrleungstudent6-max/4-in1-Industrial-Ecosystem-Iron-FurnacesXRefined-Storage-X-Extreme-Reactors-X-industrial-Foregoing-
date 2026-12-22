@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reactor/basic/solidaccessport"
+        "recipes": "bigreactors:reactor/basic/solidaccessport"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

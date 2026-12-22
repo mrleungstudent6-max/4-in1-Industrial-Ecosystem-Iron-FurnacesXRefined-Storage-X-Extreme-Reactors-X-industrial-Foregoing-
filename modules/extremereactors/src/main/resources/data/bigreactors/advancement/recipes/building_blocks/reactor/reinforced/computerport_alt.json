@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reactor/reinforced/computerport_alt"
+        "recipes": "bigreactors:reactor/reinforced/computerport_alt"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

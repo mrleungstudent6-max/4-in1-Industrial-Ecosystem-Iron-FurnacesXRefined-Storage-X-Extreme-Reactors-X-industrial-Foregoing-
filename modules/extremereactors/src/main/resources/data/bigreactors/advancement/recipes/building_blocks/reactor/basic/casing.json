@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reactor/basic/casing"
+        "recipes": "bigreactors:reactor/basic/casing"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

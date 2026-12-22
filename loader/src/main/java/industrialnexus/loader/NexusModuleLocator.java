@@ -1,5 +1,7 @@
 package industrialnexus.loader;
 
+
+import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -45,10 +47,14 @@ public final class NexusModuleLocator implements IDependencyLocator {
 
             addJar(CORE_JAR, pipeline);
             for (ModuleDefinition module : ModuleDefinition.readAll(readDefinitions())) {
-                ModuleDecision decision = ModuleDecision.decide(module, settings.isEnabled(module.id()), installed);
+                ModuleDecision decision = ModuleDecision.decide(module, 
+                        settings.isEnabled(module.libraryOf() != null ? module.libraryOf() : module.id()), installed);
                 LOGGER.info("[Industrial Nexus] {}: {}", module.name(), decision.message());
                 if (decision.load()) {
                     addJar(module.jar(), pipeline);
+                    if (module.version() != null) {
+                        installed.put(module.id(), new DefaultArtifactVersion(module.version()));
+                    }
                 }
             }
             settings.save();

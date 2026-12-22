@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:turbine/reinforced/casing_recycle_glass"
+        "recipes": "bigreactors:turbine/reinforced/casing_recycle_glass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reactor/reinforced/fuelrod_alt_ingots_yellorium"
+        "recipes": "bigreactors:reactor/reinforced/fuelrod_alt_ingots_yellorium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

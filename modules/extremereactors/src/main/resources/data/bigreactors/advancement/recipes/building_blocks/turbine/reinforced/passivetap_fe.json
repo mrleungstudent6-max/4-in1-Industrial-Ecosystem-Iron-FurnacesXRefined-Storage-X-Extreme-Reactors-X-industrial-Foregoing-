@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:turbine/reinforced/passivetap_fe"
+        "recipes": "bigreactors:turbine/reinforced/passivetap_fe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

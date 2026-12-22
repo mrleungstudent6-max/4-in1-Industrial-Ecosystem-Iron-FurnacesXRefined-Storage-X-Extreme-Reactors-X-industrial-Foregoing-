@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reactor/basic/controller_ingots_yellorium"
+        "recipes": "bigreactors:reactor/basic/controller_ingots_yellorium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

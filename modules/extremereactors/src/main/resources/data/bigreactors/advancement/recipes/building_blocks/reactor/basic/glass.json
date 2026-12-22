@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reactor/basic/glass"
+        "recipes": "bigreactors:reactor/basic/glass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

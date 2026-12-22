@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:blasting/graphite_from_charcoal"
+        "recipes": "bigreactors:blasting/graphite_from_charcoal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

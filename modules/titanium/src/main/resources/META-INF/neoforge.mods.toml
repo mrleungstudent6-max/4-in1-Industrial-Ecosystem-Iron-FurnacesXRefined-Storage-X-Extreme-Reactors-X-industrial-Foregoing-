@@ -19,16 +19,23 @@ authors = "TheCodedOne, Buuz135" #optional
 # The modid of the mod
 modId = "titanium" #mandatory
 # The version number of the mod - there's a few well known ${} variables useable here or just hardcode it
-version = "${file.jarVersion}" #mandatory
+version = "${version}" #mandatory
 # A display name for the mod
-displayName = "Titanium" #mandatory
+displayName = "Titanium (unofficial 26.4.1 port)" #mandatory
 # The description text for the mod (multi line!) (#mandatory)
 description = '''
-A Lib
+A library by TheCodedOne and Buuz135.
+UNOFFICIAL: changed by Industrial Nexus to run on Minecraft 26.4.1; its authors do not support this version. LGPL-3.0, see LICENSE.md.
 '''
 [[dependencies.titanium]] #optional
 modId = "neoforge" #mandatory
 type = "required" #mandatory
-versionRange = "[26.1.2,)" #mandatory
+versionRange = "[${neo_version},)" #mandatory
+ordering = "NONE"
+side = "BOTH"
+[[dependencies.titanium]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version}]"
 ordering = "NONE"
 side = "BOTH"

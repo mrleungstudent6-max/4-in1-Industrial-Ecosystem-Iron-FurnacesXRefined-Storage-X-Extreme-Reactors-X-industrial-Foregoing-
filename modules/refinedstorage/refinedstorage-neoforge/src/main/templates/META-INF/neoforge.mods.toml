@@ -14,9 +14,16 @@ Refined Storage is a mass storage mod for Minecraft that offers the player a net
 '''
 [[mixins]]
 config = "refinedstorage.mixins.json"
-[[dependencies]]
+[[dependencies.refinedstorage]]
 modId="neoforge"
 type="required"
-versionRange="[26.1.2.22,)"
+versionRange="[${neo_version},)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.refinedstorage]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft_version}]"
 ordering="NONE"
 side="BOTH"

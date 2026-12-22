@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reprocessor/collector"
+        "recipes": "bigreactors:reprocessor/collector"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

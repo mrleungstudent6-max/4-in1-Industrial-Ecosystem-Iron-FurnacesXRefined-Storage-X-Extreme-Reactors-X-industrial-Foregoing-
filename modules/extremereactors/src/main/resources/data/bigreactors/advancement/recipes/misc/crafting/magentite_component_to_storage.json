@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:crafting/magentite_component_to_storage"
+        "recipes": "bigreactors:crafting/magentite_component_to_storage"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

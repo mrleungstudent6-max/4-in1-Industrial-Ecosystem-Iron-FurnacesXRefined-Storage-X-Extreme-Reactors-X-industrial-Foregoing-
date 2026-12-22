@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reactor/basic/fuelrod_ingots_yellorium"
+        "recipes": "bigreactors:reactor/basic/fuelrod_ingots_yellorium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

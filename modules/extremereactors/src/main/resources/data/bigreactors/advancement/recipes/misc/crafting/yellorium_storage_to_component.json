@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:crafting/yellorium_storage_to_component"
+        "recipes": "bigreactors:crafting/yellorium_storage_to_component"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

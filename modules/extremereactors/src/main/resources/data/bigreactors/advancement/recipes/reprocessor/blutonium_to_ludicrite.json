@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reprocessor/blutonium_to_ludicrite"
+        "recipes": "bigreactors:reprocessor/blutonium_to_ludicrite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

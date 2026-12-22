@@ -21,6 +21,10 @@
  */
 package com.buuz135.industrial;
 
+
+
+import net.neoforged.fml.loading.FMLEnvironment;
+import com.buuz135.industrial.proxy.client.ClientProxy;
 import com.buuz135.industrial.module.*;
 import com.buuz135.industrial.proxy.CommonProxy;
 import com.buuz135.industrial.proxy.network.*;
@@ -89,6 +93,7 @@ public class IndustrialForegoing extends ModuleController {
         NETWORK.registerMessage("transporter_button_interact", TransporterButtonInteractMessage.class);
         NETWORK.registerMessage("plunger_player_hit", PlungerPlayerHitMessage.class);
         proxy = new CommonProxy();
+        if (FMLEnvironment.getDist().isClient()) ClientProxy.registerClientRegistries(modBus);
         EventManager.mod(FMLCommonSetupEvent.class).process(fmlCommonSetupEvent -> proxy.run()).subscribe();
         EventManager.forge(ServerStartingEvent.class).process(fmlServerStartingEvent -> worldFakePlayer.clear()).subscribe();
         EventManager.mod(NewRegistryEvent.class).process(IFRegistries::create).subscribe();
