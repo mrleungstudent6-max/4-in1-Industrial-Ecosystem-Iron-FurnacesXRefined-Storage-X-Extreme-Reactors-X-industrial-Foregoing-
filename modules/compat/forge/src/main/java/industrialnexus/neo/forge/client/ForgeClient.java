@@ -34,6 +34,7 @@ import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleGroup;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.network.PacketProcessor;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.material.Fluid;
@@ -45,6 +46,8 @@ public final class ForgeClient {
     private ForgeClient() {}
 
     public static @Nullable Player player() { return Minecraft.getInstance().player; }
+
+    public static PacketProcessor messages() { return Minecraft.getInstance().packetProcessor(); }
 
     /** Listens to what Forge asks while the game starts, and to what happens later. */
     public static void init() {

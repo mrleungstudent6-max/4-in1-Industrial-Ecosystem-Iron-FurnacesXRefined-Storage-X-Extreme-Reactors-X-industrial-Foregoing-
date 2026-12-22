@@ -25,3 +25,5 @@ processResources {
 
 // The licence of the code from NeoForge.
 jar { from("$root/neoforge") { include 'LICENSE*', 'NOTICE*' } }
+// Night Config, which is inside this jar, has the licence of Titanium and does not bring its text.
+jar { from("$root/../titanium") { include 'LICENSE.md', 'COPYING.GPL-3.0.txt'; into 'META-INF/licenses/night-config' } }

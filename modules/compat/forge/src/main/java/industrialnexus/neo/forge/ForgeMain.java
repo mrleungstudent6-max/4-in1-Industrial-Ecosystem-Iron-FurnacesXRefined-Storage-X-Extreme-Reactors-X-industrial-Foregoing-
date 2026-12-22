@@ -34,11 +34,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.packs.PackType;
+import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -47,25 +48,34 @@ import net.minecraftforge.registries.RegistryManager;
 
 @Mod("industrialnexus_compat")
 public final class ForgeMain {
-    private boolean registered;
+    private boolean registered, ready;
 
     public ForgeMain(FMLJavaModLoadingContext context) {
         var bus = context.getModBusGroup();
         ModLoader.construct();
         RegisterEvent.getBus(bus).addListener(this::register);
-        FMLCommonSetupEvent.getBus(bus).addListener(event -> event.enqueueWork(() -> {
-            Services.PLATFORM.registerPayload(SyncPayloads.Config.TYPE, SyncPayloads.Config.CODEC, null, (payload, c) -> { if (ServerLifecycleHooks.getCurrentServer() == null) payload.files().forEach(ModConfig::acceptRemote); });
-            Services.PLATFORM.registerPayload(SyncPayloads.Recipes.TYPE, SyncPayloads.Recipes.CODEC, null, (payload, c) -> industrialnexus.neo.forge.client.ForgeClient.receive(payload));
-            ModLoader.setup();
-            Network.open();
-        }));
         world();
         players();
         server();
         if (Services.PLATFORM.isClient()) {
             industrialnexus.neo.forge.client.ForgeClient.init();
-            FMLClientSetupEvent.getBus(bus).addListener(event -> event.enqueueWork(industrialnexus.neo.forge.client.ForgeClient::setup));
+            // Forge sets mods up while the resources already load, but the models need what the bundled mods set up. This event comes just before.
+            AddPackFindersEvent.BUS.addListener(event -> {
+                if (event.getPackType() != PackType.CLIENT_RESOURCES || ready) return;
+                ready = true;
+                setup();
+                industrialnexus.neo.forge.client.ForgeClient.setup();
+            });
+        } else {
+            FMLCommonSetupEvent.getBus(bus).addListener(event -> event.enqueueWork(ForgeMain::setup));
         }
+    }
+
+    private static void setup() {
+        Services.PLATFORM.registerPayload(SyncPayloads.Config.TYPE, SyncPayloads.Config.CODEC, null, (payload, c) -> { if (ServerLifecycleHooks.getCurrentServer() == null) payload.files().forEach(ModConfig::acceptRemote); });
+        Services.PLATFORM.registerPayload(SyncPayloads.Recipes.TYPE, SyncPayloads.Recipes.CODEC, null, (payload, c) -> industrialnexus.neo.forge.client.ForgeClient.receive(payload));
+        ModLoader.setup();
+        Network.open();
     }
 
     /** The bundled mods expect their content to be registered in another order than Forge's, so all of it is done the first time. */

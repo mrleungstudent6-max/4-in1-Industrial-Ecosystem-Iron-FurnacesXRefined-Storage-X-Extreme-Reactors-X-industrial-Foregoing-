@@ -1,5 +1,7 @@
 package industrialnexus.neo.forge;
 
+import industrialnexus.neo.neoforge.fluids.CauldronFluidContent;
+import industrialnexus.neo.neoforge.transfer.fluid.CauldronWrapper;
 import industrialnexus.neo.neoforge.capabilities.BlockCapability;
 import industrialnexus.neo.neoforge.capabilities.Capabilities;
 import industrialnexus.neo.neoforge.capabilities.CapabilityHooks;
@@ -103,6 +105,8 @@ public final class ForgePlatform implements Platform {
     @Override
     @SuppressWarnings("unchecked")
     public <T, C> @Nullable T findBlock(BlockCapability<T, C> capability, Level level, BlockPos pos, BlockState state, @Nullable BlockEntity entity, C context) {
+        // Forge has nothing for cauldrons.
+        if ((Object) capability == Capabilities.Fluid.BLOCK && CauldronFluidContent.getForBlock(state.getBlock()) != null) return (T) CauldronWrapper.get(level, pos);
         if (entity == null) return null;
         Direction side = context instanceof Direction d ? d : null;
         if ((Object) capability == Capabilities.Item.BLOCK) {

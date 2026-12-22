@@ -66,6 +66,13 @@ processResources {
     // The version of Mixin that comes with Forge does not know newer ones.
     filesMatching('**/*.mixins.json') { filter { it.replace('JAVA_25', 'JAVA_21') } }
     doLast {
+        // Ore generation has the same format with another name.
+        fileTree(destinationDir) { include 'data/*/neoforge/biome_modifier/*.json' }.each { File file ->
+            def target = new File(file.path.replace('neoforge' + File.separator + 'biome_modifier', 'forge' + File.separator + 'biome_modifier'))
+            target.parentFile.mkdirs()
+            target.setText(file.getText('UTF-8').replace('neoforge:add_features', 'forge:add_features'), 'UTF-8')
+            file.delete()
+        }
         fileTree(destinationDir) { include 'data/**/*.json' }.each { File file ->
             if (!file.getText('UTF-8').contains('neoforge:conditions')) return
             def json = new groovy.json.JsonSlurper().parseText(file.getText('UTF-8').replace('\uFEFF', ''))
@@ -83,4 +90,4 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
 }
 
-jar { from(moduleRoot) { include 'LICENSE*', 'README-LICENSE*' } }
+jar { from(moduleRoot) { include 'LICENSE*', 'README-LICENSE*', 'NOTICE*', 'COPYING*', 'CHANGES*' } }

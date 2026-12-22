@@ -11,12 +11,15 @@ import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.Connection;
+import net.minecraft.network.PacketListener;
+import net.minecraft.network.PacketProcessor;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -69,9 +72,26 @@ public final class Network {
     static void open() {
         channel = ChannelBuilder.named(Identifier.fromNamespaceAndPath("industrialnexus", "main")).networkProtocolVersion(1).payloadChannel()
                 .play().bidirectional().add(Part.TYPE, Part.CODEC, (part, context) -> {
-                    context.enqueueWork(() -> receive(part, context));
+                    enqueue(context, () -> receive(part, context));
                     context.setPacketHandled(true);
                 }).build();
+    }
+
+    /** Forge's own way puts work into another queue than the messages of the game, but what a menu needs has to be there before the game opens it. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void enqueue(CustomPayloadEvent.Context context, Runnable work) {
+        PacketProcessor queue = context.isServerSide() ? context.getSender().level().getServer().packetProcessor() : industrialnexus.neo.forge.client.ForgeClient.messages();
+        if (queue.isSameThread()) work.run();
+        else queue.scheduleIfPossible((PacketListener & PacketProcessor.Handler) context.getConnection().getPacketListener(), (Packet) new Work(work));
+    }
+
+    /** Never sent; it only waits in the queue. */
+    private record Work(Runnable work) implements Packet<PacketListener> {
+        @Override
+        public PacketType<? extends Packet<PacketListener>> type() { throw new UnsupportedOperationException(); }
+
+        @Override
+        public void handle(PacketListener listener) { work.run(); }
     }
 
     public static void toClient(ServerPlayer player, CustomPacketPayload payload) { split(payload, player.registryAccess(), PART_TO_CLIENT, part -> player.connection.send(packet(NetworkDirection.PLAY_TO_CLIENT, part))); }
