@@ -22,13 +22,11 @@ import org.jetbrains.annotations.ApiStatus;
 ///
 /// This event is fired on the mod-specific event bus, only on the [logical client][LogicalSide#CLIENT]
 public final class RegisterFluidModelsEvent extends Event implements IModBusEvent {
-    private final Map<Fluid, FluidModel> models;
-    private final MaterialBaker materials;
+    private final java.util.function.BiConsumer<Fluid, FluidModel.Unbaked> output;
 
     @ApiStatus.Internal
-    public RegisterFluidModelsEvent(Map<Fluid, FluidModel> models, MaterialBaker materials) {
-        this.models = models;
-        this.materials = materials;
+    public RegisterFluidModelsEvent(java.util.function.BiConsumer<Fluid, FluidModel.Unbaked> output) {
+        this.output = output;
     }
 
     /// Register the given [FluidModel.Unbaked] for the given [Fluid]
@@ -38,15 +36,6 @@ public final class RegisterFluidModelsEvent extends Event implements IModBusEven
 
     /// Register the given [FluidModel.Unbaked] for the given [Fluid]
     public void register(Fluid fluid, FluidModel.Unbaked model) {
-        FluidModel baked = model.bake(materials, fluid::toString);
-        FluidModel prevModel = this.models.putIfAbsent(fluid, baked);
-        if (prevModel != null) {
-            throw new IllegalStateException(String.format(
-                    Locale.ROOT,
-                    "Duplicate FluidModel registration for Fluid %s (old: %s, new: %s)",
-                    fluid,
-                    prevModel,
-                    model));
-        }
+        output.accept(fluid, model);
     }
 }

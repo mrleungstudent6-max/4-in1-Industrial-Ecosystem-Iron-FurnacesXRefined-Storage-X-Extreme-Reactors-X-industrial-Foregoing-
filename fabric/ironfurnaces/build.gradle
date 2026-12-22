@@ -1,6 +1,6 @@
 apply from: '../neo-module.gradle'
 
-version = ironfurnaces_version
+
 
 dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"

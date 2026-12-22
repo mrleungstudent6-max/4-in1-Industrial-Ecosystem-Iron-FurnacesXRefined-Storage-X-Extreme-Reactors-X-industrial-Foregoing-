@@ -1,0 +1,109 @@
+package industrialnexus.neo.fabric.client;
+
+import industrialnexus.neo.ext.client.ClientHooks;
+import industrialnexus.neo.fabric.ConfigPayload;
+import industrialnexus.neo.fml.ModLoader;
+import industrialnexus.neo.fml.config.ModConfig;
+import industrialnexus.neo.fml.event.lifecycle.FMLClientSetupEvent;
+import industrialnexus.neo.neoforge.client.event.ClientPlayerNetworkEvent;
+import industrialnexus.neo.neoforge.client.event.ClientTickEvent;
+import industrialnexus.neo.neoforge.client.event.EntityRenderersEvent;
+import industrialnexus.neo.neoforge.client.event.ModelEvent;
+import industrialnexus.neo.neoforge.client.event.RecipesReceivedEvent;
+import industrialnexus.neo.neoforge.client.event.RegisterColorHandlersEvent;
+import industrialnexus.neo.neoforge.client.event.RegisterFluidModelsEvent;
+import industrialnexus.neo.neoforge.client.event.RegisterKeyMappingsEvent;
+import industrialnexus.neo.neoforge.client.event.RegisterParticleGroupsEvent;
+import industrialnexus.neo.neoforge.client.event.ScreenEvent;
+import industrialnexus.neo.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import industrialnexus.neo.neoforge.client.model.standalone.StandaloneModelKey;
+import industrialnexus.neo.neoforge.client.model.standalone.UnbakedStandaloneModel;
+import industrialnexus.neo.neoforge.common.NeoForge;
+import industrialnexus.neo.neoforge.event.entity.player.ItemTooltipEvent;
+import industrialnexus.neo.neoforge.server.ServerLifecycleHooks;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedExtraModel;
+import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleGroupRegistry;
+import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEvent;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.crafting.RecipeType;
+
+public final class FabricClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        ClientHooks.registerContent();
+        ClientHooks.registerContent();
+        ClientHooks.registerContent();
+        BuiltInClientRegistries.REGISTRY.forEach(ModLoader::register);
+        ModLoader.post(new RegisterKeyMappingsEvent(KeyMappingHelper::registerKeyMapping));
+        ModLoader.post(new RegisterFluidModelsEvent(FluidRenderingRegistry::register));
+        ModLoader.post(new RegisterClientExtensionsEvent());
+        ModLoader.post(new RegisterColorHandlersEvent.BlockTintSources(BlockColorRegistry::register));
+        ModLoader.post(new EntityRenderersEvent.RegisterLayerDefinitions((layer, definition) -> ModelLayerRegistry.registerModelLayer(layer, definition::get)));
+        Map<net.minecraft.client.particle.ParticleRenderType, java.util.function.Function<net.minecraft.client.particle.ParticleEngine, net.minecraft.client.particle.ParticleGroup<?>>> groups = new LinkedHashMap<>();
+        ModLoader.post(new RegisterParticleGroupsEvent(groups, new ArrayList<>()));
+        groups.forEach(ParticleGroupRegistry::register);
+        ModelLoadingPlugin.register(context -> {
+            Map<StandaloneModelKey<?>, UnbakedStandaloneModel<?>> models = new HashMap<>();
+            ModLoader.post(new ModelEvent.RegisterStandalone(models));
+            models.forEach((key, model) -> add(context, key, model));
+        });
+        events();
+        ModLoader.post(new FMLClientSetupEvent());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> void add(ModelLoadingPlugin.Context context, StandaloneModelKey<T> key, UnbakedStandaloneModel<?> model) {
+        UnbakedStandaloneModel<T> unbaked = (UnbakedStandaloneModel<T>) model;
+        context.addModel(FabricClientPlatform.key(key), new UnbakedExtraModel<T>() {
+            @Override
+            public T bake(ModelBaker baker) { return unbaked.bake(baker, key::toString); }
+
+            @Override
+            public void resolveDependencies(ResolvableModel.Resolver resolver) { unbaked.resolveDependencies(resolver); }
+        });
+    }
+
+    private static void events() {
+        ClientTickEvents.START_CLIENT_TICK.register(client -> NeoForge.EVENT_BUS.post(new ClientTickEvent.Pre()));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> NeoForge.EVENT_BUS.post(new ClientTickEvent.Post()));
+        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> NeoForge.EVENT_BUS.post(new ItemTooltipEvent(stack, Minecraft.getInstance().player, lines, flag, context, stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT))));
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            List<AbstractWidget> widgets = Screens.getWidgets(screen);
+            NeoForge.EVENT_BUS.post(new ScreenEvent.Init.Post(screen, new ArrayList<>(widgets), added -> { if (added instanceof AbstractWidget widget) widgets.add(widget); }, removed -> { if (removed instanceof AbstractWidget widget) widgets.remove(widget); }));
+        });
+        ClientRecipeSynchronizedEvent.EVENT.register((client, recipes) -> {
+            Set<RecipeType<?>> types = recipes.recipes().stream().map(holder -> holder.value().getType()).collect(Collectors.toSet());
+            NeoForge.EVENT_BUS.post(new RecipesReceivedEvent(types, ClientHooks.recipes(recipes.recipes())));
+        });
+        ClientConfigurationNetworking.registerGlobalReceiver(ConfigPayload.TYPE, (payload, context) -> { if (ServerLifecycleHooks.getCurrentServer() == null) payload.files().forEach(ModConfig::acceptRemote); });
+        ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(() -> {
+            NeoForge.EVENT_BUS.post(new ClientPlayerNetworkEvent.LoggingOut(client.gameMode, client.player, listener.getConnection()));
+            if (ServerLifecycleHooks.getCurrentServer() == null) ModConfig.unloadAll(ModConfig.Type.SYNCED);
+        }));
+    }
+}

@@ -14,3 +14,14 @@ dependencies {
 }
 
 loom.accessWidenerPath = file("$root/common/src/main/resources/industrialnexus-compat.classtweaker")
+
+dependencies { include("teamreborn:energy:${energy_version}") { transitive = false } }
+
+processResources {
+    def values = [version: project.version.toString()]
+    inputs.properties values
+    filesMatching('fabric.mod.json') { expand values }
+}
+
+// The licence of the code from NeoForge.
+jar { from("$root/neoforge") { include 'LICENSE*', 'NOTICE*' } }

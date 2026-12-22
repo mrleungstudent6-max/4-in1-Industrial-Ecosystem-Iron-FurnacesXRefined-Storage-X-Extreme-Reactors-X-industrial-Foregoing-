@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "industrialforegoing",
+  "version": "${version}",
+  "name": "Industrial Foregoing",
+  "description": "Machines that automate farming and more. Unofficial port to Minecraft 26.4.1 and Fabric by Industrial Nexus.",
+  "authors": [
+    "Buuz135"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "jei_mod_plugin": [
+      "com.buuz135.industrial.plugin.jei.JEICustomPlugin"
+    ]
+  },
+  "mixins": [
+    "META-INF/industrialforegoing.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "26.4.1",
+    "industrialnexus_compat": "*",
+    "titanium": "*"
+  },
+  "custom": {
+    "industrialnexus:module": true
+  }
+}

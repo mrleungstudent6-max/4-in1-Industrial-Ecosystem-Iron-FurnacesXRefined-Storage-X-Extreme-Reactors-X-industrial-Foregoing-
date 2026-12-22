@@ -103,6 +103,14 @@ public final class EntityCapability<T, C extends @Nullable Object> extends BaseC
             if (ret != null)
                 return ret;
         }
+        // Industrial Nexus: vanilla entities with an inventory
+        if ((Object) this == Capabilities.Item.ENTITY || (Object) this == Capabilities.Item.ENTITY_AUTOMATION) {
+            if (entity instanceof net.minecraft.world.Container container) {
+                @SuppressWarnings("unchecked")
+                T wrapper = (T) industrialnexus.neo.neoforge.transfer.item.VanillaContainerWrapper.of(container);
+                return wrapper;
+            }
+        }
         return null;
     }
 }

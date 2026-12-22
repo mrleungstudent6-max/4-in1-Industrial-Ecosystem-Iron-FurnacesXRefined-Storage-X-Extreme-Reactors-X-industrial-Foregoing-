@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "titanium",
+  "version": "${version}",
+  "name": "Titanium (unofficial 26.4.1 port)",
+  "description": "UNOFFICIAL: changed by Industrial Nexus to run on Minecraft 26.4.1 and Fabric; its authors do not support this version. LGPL-3.0.",
+  "authors": [
+    "TheCodedOne",
+    "Buuz135"
+  ],
+  "license": "LGPL-3.0-only",
+  "environment": "*",
+  "entrypoints": {
+    "jei_mod_plugin": [
+      "com.hrznstudio.titanium.jei.TitaniumJEIPlugin"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "26.4.1",
+    "industrialnexus_compat": "*"
+  },
+  "custom": {
+    "industrialnexus:module": true
+  }
+}

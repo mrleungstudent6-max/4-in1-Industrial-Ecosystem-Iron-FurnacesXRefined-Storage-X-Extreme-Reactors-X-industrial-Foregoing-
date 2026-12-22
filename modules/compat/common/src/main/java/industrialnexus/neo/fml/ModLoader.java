@@ -37,6 +37,7 @@ public final class ModLoader {
     public static synchronized void load() {
         if (loaded) return;
         loaded = true;
+        industrialnexus.neo.neoforge.registries.NeoForgeRegistries.init();
         NeoForgeMod.register(INTERNAL);
         for (ModContainer container : ModList.get().containers()) with(container, () -> construct(container));
         NewRegistryEvent registries = new NewRegistryEvent();
@@ -47,6 +48,8 @@ public final class ModLoader {
         for (Registry<?> registry : order) register(registry);
         ModConfig.loadAll(ModConfig.Type.LOCAL);
         if (Services.PLATFORM.isClient()) ModConfig.loadAll(ModConfig.Type.CLIENT);
+        Services.PLATFORM.registerPayload(industrialnexus.neo.neoforge.common.extensions.MenuDataPayload.TYPE, industrialnexus.neo.neoforge.common.extensions.MenuDataPayload.CODEC,
+                null, (payload, context) -> industrialnexus.neo.neoforge.common.extensions.DataMenuType.receive(payload));
         post(new RegisterPayloadHandlersEvent());
         CapabilityHooks.init();
         Services.PLATFORM.exposeCapabilities();

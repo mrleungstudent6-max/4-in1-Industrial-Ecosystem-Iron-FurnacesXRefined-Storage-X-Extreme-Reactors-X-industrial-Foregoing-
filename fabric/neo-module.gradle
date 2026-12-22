@@ -1,4 +1,5 @@
 // Builds a module of the NeoForge version against the compatibility layer: the sources are copied and the NeoForge packages renamed.
+version = project.property("${project.name}_version")
 def moduleRoot = file("../../modules/${project.name}")
 def relocated = layout.buildDirectory.dir('relocated')
 
@@ -36,7 +37,36 @@ def relocate = tasks.register('relocateSources', Sync) {
 
 sourceSets.main {
     java.srcDirs = [relocate, "src/main/java"]
-    resources.srcDirs = ["$moduleRoot/src/main/resources", 'src/main/resources']
+    resources.srcDirs = ["$moduleRoot/src/main/resources", "$moduleRoot/src/generated/resources", "$moduleRoot/src/multiloader/resources", 'src/main/resources']
+}
+
+/** Fabric has its own names for the conditions of data files. */
+def fabricCondition
+fabricCondition = { Map c ->
+    switch (c.type) {
+        case 'neoforge:not': return [condition: 'fabric:not', value: fabricCondition(c.value)]
+        case 'neoforge:tag_empty': return [condition: 'industrialnexus:tag_empty', tag: c.tag]
+        case 'neoforge:mod_loaded': return [condition: 'fabric:all_mods_loaded', values: [c.modid]]
+        case 'neoforge:registered': return [condition: 'fabric:registry_contains', values: [c.value]]
+        default: throw new GradleException("Unknown condition $c")
+    }
+}
+
+processResources {
+    // The files of the NeoForge version come first, so what replaces them has to win.
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    exclude 'META-INF/neoforge.mods.toml', 'META-INF/accesstransformer*.cfg', 'META-INF/enumextensions.json', '.cache/**'
+    def values = [version: project.version.toString()]
+    inputs.properties values
+    filesMatching('fabric.mod.json') { expand values }
+    doLast {
+        fileTree(destinationDir) { include 'data/**/*.json' }.each { File file ->
+            if (!file.getText('UTF-8').contains('neoforge:conditions')) return
+            def json = new groovy.json.JsonSlurper().parseText(file.getText('UTF-8').replace('\uFEFF', ''))
+            def result = ['fabric:load_conditions': json.remove('neoforge:conditions').collect(fabricCondition)] + json
+            file.setText(groovy.json.JsonOutput.toJson(result), 'UTF-8')
+        }
+    }
 }
 
 loom.accessWidenerPath = file("../../modules/compat/common/src/main/resources/industrialnexus-compat.classtweaker")

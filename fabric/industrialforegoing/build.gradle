@@ -3,7 +3,7 @@ ext.nexusExclude = ['com/buuz135/industrial/recipe/provider/**', 'com/buuz135/in
         'com/buuz135/industrial/plugin/CuriosPlugin.java', 'com/buuz135/industrial/plugin/curios/**', 'com/buuz135/industrial/plugin/FTBChunksPlugin.java', 'com/buuz135/industrial/plugin/PatchouliPlugin.java']
 apply from: '../neo-module.gradle'
 
-version = industrialforegoing_version
+
 
 dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"

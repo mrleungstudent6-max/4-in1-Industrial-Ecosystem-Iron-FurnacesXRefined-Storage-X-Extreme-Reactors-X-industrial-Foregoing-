@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "ironfurnaces",
+  "version": "${version}",
+  "name": "Iron Furnaces",
+  "description": "Furnaces of better materials. Unofficial port to Minecraft 26.4.1 and Fabric by Industrial Nexus.",
+  "authors": [
+    "Qelifern (pizzaatime), XenoMustache, Astryxion"
+  ],
+  "license": "Apache-2.0",
+  "environment": "*",
+  "entrypoints": {
+    "jei_mod_plugin": [
+      "ironfurnaces.jei.IronFurnacesJEIPlugin"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "26.4.1",
+    "industrialnexus_compat": "*"
+  },
+  "custom": {
+    "industrialnexus:module": true
+  }
+}

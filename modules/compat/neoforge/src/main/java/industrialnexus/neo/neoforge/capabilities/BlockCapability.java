@@ -217,6 +217,15 @@ public final class BlockCapability<T, C extends @Nullable Object> extends BaseCa
             if (ret != null)
                 return ret;
         }
-        return null;
+        return providers.containsKey(state.getBlock()) ? null : industrialnexus.neo.platform.Services.PLATFORM.findBlock(this, level, pos, state, blockEntity, context);
+    }
+
+    /** Industrial Nexus: true if a bundled mod gives this ability to the block. */
+    public boolean isProvidedFor(Block block) {
+        return providers.containsKey(block);
+    }
+
+    public java.util.Set<Block> providedBlocks() {
+        return providers.keySet();
     }
 }

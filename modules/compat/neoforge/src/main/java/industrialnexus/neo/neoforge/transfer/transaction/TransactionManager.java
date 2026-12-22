@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @see Transaction
  */
-final class TransactionManager {
+public final class TransactionManager {
     private static final ThreadLocal<TransactionManager> MANAGERS = ThreadLocal.withInitial(TransactionManager::new);
     final Thread thread = Thread.currentThread();
 
@@ -30,7 +30,12 @@ final class TransactionManager {
     /**
      * @return The manager for the current thread.
      */
-    static TransactionManager getManagerForThread() {
+    /** Industrial Nexus: the open transactions of this thread, the outermost first. */
+    public List<Transaction> openTransactions() {
+        return stack.subList(0, currentDepth + 1);
+    }
+
+    public static TransactionManager getManagerForThread() {
         return MANAGERS.get();
     }
 

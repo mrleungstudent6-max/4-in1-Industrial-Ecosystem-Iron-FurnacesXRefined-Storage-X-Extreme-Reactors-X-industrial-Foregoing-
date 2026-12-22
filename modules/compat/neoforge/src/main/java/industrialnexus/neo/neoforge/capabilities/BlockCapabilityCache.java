@@ -147,7 +147,8 @@ public final class BlockCapabilityCache<T, C extends @Nullable Object> {
             } else {
                 cachedCap = level.getCapability(capability, pos, context);
             }
-            cacheValid = true;
+            // Industrial Nexus: other mods do not tell when their abilities change.
+            cacheValid = !level.isLoaded(pos) || capability.isProvidedFor(level.getBlockState(pos).getBlock());
         }
 
         return cachedCap;

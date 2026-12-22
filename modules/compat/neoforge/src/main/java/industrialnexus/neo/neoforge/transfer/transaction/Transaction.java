@@ -177,6 +177,9 @@ public final class Transaction implements AutoCloseable, TransactionContext {
      * {@code true} when the transaction is open, {@code false} when it is closing or closed.
      */
     boolean open = false;
+    /** Industrial Nexus: closes with this transaction, see {@link TransactionTwin}. */
+    @Nullable
+    public TransactionTwin twin;
     final List<SnapshotJournal<?>> journalsToClose = new ArrayList<>();
     Class<?> callerClass;
 
@@ -229,7 +232,13 @@ public final class Transaction implements AutoCloseable, TransactionContext {
         journalsToClose.clear();
 
         // After this decrement, transactions can again be opened
+        TransactionTwin closingTwin = twin;
+        twin = null;
         manager.currentDepth--;
+        if (closingTwin != null) {
+            closingTwin.close(wasAborted);
+            if (manager.currentDepth == -1 && closingTwin.delayRootCommit(() -> { RuntimeException e = manager.processRootCommitQueue(null); if (e != null) throw e; })) return;
+        }
 
         // Root transaction: process all onRootCommit callbacks.
         if (manager.currentDepth == -1) {

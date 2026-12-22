@@ -5,5 +5,5 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 
 public interface IMenuTypeExtension {
-    static <T extends AbstractContainerMenu> MenuType<T> create(ExtendedMenuSupplier<T> factory) { return Services.PLATFORM.createMenuType(factory); }
+    static <T extends AbstractContainerMenu> MenuType<T> create(ExtendedMenuSupplier<T> factory) { return new DataMenuType<>(factory); }
 }

@@ -16,6 +16,9 @@ public final class NeoForgeRegistries {
 
     private NeoForgeRegistries() {}
 
+    /** Makes the registries, so that they are there when the registries are filled. */
+    public static void init() {}
+
     public static final class Keys {
         public static final ResourceKey<Registry<FluidIngredientType<?>>> FLUID_INGREDIENT_TYPES = key("fluid_ingredient_type");
         public static final ResourceKey<Registry<MapCodec<? extends ICondition>>> CONDITION_CODECS = key("condition_codecs");

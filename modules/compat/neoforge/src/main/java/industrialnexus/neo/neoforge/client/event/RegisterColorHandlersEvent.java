@@ -39,30 +39,15 @@ public abstract class RegisterColorHandlersEvent extends Event implements IModBu
      * <p>This event is fired on the mod-specific event bus, only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
      */
     public static class BlockTintSources extends RegisterColorHandlersEvent {
-        private final BlockColors blockColors;
+        private final java.util.function.BiConsumer<List<BlockTintSource>, net.minecraft.world.level.block.Block[]> output;
 
         @ApiStatus.Internal
-        public BlockTintSources(BlockColors blockColors) {
-            this.blockColors = blockColors;
+        public BlockTintSources(java.util.function.BiConsumer<List<BlockTintSource>, net.minecraft.world.level.block.Block[]> output) {
+            this.output = output;
         }
 
-        /**
-         * {@return the block colors registry}
-         *
-         * @see BlockColors#register(List, net.minecraft.world.level.block.Block...)
-         */
-        public BlockColors getBlockColors() {
-            return blockColors;
-        }
-
-        /**
-         * Registers a list of {@link BlockTintSource}s for a set of blocks.
-         *
-         * @param tintSources The color provider
-         * @param blocks      The blocks
-         */
         public void register(List<BlockTintSource> tintSources, net.minecraft.world.level.block.Block... blocks) {
-            blockColors.register(tintSources, blocks);
+            output.accept(tintSources, blocks);
         }
     }
 }

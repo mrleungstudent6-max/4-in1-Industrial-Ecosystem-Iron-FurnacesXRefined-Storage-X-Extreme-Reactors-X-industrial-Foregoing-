@@ -102,6 +102,11 @@ public final class ItemCapability<T, C extends @Nullable Object> extends BaseCap
             if (ret != null)
                 return ret;
         }
-        return null;
+        return providers.containsKey(stack.getItem()) ? null : industrialnexus.neo.platform.Services.PLATFORM.findItem(this, stack, context);
+    }
+
+    /** Industrial Nexus: the items to which bundled mods give this ability. */
+    public java.util.Set<Item> providedItems() {
+        return providers.keySet();
     }
 }
