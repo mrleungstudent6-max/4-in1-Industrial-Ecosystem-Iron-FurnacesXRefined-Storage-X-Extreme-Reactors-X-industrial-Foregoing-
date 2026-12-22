@@ -2,6 +2,9 @@ package industrialnexus.neo.neoforge.common;
 
 import com.mojang.serialization.MapCodec;
 import industrialnexus.neo.bus.api.IEventBus;
+import industrialnexus.neo.neoforge.registries.NeoForgeRegistries;
+import industrialnexus.neo.neoforge.attachment.AttachmentType;
+import industrialnexus.neo.neoforge.common.util.ValueIOSerializable;
 import industrialnexus.neo.neoforge.common.conditions.*;
 import industrialnexus.neo.neoforge.fluids.BaseFlowingFluid;
 import industrialnexus.neo.neoforge.fluids.crafting.*;
@@ -31,7 +34,11 @@ public final class NeoForgeMod {
     /** Milk as a fluid. Vanilla has none, so it is always added here; it has no block in the world. */
     public static final DeferredHolder<Fluid, Fluid> MILK = DeferredHolder.create(BuiltInRegistries.FLUID.key(), Identifier.fromNamespaceAndPath("industrialnexus", "milk"));
 
+    /** The game complains about a registry with nothing in it, which this one is when the modules that use it are off. */
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, "industrialnexus");
+
     static {
+        ATTACHMENTS.register("none", () -> AttachmentType.serializable(() -> (ValueIOSerializable) null).build());
         CONDITIONS.register("mod_loaded", () -> ModLoadedCondition.CODEC);
         CONDITIONS.register("not", () -> NotCondition.CODEC);
         CONDITIONS.register("registered", () -> RegisteredCondition.CODEC);
@@ -49,5 +56,6 @@ public final class NeoForgeMod {
         CONDITIONS.register(bus);
         DISPLAYS.register(bus);
         FLUIDS.register(bus);
+        ATTACHMENTS.register(bus);
     }
 }

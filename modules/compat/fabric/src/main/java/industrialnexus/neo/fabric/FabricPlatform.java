@@ -79,8 +79,8 @@ public final class FabricPlatform implements Platform {
     /** Mods come after those that they need. */
     private void add(ModContainer mod, Map<String, ModInfo> sorted) {
         var data = mod.getMetadata();
-        if (sorted.containsKey(data.getId())) return;
-        boolean nexus = data.containsCustomValue("industrialnexus:module");
+        if (sorted.containsKey(data.getId()) || isOff(data.getId())) return;
+        boolean nexus = data.getDependencies().stream().anyMatch(d -> d.getModId().equals("industrialnexus_compat"));
         if (nexus) for (ModDependency need : data.getDependencies()) {
             if (need.getKind() == ModDependency.Kind.DEPENDS) loader.getModContainer(need.getModId()).filter(m -> m != mod).ifPresent(m -> add(m, sorted));
         }
@@ -89,7 +89,10 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
-    public boolean isModLoaded(String id) { return loader.isModLoaded(id); }
+    public boolean isModLoaded(String id) { return loader.isModLoaded(id) && !isOff(id); }
+
+    /** The core of the bundle puts the modules that are switched off here. */
+    private boolean isOff(String id) { return loader.getObjectShare().get("industrialnexus:disabled") instanceof java.util.Set<?> off && off.contains(id); }
 
     record Context(Player player, PacketFlow flow, java.util.function.Consumer<CustomPacketPayload> sender) implements IPayloadContext {
         @Override

@@ -19,8 +19,5 @@
     "fabricloader": ">=0.20.0",
     "minecraft": "26.4.1",
     "industrialnexus_compat": "*"
-  },
-  "custom": {
-    "industrialnexus:module": true
   }
 }

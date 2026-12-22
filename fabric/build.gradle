@@ -1,5 +1,21 @@
 plugins { id 'net.fabricmc.fabric-loom' version '1.20.2' apply false }
 
+// Marks a mod as a part of the bundle, so that it can be switched off.
+def asModule = { File resources ->
+    def file = new File(resources, 'fabric.mod.json')
+    def mod = new groovy.json.JsonSlurper().parse(file)
+    mod.custom = (mod.custom ?: [:]) + ['industrialnexus:module': true]
+    mod.depends.industrialnexus = '*'
+    mod.entrypoints = (mod.entrypoints ?: [:]).collectEntries { name, values -> [name, values.collect { [adapter: 'industrialnexus', value: it] }] }
+    file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
+    mod.mixins?.each {
+        def config = new File(resources, it)
+        def mixins = new groovy.json.JsonSlurper().parse(config)
+        mixins.plugin = 'industrialnexus.core.fabric.ModuleMixins'
+        config.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mixins))
+    }
+}
+
 subprojects {
     apply plugin: 'java-library'
     apply plugin: 'net.fabricmc.fabric-loom'
@@ -23,5 +39,15 @@ subprojects {
         implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
         implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
         implementation("teamreborn:energy:${energy_version}") { transitive = false }
+    }
+    if (name in ['refinedstorage', 'ironfurnaces', 'titanium', 'industrialforegoing', 'extremereactors']) {
+        processResources {
+            inputs.file "$rootDir/build.gradle"
+            doLast { asModule(destinationDir) }
+        }
+    }
+    tasks.withType(AbstractArchiveTask).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
     }
 }

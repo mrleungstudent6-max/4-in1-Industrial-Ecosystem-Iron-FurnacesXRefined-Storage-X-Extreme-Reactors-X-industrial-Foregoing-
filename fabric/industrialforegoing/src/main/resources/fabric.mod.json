@@ -22,8 +22,5 @@
     "minecraft": "26.4.1",
     "industrialnexus_compat": "*",
     "titanium": "*"
-  },
-  "custom": {
-    "industrialnexus:module": true
   }
 }
