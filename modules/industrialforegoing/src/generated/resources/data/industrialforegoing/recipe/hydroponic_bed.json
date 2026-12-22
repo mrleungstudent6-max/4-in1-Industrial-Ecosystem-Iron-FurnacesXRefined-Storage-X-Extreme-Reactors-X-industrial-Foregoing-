@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:hydroponic_bed"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "industrialforegoing:fertilizer",
+    "D": "minecraft:dirt",
+    "G": "#c:gears/gold",
+    "M": "#industrialforegoing:machine_frame/simple",
+    "P": "#c:plastics",
+    "S": "minecraft:iron_hoe"
+  },
+  "pattern": [
+    "PDP",
+    "SBS",
+    "GMG"
+  ],
+  "result": {
+    "id": "industrialforegoing:hydroponic_bed"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:machine_frame_simple"
+    }
+  ],
+  "type": "industrialforegoing:dissolution_chamber",
+  "input": [
+    "#c:plastics",
+    "#industrialforegoing:machine_frame/pity",
+    "#c:plastics",
+    "minecraft:nether_brick",
+    "minecraft:nether_brick",
+    "#c:ingots/iron",
+    "#c:gears/gold",
+    "#c:ingots/iron"
+  ],
+  "inputFluid": {
+    "amount": 250,
+    "ingredient": "industrialforegoing:latex"
+  },
+  "output": {
+    "id": "industrialforegoing:machine_frame_simple"
+  },
+  "processingTime": 300
+}

@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:enchantment_extractor"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:book",
+    "D": "minecraft:diamond",
+    "G": "#c:gears/gold",
+    "M": "#industrialforegoing:machine_frame/advanced",
+    "P": "#c:plastics",
+    "S": "minecraft:nether_bricks"
+  },
+  "pattern": [
+    "PSP",
+    "BMB",
+    "DGD"
+  ],
+  "result": {
+    "id": "industrialforegoing:enchantment_extractor"
+  }
+}

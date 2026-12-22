@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:machine_frame_supreme"
+    }
+  ],
+  "type": "industrialforegoing:dissolution_chamber",
+  "input": [
+    "#c:plastics",
+    "#industrialforegoing:machine_frame/advanced",
+    "#c:plastics",
+    "minecraft:netherite_ingot",
+    "minecraft:netherite_ingot",
+    "#c:gems/diamond",
+    "#c:gears/diamond",
+    "#c:gems/diamond"
+  ],
+  "inputFluid": {
+    "amount": 135,
+    "ingredient": "industrialforegoing:ether_gas"
+  },
+  "output": {
+    "id": "industrialforegoing:machine_frame_supreme"
+  },
+  "processingTime": 300
+}

@@ -1,0 +1,10 @@
+dependencies {
+    // Provided by NeoForge at runtime; never bundled.
+    compileOnly "net.neoforged.fancymodloader:loader:${fml_version}"
+}
+
+processResources {
+    def props = [titanium_min_version: titanium_min_version]
+    inputs.properties props
+    filesMatching('META-INF/nexus-modules.properties') { expand props }
+}

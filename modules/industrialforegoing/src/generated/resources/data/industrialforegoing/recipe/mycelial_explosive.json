@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:mycelial_explosive"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:tnt",
+    "C": "minecraft:redstone_torch",
+    "M": "#industrialforegoing:machine_frame/advanced",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "BBB",
+    "BCB",
+    "RMR"
+  ],
+  "result": {
+    "id": "industrialforegoing:mycelial_explosive"
+  }
+}

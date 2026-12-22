@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:marine_fisher"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "b": "minecraft:bucket",
+    "f": "minecraft:fishing_rod",
+    "g": "#c:gears/iron",
+    "m": "#industrialforegoing:machine_frame/simple",
+    "p": "#c:plastics",
+    "r": "minecraft:redstone"
+  },
+  "pattern": [
+    "pfp",
+    "bmb",
+    "grg"
+  ],
+  "result": {
+    "id": "industrialforegoing:marine_fisher"
+  }
+}

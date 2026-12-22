@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:infinity_nuke"
+    }
+  ],
+  "type": "industrialforegoing:dissolution_chamber",
+  "input": [
+    "minecraft:tnt",
+    "minecraft:tnt",
+    "minecraft:tnt",
+    "minecraft:tnt",
+    "industrialforegoing:range_addon_tier_11",
+    "minecraft:diamond_block",
+    "minecraft:nether_star",
+    "minecraft:nether_star"
+  ],
+  "inputFluid": {
+    "amount": 2000,
+    "ingredient": "industrialforegoing:ether_gas"
+  },
+  "output": {
+    "id": "industrialforegoing:infinity_nuke"
+  },
+  "processingTime": 400
+}

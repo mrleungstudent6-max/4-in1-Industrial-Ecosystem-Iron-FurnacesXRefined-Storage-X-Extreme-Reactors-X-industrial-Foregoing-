@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:enchantment_applicator"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:anvil",
+    "G": "#c:gears/gold",
+    "M": "#industrialforegoing:machine_frame/advanced",
+    "P": "#c:plastics"
+  },
+  "pattern": [
+    "PPP",
+    "BMB",
+    "GBG"
+  ],
+  "result": {
+    "id": "industrialforegoing:enchantment_applicator"
+  }
+}

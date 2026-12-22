@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:stasis_chamber"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "g": "minecraft:ghast_tear",
+    "i": "#c:gears/gold",
+    "m": "#industrialforegoing:machine_frame/advanced",
+    "p": "minecraft:piston",
+    "s": "minecraft:soul_sand"
+  },
+  "pattern": [
+    "sss",
+    "gmg",
+    "ipi"
+  ],
+  "result": {
+    "id": "industrialforegoing:stasis_chamber"
+  }
+}

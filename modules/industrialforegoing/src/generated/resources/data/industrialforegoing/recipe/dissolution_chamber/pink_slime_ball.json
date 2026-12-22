@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:pink_slime"
+    }
+  ],
+  "type": "industrialforegoing:dissolution_chamber",
+  "input": [
+    "minecraft:glass_pane"
+  ],
+  "inputFluid": {
+    "amount": 300,
+    "ingredient": "industrialforegoing:pink_slime"
+  },
+  "output": {
+    "id": "industrialforegoing:pink_slime"
+  },
+  "outputFluid": {
+    "amount": 150,
+    "id": "minecraft:water"
+  },
+  "processingTime": 200
+}

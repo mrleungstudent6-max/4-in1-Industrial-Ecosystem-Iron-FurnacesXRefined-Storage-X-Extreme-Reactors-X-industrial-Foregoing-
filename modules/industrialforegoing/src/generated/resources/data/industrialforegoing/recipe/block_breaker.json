@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:block_breaker"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "minecraft:iron_shovel",
+    "G": "#c:gears/gold",
+    "I": "minecraft:iron_pickaxe",
+    "M": "#industrialforegoing:machine_frame/pity",
+    "P": "#c:plastics",
+    "R": "minecraft:redstone",
+    "S": "#c:gears/iron"
+  },
+  "pattern": [
+    "PGP",
+    "IMD",
+    "SRS"
+  ],
+  "result": {
+    "id": "industrialforegoing:block_breaker"
+  }
+}

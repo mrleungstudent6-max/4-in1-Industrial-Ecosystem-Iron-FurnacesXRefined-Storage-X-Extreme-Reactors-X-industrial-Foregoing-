@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:mob_detector"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "c": "minecraft:comparator",
+    "m": "#industrialforegoing:machine_frame/simple",
+    "o": "minecraft:observer",
+    "p": "#c:plastics",
+    "r": "minecraft:repeater"
+  },
+  "pattern": [
+    "ppp",
+    "rcr",
+    "omo"
+  ],
+  "result": {
+    "id": "industrialforegoing:mob_detector"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:sewer"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:brick",
+    "E": "minecraft:bucket",
+    "G": "#c:gears/iron",
+    "M": "#industrialforegoing:machine_frame/pity",
+    "P": "#c:plastics"
+  },
+  "pattern": [
+    "PEP",
+    "BMB",
+    "BGB"
+  ],
+  "result": {
+    "id": "industrialforegoing:sewer"
+  }
+}

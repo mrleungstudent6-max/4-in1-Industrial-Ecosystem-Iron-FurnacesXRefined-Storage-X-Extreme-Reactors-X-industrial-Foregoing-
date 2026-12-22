@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:dye_mixer"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "#c:dyes",
+    "M": "#industrialforegoing:machine_frame/pity",
+    "P": "#c:plastics",
+    "R": "#c:gears/gold"
+  },
+  "pattern": [
+    "PDP",
+    "DMD",
+    "PRP"
+  ],
+  "result": {
+    "id": "industrialforegoing:dye_mixer"
+  }
+}

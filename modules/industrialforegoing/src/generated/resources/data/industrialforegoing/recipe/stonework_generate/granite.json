@@ -1,0 +1,10 @@
+{
+  "type": "industrialforegoing:stonework_generate",
+  "lavaConsume": 200,
+  "lavaNeed": 200,
+  "output": {
+    "id": "minecraft:granite"
+  },
+  "waterConsume": 200,
+  "waterNeed": 200
+}

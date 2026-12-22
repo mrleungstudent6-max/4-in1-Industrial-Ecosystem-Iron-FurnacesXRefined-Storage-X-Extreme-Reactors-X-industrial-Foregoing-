@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:infinity_backpack"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bucket",
+    "C": "#c:chests/wooden",
+    "D": "#c:gears/diamond",
+    "G": "#c:gears/gold",
+    "P": "minecraft:ender_pearl"
+  },
+  "pattern": [
+    "CDC",
+    "BPB",
+    "GGG"
+  ],
+  "result": {
+    "id": "industrialforegoing:infinity_backpack"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:fluid_sieving_machine"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "#c:gears/gold",
+    "b": "#industrialforegoing:machine_frame/advanced",
+    "c": "industrialforegoing:pink_slime",
+    "g": "minecraft:iron_bars",
+    "p": "#c:plastics"
+  },
+  "pattern": [
+    "pcp",
+    "ggg",
+    "aba"
+  ],
+  "result": {
+    "id": "industrialforegoing:fluid_sieving_machine"
+  }
+}

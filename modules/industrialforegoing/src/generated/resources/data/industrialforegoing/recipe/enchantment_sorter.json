@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:enchantment_sorter"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:book",
+    "E": "minecraft:enchanted_book",
+    "G": "#c:gears/diamond",
+    "M": "#industrialforegoing:machine_frame/advanced",
+    "P": "#c:plastics",
+    "S": "minecraft:ender_pearl"
+  },
+  "pattern": [
+    "PSP",
+    "BME",
+    "PGP"
+  ],
+  "result": {
+    "id": "industrialforegoing:enchantment_sorter"
+  }
+}

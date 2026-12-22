@@ -1,0 +1,71 @@
+# Third-party notices
+
+Industrial Nexus is an **unofficial** bundle. It is not made, endorsed or supported by the authors below.
+Please report problems with this bundle here, not to them.
+
+## Bundled projects
+
+| Project | Version | Source | Copyright | License |
+|---|---|---|---|---|
+| Refined Storage 2 | 3.2.1 (`fd249f18`) | https://github.com/refinedmods/refinedstorage2 | © 2020 - 2026 Refined Mods | [MIT](modules/refinedstorage/LICENSE.md) |
+| Iron Furnaces | 4.4.2 (`73d9a3fb`) | https://github.com/Qelifern/IronFurnacesNeoForge | © 2025 pizzaatime, XenoMustache, Astryxion | [Apache 2.0](modules/ironfurnaces/LICENSE.txt), [NOTICE](modules/ironfurnaces/NOTICE.txt) |
+| Industrial Foregoing | 3.7.5 (`2545fddb`) | https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing | © 2017 - 2021 Buuz135 | [MIT](modules/industrialforegoing/LICENSE) |
+| abego TreeLayout (inside Refined Storage 2) | | https://github.com/abego/treelayout | © 2011 abego Software GmbH | BSD 3-Clause, full text below |
+
+Each bundled mod jar contains its own license files as well.
+
+## What was changed
+
+- **Refined Storage 2:** nothing. Its tests, Fabric version and build scripts are not included.
+- **Iron Furnaces:** removed the `@OnlyIn` annotations, which only caused a warning at startup. Every changed file says so.
+- **Industrial Foregoing:**
+  - `ExplosionHelper`, `ProcessExplosion` and `ShortPos2` are **not included**. Upstream marks them as adapted from
+    Draconic Evolution and BrandonsCore, which are not under an open source license. `ProcessExplosion` was written
+    from scratch to replace them, and `ExplosionTickHandler` was adjusted to it. The Infinity Nuke therefore digs a
+    differently shaped crater than the original.
+  - `assets/cat.jpg` is not included. Nothing uses it and its origin is unknown.
+
+## Not bundled
+
+- **Titanium** (LGPL-3.0) is only compiled against. Players install it themselves.
+- **ZeroCore 2** (all rights reserved) and **Extreme Reactors 2** are not used in this version at all.
+
+## Open questions
+
+- The NOTICE of Iron Furnaces says that it may include software or assets from Actually Additions, Extra Utilities 2,
+  McJty, CoFH and others, without saying which files. This has to be cleared up with its authors before a release.
+
+## abego TreeLayout
+
+```
+BSD 3-Clause License
+
+Copyright (c) 2011, abego Software GmbH, Germany (http://www.abego.org)
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+```

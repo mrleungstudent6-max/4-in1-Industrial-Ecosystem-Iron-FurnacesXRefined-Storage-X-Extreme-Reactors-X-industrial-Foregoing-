@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:light_blue_laser_lens"
+    }
+  ],
+  "type": "industrialforegoing:dissolution_chamber",
+  "input": [
+    "#c:glass_panes",
+    "#c:glass_panes",
+    "#c:glass_panes",
+    "#c:glass_panes",
+    "#c:dyes/light_blue"
+  ],
+  "inputFluid": {
+    "amount": 250,
+    "ingredient": "industrialforegoing:latex"
+  },
+  "output": {
+    "id": "industrialforegoing:light_blue_laser_lens"
+  },
+  "processingTime": 100
+}

@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:latex_processing_unit"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bucket",
+    "F": "minecraft:furnace",
+    "G": "#c:storage_blocks/redstone",
+    "I": "#c:ingots/iron",
+    "M": "#industrialforegoing:machine_frame/pity"
+  },
+  "pattern": [
+    "IGI",
+    "BMB",
+    "IFI"
+  ],
+  "result": {
+    "id": "industrialforegoing:latex_processing_unit"
+  }
+}

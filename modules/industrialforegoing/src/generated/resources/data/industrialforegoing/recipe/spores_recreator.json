@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:spores_recreator"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "#c:mushrooms",
+    "M": "#industrialforegoing:machine_frame/pity",
+    "P": "#c:plastics",
+    "S": "#c:gears/iron"
+  },
+  "pattern": [
+    "PSP",
+    "IMI",
+    "PSP"
+  ],
+  "result": {
+    "id": "industrialforegoing:spores_recreator"
+  }
+}

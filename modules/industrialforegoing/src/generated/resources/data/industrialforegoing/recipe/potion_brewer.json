@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:potion_brewer"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:gears/gold",
+    "G": "minecraft:repeater",
+    "M": "#industrialforegoing:machine_frame/advanced",
+    "P": "#c:plastics",
+    "S": "minecraft:brewing_stand"
+  },
+  "pattern": [
+    "PSP",
+    "BMB",
+    "GBG"
+  ],
+  "result": {
+    "id": "industrialforegoing:potion_brewer"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:fermentation_station"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "b": "#industrialforegoing:machine_frame/simple",
+    "g": "#c:gears/gold",
+    "p": "#c:plastics",
+    "w": "#minecraft:logs"
+  },
+  "pattern": [
+    "pwp",
+    "wgw",
+    "pbp"
+  ],
+  "result": {
+    "id": "industrialforegoing:fermentation_station"
+  }
+}

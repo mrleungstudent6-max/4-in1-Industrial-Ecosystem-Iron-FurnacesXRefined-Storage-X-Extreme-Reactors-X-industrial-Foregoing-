@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:meat_feeder"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "g": "minecraft:glass_bottle",
+    "i": "#c:ingots/iron",
+    "p": "industrialforegoing:plastic"
+  },
+  "pattern": [
+    "pip",
+    "gig",
+    " i "
+  ],
+  "result": {
+    "id": "industrialforegoing:meat_feeder"
+  }
+}

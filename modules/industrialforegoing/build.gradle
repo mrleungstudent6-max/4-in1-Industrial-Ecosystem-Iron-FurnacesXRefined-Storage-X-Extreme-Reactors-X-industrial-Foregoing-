@@ -1,0 +1,50 @@
+apply plugin: 'net.neoforged.moddev'
+
+version = industrialforegoing_version
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://www.cursemaven.com' } }
+        filter { includeGroup 'curse.maven' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.ftb.dev/releases' } }
+        filter { includeGroup 'dev.ftb.mods' }
+    }
+}
+
+sourceSets.main.resources {
+    srcDirs 'src/generated/resources'
+    exclude '.cache/**'
+}
+
+neoForge { version = neo_version }
+
+dependencies {
+    // Everything here is only compiled against. Titanium (LGPL-3.0) is installed by the player, never bundled.
+    compileOnly 'curse.maven:titanium-287342:10306885'
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    compileOnly 'curse.maven:jade-324717:9156414'
+    compileOnly 'curse.maven:patchouli-306770:8404543'
+    compileOnly "maven.modrinth:curios:${curios_version}"
+    compileOnly 'curse.maven:semi-seasonal-emi-1706958:8945319'
+    compileOnly('dev.ftb.mods:ftb-chunks-neoforge:26.1.2.11') { transitive = false }
+    compileOnly('dev.ftb.mods:ftb-library-neoforge:26.1.2.12') { transitive = false }
+}
+
+processResources {
+    // Upstream's own values, so the mod list shows the original name, authors and license.
+    def upstream = new Properties()
+    file('gradle.properties').withInputStream { upstream.load(it) }
+    def props = upstream.findAll { it.key ==~ /(mod|neo|minecraft|loader)_.*/ }.collectEntries { [(it.key as String): it.value as String] }
+    props.mod_version = "${minecraft_version}-${industrialforegoing_version}".toString()
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+
+jar { from 'LICENSE' }

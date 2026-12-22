@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:processing_addon_tier_1"
+    }
+  ],
+  "type": "industrialforegoing:dissolution_chamber",
+  "input": [
+    "minecraft:redstone",
+    "minecraft:redstone",
+    "minecraft:glass_pane",
+    "minecraft:glass_pane",
+    "#c:gears/gold",
+    "#c:gears/gold",
+    "minecraft:furnace",
+    "minecraft:crafting_table"
+  ],
+  "inputFluid": {
+    "amount": 1000,
+    "ingredient": "industrialforegoing:latex"
+  },
+  "output": {
+    "id": "industrialforegoing:processing_addon_tier_1"
+  },
+  "processingTime": 200
+}

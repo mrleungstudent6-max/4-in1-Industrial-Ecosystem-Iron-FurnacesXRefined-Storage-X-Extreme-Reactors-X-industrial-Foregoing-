@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:mechanical_dirt"
+    }
+  ],
+  "type": "industrialforegoing:dissolution_chamber",
+  "input": [
+    "minecraft:dirt",
+    "minecraft:dirt",
+    "minecraft:rotten_flesh",
+    "minecraft:rotten_flesh",
+    "#industrialforegoing:machine_frame/pity"
+  ],
+  "inputFluid": {
+    "amount": 1000,
+    "ingredient": "industrialforegoing:meat"
+  },
+  "output": {
+    "id": "industrialforegoing:mechanical_dirt"
+  },
+  "processingTime": 100
+}

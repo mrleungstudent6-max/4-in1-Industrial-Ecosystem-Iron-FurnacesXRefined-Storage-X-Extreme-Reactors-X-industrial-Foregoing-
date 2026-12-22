@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "industrialforegoing:infinity_launcher"
+    }
+  ],
+  "type": "industrialforegoing:dissolution_chamber",
+  "input": [
+    "minecraft:diamond_block",
+    "minecraft:bow",
+    "minecraft:diamond_block",
+    "industrialforegoing:mob_imprisonment_tool",
+    "industrialforegoing:range_addon_tier_11",
+    "#c:gears/gold",
+    "#c:gears/gold",
+    "#c:gears/gold"
+  ],
+  "inputFluid": {
+    "amount": 2000,
+    "ingredient": "industrialforegoing:pink_slime"
+  },
+  "output": {
+    "id": "industrialforegoing:infinity_launcher"
+  },
+  "processingTime": 400
+}
