@@ -23,6 +23,8 @@ Each bundled mod jar contains its own license files as well.
     Draconic Evolution and BrandonsCore, which are not under an open source license. `ProcessExplosion` was written
     from scratch to replace them, and `ExplosionTickHandler` was adjusted to it. The Infinity Nuke therefore digs a
     differently shaped crater than the original.
+  - `InfinityBackpackTile`: does nothing while it holds no backpack. A backpack block placed without its item, for
+    example with `/setblock`, used to crash the server and then the world on every load.
   - `assets/cat.jpg` is not included. Nothing uses it and its origin is unknown.
 
 ## Not bundled

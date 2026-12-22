@@ -71,6 +71,9 @@ public class InfinityBackpackTile extends BasicTile<InfinityBackpackTile> implem
 
     @Override
     public void serverTick(Level level, BlockPos pos, BlockState state, InfinityBackpackTile blockEntity) {
+        // Industrial Nexus: a block placed without its item (e.g. /setblock) holds no backpack; ItemAccess.forStack
+        // rejects an empty stack, which crashed the server and then the world on every load.
+        if (this.backpack.isEmpty()) return;
         if (level.getGameTime() % 4 == 0) {
             for (Player entitiesOfClass : this.level.getEntitiesOfClass(Player.class, new AABB(this.getBlockPos()).inflate(8))) {
                 if (entitiesOfClass instanceof ServerPlayer serverPlayer) {

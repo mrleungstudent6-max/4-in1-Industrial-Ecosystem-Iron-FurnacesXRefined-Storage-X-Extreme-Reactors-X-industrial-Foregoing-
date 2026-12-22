@@ -27,6 +27,14 @@
 
 Titanium 要直接放在 `mods` 資料夾；如果它只是內嵌在另一個 mod 裡，會偵測不到。
 
+## 已知問題
+
+以下都來自原本的 mod：
+
+- **Silk Touch Upgrade（Refined Storage）：** 配方寫錯了附魔等級，真正的 Silk Touch 附魔書反而合成不到；放一本沒有 Silk Touch 的附魔書就可以。
+- **洗礦產線（Industrial Foregoing）：** Washing Factory 只接受有對應粉末的礦物，需要另一個提供 `c:dusts/*` 的 mod。
+- **Mycelial 發電機：** 介面右邊的背景圖示沒有顯示，不影響發電。
+
 ## 編譯
 
 需要 JDK 25：
