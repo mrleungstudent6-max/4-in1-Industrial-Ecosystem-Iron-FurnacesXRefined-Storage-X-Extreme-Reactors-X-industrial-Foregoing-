@@ -11,7 +11,7 @@
 | Fabric | [0.7.0](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-fabric-26.4.1-0.7.0.jar) | Fabric Loader 0.20.1 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.170.1 或以上 |
 | Forge | [0.7.0](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-forge-26.4.1-0.7.0.jar) | Forge 26.4.1-68.0.1 或以上 |
 
-玩 26.1.2 的話，請看 [`main` 分支](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/main)。
+其他 Minecraft 版本：[26.1.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/main)、[1.21.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.21.1)、[1.20.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.20.1)。
 
 > **尚未上傳到 CurseForge。** 上傳之前，需要先取得各原作者的許可。
 
