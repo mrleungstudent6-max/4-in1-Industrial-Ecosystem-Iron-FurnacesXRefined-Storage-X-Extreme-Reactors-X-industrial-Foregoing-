@@ -15,8 +15,10 @@
  */
 
 // Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
+// Modified for Industrial Nexus (2026-12): works, or closes, when the client does not have the block. It used to fail and lose the connection.
 package ironfurnaces.container.furnaces;
 
+import ironfurnaces.util.ClientTile;
 import ironfurnaces.IronFurnaces;
 import ironfurnaces.container.slots.*;
 import ironfurnaces.items.ItemHeater;
@@ -51,7 +53,7 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
 
     public BlockIronFurnaceContainerBase(MenuType<?> containerType, int windowId, Level world, BlockPos pos, Inventory playerInventory, Player player) {
         super(containerType, windowId);
-        this.te = (BlockIronFurnaceTileBase) world.getBlockEntity(pos);
+        this.te = (BlockIronFurnaceTileBase) ClientTile.get(world, pos, containerType);
         this.playerEntity = player;
         this.playerInventory = playerInventory;
         this.world = playerInventory.player.level();

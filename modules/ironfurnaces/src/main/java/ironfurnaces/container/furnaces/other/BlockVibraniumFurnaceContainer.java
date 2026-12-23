@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): works, or closes, when the client does not have the block. It used to fail and lose the connection.
 package ironfurnaces.container.furnaces.other;
 
 import ironfurnaces.container.furnaces.BlockIronFurnaceContainerBase;
@@ -28,7 +29,7 @@ public class BlockVibraniumFurnaceContainer extends BlockIronFurnaceContainerBas
 
     public BlockVibraniumFurnaceContainer(int windowId, Level world, BlockPos pos, Inventory playerInventory, Player player) {
         super(Registration.VIBRANIUM_FURNACE_CONTAINER.get(), windowId, world, pos, playerInventory, player);
-        this.te = (BlockVibraniumFurnaceTile) world.getBlockEntity(pos);
+        this.te = (BlockVibraniumFurnaceTile) this.te;
     }
 
 

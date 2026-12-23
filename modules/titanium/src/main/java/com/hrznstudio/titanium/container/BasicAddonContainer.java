@@ -5,9 +5,12 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): works, or closes, when the client does not have the block. It used to fail and lose the connection.
 package com.hrznstudio.titanium.container;
 
 
+import java.util.List;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.TextColor;
 import com.hrznstudio.titanium.Titanium;
 import com.hrznstudio.titanium.api.IFactory;
@@ -110,6 +113,33 @@ public class BasicAddonContainer extends BasicInventoryContainer implements IObj
             }
         }
         super.clicked(slotId, dragType, clickTypeIn, player);
+    }
+
+    /** The server sends the contents of a menu this client could not build; there is no slot to put them in. */
+    @Override
+    public void setItem(int slot, int stateId, ItemStack stack) {
+        if (!isProviderMissing()) {
+            super.setItem(slot, stateId, stack);
+        }
+    }
+
+    @Override
+    public void initializeContents(int stateId, List<ItemStack> items, ItemStack carried) {
+        if (!isProviderMissing()) {
+            super.initializeContents(stateId, items, carried);
+        }
+    }
+
+    @Override
+    public void setData(int id, int value) {
+        if (!isProviderMissing()) {
+            super.setData(id, value);
+        }
+    }
+
+    /** On a client that does not have the block or item this belongs to (yet, or any more); the screen then closes itself. */
+    public boolean isProviderMissing() {
+        return locatorInstance instanceof EmptyLocatorInstance;
     }
 
     public Object getProvider() {

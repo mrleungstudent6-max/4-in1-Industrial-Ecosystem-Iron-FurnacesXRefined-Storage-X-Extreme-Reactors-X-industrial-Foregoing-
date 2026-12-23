@@ -25,12 +25,14 @@ NeoForge do not run there.
 
 ## Versions
 
+- 4.0.19-nexus.3: a container whose block the client does not have closes its screen, instead of ending the connection
+  (`BasicAddonContainer`, `BasicAddonScreen`).
 - 4.0.19-nexus.2: the two generators of data and `ModuleController.addDataProvider` are back. Nothing changes in the game.
 - 4.0.19-nexus.1: the first one, in Industrial Nexus 0.6.0 and 0.7.0. Its source is in commit `6e21e9e2` of this repository.
 
 ## What was changed
 
-Everything below follows changes of Minecraft and NeoForge between 26.1.2 and 26.4.1. There are no new features.
+Apart from the correction in nexus.3, everything below follows changes of Minecraft and NeoForge between 26.1.2 and 26.4.1. There are no new features.
 
 - Screens, renderers and other client content are registered through registries.
 - Container screens draw their slots as widgets.
