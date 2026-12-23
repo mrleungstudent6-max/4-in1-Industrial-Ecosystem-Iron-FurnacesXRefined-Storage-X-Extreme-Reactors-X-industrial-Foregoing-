@@ -7,13 +7,26 @@ to Industrial Nexus, not to them.
 - Copyright of the original: Horizon Studio (TheCodedOne, Buuz135 and contributors)
 - Modified by Industrial Nexus, December 2026
 - License: unchanged, GNU LGPL 3.0 ([LICENSE.md](LICENSE.md)), which adds to the GNU GPL 3.0 ([COPYING.GPL-3.0.txt](COPYING.GPL-3.0.txt))
-- Source of this version: this folder
+- Source of this version: this folder. The Fabric and Forge versions use the files in `src/multiloader` in place of those with the same path
+  in `src/main`, and what the build scripts `fabric/titanium` and `forge/titanium` replace (the names `net.neoforged` become `industrialnexus.neo`)
 
 ## Using another version
 
 The library is a separate jar inside the Industrial Nexus jar. To use another version, for example one you built from this folder with
-`./gradlew :titanium:jar`, put it in the `mods` folder: a separately installed Titanium always replaces the bundled one. Industrial
+`./gradlew :modules:titanium:standalone` (NeoForge) or `./gradlew :titanium:standalone` in `fabric/` or `forge/`, put it in the `mods` folder: a separately installed Titanium always replaces the bundled one. Industrial
 Foregoing accepts version 4.0.19-nexus.1 and above.
+
+## The jar on its own
+
+`titanium-unofficial-*.jar` is this library without the rest of Industrial Nexus. The ones for Fabric and Forge hold the compatibility
+layer as a jar inside (`modules/compat`, partly from NeoForge, LGPL 2.1; its licence is in that jar). On Fabric that one holds Night Config
+(LGPL 3.0) and Team Reborn Energy (MIT), both unmodified. Mods for them have to be written against that layer; mods made for Titanium on
+NeoForge do not run there.
+
+## Versions
+
+- 4.0.19-nexus.2: the two generators of data and `ModuleController.addDataProvider` are back. Nothing changes in the game.
+- 4.0.19-nexus.1: the first one, in Industrial Nexus 0.6.0 and 0.7.0. Its source is in commit `6e21e9e2` of this repository.
 
 ## What was changed
 
@@ -23,7 +36,11 @@ Everything below follows changes of Minecraft and NeoForge between 26.1.2 and 26
 - Container screens draw their slots as widgets.
 - Mouse buttons: Minecraft now counts them from 1 (SDL). `ScreenMouse` (new) converts them, so screen addons still get 0 for left and 1 for right.
 - Fluids no longer have a separate flowing fluid.
-- `TitaniumLootTableProvider` and `BlockItemModelGeneratorProvider` were removed. They are only used while developing a mod.
+- `TitaniumLootTableProvider` is a bootstrap of the registry of loot tables, no longer a data provider, as Minecraft has it now. Its
+  constructor only takes the blocks.
+- `BlockItemModelGeneratorProvider` writes its files through the cache of the game. Before, the game deleted them again when it had finished.
+  It can also be made with a `PackOutput`; on Fabric and Forge only with that.
+- On Fabric and Forge, `ModuleController.addDataProvider` does not exist.
 - The display name and the description of the mod say that this is an unofficial port.
 
 ### Changed files
@@ -69,7 +86,9 @@ src/main/java/com/hrznstudio/titanium/container/BasicAddonContainer.java
 src/main/java/com/hrznstudio/titanium/container/addon/UpdatableSlotItemHandler.java
 src/main/java/com/hrznstudio/titanium/container/impl/DisableableItemHandlerSlot.java
 src/main/java/com/hrznstudio/titanium/container/impl/DisableableSlot.java
+src/main/java/com/hrznstudio/titanium/datagenerator/loot/TitaniumLootTableProvider.java
 src/main/java/com/hrznstudio/titanium/datagenerator/loot/block/BasicBlockLootTables.java
+src/main/java/com/hrznstudio/titanium/datagenerator/model/BlockItemModelGeneratorProvider.java
 src/main/java/com/hrznstudio/titanium/filter/ItemStackFilter.java
 src/main/java/com/hrznstudio/titanium/fluid/ClientFluidTypeExtensions.java
 src/main/java/com/hrznstudio/titanium/fluid/TitaniumFluid.java
@@ -77,7 +96,8 @@ src/main/java/com/hrznstudio/titanium/fluid/TitaniumFluidInstance.java
 src/main/java/com/hrznstudio/titanium/fluid/TitaniumFluidRenderProperties.java
 src/main/java/com/hrznstudio/titanium/item/BasicItem.java
 src/main/java/com/hrznstudio/titanium/json/JsonLoader.java
-src/main/java/com/hrznstudio/titanium/module/ModuleController.java
+src/multiloader/java/com/hrznstudio/titanium/datagenerator/model/BlockItemModelGeneratorProvider.java
+src/multiloader/java/com/hrznstudio/titanium/module/ModuleController.java
 src/main/java/com/hrznstudio/titanium/nbthandler/INBTSerializable.java
 src/main/java/com/hrznstudio/titanium/nbthandler/NBTManager.java
 src/main/java/com/hrznstudio/titanium/nbthandler/data/BlockPosNBTHandler.java

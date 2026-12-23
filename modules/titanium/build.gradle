@@ -16,3 +16,13 @@ processResources {
     inputs.properties props
     filesMatching('META-INF/neoforge.mods.toml') { expand props }
 }
+
+// The same jar under a name that says what it is and for which game.
+def standalone = tasks.register('standalone', Copy) {
+    group = 'build'
+    description = 'Builds Titanium as a mod that can be installed by itself.'
+    from tasks.named('jar')
+    into rootProject.layout.buildDirectory.dir('libs')
+    rename { "titanium-unofficial-neoforge-${minecraft_version}-${titanium_version}.jar" }
+}
+tasks.named('assemble') { dependsOn standalone }

@@ -1,0 +1,39 @@
+// Titanium as a mod of its own: for players and mods that want it without the rest of Industrial Nexus.
+// The compatibility layer that it needs is inside.
+evaluationDependsOn(':compat')
+def own = tasks.named('jar')
+def compat = project(':compat').tasks.named('jar')
+def compatVersion = project(':compat').version.toString()
+
+def metadata = tasks.register('standaloneMetadata') {
+    def out = layout.buildDirectory.file('standalone/metadata.json')
+    inputs.property 'version', compatVersion
+    outputs.file out
+    doLast {
+        out.get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([jars: [[
+                identifier: [group: 'industrialnexus', artifact: 'compat'],
+                version: [range: "[$compatVersion,)".toString(), artifactVersion: compatVersion],
+                path: 'META-INF/jarjar/compat.jar', isObfuscated: false]]]))
+    }
+}
+// Forge only brings MixinExtras, which the compatibility layer needs, when a mod in the mods folder has mixins itself; it does not
+// look at the jars inside. So this one has a list of mixins without any.
+def mixins = tasks.register('standaloneMixins') {
+    def out = layout.buildDirectory.file('standalone/titanium-standalone.mixins.json')
+    outputs.file out
+    doLast { out.get().asFile.text = '{\n  "required": true,\n  "minVersion": "0.8",\n  "package": "industrialnexus.titanium.mixin",\n  "compatibilityLevel": "JAVA_21",\n  "mixins": []\n}\n' }
+}
+def classes = { zipTree(own.get().archiveFile) }
+tasks.register('standalone', Jar) {
+    group = 'build'
+    description = 'Builds Titanium as a mod that can be installed by itself.'
+    destinationDirectory = file("$rootDir/build/libs")
+    archiveFileName = "titanium-unofficial-forge-${minecraft_version}-${project.version}.jar"
+    dependsOn own
+    from(classes) { exclude 'META-INF/MANIFEST.MF' }
+    from(compat) { into 'META-INF/jarjar'; rename { 'compat.jar' } }
+    from mixins
+    manifest.attributes 'MixinConfigs': 'titanium-standalone.mixins.json'
+    from(metadata) { into 'META-INF/jarjar' }
+}
+tasks.named('assemble') { dependsOn 'standalone' }

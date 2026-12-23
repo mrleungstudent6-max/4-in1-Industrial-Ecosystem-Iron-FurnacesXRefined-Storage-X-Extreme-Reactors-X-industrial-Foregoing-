@@ -27,6 +27,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -93,6 +94,8 @@ public abstract class ModuleController {
             ConfigFile annotation = (ConfigFile) aClass.getAnnotation(ConfigFile.class);
             addConfig(container, AnnotationConfigManager.Type.of(annotation.type(), aClass).setName(annotation.value()));
         });
+        EventManager.mod(GatherDataEvent.Client.class).process(this::addDataProvider).subscribe();
+        EventManager.mod(GatherDataEvent.Server.class).process(this::addDataProvider).subscribe();
         EventManager.mod(FMLClientSetupEvent.class).process(fmlClientSetupEvent -> this.modPluginManager.execute(PluginPhase.CLIENT_SETUP)).subscribe();
         EventManager.mod(FMLCommonSetupEvent.class).process(fmlClientSetupEvent -> this.modPluginManager.execute(PluginPhase.COMMON_SETUP)).subscribe();
         EventManager.mod(BuildCreativeModeTabContentsEvent.class).process(buildCreativeModeTabContentsEvent -> {
@@ -112,6 +115,10 @@ public abstract class ModuleController {
     }
 
     protected abstract void initModules();
+
+    public void addDataProvider(GatherDataEvent event) {
+
+    }
 
     public DeferredRegistryHelper getRegistries() {
         return deferredRegistryHelper;

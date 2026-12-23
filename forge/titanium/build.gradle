@@ -1,1 +1,3 @@
 apply from: '../neo-module.gradle'
+
+apply from: 'standalone.gradle'
