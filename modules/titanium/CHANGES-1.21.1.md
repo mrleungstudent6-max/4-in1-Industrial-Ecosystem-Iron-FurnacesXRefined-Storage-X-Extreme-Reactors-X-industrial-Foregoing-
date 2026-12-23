@@ -20,8 +20,8 @@ folder: a separately installed Titanium always replaces the bundled one. On NeoF
 ## The jar on its own
 
 `titanium-unofficial-*.jar` is this library without the rest of Industrial Nexus. The ones for Fabric and Forge hold the compatibility
-layer as a jar inside (`modules/compat`, partly from NeoForge, LGPL 2.1; its licence is in that jar), which holds Night Config (LGPL 3.0) and,
-on Fabric, Team Reborn Energy (MIT), both unmodified. Mods for them have to be written against that layer; mods made for Titanium on NeoForge
+layer as a jar inside (`modules/compat`, partly from NeoForge, LGPL 2.1; its licence is in that jar). On Fabric that one holds Night Config
+(LGPL 3.0) and Team Reborn Energy (MIT), both unmodified. Mods for them have to be written against that layer; mods made for Titanium on NeoForge
 do not run there.
 
 ## What was changed
