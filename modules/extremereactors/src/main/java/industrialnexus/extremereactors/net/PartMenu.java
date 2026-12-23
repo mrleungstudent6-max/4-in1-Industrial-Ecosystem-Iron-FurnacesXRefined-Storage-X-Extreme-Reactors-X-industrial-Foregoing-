@@ -1,5 +1,7 @@
 package industrialnexus.extremereactors.net;
 
+import java.util.List;
+import org.jetbrains.annotations.Nullable;
 import net.neoforged.neoforge.items.SlotItemHandler;
 import industrialnexus.extremereactors.machine.Items;
 import industrialnexus.extremereactors.Content;
@@ -20,7 +22,8 @@ public class PartMenu extends AbstractContainerMenu {
     public static final int INVENTORY_X = 31;
     public static final int INVENTORY_Y = 81;
 
-    public final PartEntity entity;
+    /** Null on a client that does not have the block (yet, or any more); the screen then closes itself. */
+    public final @Nullable PartEntity entity;
     private final Player player;
     private final int slotCount;
     /** The last state sent, or received on the client. */
@@ -35,8 +38,8 @@ public class PartMenu extends AbstractContainerMenu {
         super(Content.MENU.get(), id);
         this.entity = entity;
         this.player = inventory.player;
-        Items items = entity.items();
-        int[] positions = entity.slotPositions();
+        Items items = entity == null ? null : entity.items();
+        int[] positions = entity == null ? new int[0] : entity.slotPositions();
         slotCount = items == null ? 0 : positions.length / 2;
         for (int i = 0; i < slotCount; i++) {
             addSlot(new SlotItemHandler(items, i, positions[2 * i], positions[2 * i + 1]));
@@ -47,6 +50,25 @@ public class PartMenu extends AbstractContainerMenu {
                 addSlot(new Slot(inventory, i, INVENTORY_X + i % 9 * 18, INVENTORY_Y + (row == 0 ? 58 : (row - 1) * 18)));
             }
         }
+    }
+
+    /** The server sends the contents of a menu this client could not build; there is no slot to put them in. */
+    @Override
+    public void setItem(int slot, int stateId, ItemStack stack) {
+        if (!missing()) {
+            super.setItem(slot, stateId, stack);
+        }
+    }
+
+    @Override
+    public void initializeContents(int stateId, List<ItemStack> items, ItemStack carried) {
+        if (!missing()) {
+            super.initializeContents(stateId, items, carried);
+        }
+    }
+
+    public boolean missing() {
+        return entity == null;
     }
 
     public boolean hasSlots() {
@@ -85,7 +107,7 @@ public class PartMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return !entity.isRemoved() && player.canInteractWithBlock(entity.getBlockPos(), 4)
+        return entity != null && !entity.isRemoved() && player.canInteractWithBlock(entity.getBlockPos(), 4)
                 && (player.level().isClientSide() || entity.machine() != null);
     }
 }

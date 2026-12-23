@@ -15,9 +15,18 @@ to Industrial Nexus, not to them.
 The library is a separate jar inside the Industrial Nexus jar. To use another version, for example one you built from this folder with
 `./gradlew :titanium:build` in `fabric/` or `forge/`, put it in the `mods` folder: a separately installed Titanium always replaces the bundled one.
 
+## Versions
+
+- 4.0.57-nexus.2: the correction below.
+- 4.0.57-nexus.1: the first one.
+
 ## What was changed
 
 There are no new features.
+
+**All loaders:** a container whose block the client does not have closes its screen. In the original it ends the connection to the server.
+Changed files: `src/main/java/com/hrznstudio/titanium/container/BasicAddonContainer.java` and
+`src/main/java/com/hrznstudio/titanium/client/screen/container/BasicAddonScreen.java`.
 
 - `IScreenAddon` no longer extends the client class `GuiEventListener`, so that a server on Fabric or Forge can load the machines that name it.
   `BasicScreenAddon` has the methods for the mouse and the keyboard instead.
