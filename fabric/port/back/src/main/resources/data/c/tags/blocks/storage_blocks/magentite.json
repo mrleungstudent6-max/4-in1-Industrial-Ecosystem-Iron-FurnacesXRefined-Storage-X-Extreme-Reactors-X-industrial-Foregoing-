@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "#c:magentite_blocks",
+   "required": false
+  }
+ ]
+}

@@ -3,16 +3,15 @@
 把 Refined Storage 2、Iron Furnaces、Industrial Foregoing 和 Extreme Reactors 2 放進一個 JAR 的**非官方**整合。
 每個模組都可以獨立開關，缺少依賴時只會關閉需要它的那一個。
 
-**Minecraft 1.21.1 下載**（測試版，按你用的 loader 選**一個**）：
+**Minecraft 1.20.1 下載**（測試版）：
 
 | Loader | 下載 | 需要 |
 |---|---|---|
-| Fabric | [0.8.0](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/industrialnexus-fabric-1.21.1-0.8.0.jar) | Fabric Loader 0.20.0 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.116.0 或以上 |
-| Forge | [0.8.0](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/industrialnexus-forge-1.21.1-0.8.0.jar) | Forge 1.21.1-52.0.40 或以上 |
+| Fabric | [0.9.0](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.20.1/downloads/industrialnexus-fabric-1.20.1-0.9.0.jar) | Fabric Loader 0.20.0 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.92.2 或以上，Java 17 |
 
-**用 NeoForge 1.21.1？** 這四個 mod 都有官方的 NeoForge 1.21.1 版，請直接用官方版。
+**用 Forge 1.20.1？** 這裡沒有 Forge 1.20.1 版，請用各個 mod 自己的 Forge 版。
 
-其他 Minecraft 版本：[26.4.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/26.4.1)、[26.1.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/main)。
+其他 Minecraft 版本：[26.4.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/26.4.1)、[26.1.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/main)、[1.21.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.21.1)。
 
 > **尚未上傳到 CurseForge。** 上傳之前，需要先取得各原作者的許可。
 
@@ -23,22 +22,20 @@
 | Industrial Foregoing | 3.6.40 | 無（已包含非官方修改的 Titanium 4.0.57） |
 | Extreme Reactors 2（**非官方重寫版**） | 以 2.4.27 為準 | 無（不需要 ZeroCore 2） |
 
-除了 Refined Storage 2 有官方 Fabric 版，其他都沒有官方的 Fabric 或 Forge 1.21.1 版。**有問題請在這裡回報，不要找原作者。**
+這些都是 **1.21.1 版的內容**，改到可以在 1.20.1 運作。**有問題請在這裡回報，不要找原作者。**
 
-可選：[JEI](https://modrinth.com/mod/jei)（兩個 loader 都可以用；新版 JEI 還需要 [MezzConfig](https://modrinth.com/mod/mezzconfig)）。
+可選：[JEI](https://modrinth.com/mod/jei)（新版 JEI 還需要 [MezzConfig](https://modrinth.com/mod/mezzconfig)）、Patchouli（說明書）、CC: Tweaked（電腦端口）、Jade、Mod Menu（Refined Storage 2 的設定畫面）。
 
-### Fabric 和 Forge 版的分別
+### 和其他版本的分別
 
-這四個 mod 原本是為 NeoForge 寫的。這裡靠一個相容層運作，以下地方和 NeoForge 官方版不同：
-
-- **只有 Fabric 有：** Patchouli 遊戲內說明書（Extreme Reactors 2 和 Industrial Foregoing）、CC: Tweaked 電腦端口、Jade 支援、Refined Storage 2 的設定畫面。那些 mod 沒有 Forge 1.21.1 版。
-- **兩個版本都沒有：** Curios、EMI、FTB Chunks 和 Mekanism 支援、Extreme Reactors 2 的遊戲內設定畫面（請直接改 `config` 裡的檔案）、浸在模組流體裡時的畫面效果。
-- **Forge 與其他 mod：** 帶有額外資料的流體（例如藥水）不能送到其他 mod 的容器。Forge 1.21.1 本身也不支援其他 mod 直接讀取物品（例如桶）裡的流體。
-- **轉換 loader：** 沒有測試過把同一個世界由一個 loader 搬到另一個。請先備份。
+- **不是各 mod 舊有的 1.20.1 版：** Refined Storage 2 和舊的 Refined Storage 1 是兩個不同的 mod。用過其他 1.20.1 版的世界不要直接換成這個 JAR。
+- **沒有：** Curios、EMI、FTB Chunks 和 Mekanism 支援、Extreme Reactors 2 的遊戲內設定畫面（請直接改 `config` 裡的檔案）、浸在模組流體裡時的畫面效果。
+- **1.21 才有的東西：** 用到 1.21 新方塊、物品或附魔的配方和資料不存在於 1.20.1。
+- **升級世界：** 沒有測試過把 1.20.1 的世界升級到 1.21.1。1.20.1 儲存物品資料的方法不同，請當作不能升級。
 
 ## 使用
 
-1. 把 `industrialnexus-<loader>-1.21.1-*.jar` 放進 `mods` 資料夾，不用另外安裝 Titanium。
+1. 把 `industrialnexus-fabric-1.20.1-*.jar` 放進 `mods` 資料夾，不用另外安裝 Titanium。
 2. 想關閉某個模組，在 `config/industrialnexus-modules.properties` 把它改成 `false`，然後重新啟動。伺服器和所有玩家的設定要一致。
 
 在遊戲輸入 `/industrialnexus` 可以看到哪些模組已啟用。關閉的原因寫在 log，搜尋 `[Industrial Nexus]`。
@@ -48,21 +45,21 @@
 
 ## Titanium
 
-Industrial Foregoing 需要前置 mod Titanium，而它只有 NeoForge 1.21.1 版。Titanium 的授權是 LGPL-3.0，容許修改和再發佈，所以這裡附上一個非官方的修改版。
-它是獨立的 JAR，放在這個 JAR 裡面；原始碼和修改清單在 [`modules/titanium`](modules/titanium/CHANGES-1.21.1.md)。
+Industrial Foregoing 需要前置 mod Titanium，而它沒有 Fabric 版。Titanium 的授權是 LGPL-3.0，容許修改和再發佈，所以這裡附上一個非官方的修改版。
+它是獨立的 JAR，放在這個 JAR 裡面；原始碼和修改清單在 [`modules/titanium`](modules/titanium/CHANGES-1.20.1.md)。
 
 - 如果你自己在 `mods` 資料夾放了 Titanium，會改用你的版本。
 - 關閉 Industrial Foregoing 後，附帶的 Titanium 也不會載入。
 
 ## Extreme Reactors 2 非官方重寫版
 
-原版需要 ZeroCore 2（All Rights Reserved，不可以放進這個 JAR），而且只有 NeoForge 1.21.1 版。
+原版需要 ZeroCore 2（All Rights Reserved，不可以放進這個 JAR），而且沒有 Fabric 版。
 所以這裡的程式碼是重新寫的：素材、翻譯、配方和計算公式來自 Extreme Reactors 2（MIT），原本由 ZeroCore 2 負責的部分全部自行編寫，沒有使用它的程式碼。
 **這不是官方版本，有問題請不要找原作者。**
 
 - **包含：** 反應堆、渦輪機（基礎和強化）、再處理器、流化器、儲能庫、礦物生成、JEI 配方和反應物對照表。
 - **儲能庫狀態顯示器：** 裝在儲能庫外牆，直接顯示電量和每 tick 的輸入輸出。原版的這個方塊沒有完成（沒有外觀、配方和功能），所以外觀、配方和功能都是這裡自行設計的。
-- **遊戲內說明書和電腦端口：** 只有 Fabric 版，要另外安裝 Patchouli 和 CC: Tweaked。
+- **遊戲內說明書和電腦端口：** 要另外安裝 Patchouli 和 CC: Tweaked。
 - **機器砌不成：** 空手右擊任何一個部件，會說明欠缺甚麼。
 - **介面和外觀** 與原版相似，但不完全相同。
 - **修改機器時** 拆走部件再補回，內部的燃料、流體和能量會保留；整部機器拆掉就會失去。端口物品欄裡的物品會掉落。
@@ -78,25 +75,22 @@ Industrial Foregoing 需要前置 mod Titanium，而它只有 NeoForge 1.21.1 �
 
 ## 編譯
 
-需要 JDK 25 和 JDK 21（Gradle 會自己找），Forge 版還需要 JDK 8：
+需要 JDK 25、JDK 21 和 JDK 17（Gradle 會自己找）：
 
 ```bash
 cd fabric && ./gradlew :core:bundle
 ```
 
-```bash
-cd forge && ./gradlew :core:build
-```
-
-成品在各自的 `build/libs/`。
+成品在 `fabric/build/libs/`。
 
 ## 架構
 
-- `modules/`：各 mod（和 Titanium）的原始碼，保留原本的 mod ID。
-- `modules/compat/`：相容層，讓為 NeoForge 寫的程式碼在 Fabric 和 Forge 上面運作。
-- `fabric/`、`forge/`：這兩個版本的編譯設定和啟動部分。啟動部分決定載入哪些內嵌 JAR；沒有載入的模組，它的 class、mixin、配方和素材完全不會被碰到。
-- `loader/`：模組清單。
-- 模組清單和依賴寫在 `loader/src/main/resources/META-INF/nexus-modules.properties`。
+- `modules/`：各 mod（和 Titanium）的 1.21.1 原始碼，保留原本的 mod ID。
+- `modules/compat/`：相容層，讓為 NeoForge 寫的程式碼在 Fabric 上面運作。
+- `fabric/<模組>`：先把模組編譯成 1.21.1 的 class。
+- `fabric/port/tool`：再把這些 class 和資料改成 1.20.1 的寫法；`rules.txt` 是對照表。
+- `fabric/port/back`：1.20.1 沒有的東西（例如物品的 data components），全部自行編寫。
+- `fabric/core`、`loader/`：啟動部分和模組清單，決定載入哪些內嵌 JAR。沒有載入的模組，它的 class、mixin、配方和素材完全不會被碰到。
 
 ## 授權
 

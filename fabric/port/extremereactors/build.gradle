@@ -1,0 +1,7 @@
+ext.needs = ['compat']
+apply from: '../module.gradle'
+dependencies {
+    modCompileOnly "mezz.jei:jei-${port_minecraft_version}-common-api:${port_jei_version}"
+    modCompileOnly "mezz.jei:jei-${port_minecraft_version}-fabric-api:${port_jei_version}"
+    modCompileOnly "maven.modrinth:cc-tweaked:${port_cctweaked_version}"
+}

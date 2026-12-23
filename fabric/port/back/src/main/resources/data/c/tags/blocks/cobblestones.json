@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "#c:cobblestones/normal",
+  "#c:cobblestones/mossy",
+  "#c:cobblestones/infested",
+  "#c:cobblestones/deepslate"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "#c:ridiculite_ingots",
+   "required": false
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "#c:fluorite_ores",
+   "required": false
+  }
+ ]
+}

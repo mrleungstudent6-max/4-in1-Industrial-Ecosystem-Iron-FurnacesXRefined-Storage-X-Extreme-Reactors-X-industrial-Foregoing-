@@ -11,28 +11,31 @@ Please report problems with this bundle here, not to them.
 | Iron Furnaces | 4.3.2 (`41fde02`) | https://github.com/Qelifern/IronFurnacesNeoForge | © 2025 pizzaatime, XenoMustache, Astryxion | [Apache 2.0](modules/ironfurnaces/LICENSE.txt), [NOTICE](modules/ironfurnaces/NOTICE.txt) |
 | Industrial Foregoing | 3.6.40 (`3a9c0a5`) | https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing | © 2017 - 2021 Buuz135 | [MIT](modules/industrialforegoing/LICENSE) |
 | Extreme Reactors 2, **assets, data and game values only** | 2.4.27 (branch `1.21`) | https://github.com/ZeroNoRyouki/ExtremeReactors2 | © ZeroNoRyouki; based on Big Reactors © Erogenous Beef | MIT, as declared in its mod metadata; [license](modules/extremereactors/LICENSE.txt), [notice](modules/extremereactors/NOTICE.txt) |
-| Titanium, **modified** | 4.0.57 (`f1f4dfe`), changed for Fabric and Forge | https://github.com/InnovativeOnlineIndustries/Titanium | © Horizon Studio (TheCodedOne, Buuz135) | [LGPL 3.0](modules/titanium/LICENSE.md), which adds to the [GPL 3.0](modules/titanium/COPYING.GPL-3.0.txt) |
+| Titanium, **modified** | 4.0.57 (`f1f4dfe`), changed for Fabric 1.20.1 | https://github.com/InnovativeOnlineIndustries/Titanium | © Horizon Studio (TheCodedOne, Buuz135) | [LGPL 3.0](modules/titanium/LICENSE.md), which adds to the [GPL 3.0](modules/titanium/COPYING.GPL-3.0.txt) |
 | NeoForge, **parts of it** | 21.1.268 | https://github.com/neoforged/NeoForge | © Forge Development LLC, NeoForged and contributors | [LGPL 2.1 only](modules/compat/neoforge/LICENSE-LGPL-2.1.txt), [notice](modules/compat/neoforge/NOTICE.md) |
-| Night Config, unmodified, in both versions | 3.8.3 (Fabric), 3.9.0 (Forge) | https://github.com/TheElectronWill/night-config | © TheElectronWill | LGPL 3.0 (same text as for Titanium) |
-| Cloth Config, unmodified, only in the Fabric version | 15.0.166 | https://github.com/shedaniel/cloth-config | © shedaniel | LGPL 3.0; its jar holds its own license, and Basic Math, which it needs |
-| Team Reborn Energy, unmodified, only in the Fabric version | 4.1.0 | https://github.com/TechReborn/Energy | © Team Reborn | MIT; its jar holds the license |
+| Night Config, unmodified | 3.8.3 | https://github.com/TheElectronWill/night-config | © TheElectronWill | LGPL 3.0 (same text as for Titanium) |
+| Cloth Config, unmodified | 11.1.165 | https://github.com/shedaniel/cloth-config | © shedaniel | LGPL 3.0; its jar holds its own license, and Basic Math, which it needs |
+| Team Reborn Energy, unmodified | 3.0.0 | https://github.com/TechReborn/Energy | © Team Reborn | MIT; its jar holds the license |
+| Fabric API, **its lists of common tags only**, modified | 0.116.19 | https://github.com/FabricMC/fabric | © FabricMC | [Apache 2.0](fabric/port/back/LICENSE-fabric-api.txt), [notice](fabric/port/back/NOTICE.md) |
 | abego TreeLayout (inside Refined Storage 2) | | https://github.com/abego/treelayout | © 2011 abego Software GmbH | BSD 3-Clause, full text below |
 
 Each bundled mod jar contains its own license files as well.
 
 ## What was changed
 
-- **Titanium:** the library is a separate, replaceable jar inside this one. What was changed, which files, and how to replace it is
-  written in [CHANGES-1.21.1.md](modules/titanium/CHANGES-1.21.1.md). Its complete source is in `modules/titanium/`.
+- **All modules (December 2026):** they are the versions for Minecraft 1.21.1. While building, two things happen to them:
+  - Their references to `net.neoforged` are renamed to `industrialnexus.neo`, a layer in `modules/compat/` that does on Fabric what they
+    expect of NeoForge. That layer is a separate, replaceable jar inside the combined one. Its directory `neoforge/` comes from NeoForge and
+    stays under the LGPL 2.1; the rest was written for this project.
+  - The compiled classes and the resources are changed for Minecraft 1.20.1 by the program in `fabric/port/tool`. What 1.20.1 lacks is in the library in
+    `fabric/port/back`. Both were written for this project and contain no code of Minecraft. A few classes have a form of their own for
+    1.20.1, in `fabric/port/<module>`.
 
-- **The Fabric and Forge versions (December 2026):** all four are built from the changed sources in `modules/`. While
-  building, their references to `net.neoforged` are renamed to `industrialnexus.neo`, a layer in `modules/compat/` that does on Fabric and
-  Forge what they expect of NeoForge. That layer is a separate, replaceable jar inside the combined one. Its directory `neoforge/`, and those files of
-  `forge/` that say so, come from NeoForge and stay under the LGPL 2.1; the rest was written for this project. The build scripts in
-  `fabric/` and `forge/` show every other replacement. The Fabric version of Refined Storage 2 also uses Refined Storage's own Fabric sources.
+- **Titanium:** the library is a separate, replaceable jar inside this one. What was changed, and how to replace it, is
+  written in [CHANGES-1.20.1.md](modules/titanium/CHANGES-1.20.1.md) and [CHANGES-1.21.1.md](modules/titanium/CHANGES-1.21.1.md).
 
-- **Refined Storage 2:** its sources are unchanged. The Forge version leaves out the debug overlay for networks (`NetworkDebugRenderer`), which has
-  no counterpart there. Its tests and build scripts are not included.
+- **Refined Storage 2:** its sources are unchanged, and include its own ones for Fabric. Two classes have another form
+  for 1.20.1 (`fabric/port/refinedstorage`). Its tests and build scripts are not included.
 - **Iron Furnaces:** `IronFurnaces` names the classes of its events, and `ItemRainbowCoal` reads its damage from the stack. Nothing else was changed.
 - **Industrial Foregoing:**
   - `ExplosionHelper`, `ProcessExplosion` and `ShortPos2` are **not included**. Upstream marks them as adapted from
@@ -40,7 +43,7 @@ Each bundled mod jar contains its own license files as well.
     from scratch to replace them, and `ExplosionTickHandler` was adjusted to it. The Infinity Nuke therefore digs a
     differently shaped crater than the original.
   - Listeners name the classes of their events, client code was moved out of classes that a server loads, and the JEI pages take their
-    fluids through `JeiFluids`, which each loader has its own version of. Two mixins have another form on Forge.
+    fluids through `JeiFluids`, which each loader has its own version of.
   - `InfinityBackpackTile`: does nothing while it holds no backpack. A backpack block placed without its item, for
     example with `/setblock`, used to crash the server and then the world on every load.
   - `assets/cat.jpg` is not included. Nothing uses it and its origin is unknown.

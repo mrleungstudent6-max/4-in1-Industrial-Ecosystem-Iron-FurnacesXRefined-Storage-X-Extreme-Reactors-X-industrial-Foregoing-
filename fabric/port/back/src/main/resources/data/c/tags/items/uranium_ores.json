@@ -1,0 +1,13 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "bigreactors:yellorite_ore",
+   "required": false
+  },
+  {
+   "id": "bigreactors:deepslate_yellorite_ore",
+   "required": false
+  }
+ ]
+}

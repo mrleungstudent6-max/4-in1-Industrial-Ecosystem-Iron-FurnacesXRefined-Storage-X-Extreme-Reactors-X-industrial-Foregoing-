@@ -21,7 +21,7 @@ public final class ModuleAdapter implements LanguageAdapter {
             if (method.getName().equals("equals")) return proxy == args[0];
             if (method.getName().equals("toString")) return id + " (switched off)";
             // JEI wants a name from each plugin.
-            return method.getReturnType() == ResourceLocation.class ? ResourceLocation.fromNamespaceAndPath(id, "switched_off") : null;
+            return method.getReturnType() == ResourceLocation.class ? new ResourceLocation(id, "switched_off") : null;
         };
         return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, nothing));
     }

@@ -1,0 +1,10 @@
+{
+ "replace": false,
+ "values": [
+  "minecraft:dried_kelp_block",
+  {
+   "id": "#c:dried_kelp_blocks",
+   "required": false
+  }
+ ]
+}

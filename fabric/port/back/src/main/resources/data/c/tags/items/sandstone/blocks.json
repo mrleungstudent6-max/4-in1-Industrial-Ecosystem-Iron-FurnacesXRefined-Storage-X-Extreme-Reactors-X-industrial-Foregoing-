@@ -1,0 +1,7 @@
+{
+ "replace": false,
+ "values": [
+  "#c:sandstone/uncolored_blocks",
+  "#c:sandstone/red_blocks"
+ ]
+}

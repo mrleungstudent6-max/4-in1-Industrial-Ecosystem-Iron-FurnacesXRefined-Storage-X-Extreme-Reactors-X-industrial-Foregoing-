@@ -1,0 +1,63 @@
+# class X: the class is taken from the package back, although the game has one of that name.
+# game X Y: class X of the game implements Y by a mixin.   mine X Y: classes of the modules that are an X implement Y.
+# adapt X name desc newName newDesc | parameters for the new method | parameters for the old one (- if it is not to be overridden) | result old->new | result new->old
+# unused X name: may be overridden, although nobody calls it any more.
+# never X: nobody calls methods of X, so they may be missing.   as X Y: Y is used for X, which the game does not have yet.
+never industrialnexus/back/RecipeOutput
+as net/minecraft/world/entity/vehicle/VehicleEntity net/minecraft/world/entity/Entity
+unused net/minecraft/world/Container getMaxStackSize
+unused net/minecraft/data/recipes/RecipeBuilder save
+unused net/minecraft/data/recipes/ShapedRecipeBuilder unlockedBy
+unused net/minecraft/data/recipes/ShapelessRecipeBuilder unlockedBy
+unused net/minecraft/core/Holder is
+class net/fabricmc/fabric/api/screenhandler/v1/ExtendedScreenHandlerType$ExtendedFactory
+class net/fabricmc/fabric/api/client/item/v1/ItemTooltipCallback
+game net/minecraft/world/inventory/ResultContainer industrialnexus/back/RecipeCraftingHolder
+mine net/minecraft/world/level/block/state/BlockBehaviour industrialnexus/back/UseBack
+mine net/minecraft/world/level/block/entity/BlockEntity industrialnexus/back/ImplicitComponents
+mine net/minecraft/world/item/crafting/RecipeSerializer industrialnexus/back/RecipeCodecs
+mine net/minecraft/client/particle/ParticleRenderType industrialnexus/back/ParticleBegin
+mine mezz/jei/api/fabric/ingredients/fluids/IJeiFluidIngredient industrialnexus/back/JeiFluid
+mine net/minecraft/world/item/Item industrialnexus/back/ComponentsVerifier
+
+adapt net/minecraft/world/level/block/entity/BlockEntity loadAdditional (Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;)V load (Lnet/minecraft/nbt/CompoundTag;)V | 0 | 0 provider(self)
+adapt net/minecraft/world/level/block/entity/BlockEntity loadWithComponents (Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;)V load (Lnet/minecraft/nbt/CompoundTag;)V | 0 | -
+adapt net/minecraft/world/level/block/entity/BlockEntity saveAdditional (Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;)V saveAdditional (Lnet/minecraft/nbt/CompoundTag;)V | 0 | 0 provider(self)
+adapt net/minecraft/world/level/block/entity/BlockEntity getUpdateTag (Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag; getUpdateTag ()Lnet/minecraft/nbt/CompoundTag; | | provider(self)
+adapt net/minecraft/world/level/saveddata/SavedData save (Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag; save (Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag; | 0 | 0 provider(self)
+adapt net/minecraft/world/level/saveddata/SavedData save (Ljava/io/File;Lnet/minecraft/core/HolderLookup$Provider;)V save (Ljava/io/File;)V | 0 | 0 provider(self)
+
+adapt net/minecraft/world/level/block/state/BlockBehaviour useWithoutItem (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult; use (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult; | 0 1 2 3 mainHand() 4 | -
+adapt net/minecraft/world/level/block/state/BlockBehaviour isPathfindable (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/pathfinder/PathComputationType;)Z isPathfindable (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/pathfinder/PathComputationType;)Z | 0 empty() origin() 1 | 0 3
+adapt net/minecraft/world/level/block/DropExperienceBlock <init> (Lnet/minecraft/util/valueproviders/IntProvider;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V <init> (Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Lnet/minecraft/util/valueproviders/IntProvider;)V | 1 0
+
+adapt net/minecraft/world/item/Item appendHoverText (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V appendHoverText (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V | 0 level(1) 2 3 | 0 tooltip(1) 2 3
+adapt net/minecraft/world/level/block/Block appendHoverText (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V appendHoverText (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/BlockGetter;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V | 0 getter(1) 2 3 | 0 tooltip(1) 2 3
+adapt net/minecraft/world/item/Item getUseDuration (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)I getUseDuration (Lnet/minecraft/world/item/ItemStack;)I | 0 | 0 nobody()
+adapt net/minecraft/world/item/Item isCorrectToolForDrops (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/block/state/BlockState;)Z isSuitableFor (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/block/state/BlockState;)Z | 0 1 | 0 1
+adapt net/minecraft/world/item/Item onCraftedPostProcess (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;)V onCraftedBy (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;)V | 0 1 noPlayer() | 0 1
+adapt net/fabricmc/fabric/api/item/v1/FabricItem allowComponentsUpdateAnimation (Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z allowNbtUpdateAnimation (Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z | 0 1 2 3 | 0 1 2 3
+
+adapt net/minecraft/world/item/crafting/Recipe matches (Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/world/level/Level;)Z matches (Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Z | container(0) 1 | input(0) 1
+adapt net/minecraft/world/item/crafting/Recipe assemble (Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack; assemble (Lnet/minecraft/world/Container;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack; | container(0) access(1) | input(0) 1
+adapt net/minecraft/world/item/crafting/Recipe getResultItem (Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack; getResultItem (Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack; | access(0) | 0
+adapt net/minecraft/world/item/crafting/Recipe getRemainingItems (Lnet/minecraft/world/item/crafting/RecipeInput;)Lnet/minecraft/core/NonNullList; getRemainingItems (Lnet/minecraft/world/Container;)Lnet/minecraft/core/NonNullList; | container(0) | input(0)
+adapt net/minecraft/world/item/crafting/ShapedRecipe matches (Lnet/minecraft/world/item/crafting/CraftingInput;Lnet/minecraft/world/level/Level;)Z matches (Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/world/level/Level;)Z | grid(0) 1 | crafting(0) 1
+adapt net/minecraft/world/item/crafting/ShapedRecipe assemble (Lnet/minecraft/world/item/crafting/CraftingInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack; assemble (Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack; | grid(0) access(1) | crafting(0) 1
+adapt net/minecraft/world/item/crafting/ShapelessRecipe matches (Lnet/minecraft/world/item/crafting/CraftingInput;Lnet/minecraft/world/level/Level;)Z matches (Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/world/level/Level;)Z | grid(0) 1 | crafting(0) 1
+adapt net/minecraft/world/item/crafting/ShapelessRecipe assemble (Lnet/minecraft/world/item/crafting/CraftingInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack; assemble (Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack; | grid(0) access(1) | crafting(0) 1
+adapt net/minecraft/world/item/crafting/SingleItemRecipe assemble (Lnet/minecraft/world/item/crafting/SingleRecipeInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack; assemble (Lnet/minecraft/world/Container;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack; | container(0) access(1) | -
+adapt net/minecraft/world/item/crafting/ShapedRecipe <init> (Ljava/lang/String;Lnet/minecraft/world/item/crafting/CraftingBookCategory;Lnet/minecraft/world/item/crafting/ShapedRecipePattern;Lnet/minecraft/world/item/ItemStack;)V <init> (Lnet/minecraft/resources/ResourceLocation;Ljava/lang/String;Lnet/minecraft/world/item/crafting/CraftingBookCategory;IILnet/minecraft/core/NonNullList;Lnet/minecraft/world/item/ItemStack;)V | unnamed() 0 1 width(2) height(2) ingredients(2) 3
+adapt net/minecraft/world/item/crafting/ShapelessRecipe <init> (Ljava/lang/String;Lnet/minecraft/world/item/crafting/CraftingBookCategory;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/NonNullList;)V <init> (Lnet/minecraft/resources/ResourceLocation;Ljava/lang/String;Lnet/minecraft/world/item/crafting/CraftingBookCategory;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/NonNullList;)V | unnamed() 0 1 2 3
+
+adapt net/minecraft/world/entity/Entity defineSynchedData (Lnet/minecraft/network/syncher/SynchedEntityData$Builder;)V defineSynchedData ()V | | builder(self)
+adapt net/minecraft/world/entity/projectile/AbstractArrow getDefaultPickupItem ()Lnet/minecraft/world/item/ItemStack; getPickupItem ()Lnet/minecraft/world/item/ItemStack; | |
+adapt net/minecraft/world/entity/projectile/AbstractArrow <init> (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)V <init> (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;)V | 0 1 2
+adapt net/minecraft/world/entity/projectile/AbstractArrow <init> (Lnet/minecraft/world/entity/EntityType;DDDLnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)V <init> (Lnet/minecraft/world/entity/EntityType;DDDLnet/minecraft/world/level/Level;)V | 0 1 2 3 4
+
+adapt net/minecraft/client/gui/components/events/GuiEventListener mouseScrolled (DDDD)Z mouseScrolled (DDD)Z | 0 1 3 | 0 1 zero() 2
+adapt net/minecraft/client/gui/screens/Screen renderBackground (Lnet/minecraft/client/gui/GuiGraphics;IIF)V renderBackground (Lnet/minecraft/client/gui/GuiGraphics;)V | 0 | 0 mouseX() mouseY() tick()
+adapt net/minecraft/client/model/Model renderToBuffer (Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V renderToBuffer (Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V | 0 1 2 3 red(4) green(4) blue(4) alpha(4) | 0 1 2 3 color(4,5,6,7)
+adapt net/minecraft/client/resources/model/UnbakedModel bake (Lnet/minecraft/client/resources/model/ModelBaker;Ljava/util/function/Function;Lnet/minecraft/client/resources/model/ModelState;)Lnet/minecraft/client/resources/model/BakedModel; bake (Lnet/minecraft/client/resources/model/ModelBaker;Ljava/util/function/Function;Lnet/minecraft/client/resources/model/ModelState;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/resources/model/BakedModel; | 0 1 2 unnamed() | 0 1 2
+adapt net/minecraft/world/item/crafting/AbstractCookingRecipe assemble (Lnet/minecraft/world/item/crafting/SingleRecipeInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack; assemble (Lnet/minecraft/world/Container;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack; | container(0) access(1) | -
+adapt net/minecraft/world/item/crafting/AbstractCookingRecipe matches (Lnet/minecraft/world/item/crafting/SingleRecipeInput;Lnet/minecraft/world/level/Level;)Z matches (Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Z | container(0) 1 | -

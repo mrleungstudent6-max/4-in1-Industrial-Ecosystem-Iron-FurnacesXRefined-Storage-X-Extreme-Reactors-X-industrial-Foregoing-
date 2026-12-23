@@ -1,0 +1,10 @@
+{
+ "replace": false,
+ "values": [
+  "minecraft:hay_block",
+  {
+   "id": "#c:wheat_blocks",
+   "required": false
+  }
+ ]
+}

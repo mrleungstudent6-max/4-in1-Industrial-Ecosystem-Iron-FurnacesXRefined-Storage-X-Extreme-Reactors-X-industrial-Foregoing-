@@ -1,2 +1,0 @@
-ext.nexusExclude = ['industrialnexus/extremereactors/computer/**', 'industrialnexus/extremereactors/mekanism/Chemicals.java']
-apply from: '../neo-module.gradle'

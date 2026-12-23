@@ -1,0 +1,8 @@
+{
+ "replace": false,
+ "values": [
+  "#c:raw_blocks/copper",
+  "#c:raw_blocks/gold",
+  "#c:raw_blocks/iron"
+ ]
+}

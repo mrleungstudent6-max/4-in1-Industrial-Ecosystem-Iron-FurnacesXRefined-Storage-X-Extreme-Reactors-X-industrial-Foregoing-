@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "#c:raw_ardite_ores",
+   "required": false
+  }
+ ]
+}

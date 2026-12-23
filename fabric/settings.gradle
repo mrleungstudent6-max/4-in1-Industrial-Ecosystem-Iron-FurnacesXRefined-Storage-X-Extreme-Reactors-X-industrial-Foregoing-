@@ -6,10 +6,22 @@ pluginManagement {
 }
 rootProject.name = 'industrialnexus-fabric'
 include 'core', 'compat', 'refinedstorage', 'ironfurnaces', 'titanium', 'extremereactors', 'industrialforegoing'
+// Everything for 1.20.1.
+['tool', 'back', 'compat', 'refinedstorage', 'ironfurnaces', 'titanium', 'extremereactors', 'industrialforegoing'].each {
+    include "port-$it"
+    project(":port-$it").projectDir = file("port/$it")
+}
 // Tests that are not part of the release live outside of the repository.
 def nexusQa = System.getenv('NEXUS_QA')
 if (nexusQa) {
     include 'qa', 'qart'
     project(':qa').projectDir = file(nexusQa)
     project(':qart').projectDir = file("${nexusQa}/../qart")
+}
+
+def nexusQaPort = System.getenv('NEXUS_QA_PORT')
+if (nexusQaPort) {
+    include 'port-qa', 'port-qart'
+    project(':port-qa').projectDir = file(nexusQaPort)
+    project(':port-qart').projectDir = file("${nexusQaPort}/../pqart")
 }

@@ -1,0 +1,8 @@
+ext.needs = ['compat', 'titanium']
+apply from: '../module.gradle'
+dependencies {
+    modCompileOnly "mezz.jei:jei-${port_minecraft_version}-common-api:${port_jei_version}"
+    modCompileOnly "mezz.jei:jei-${port_minecraft_version}-fabric-api:${port_jei_version}"
+    modCompileOnly "maven.modrinth:patchouli:${port_patchouli_version}"
+    modCompileOnly "maven.modrinth:jade:${port_jade_version}"
+}

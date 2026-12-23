@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "#c:pink_slime_blocks",
+   "required": false
+  }
+ ]
+}

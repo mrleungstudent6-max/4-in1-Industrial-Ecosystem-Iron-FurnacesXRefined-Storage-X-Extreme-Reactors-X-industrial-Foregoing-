@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "#c:allthemodium_ingots",
+   "required": false
+  }
+ ]
+}
