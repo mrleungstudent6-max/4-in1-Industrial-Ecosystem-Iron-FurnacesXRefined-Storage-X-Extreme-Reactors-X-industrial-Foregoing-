@@ -20,8 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): works, or closes, when the client does not have the block. It used to fail and lose the connection.
 package com.buuz135.industrial.gui.transporter;
 
+import java.util.List;
 import com.buuz135.industrial.block.transportstorage.tile.TransporterTile;
 
 import net.minecraft.core.Direction;
@@ -50,7 +52,7 @@ public class ContainerTransporter extends AbstractContainerMenu {
         super(TYPE.get(), id);
         this.transporterTile = conveyor;
         this.facing = facing;
-        if (!conveyor.hasUpgrade(facing) && conveyor.getTransporterTypeMap().size() > 0) {
+        if (conveyor != null && !conveyor.hasUpgrade(facing) && conveyor.getTransporterTypeMap().size() > 0) {
             this.facing = conveyor.getTransporterTypeMap().keySet().iterator().next();
         }
         createPlayerInventory(player);
@@ -65,10 +67,31 @@ public class ContainerTransporter extends AbstractContainerMenu {
                 addSlot(new Slot(player, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
+        if (transporterTile == null) return;
         var augment = transporterTile.getAugmentInventory();
         for (int i = 0; i < augment.getSlots(); i++) {
             addSlot(new ResourceHandlerSlot(augment, augment::set, i, augment.getXPos() + augment.getSlotPosition().apply(i).getLeft(), augment.getYPos() + augment.getSlotPosition().apply(i).getRight()));
         }
+    }
+
+    /** The server sends the contents of a menu this client could not build; there is no slot to put them in. */
+    @Override
+    public void setItem(int slot, int stateId, ItemStack stack) {
+        if (!missing()) {
+            super.setItem(slot, stateId, stack);
+        }
+    }
+
+    @Override
+    public void initializeContents(int stateId, List<ItemStack> items, ItemStack carried) {
+        if (!missing()) {
+            super.initializeContents(stateId, items, carried);
+        }
+    }
+
+    /** On a client that does not have the block (yet, or any more); the screen then closes itself. */
+    private boolean missing() {
+        return transporterTile == null;
     }
 
     @Override

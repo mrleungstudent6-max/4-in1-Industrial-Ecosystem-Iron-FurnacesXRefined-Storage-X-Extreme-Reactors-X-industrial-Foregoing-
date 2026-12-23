@@ -19,7 +19,7 @@ Each bundled mod jar contains its own license files as well.
 
 - **Refined Storage 2:** the `silk_touch_upgrade` recipe asked for a book with Silk Touch level 0, so a real Silk Touch
   book was refused. It now asks for level 1. Nothing else was changed. Its tests, Fabric version and build scripts are not included.
-- **Iron Furnaces:** removed the `@OnlyIn` annotations, which only caused a warning at startup. Every changed file says so.
+- **Iron Furnaces:** removed the `@OnlyIn` annotations, which only caused a warning at startup. The menus also work when the client does not have the block (`ClientTile`, new), which used to end the connection. Every changed file says so.
 - **Industrial Foregoing:**
   - `ExplosionHelper`, `ProcessExplosion` and `ShortPos2` are **not included**. Upstream marks them as adapted from
     Draconic Evolution and BrandonsCore, which are not under an open source license. `ProcessExplosion` was written
@@ -27,6 +27,8 @@ Each bundled mod jar contains its own license files as well.
     differently shaped crater than the original.
   - `InfinityBackpackTile`: does nothing while it holds no backpack. A backpack block placed without its item, for
     example with `/setblock`, used to crash the server and then the world on every load.
+  - The screens of the conveyor and the transporter close when the client does not have the block or the upgrade, instead of ending the connection.
+    `TitaniumMenuMixin` and `TitaniumScreenMixin` (new) do the same for the machines, while Titanium itself stays as its authors made it.
   - `assets/cat.jpg` is not included. Nothing uses it and its origin is unknown.
 - **Extreme Reactors 2:** this is an **unofficial rewrite**, not a port of the original jar. ZeroNoRyouki did not write,
   approve or support it. Textures, models, translations, recipes, loot tables, tags, world generation data and formulas

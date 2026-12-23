@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): works, or closes, when the client does not have the block. It used to fail and lose the connection.
 package com.buuz135.industrial.gui.conveyor;
 
 import com.buuz135.industrial.IndustrialForegoing;
@@ -57,15 +58,22 @@ public class GuiConveyor extends AbstractContainerScreen<ContainerConveyor> impl
 
     public GuiConveyor(ContainerConveyor inventorySlotsIn, Inventory inventory, Component component) {
         super(inventorySlotsIn, inventory, component);
-        this.upgrade = getMenu().getConveyor().getUpgradeMap().get(getMenu().getFacing());
+        this.upgrade = getMenu().getConveyor() == null ? null : getMenu().getConveyor().getUpgradeMap().get(getMenu().getFacing());
         this.componentList = new ArrayList<>();
         this.ghostSlots = new ArrayList<>();
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (upgrade == null) onClose();
     }
 
     @Override
     protected void init() {
         super.init();
         componentList.clear();
+        if (upgrade == null) return; // this client does not know the block or its upgrade (yet)
         upgrade.addComponentsToGui(componentList);
         for (IGuiComponent iGuiComponent : componentList) {
             if (iGuiComponent instanceof FilterGuiComponent) {

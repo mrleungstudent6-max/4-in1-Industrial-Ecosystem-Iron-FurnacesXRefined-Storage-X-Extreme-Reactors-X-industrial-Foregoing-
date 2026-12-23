@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): works, or closes, when the client does not have the block. It used to fail and lose the connection.
 package com.buuz135.industrial.gui.conveyor;
 
 import com.buuz135.industrial.block.transportstorage.tile.ConveyorTile;
@@ -49,7 +50,7 @@ public class ContainerConveyor extends AbstractContainerMenu {
         super(TYPE.get(), id);
         this.conveyor = conveyor;
         this.facing = facing;
-        if (!conveyor.hasUpgrade(facing) && conveyor.getUpgradeMap().size() > 0) {
+        if (conveyor != null && !conveyor.hasUpgrade(facing) && conveyor.getUpgradeMap().size() > 0) {
             this.facing = conveyor.getUpgradeMap().keySet().iterator().next();
         }
         createPlayerInventory(player);
