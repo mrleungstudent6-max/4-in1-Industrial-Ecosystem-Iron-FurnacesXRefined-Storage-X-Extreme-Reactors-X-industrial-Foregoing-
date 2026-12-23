@@ -1,0 +1,30 @@
+// Titanium as a mod of its own: for players and mods that want it without the rest of Industrial Nexus.
+// What it needs from the compatibility layer is inside.
+def libraries = [':port-back', ':port-compat']
+libraries.each { evaluationDependsOn(it) }
+def finished = { Project p -> p.tasks.findByName('remapJar') ?: p.tasks.getByName('jar') }
+def own = finished(project)
+def nested = libraries.collectEntries { [(it.replaceFirst(/^:(port-)?/, '') + '.jar'): finished(project(it))] }
+
+tasks.register('standalone', Jar) {
+    group = 'build'
+    description = 'Builds Titanium as a mod that can be installed by itself.'
+    destinationDirectory = file("$rootDir/build/libs")
+    archiveFileName = "titanium-unofficial-fabric-${port_minecraft_version}-${project.version}.jar"
+    dependsOn own, nested.values()
+    from({ zipTree(own.archiveFile) }) { exclude 'fabric.mod.json', 'META-INF/MANIFEST.MF' }
+    nested.each { name, task -> from(task) { into 'META-INF/jars'; rename { name } } }
+    def json = layout.buildDirectory.file('standalone/fabric.mod.json')
+    doFirst {
+        def mod = new groovy.json.JsonSlurper().parse(zipTree(own.archiveFile).matching { include 'fabric.mod.json' }.singleFile)
+        // Undoes what makes it a part of the bundle that can be switched off.
+        mod.custom.remove('industrialnexus:module')
+        mod.depends.remove('industrialnexus')
+        mod.entrypoints = mod.entrypoints.collectEntries { name, values -> [name, values.collect { it instanceof Map ? it.value : it }] }
+        mod.jars = nested.keySet().collect { [file: "META-INF/jars/$it".toString()] }
+        json.get().asFile.parentFile.mkdirs()
+        json.get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
+    }
+    from json
+}
+tasks.named('assemble') { dependsOn 'standalone' }

@@ -63,6 +63,7 @@ Industrial Foregoing 3.6.40 需要前置 mod Titanium 4，而它沒有 1.20.1 �
 
 - 如果你自己在 `mods` 資料夾放了 Titanium，會改用你的版本。Forge 1.20.1 的官方 Titanium（3.x）太舊，所以這時會關閉這裡的 Industrial Foregoing，其他模組照常運作。
 - 關閉 Industrial Foregoing 後，附帶的 Titanium 也不會載入。
+- **單獨安裝：** Titanium 也有獨立的 JAR，不裝這個 4 合 1 也可以用，見 [Titanium 非官方版](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/blob/main/TITANIUM.md)。
 
 ## Extreme Reactors 2 非官方重寫版
 

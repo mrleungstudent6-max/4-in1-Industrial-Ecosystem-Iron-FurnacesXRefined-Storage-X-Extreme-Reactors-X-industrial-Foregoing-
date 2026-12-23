@@ -1,2 +1,4 @@
 ext.needs = ['compat']
 apply from: '../module.gradle'
+
+apply from: 'standalone.gradle'

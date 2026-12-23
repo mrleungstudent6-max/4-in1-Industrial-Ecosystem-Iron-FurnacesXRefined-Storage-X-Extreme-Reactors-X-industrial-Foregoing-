@@ -19,3 +19,10 @@ The complete source is `modules/titanium`, `fabric/titanium`, `fabric/port/titan
 
 The library is a separate jar inside the Industrial Nexus jar. To use another version, for example one you built from these folders with
 `./gradlew :port-titanium:remapJar` in `fabric/` or `./gradlew :port-titanium:releaseJar` in `forge/`, put it in the `mods` folder: a separately installed Titanium always replaces the bundled one.
+
+## The jar on its own
+
+`titanium-unofficial-*.jar`, built with `./gradlew :port-titanium:standalone` in `fabric/` or `forge/`, is this library without the rest of
+Industrial Nexus. It holds the compatibility layer as a jar inside (`modules/compat`, partly from NeoForge, LGPL 2.1; its licence is in that
+jar) and what that needs. Mods for it have to be written against that layer. On Forge it must not be installed together with mods that need
+the Titanium of its authors (3.x).
