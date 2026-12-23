@@ -28,12 +28,12 @@ import com.buuz135.industrial.gui.component.custom.RegulatorFilterGuiComponent;
 import com.buuz135.industrial.gui.component.custom.TexturedStateButtonGuiComponent;
 import com.buuz135.industrial.proxy.block.filter.RegulatorFilter;
 import com.buuz135.industrial.utils.IFAttachments;
-import com.buuz135.industrial.utils.ItemStackUtils;
 import com.buuz135.industrial.utils.Reference;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
@@ -53,9 +53,9 @@ public abstract class FilteredTransporterType<TYPE, CAP> extends TransporterType
     public void handleButtonInteraction(int buttonId, CompoundTag compound) {
         if (buttonId >= 0 && buttonId < filter.getFilterSlots().length) {
             if (compound.contains("Amount")) {
-                this.filter.getFilterSlots()[buttonId].increaseAmount(compound.getIntOr("Amount", 0));
+                this.filter.getFilterSlots()[buttonId].increaseAmount(compound.getInt("Amount"));
             } else {
-                this.filter.setFilter(buttonId, ItemStackUtils.readStack(IFAttachments.registryAccess(), compound));
+                this.filter.setFilter(buttonId, ItemStack.parseOptional(IFAttachments.registryAccess(), compound));
             }
             this.getContainer().requestSync();
         }
@@ -81,7 +81,7 @@ public abstract class FilteredTransporterType<TYPE, CAP> extends TransporterType
             }
         });
 
-        Identifier res = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
+        ResourceLocation res = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
         componentList.add(new TexturedStateButtonGuiComponent(16, 133, 20, 18, 18,
                 new StateButtonInfo(0, res, 1, 214, new String[]{"whitelist"}),
                 new StateButtonInfo(1, res, 20, 214, new String[]{"blacklist"})) {
@@ -102,16 +102,16 @@ public abstract class FilteredTransporterType<TYPE, CAP> extends TransporterType
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag compoundNBT = super.serializeNBT(provider);
         compoundNBT.put("Filter", filter.serializeNBT(provider));
         return compoundNBT;
     }
 
     @Override
-    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         super.deserializeNBT(provider, nbt);
-        if (nbt.contains("Filter")) filter.deserializeNBT(provider, nbt.getCompoundOrEmpty("Filter"));
+        if (nbt.contains("Filter")) filter.deserializeNBT(provider, nbt.getCompound("Filter"));
     }
 
     public RegulatorFilter<TYPE, CAP> getFilter() {

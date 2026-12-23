@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:crusher/sand"
+        "recipe": "industrialforegoing:crusher/sand"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

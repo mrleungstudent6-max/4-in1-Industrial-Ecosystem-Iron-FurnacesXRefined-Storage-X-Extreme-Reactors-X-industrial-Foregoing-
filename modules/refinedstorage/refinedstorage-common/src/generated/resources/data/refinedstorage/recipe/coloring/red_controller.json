@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "red",
-  "ingredient": "#refinedstorage:controllers",
+  "dye": {
+    "tag": "c:dyes/red"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:controllers"
+  },
   "result": "refinedstorage:red_controller"
 }

@@ -5,19 +5,17 @@ import com.buuz135.industrial.fluid.OreTitaniumFluidType;
 import com.buuz135.industrial.plugin.emi.IFEmiPlugin;
 import com.buuz135.industrial.plugin.emi.widget.NormalTankEmiWidget;
 import com.buuz135.industrial.utils.Reference;
-
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
-
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class FluidSieveEmiRecipe extends CustomEmiRecipe {
 
     private final OreFluidEntrySieve recipe;
 
     public FluidSieveEmiRecipe(OreFluidEntrySieve recipe) {
-        super(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "fluid_sieve_" + Identifier.parse(OreTitaniumFluidType.getFluidTag(recipe.getInput())).getPath()), IFEmiPlugin.FLUID_SIEVE_EMI_CATEGORY,
+        super(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "fluid_sieve_" + ResourceLocation.parse(OreTitaniumFluidType.getFluidTag(recipe.getInput())).getPath()), IFEmiPlugin.FLUID_SIEVE_EMI_CATEGORY,
                 combineIng(fromInput(recipe.getInput()), fromInput(EmiIngredient.of(recipe.getSieveItem()))),
                 fromOutput(EmiStack.of(recipe.getOutput())));
         this.recipe = recipe;

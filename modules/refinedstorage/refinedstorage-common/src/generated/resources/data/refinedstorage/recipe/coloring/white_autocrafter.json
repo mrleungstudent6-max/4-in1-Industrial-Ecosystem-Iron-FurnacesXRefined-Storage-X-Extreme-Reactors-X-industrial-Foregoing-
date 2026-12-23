@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "white",
-  "ingredient": "#refinedstorage:autocrafters",
+  "dye": {
+    "tag": "c:dyes/white"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:autocrafters"
+  },
   "result": "refinedstorage:white_autocrafter"
 }

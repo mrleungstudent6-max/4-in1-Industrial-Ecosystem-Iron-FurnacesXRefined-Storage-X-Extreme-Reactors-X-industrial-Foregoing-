@@ -2,14 +2,16 @@
   "type": "industrialforegoing:fluid_extractor",
   "breakChance": 0.01,
   "defaultRecipe": false,
-  "input": "minecraft:acacia_log",
+  "input": {
+    "item": "minecraft:acacia_log"
+  },
   "output": {
     "amount": 4,
     "id": "industrialforegoing:latex"
   },
   "result": {
-    "id": "minecraft:stripped_acacia_log",
-    "properties": {
+    "Name": "minecraft:stripped_acacia_log",
+    "Properties": {
       "axis": "y"
     }
   }

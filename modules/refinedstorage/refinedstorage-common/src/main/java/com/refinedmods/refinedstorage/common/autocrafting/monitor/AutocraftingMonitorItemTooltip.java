@@ -3,11 +3,11 @@ package com.refinedmods.refinedstorage.common.autocrafting.monitor;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceRendering;
-import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.AutocrafterExternalPatternSinkDetails;
+import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.InWorldExternalPatternSinkKey;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -40,52 +40,53 @@ class AutocraftingMonitorItemTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
+    public void renderImage(final Font font, final int x, final int y, final GuiGraphics graphics) {
         int yy = y;
-        graphics.text(
+        graphics.drawString(
             font,
             rendering.getDisplayName(item.resource()),
             x,
             yy,
-            0xFFFFFFFF
+            0xFFFFFF
         );
         yy += 9 + SPACING;
         if (item.type() != TaskStatus.ItemType.NORMAL) {
-            graphics.text(
+            graphics.drawString(
                 font,
                 getErrorTooltip(item.type()),
                 x,
                 yy,
-                0xFFAAAAAA
+                0xAAAAAA
             );
             yy += 9 + SPACING;
         }
-        if (item.details() instanceof AutocrafterExternalPatternSinkDetails(String name, ItemStack stack)) {
-            graphics.item(stack, x, yy);
-            graphics.text(font, name, x + 18 + SPACING, yy + 4, 0xFFAAAAAA);
+        if (item.sinkKey() instanceof InWorldExternalPatternSinkKey(String name, ItemStack stack)) {
+            graphics.renderItem(stack, x, yy);
+            graphics.drawString(
+                font,
+                name,
+                x + 18 + SPACING,
+                yy + 4,
+                0xAAAAAA
+            );
         }
     }
 
     @Override
-    public int getHeight(final Font font) {
-        return font.lineHeight + SPACING
-            + (item.type() != TaskStatus.ItemType.NORMAL ? font.lineHeight + SPACING : 0)
-            + (item.details() != null ? 18 : 0);
+    public int getHeight() {
+        return 9 + SPACING
+            + (item.type() != TaskStatus.ItemType.NORMAL ? 9 + SPACING : 0)
+            + (item.sinkKey() != null ? 18 : 0);
     }
 
     @Override
     public int getWidth(final Font font) {
         final int resourceWidth = font.width(rendering.getDisplayName(item.resource()));
         final int errorWidth = item.type() != TaskStatus.ItemType.NORMAL ? font.width(getErrorTooltip(item.type())) : 0;
-        final int sinkWidth = item.details() instanceof AutocrafterExternalPatternSinkDetails details
-            ? getWidth(font, details)
+        final int sinkWidth = item.sinkKey() instanceof InWorldExternalPatternSinkKey sinkKey
+            ? (18 + SPACING + font.width(sinkKey.name()))
             : 0;
         return Math.max(resourceWidth, Math.max(errorWidth, sinkWidth));
-    }
-
-    private static int getWidth(final Font font, final AutocrafterExternalPatternSinkDetails details) {
-        return 18 + SPACING + font.width(details.name());
     }
 
     private Component getErrorTooltip(final TaskStatus.ItemType type) {

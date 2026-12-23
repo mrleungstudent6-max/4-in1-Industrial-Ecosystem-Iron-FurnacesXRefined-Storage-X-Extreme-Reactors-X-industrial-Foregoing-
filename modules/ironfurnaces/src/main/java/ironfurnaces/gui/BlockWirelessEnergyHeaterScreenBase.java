@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Astryxion
+ * Copyright 2025 pizzaatime and XenoMustache
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,37 +14,30 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus: removed the @OnlyIn annotations, which NeoForge no longer acts on and warns about.
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.gui;
 
-
-import net.minecraft.client.gui.GuiPipeline;
 import ironfurnaces.IronFurnaces;
 import ironfurnaces.container.BlockWirelessEnergyHeaterContainer;
 import ironfurnaces.util.StringHelper;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 
 public abstract class BlockWirelessEnergyHeaterScreenBase<T extends BlockWirelessEnergyHeaterContainer> extends AbstractContainerScreen<T> {
 
-    public Identifier GUI = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/heater.png");
+    public ResourceLocation GUI = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID,  "textures/gui/heater.png");
     Inventory playerInv;
     Component name;
-    int titleX;
-    int titleY;
 
     public BlockWirelessEnergyHeaterScreenBase(T t, Inventory inv, Component name) {
         super(t, inv, name);
         playerInv = inv;
         this.name = name;
-        this.titleX = 49; //this.getImageWidth() / 2 - this.minecraft.font.width(name.getString()) / 2
-        this.titleY = 6;
     }
 
     @Override
@@ -53,36 +46,37 @@ public abstract class BlockWirelessEnergyHeaterScreenBase<T extends BlockWireles
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics) {
-        final int mouseX = graphics.mouseX();
-        final int mouseY = graphics.mouseY();
+    public void render(GuiGraphics matrix, int mouseX, int mouseY, float partialTicks) {
+        this.renderBackground(matrix, mouseX, mouseY, partialTicks);
+        super.render(matrix, mouseX, mouseY, partialTicks);
+        this.renderTooltip(matrix, mouseX, mouseY);
+    }
 
+    @Override
+    protected void renderLabels(GuiGraphics matrix, int mouseX, int mouseY) {
+        matrix.drawString(font, this.playerInv.getDisplayName(), 7, this.getYSize() - 93, 4210752, false);
+        matrix.drawString(font, name, this.getXSize() / 2 - this.minecraft.font.width(name.getString()) / 2, 6, 4210752, false);
 
-        graphics.text(font, this.playerInventoryTitle, 8, imageHeight - 94, -12566464, false);
-        graphics.text(font, name, titleX, titleY, -12566464, false);
+        int actualMouseX = mouseX - ((this.width - this.getXSize()) / 2);
+        int actualMouseY = mouseY - ((this.height - this.getYSize()) / 2);
+        if(actualMouseX >= 68 && actualMouseX <= 108 && actualMouseY >= 64 && actualMouseY <= 76) {
+            int energy = ((BlockWirelessEnergyHeaterContainer)this.getMenu()).getEnergy();
+            int capacity = ((BlockWirelessEnergyHeaterContainer)this.getMenu()).getMaxEnergy();
+            matrix.renderTooltip(this.font, Component.literal(StringHelper.displayEnergy(energy, capacity).get(0)), actualMouseX, actualMouseY);
 
-        int actualMouseX = mouseX - ((this.width - this.getImageWidth()) / 2);
-        int actualMouseY = mouseY - ((this.height - this.getImageHeight()) / 2);
-        if (actualMouseX >= 68 && actualMouseX <= 108 && actualMouseY >= 64 && actualMouseY <= 76) {
-            int energy = ((BlockWirelessEnergyHeaterContainer) this.getMenu()).getEnergy();
-            int capacity = ((BlockWirelessEnergyHeaterContainer) this.getMenu()).getMaxEnergy();
-            graphics.setTooltipForNextFrame(this.font, Component.literal(StringHelper.displayEnergy(energy, capacity).get(0)), mouseX, mouseY);
         }
 
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics) {
-
-        super.extractBackground(graphics);
-
-        int relX = (this.width - this.getImageWidth()) / 2;
-        int relY = (this.height - this.getImageHeight()) / 2;
-        graphics.blit(GuiPipeline.TEXTURED, GUI, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
+    protected void renderBg(GuiGraphics matrix, float partialTicks, int mouseX, int mouseY) {
+        int relX = (this.width - this.getXSize()) / 2;
+        int relY = (this.height - this.getYSize()) / 2;
+        matrix.blit(GUI, relX, relY, 0, 0, this.getXSize(), this.getYSize());
 
         int i;
-        i = ((BlockWirelessEnergyHeaterContainer) this.getMenu()).getEnergyScaled(42);
-        graphics.blit(GuiPipeline.TEXTURED, GUI, getLeftPos() + 67, getTopPos() + 63, 176, 0, i + 1, 14, 256, 256);
+        i = ((BlockWirelessEnergyHeaterContainer)this.getMenu()).getEnergyScaled(42);
+        matrix.blit(GUI, getGuiLeft() + 67, getGuiTop() + 63, 176, 0, i + 1, 14);
 
     }
 

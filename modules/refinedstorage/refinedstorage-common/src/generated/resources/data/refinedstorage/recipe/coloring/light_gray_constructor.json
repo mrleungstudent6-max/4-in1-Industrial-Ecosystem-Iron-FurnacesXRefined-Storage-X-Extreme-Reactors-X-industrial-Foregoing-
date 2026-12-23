@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "light_gray",
-  "ingredient": "#refinedstorage:constructors",
+  "dye": {
+    "tag": "c:dyes/light_gray"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:constructors"
+  },
   "result": "refinedstorage:light_gray_constructor"
 }

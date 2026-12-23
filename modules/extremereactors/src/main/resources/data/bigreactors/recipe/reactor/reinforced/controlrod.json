@@ -11,11 +11,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "bigreactors:reinforced_reactorcasing",
-    "G": "#c:ingots/graphite",
-    "M": "#c:ingots/steel",
-    "R": "#c:dusts/redstone",
-    "X": "minecraft:piston"
+    "C": {
+      "item": "bigreactors:reinforced_reactorcasing"
+    },
+    "G": {
+      "tag": "c:ingots/graphite"
+    },
+    "M": {
+      "tag": "c:ingots/steel"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "X": {
+      "item": "minecraft:piston"
+    }
   },
   "pattern": [
     "CRC",

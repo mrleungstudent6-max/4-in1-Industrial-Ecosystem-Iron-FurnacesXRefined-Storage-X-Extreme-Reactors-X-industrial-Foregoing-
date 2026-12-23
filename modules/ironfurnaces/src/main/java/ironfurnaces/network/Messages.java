@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Astryxion
+ * Copyright 2025 pizzaatime and XenoMustache
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,6 @@ import ironfurnaces.IronFurnaces;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -34,19 +33,13 @@ public class Messages {
         final PayloadRegistrar registrar = event.registrar(IronFurnaces.MOD_ID)
                 .versioned("1.0")
                 .optional();
-
-
-        registrar.playToServer(PacketAugmentGUIFurnaceSetting.TYPE, PacketAugmentGUIFurnaceSetting.CODEC, PacketAugmentGUIFurnaceSetting::handle);
-        registrar.playToServer(PacketAutoIOFurnaceSetting.TYPE, PacketAutoIOFurnaceSetting.CODEC, PacketAutoIOFurnaceSetting::handle);
         registrar.playToServer(PacketFurnaceSettings.TYPE, PacketFurnaceSettings.CODEC, PacketFurnaceSettings::handle);
-        registrar.playToServer(PacketRedstoneFurnaceSetting.TYPE, PacketRedstoneFurnaceSetting.CODEC, PacketRedstoneFurnaceSetting::handle);
         registrar.playToServer(PacketShowConfig.TYPE, PacketShowConfig.CODEC, PacketShowConfig::handle);
-        registrar.playToServer(PacketSplitFurnaceSetting.TYPE, PacketSplitFurnaceSetting.CODEC, PacketSplitFurnaceSetting::handle);
 
     }
 
     public static <MSG extends CustomPacketPayload> void sendToServer(MSG message) {
-        ClientPacketDistributor.sendToServer(message);
+        PacketDistributor.sendToServer(message);
     }
 
     public static <MSG extends CustomPacketPayload> void sendToPlayer(MSG message, ServerPlayer player) {

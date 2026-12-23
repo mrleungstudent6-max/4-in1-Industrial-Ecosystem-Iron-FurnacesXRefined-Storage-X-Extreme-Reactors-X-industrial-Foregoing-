@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "black",
-  "ingredient": "#refinedstorage:network_receivers",
+  "dye": {
+    "tag": "c:dyes/black"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:network_receivers"
+  },
   "result": "refinedstorage:black_network_receiver"
 }

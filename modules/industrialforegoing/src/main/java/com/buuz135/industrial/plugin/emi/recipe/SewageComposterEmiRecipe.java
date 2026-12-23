@@ -1,7 +1,5 @@
 package com.buuz135.industrial.plugin.emi.recipe;
 
-
-import net.minecraft.world.item.component.FireworkExplosion;
 import com.buuz135.industrial.config.machine.agriculturehusbandry.SewageComposterConfig;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.plugin.emi.IFEmiPlugin;
@@ -13,7 +11,7 @@ import com.hrznstudio.titanium.client.screen.asset.DefaultAssetProvider;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.tuple.Pair;
@@ -25,7 +23,7 @@ public class SewageComposterEmiRecipe extends CustomEmiRecipe {
     public static final EmiStack SEWAGE = EmiStack.of(ModuleCore.SEWAGE.getSourceFluid().get(), 1000);
 
     public SewageComposterEmiRecipe() {
-        super(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "/emi/sewage_composter"), IFEmiPlugin.SEWAGE_COMPOSTER_EMI_CATEGORY,
+        super(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "/emi/sewage_composter"), IFEmiPlugin.SEWAGE_COMPOSTER_EMI_CATEGORY,
                 List.of(SEWAGE), List.of(EmiStack.of(ModuleCore.FERTILIZER.get())));
     }
 
@@ -49,7 +47,7 @@ public class SewageComposterEmiRecipe extends CustomEmiRecipe {
         widgets.add(new NormalTankEmiWidget(SEWAGE, 1000, 24, 0));
 
         widgets.addDrawable(0, 0, 0, 0, (draw, mouseX, mouseY, delta) -> {
-            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 80, 2, 0, 0, 3, integer -> Pair.of(18 * (integer % 1), 18 * (integer / 1)), integer -> ItemStack.EMPTY, true, integer -> new Color(FireworkExplosion.DEFAULT_COLOR_TINTS.pick(DyeColor.ORANGE)), integer -> true, 1);
+            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 80, 2, 0, 0, 3, integer -> Pair.of(18 * (integer % 1), 18 * (integer / 1)), integer -> ItemStack.EMPTY, true, integer -> new Color(DyeColor.ORANGE.getFireworkColor()), integer -> true, 1);
         });
     }
 }

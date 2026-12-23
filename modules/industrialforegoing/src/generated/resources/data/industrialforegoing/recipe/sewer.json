@@ -1,18 +1,28 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:sewer"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:sewer"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "minecraft:brick",
-    "E": "minecraft:bucket",
-    "G": "#c:gears/iron",
-    "M": "#industrialforegoing:machine_frame/pity",
-    "P": "#c:plastics"
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "E": {
+      "item": "minecraft:bucket"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    },
+    "M": {
+      "tag": "industrialforegoing:machine_frame/pity"
+    },
+    "P": {
+      "tag": "c:plastics"
+    }
   },
   "pattern": [
     "PEP",
@@ -20,6 +30,7 @@
     "BGB"
   ],
   "result": {
+    "count": 1,
     "id": "industrialforegoing:sewer"
   }
 }

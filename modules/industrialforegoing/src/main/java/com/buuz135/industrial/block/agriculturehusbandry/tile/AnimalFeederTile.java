@@ -26,20 +26,18 @@ import com.buuz135.industrial.block.tile.RangeManager;
 import com.buuz135.industrial.config.machine.agriculturehusbandry.AnimalFeederConfig;
 import com.buuz135.industrial.module.ModuleAgricultureHusbandry;
 import com.buuz135.industrial.utils.BlockUtils;
-import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.transfer.item.ItemUtil;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -81,14 +79,8 @@ public class AnimalFeederTile extends IndustrialAreaWorkingTile<AnimalFeederTile
                     int secondSlot = findFeedingSlot(secondParent, firstSlot);
                     if (secondSlot < 0) continue;
 
-                    ItemStack firstFood;
-                    ItemStack secondFood;
-                    try (var transaction = Transaction.openRoot()) {
-                        firstFood = ItemStackUtils.extractForced(input, firstSlot, 1, transaction);
-                        secondFood = ItemStackUtils.extractForced(input, secondSlot, 1, transaction);
-                        if (firstFood.isEmpty() || secondFood.isEmpty()) continue;
-                        transaction.commit();
-                    }
+                    ItemStack firstFood = input.extractItem(firstSlot, 1, false);
+                    ItemStack secondFood = input.extractItem(secondSlot, 1, false);
                     firstParent.setInLove(null);
                     secondParent.setInLove(null);
                     returnFeedingRemainder(firstParent, firstFood);
@@ -116,11 +108,11 @@ public class AnimalFeederTile extends IndustrialAreaWorkingTile<AnimalFeederTile
         if (animal instanceof Axolotl && food.is(Items.TROPICAL_FISH_BUCKET)) {
             remainder = new ItemStack(Items.WATER_BUCKET);
         } else {
-            var useRemainder = food.get(DataComponents.USE_REMAINDER);
-            var craftingRemainder = useRemainder != null ? useRemainder.convertInto() : food.getCraftingRemainder();
-            remainder = craftingRemainder == null ? ItemStack.EMPTY : craftingRemainder.create();
+            FoodProperties foodProperties = food.getFoodProperties(animal);
+            remainder = foodProperties == null ? food.getCraftingRemainingItem()
+                    : foodProperties.usingConvertsTo().map(ItemStack::copy).orElseGet(food::getCraftingRemainingItem);
         }
-        ItemStack overflow = ItemUtil.insertItemReturnRemaining(input, remainder, false, null);
+        ItemStack overflow = ItemHandlerHelper.insertItemStacked(input, remainder, false);
         if (!overflow.isEmpty()) {
             BlockUtils.spawnItemStack(overflow, this.level, this.worldPosition.above());
         }

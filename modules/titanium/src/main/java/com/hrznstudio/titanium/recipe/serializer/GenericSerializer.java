@@ -20,20 +20,21 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import java.lang.reflect.Field;
 import java.util.function.Supplier;
 
-public final class GenericSerializer {
-    private GenericSerializer() {
-    }
+public class GenericSerializer<T extends Recipe<?>> implements RecipeSerializer<T> {
+    private final Class<T> recipeClass;
+    private final Supplier<RecipeType<?>> recipeTypeSupplier;
+    private final MapCodec<T> codec;
+    private final StreamCodec<RegistryFriendlyByteBuf, T> streamCodec = StreamCodec.ofMember((value, output) -> toNetwork(output, value), this::fromNetwork);
 
-    public static <T extends Recipe<?>> RecipeSerializer<T> create(Class<T> recipeClass, Supplier<RecipeType<?>> recipeTypeSupplier, MapCodec<T> codec) {
-        StreamCodec<RegistryFriendlyByteBuf, T> streamCodec = StreamCodec.ofMember(
-            (value, output) -> toNetwork(recipeClass, output, value),
-            input -> fromNetwork(recipeClass, input));
-        return new RecipeSerializer<>(codec, streamCodec);
+    public GenericSerializer(Class<T> recipeClass, Supplier<RecipeType<?>> recipeTypeSupplier, MapCodec<T> codec) {
+        this.recipeClass = recipeClass;
+        this.recipeTypeSupplier = recipeTypeSupplier;
+        this.codec = codec;
     }
 
     // Reading from a packet buffer
     @ParametersAreNonnullByDefault
-    private static <T extends Recipe<?>> T fromNetwork(Class<T> recipeClass, RegistryFriendlyByteBuf buffer) {
+    public T fromNetwork(RegistryFriendlyByteBuf buffer) {
         try {
             T recipe = recipeClass.getConstructor().newInstance();
             for (Field field : recipeClass.getFields()) {
@@ -50,7 +51,7 @@ public final class GenericSerializer {
 
     // Writes a recipe to a buffer
     @ParametersAreNonnullByDefault
-    private static <T extends Recipe<?>> void toNetwork(Class<T> recipeClass, RegistryFriendlyByteBuf buffer, T recipe) {
+    public void toNetwork(RegistryFriendlyByteBuf buffer, T recipe) {
         try {
             for (Field field : recipeClass.getFields()) {
                 if (CompoundSerializableDataHandler.acceptField(field, field.getType())) {
@@ -62,4 +63,13 @@ public final class GenericSerializer {
         }
     }
 
+    @Override
+    public StreamCodec<RegistryFriendlyByteBuf, T> streamCodec() {
+        return streamCodec;
+    }
+
+    @Override
+    public MapCodec<T> codec() {
+        return codec;
+    }
 }

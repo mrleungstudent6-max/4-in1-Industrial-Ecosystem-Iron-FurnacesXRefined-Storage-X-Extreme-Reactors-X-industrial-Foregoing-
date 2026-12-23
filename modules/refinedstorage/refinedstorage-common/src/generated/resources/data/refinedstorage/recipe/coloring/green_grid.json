@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "green",
-  "ingredient": "#refinedstorage:grids",
+  "dye": {
+    "tag": "c:dyes/green"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:grids"
+  },
   "result": "refinedstorage:green_grid"
 }

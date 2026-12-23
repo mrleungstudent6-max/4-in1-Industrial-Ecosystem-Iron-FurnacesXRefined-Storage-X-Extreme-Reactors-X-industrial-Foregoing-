@@ -48,7 +48,10 @@ public class DiskDriveContainerMenu extends AbstractStorageContainerMenu impleme
         );
         addSlots(
             playerInventory.player,
-            new FilteredContainer(AbstractDiskDriveBlockEntity.AMOUNT_OF_DISKS, StorageContainerItem.VALIDATOR),
+            new FilteredContainer(
+                AbstractDiskDriveBlockEntity.AMOUNT_OF_DISKS,
+                StorageContainerItem.stackValidator()
+            ),
             ResourceContainerImpl.createForFilter(resourceContainerData)
         );
         this.stillValid = p -> true;

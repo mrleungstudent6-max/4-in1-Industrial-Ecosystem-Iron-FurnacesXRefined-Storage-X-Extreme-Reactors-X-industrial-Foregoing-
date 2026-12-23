@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "#c:ingots/yellorium",
-    "I": "#c:ingots/iron",
-    "W": "minecraft:water_bucket"
+    "C": {
+      "tag": "c:ingots/yellorium"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "W": {
+      "item": "minecraft:water_bucket"
+    }
   },
   "pattern": [
     "ICI",

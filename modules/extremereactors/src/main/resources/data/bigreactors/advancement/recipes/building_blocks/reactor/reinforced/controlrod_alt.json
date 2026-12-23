@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:reactor/reinforced/controlrod_alt"
+        "recipe": "bigreactors:reactor/reinforced/controlrod_alt"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

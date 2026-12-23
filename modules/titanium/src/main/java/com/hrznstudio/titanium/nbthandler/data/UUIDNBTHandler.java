@@ -8,8 +8,6 @@
 package com.hrznstudio.titanium.nbthandler.data;
 
 import com.hrznstudio.titanium.api.INBTHandler;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 
 import javax.annotation.Nonnull;
@@ -23,13 +21,13 @@ public class UUIDNBTHandler implements INBTHandler<UUID> {
     }
 
     @Override
-    public boolean storeToNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull UUID object) {
-        compound.putIntArray(name, UUIDUtil.uuidToIntArray(object));
+    public boolean storeToNBT(net.minecraft.core.HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull UUID object) {
+        compound.putUUID(name, object);
         return true;
     }
 
     @Override
-    public UUID readFromNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable UUID current) {
-        return compound.getIntArray(name).map(UUIDUtil::uuidFromIntArray).orElse(current);
+    public UUID readFromNBT(net.minecraft.core.HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable UUID current) {
+        return compound.contains(name) ? compound.getUUID(name) : current;
     }
 }

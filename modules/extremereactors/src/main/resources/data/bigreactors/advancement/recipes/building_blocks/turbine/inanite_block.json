@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:turbine/inanite_block"
+        "recipe": "bigreactors:turbine/inanite_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

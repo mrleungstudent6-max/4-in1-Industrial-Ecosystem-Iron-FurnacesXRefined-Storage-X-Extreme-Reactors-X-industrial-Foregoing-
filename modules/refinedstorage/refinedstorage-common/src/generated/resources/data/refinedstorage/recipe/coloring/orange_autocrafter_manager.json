@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "orange",
-  "ingredient": "#refinedstorage:autocrafter_managers",
+  "dye": {
+    "tag": "c:dyes/orange"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:autocrafter_managers"
+  },
   "result": "refinedstorage:orange_autocrafter_manager"
 }

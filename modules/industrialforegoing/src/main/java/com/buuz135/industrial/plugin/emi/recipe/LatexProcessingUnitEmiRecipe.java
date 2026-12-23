@@ -1,7 +1,5 @@
 package com.buuz135.industrial.plugin.emi.recipe;
 
-
-import net.minecraft.world.item.component.FireworkExplosion;
 import com.buuz135.industrial.config.machine.core.LatexProcessingUnitConfig;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.plugin.emi.IFEmiPlugin;
@@ -13,7 +11,7 @@ import com.hrznstudio.titanium.client.screen.asset.DefaultAssetProvider;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluids;
@@ -27,7 +25,7 @@ public class LatexProcessingUnitEmiRecipe extends CustomEmiRecipe {
     public static final EmiStack WATER = EmiStack.of(Fluids.WATER.getSource(), 500);
 
     public LatexProcessingUnitEmiRecipe() {
-        super(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "/emi/latex_processing_unit"), IFEmiPlugin.LATEX_PROCESSING_UNIT_EMI_CATEGORY,
+        super(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "/emi/latex_processing_unit"), IFEmiPlugin.LATEX_PROCESSING_UNIT_EMI_CATEGORY,
                 List.of(LATEX, WATER), List.of(EmiStack.of(ModuleCore.DRY_RUBBER.get())));
     }
 
@@ -51,7 +49,7 @@ public class LatexProcessingUnitEmiRecipe extends CustomEmiRecipe {
         widgets.add(new NormalTankEmiWidget(WATER, 1000, 48, 0));
 
         widgets.addDrawable(0, 0, 0, 0, (draw, mouseX, mouseY, delta) -> {
-            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 92, 2, 0, 0, 3, integer -> Pair.of(18 * (integer % 1), 18 * (integer / 1)), integer -> ItemStack.EMPTY, true, integer -> new Color(FireworkExplosion.DEFAULT_COLOR_TINTS.pick(DyeColor.ORANGE)), integer -> true, 1);
+            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 92, 2, 0, 0, 3, integer -> Pair.of(18 * (integer % 1), 18 * (integer / 1)), integer -> ItemStack.EMPTY, true, integer -> new Color(DyeColor.ORANGE.getFireworkColor()), integer -> true, 1);
         });
     }
 }

@@ -8,8 +8,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "minecraft:book",
-    "I": "#c:ingots/yellorium"
+    "B": {
+      "item": "minecraft:book"
+    },
+    "I": {
+      "tag": "c:ingots/yellorium"
+    }
   },
   "pattern": [
     "I",

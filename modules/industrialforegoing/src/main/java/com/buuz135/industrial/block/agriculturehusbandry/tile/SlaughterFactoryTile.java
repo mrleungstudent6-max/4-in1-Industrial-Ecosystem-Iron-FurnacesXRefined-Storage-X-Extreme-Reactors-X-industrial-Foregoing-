@@ -28,7 +28,6 @@ import com.buuz135.industrial.config.machine.agriculturehusbandry.SlaughterFacto
 import com.buuz135.industrial.item.addon.RangeAddonItem;
 import com.buuz135.industrial.module.ModuleAgricultureHusbandry;
 import com.buuz135.industrial.module.ModuleCore;
-import com.buuz135.industrial.utils.FluidUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
@@ -44,7 +43,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -61,25 +60,17 @@ public class SlaughterFactoryTile extends IndustrialAreaWorkingTile<SlaughterFac
 
     public SlaughterFactoryTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleAgricultureHusbandry.SLAUGHTER_FACTORY, RangeManager.RangeType.BEHIND, true, SlaughterFactoryConfig.powerPerOperation, blockPos, blockState);
-        addTank(meat = (SidedFluidTankComponent<SlaughterFactoryTile>) new SidedFluidTankComponent<SlaughterFactoryTile>("meat", SlaughterFactoryConfig.maxMeatTankSize, 43, 20, 0) {
-                    @Override
-                    public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid() == ModuleCore.MEAT.getSourceFluid().get();
-                    }
-                }.
+        addTank(meat = (SidedFluidTankComponent<SlaughterFactoryTile>) new SidedFluidTankComponent<SlaughterFactoryTile>("meat", SlaughterFactoryConfig.maxMeatTankSize, 43, 20, 0).
                 setColor(DyeColor.BROWN).
                 setTankAction(FluidTankComponent.Action.DRAIN).
-                        setComponentHarness(this)
+                setComponentHarness(this).
+                setValidator(fluidStack -> fluidStack.getFluid().isSame(ModuleCore.MEAT.getSourceFluid().get()))
         );
-        addTank(pinkSlime = (SidedFluidTankComponent<SlaughterFactoryTile>) new SidedFluidTankComponent<SlaughterFactoryTile>("pink_slime", SlaughterFactoryConfig.maxPinkSlimeTankSize, 63, 20, 1) {
-            @Override
-            public boolean isValid(int index, FluidResource resource) {
-                return resource.getFluid() == ModuleCore.PINK_SLIME.getSourceFluid().get();
-            }
-        }.
+        addTank(pinkSlime = (SidedFluidTankComponent<SlaughterFactoryTile>) new SidedFluidTankComponent<SlaughterFactoryTile>("pink_slime", SlaughterFactoryConfig.maxPinkSlimeTankSize, 63, 20, 1).
                 setColor(DyeColor.PINK).
                 setTankAction(FluidTankComponent.Action.DRAIN).
-                setComponentHarness(this));
+                setComponentHarness(this).
+                setValidator(fluidStack -> fluidStack.getFluid().isSame(ModuleCore.PINK_SLIME.getSourceFluid().get())));
         this.maxProgress = SlaughterFactoryConfig.maxProgress;
         this.powerPerOperation = SlaughterFactoryConfig.powerPerOperation;
     }
@@ -93,8 +84,8 @@ public class SlaughterFactoryTile extends IndustrialAreaWorkingTile<SlaughterFac
                 float currentHealth = entity.getHealth();
                 entity.remove(Entity.RemovalReason.KILLED);
                 if (!entity.isAlive()) {
-                    FluidUtils.insertForced(meat, new FluidStack(ModuleCore.MEAT.getSourceFluid().get(), entity instanceof Animal ? (int) (currentHealth) : (int) currentHealth * 20), false);
-                    FluidUtils.insertForced(pinkSlime, new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), entity instanceof Animal ? (int) (currentHealth * 20) : (int) currentHealth), false);
+                    meat.fillForced(new FluidStack(ModuleCore.MEAT.getSourceFluid().get(), entity instanceof Animal ? (int) (currentHealth) : (int) currentHealth * 20), IFluidHandler.FluidAction.EXECUTE);
+                    pinkSlime.fillForced(new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), entity instanceof Animal ? (int) (currentHealth * 20) : (int) currentHealth), IFluidHandler.FluidAction.EXECUTE);
                     return new WorkAction(0.2f, powerPerOperation);
                 }
             }

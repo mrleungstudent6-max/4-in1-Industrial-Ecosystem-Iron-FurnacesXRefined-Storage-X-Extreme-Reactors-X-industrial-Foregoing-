@@ -1,1 +1,2 @@
+ext.nexusExclude = ['com/hrznstudio/titanium/_impl/test/**', 'com/hrznstudio/titanium/datagenerator/**', 'com/hrznstudio/titanium/compat/almostunified/**']
 apply from: '../neo-module.gradle'

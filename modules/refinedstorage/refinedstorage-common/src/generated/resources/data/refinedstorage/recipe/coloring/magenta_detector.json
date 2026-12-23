@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "magenta",
-  "ingredient": "#refinedstorage:detectors",
+  "dye": {
+    "tag": "c:dyes/magenta"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:detectors"
+  },
   "result": "refinedstorage:magenta_detector"
 }

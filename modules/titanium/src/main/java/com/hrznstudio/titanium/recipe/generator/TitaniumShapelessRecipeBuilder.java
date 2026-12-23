@@ -7,58 +7,47 @@
 
 package com.hrznstudio.titanium.recipe.generator;
 
-import net.minecraft.advancements.triggers.InventoryChangeTrigger;
-import net.minecraft.advancements.predicates.ItemPredicate;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 
-public class TitaniumShapelessRecipeBuilder {
-    private final ShapelessRecipeBuilder delegate;
+public class TitaniumShapelessRecipeBuilder extends ShapelessRecipeBuilder {
+
     private boolean criterion;
 
-    public TitaniumShapelessRecipeBuilder(HolderGetter<Item> items, RecipeCategory category, ItemLike result, int count) {
-        this.delegate = ShapelessRecipeBuilder.shapeless(items, category, result, count);
+    public TitaniumShapelessRecipeBuilder(RecipeCategory recipeCategory, ItemLike resultIn, int countIn) {
+        super(recipeCategory, resultIn, countIn);
+        this.criterion = false;
     }
 
-    public static TitaniumShapelessRecipeBuilder shapelessRecipe(ItemLike result) {
-        return shapelessRecipe(result, 1);
+    public static TitaniumShapelessRecipeBuilder shapelessRecipe(ItemLike resultIn) {
+        return new TitaniumShapelessRecipeBuilder(RecipeCategory.MISC, resultIn, 1);
     }
 
-    public static TitaniumShapelessRecipeBuilder shapelessRecipe(ItemLike result, int count) {
-        return new TitaniumShapelessRecipeBuilder(BuiltInRegistries.ITEM, RecipeCategory.MISC, result, count);
+    public static TitaniumShapelessRecipeBuilder shapelessRecipe(ItemLike resultIn, int countIn) {
+        return new TitaniumShapelessRecipeBuilder(RecipeCategory.MISC, resultIn, countIn);
     }
 
-    public TitaniumShapelessRecipeBuilder requires(ItemLike item) {
-        return requires(Ingredient.of(item), 1);
-    }
-
-    public TitaniumShapelessRecipeBuilder requires(Ingredient ingredient, int quantity) {
-        if (!criterion) {
-            criterion = true;
-            ingredient.items().findFirst().ifPresent(item ->
-                delegate.unlockedBy("has_item", InventoryChangeTrigger.TriggerInstance.hasItems(item.value())));
+    @Override
+    public ShapelessRecipeBuilder requires(Ingredient ingredientIn, int quantity) {
+        if (!this.criterion) {
+            this.criterion = true;
+            unlockedBy("has_item", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(ingredientIn.getItems()[0].getItem()).build()));
         }
-        delegate.requires(ingredient, quantity);
-        return this;
+        return super.requires(ingredientIn, quantity);
     }
 
-    public TitaniumShapelessRecipeBuilder requires(TagKey<Item> tag) {
-        if (!criterion) {
-            criterion = true;
-            delegate.unlockedBy("has_item", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(BuiltInRegistries.ITEM, tag).build()));
+    @Override
+    public ShapelessRecipeBuilder requires(TagKey<Item> tagIn) {
+        if (!this.criterion) {
+            this.criterion = true;
+            unlockedBy("has_item", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(tagIn).build()));
         }
-        delegate.requires(tag);
-        return this;
-    }
-
-    public void save(RecipeOutput output) {
-        delegate.save(output);
+        return super.requires(tagIn);
     }
 }

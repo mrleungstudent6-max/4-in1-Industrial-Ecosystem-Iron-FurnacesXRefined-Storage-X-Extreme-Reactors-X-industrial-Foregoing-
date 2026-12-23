@@ -8,8 +8,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "minecraft:book",
-    "I": "#c:ingots/uranium"
+    "B": {
+      "item": "minecraft:book"
+    },
+    "I": {
+      "tag": "c:ingots/uranium"
+    }
   },
   "pattern": [
     "I",

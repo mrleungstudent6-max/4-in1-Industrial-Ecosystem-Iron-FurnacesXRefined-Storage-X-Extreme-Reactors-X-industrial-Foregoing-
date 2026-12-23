@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "gray",
-  "ingredient": "#refinedstorage:external_storages",
+  "dye": {
+    "tag": "c:dyes/gray"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:external_storages"
+  },
   "result": "refinedstorage:external_storage"
 }

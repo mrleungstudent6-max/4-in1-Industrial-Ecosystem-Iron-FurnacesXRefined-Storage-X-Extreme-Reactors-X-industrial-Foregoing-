@@ -1,7 +1,5 @@
 package com.refinedmods.refinedstorage.neoforge;
 
-
-import net.neoforged.neoforge.fluids.FluidInstance;
 import com.refinedmods.refinedstorage.common.AbstractClientModInitializer;
 import com.refinedmods.refinedstorage.common.AbstractModInitializer;
 import com.refinedmods.refinedstorage.common.Platform;
@@ -23,7 +21,6 @@ import com.refinedmods.refinedstorage.common.content.ExtendedMenuTypeFactory;
 import com.refinedmods.refinedstorage.common.content.Items;
 import com.refinedmods.refinedstorage.common.content.MenuTypeFactory;
 import com.refinedmods.refinedstorage.common.content.RegistryCallback;
-import com.refinedmods.refinedstorage.common.controller.ControllerBlockItem;
 import com.refinedmods.refinedstorage.common.grid.WirelessGridItem;
 import com.refinedmods.refinedstorage.common.security.FallbackSecurityCardItem;
 import com.refinedmods.refinedstorage.common.security.SecurityCardItem;
@@ -44,7 +41,6 @@ import com.refinedmods.refinedstorage.common.support.packet.c2s.AutocraftingRequ
 import com.refinedmods.refinedstorage.common.support.packet.c2s.CraftingGridClearPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.CraftingGridRecipeTransferPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.FilterSlotChangePacket;
-import com.refinedmods.refinedstorage.common.support.packet.c2s.GridAutocraftingTasksSubscriptionPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.GridExtractPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.GridInsertPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.GridScrollPacket;
@@ -62,6 +58,7 @@ import com.refinedmods.refinedstorage.common.support.packet.c2s.ResourceSlotChan
 import com.refinedmods.refinedstorage.common.support.packet.c2s.SecurityCardBoundPlayerPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.SecurityCardPermissionPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.SecurityCardResetPermissionPacket;
+import com.refinedmods.refinedstorage.common.support.packet.c2s.SetTenthAnniversaryCapePacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.SingleAmountChangePacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.StorageInfoRequestPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.UseSlotReferencedItemPacket;
@@ -81,9 +78,6 @@ import com.refinedmods.refinedstorage.common.support.packet.s2c.AutocraftingTree
 import com.refinedmods.refinedstorage.common.support.packet.s2c.EnergyInfoPacket;
 import com.refinedmods.refinedstorage.common.support.packet.s2c.ExportingIndicatorUpdatePacket;
 import com.refinedmods.refinedstorage.common.support.packet.s2c.GridActivePacket;
-import com.refinedmods.refinedstorage.common.support.packet.s2c.GridAutocraftingTaskAddedPacket;
-import com.refinedmods.refinedstorage.common.support.packet.s2c.GridAutocraftingTaskRemovedPacket;
-import com.refinedmods.refinedstorage.common.support.packet.s2c.GridAutocraftingTasksUpdatePacket;
 import com.refinedmods.refinedstorage.common.support.packet.s2c.GridClearPacket;
 import com.refinedmods.refinedstorage.common.support.packet.s2c.GridUpdatePacket;
 import com.refinedmods.refinedstorage.common.support.packet.s2c.MessagePacket;
@@ -99,43 +93,48 @@ import com.refinedmods.refinedstorage.common.util.IdentifierUtil;
 import com.refinedmods.refinedstorage.common.util.ServerListener;
 import com.refinedmods.refinedstorage.neoforge.api.RefinedStorageNeoForgeApi;
 import com.refinedmods.refinedstorage.neoforge.api.RefinedStorageNeoForgeApiProxy;
-import com.refinedmods.refinedstorage.neoforge.autocrafting.ResourceHandlerExternalPatternSinkStrategyFactoryImpl;
+import com.refinedmods.refinedstorage.neoforge.autocrafting.FluidHandlerExternalPatternProviderSinkFactory;
+import com.refinedmods.refinedstorage.neoforge.autocrafting.ItemHandlerExternalPatternProviderSinkFactory;
+import com.refinedmods.refinedstorage.neoforge.cape.TenthAnniversaryCape;
 import com.refinedmods.refinedstorage.neoforge.constructordestructor.ForgeConstructorBlockEntity;
 import com.refinedmods.refinedstorage.neoforge.constructordestructor.ForgeDestructorBlockEntity;
 import com.refinedmods.refinedstorage.neoforge.debug.DebugStickItem;
+import com.refinedmods.refinedstorage.neoforge.exporter.FluidHandlerExporterTransferStrategyFactory;
 import com.refinedmods.refinedstorage.neoforge.exporter.ForgeExporterBlockEntity;
-import com.refinedmods.refinedstorage.neoforge.exporter.ResourceHandlerExporterTransferStrategyFactory;
+import com.refinedmods.refinedstorage.neoforge.exporter.ItemHandlerExporterTransferStrategyFactory;
 import com.refinedmods.refinedstorage.neoforge.grid.strategy.FluidGridExtractionStrategy;
 import com.refinedmods.refinedstorage.neoforge.grid.strategy.FluidGridInsertionStrategy;
 import com.refinedmods.refinedstorage.neoforge.grid.strategy.ItemGridExtractionStrategy;
 import com.refinedmods.refinedstorage.neoforge.grid.strategy.ItemGridScrollingStrategy;
-import com.refinedmods.refinedstorage.neoforge.grid.view.ForgeFluidGridResourceType;
-import com.refinedmods.refinedstorage.neoforge.grid.view.ForgeItemGridResourceType;
+import com.refinedmods.refinedstorage.neoforge.grid.view.ForgeFluidResourceRepositoryMapper;
+import com.refinedmods.refinedstorage.neoforge.grid.view.ForgeItemResourceRepositoryMapper;
+import com.refinedmods.refinedstorage.neoforge.importer.FluidHandlerImporterTransferStrategyFactory;
 import com.refinedmods.refinedstorage.neoforge.importer.ForgeImporterBlockEntity;
-import com.refinedmods.refinedstorage.neoforge.importer.ResourceHandlerImporterTransferStrategyFactory;
+import com.refinedmods.refinedstorage.neoforge.importer.ItemHandlerImporterTransferStrategyFactory;
 import com.refinedmods.refinedstorage.neoforge.networking.ForgeCableBlockEntity;
 import com.refinedmods.refinedstorage.neoforge.storage.diskdrive.ForgeDiskDriveBlockEntity;
 import com.refinedmods.refinedstorage.neoforge.storage.diskinterface.ForgeDiskInterfaceBlockEntity;
+import com.refinedmods.refinedstorage.neoforge.storage.externalstorage.FluidHandlerExternalStorageProviderFactory;
 import com.refinedmods.refinedstorage.neoforge.storage.externalstorage.ForgeExternalStorageBlockEntity;
-import com.refinedmods.refinedstorage.neoforge.storage.externalstorage.ResourceHandlerPlatformExternalStorageProviderFactory;
+import com.refinedmods.refinedstorage.neoforge.storage.externalstorage.ItemHandlerPlatformExternalStorageProviderFactory;
 import com.refinedmods.refinedstorage.neoforge.storage.portablegrid.ForgePortableGridBlockEntity;
-import com.refinedmods.refinedstorage.neoforge.support.energy.EnergyStorageEnergyHandlerAdapter;
-import com.refinedmods.refinedstorage.neoforge.support.energy.ItemAccessEnergyItemContext;
-import com.refinedmods.refinedstorage.neoforge.support.inventory.InsertExtractResourceHandler;
-import com.refinedmods.refinedstorage.neoforge.support.resource.ResourceContainerResourceHandlerAdapter;
-import com.refinedmods.refinedstorage.neoforge.support.resource.VariantUtil;
+import com.refinedmods.refinedstorage.neoforge.support.energy.EnergyStorageAdapter;
+import com.refinedmods.refinedstorage.neoforge.support.inventory.InsertExtractItemHandler;
+import com.refinedmods.refinedstorage.neoforge.support.resource.ResourceContainerFluidHandlerAdapter;
 
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.function.Supplier;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.player.Player;
@@ -147,7 +146,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -160,26 +158,26 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
-import net.neoforged.neoforge.transfer.RangedResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 
 import static com.refinedmods.refinedstorage.common.content.ContentIds.CREATIVE_PORTABLE_GRID;
 import static com.refinedmods.refinedstorage.common.content.ContentIds.CREATIVE_WIRELESS_AUTOCRAFTING_MONITOR;
@@ -188,6 +186,7 @@ import static com.refinedmods.refinedstorage.common.content.ContentIds.FALLBACK_
 import static com.refinedmods.refinedstorage.common.content.ContentIds.PORTABLE_GRID;
 import static com.refinedmods.refinedstorage.common.content.ContentIds.REGULATOR_UPGRADE;
 import static com.refinedmods.refinedstorage.common.content.ContentIds.SECURITY_CARD;
+import static com.refinedmods.refinedstorage.common.content.ContentIds.TENTH_ANNIVERSARY_CAPE;
 import static com.refinedmods.refinedstorage.common.content.ContentIds.WIRELESS_AUTOCRAFTING_MONITOR;
 import static com.refinedmods.refinedstorage.common.content.ContentIds.WIRELESS_GRID;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -222,6 +221,8 @@ public class ModInitializer extends AbstractModInitializer {
         DeferredRegister.create(BuiltInRegistries.RECIPE_SERIALIZER, IdentifierUtil.MOD_ID);
     private final DeferredRegister<DataComponentType<?>> dataComponentTypeRegistry =
         DeferredRegister.create(BuiltInRegistries.DATA_COMPONENT_TYPE, IdentifierUtil.MOD_ID);
+    private final DeferredRegister<AttachmentType<?>> attachmentTypeDeferredRegister =
+        DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, IdentifierUtil.MOD_ID);
     private final String modVersion;
 
     public ModInitializer(final IEventBus eventBus, final ModContainer modContainer) {
@@ -230,27 +231,30 @@ public class ModInitializer extends AbstractModInitializer {
         PlatformProxy.loadPlatform(new PlatformImpl(modContainer));
         initializePlatformApi();
         ((RefinedStorageNeoForgeApiProxy) RefinedStorageNeoForgeApi.INSTANCE).setDelegate(
-            new RefinedStorageNeoForgeApiImpl());
-        registerGridResourceTypes();
+            new RefinedStorageNeoForgeApiImpl()
+        );
+        registerGridResourceRepositoryMappers();
         registerAdditionalGridInsertionStrategyFactories();
         registerGridExtractionStrategyFactories();
         registerGridScrollingStrategyFactories();
         registerImporterTransferStrategyFactories();
         registerExporterTransferStrategyFactories();
         registerExternalStorageProviderFactories();
-        registerExternalPatternSinkStrategyFactories();
+        registerPatternProviderSinkFactories();
         registerContent(eventBus);
         registerSounds(eventBus);
         registerRecipeSerializers(eventBus);
         registerTickHandler();
 
-        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+        if (FMLEnvironment.dist == Dist.CLIENT) {
             AbstractClientModInitializer.initializeClientPlatformApi();
             eventBus.addListener(ClientModInitializer::onClientSetup);
-            eventBus.addListener(ClientModInitializer::onRegister);
+            eventBus.addListener(ClientModInitializer::onRegisterCustomModels);
+            eventBus.addListener(ClientModInitializer::onRegisterMenuScreens);
             eventBus.addListener(ClientModInitializer::onRegisterKeyMappings);
             eventBus.addListener(ClientModInitializer::onRegisterTooltipFactories);
-            NeoForge.EVENT_BUS.addListener(ClientModInitializer::onRecipesReceived);
+            eventBus.addListener(ClientModInitializer::onConfigReloading);
+            NeoForge.EVENT_BUS.addListener(ClientModInitializer::onLoggingIn);
             modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         }
 
@@ -260,15 +264,18 @@ public class ModInitializer extends AbstractModInitializer {
         eventBus.addListener(this::registerCapabilities);
 
         NeoForge.EVENT_BUS.addListener(this::registerWrenchingEvent);
-        NeoForge.EVENT_BUS.addListener(this::registerRecipeSync);
         NeoForge.EVENT_BUS.addListener(this::registerSecurityBlockBreakEvent);
     }
 
-    private void registerGridResourceTypes() {
-        RefinedStorageApi.INSTANCE.getGridResourceTypeRegistry()
-            .register(createIdentifier("item"), ForgeItemGridResourceType.INSTANCE);
-        RefinedStorageApi.INSTANCE.getGridResourceTypeRegistry()
-            .register(createIdentifier("fluid"), ForgeFluidGridResourceType.INSTANCE);
+    private void registerGridResourceRepositoryMappers() {
+        RefinedStorageApi.INSTANCE.addGridResourceRepositoryMapper(
+            ItemResource.class,
+            new ForgeItemResourceRepositoryMapper()
+        );
+        RefinedStorageApi.INSTANCE.addGridResourceRepositoryMapper(
+            FluidResource.class,
+            new ForgeFluidResourceRepositoryMapper()
+        );
     }
 
     private void registerAdditionalGridInsertionStrategyFactories() {
@@ -287,80 +294,39 @@ public class ModInitializer extends AbstractModInitializer {
     private void registerImporterTransferStrategyFactories() {
         RefinedStorageApi.INSTANCE.getImporterTransferStrategyRegistry().register(
             createIdentifier("item"),
-            new ResourceHandlerImporterTransferStrategyFactory<>(
-                1,
-                VariantUtil::optionalItemToPlatform,
-                VariantUtil::ofPlatform,
-                Capabilities.Item.BLOCK
-            )
+            new ItemHandlerImporterTransferStrategyFactory()
         );
         RefinedStorageApi.INSTANCE.getImporterTransferStrategyRegistry().register(
             createIdentifier("fluid"),
-            new ResourceHandlerImporterTransferStrategyFactory<>(
-                FluidInstance.BUCKET_VOLUME,
-                VariantUtil::optionalFluidToPlatform,
-                VariantUtil::ofPlatform,
-                Capabilities.Fluid.BLOCK
-            )
+            new FluidHandlerImporterTransferStrategyFactory()
         );
     }
 
     private void registerExporterTransferStrategyFactories() {
         RefinedStorageApi.INSTANCE.getExporterTransferStrategyRegistry().register(
             createIdentifier("item"),
-            new ResourceHandlerExporterTransferStrategyFactory<>(
-                1,
-                ItemResource.class,
-                VariantUtil::optionalItemToPlatform,
-                VariantUtil::ofPlatform,
-                Capabilities.Item.BLOCK
-            )
+            new ItemHandlerExporterTransferStrategyFactory()
         );
         RefinedStorageApi.INSTANCE.getExporterTransferStrategyRegistry().register(
             createIdentifier("fluid"),
-            new ResourceHandlerExporterTransferStrategyFactory<>(
-                FluidInstance.BUCKET_VOLUME,
-                FluidResource.class,
-                VariantUtil::optionalFluidToPlatform,
-                VariantUtil::ofPlatform,
-                Capabilities.Fluid.BLOCK
-            )
+            new FluidHandlerExporterTransferStrategyFactory()
         );
     }
 
     private void registerExternalStorageProviderFactories() {
         RefinedStorageApi.INSTANCE.addExternalStorageProviderFactory(
-            new ResourceHandlerPlatformExternalStorageProviderFactory<>(
-                VariantUtil::optionalItemToPlatform,
-                VariantUtil::ofPlatform,
-                Capabilities.Item.BLOCK
-            )
-        );
+            new ItemHandlerPlatformExternalStorageProviderFactory());
         RefinedStorageApi.INSTANCE.addExternalStorageProviderFactory(
-            new ResourceHandlerPlatformExternalStorageProviderFactory<>(
-                VariantUtil::optionalFluidToPlatform,
-                VariantUtil::ofPlatform,
-                Capabilities.Fluid.BLOCK
-            )
+            new FluidHandlerExternalStorageProviderFactory()
         );
     }
 
-    private void registerExternalPatternSinkStrategyFactories() {
-        RefinedStorageNeoForgeApi.INSTANCE.addResourceHandlerExternalPatternSinkStrategyFactory(
-            ItemResource.class,
-            new ResourceHandlerExternalPatternSinkStrategyFactoryImpl<>(
-                VariantUtil::optionalItemToPlatform,
-                VariantUtil::ofPlatform,
-                Capabilities.Item.BLOCK
-            )
+    private void registerPatternProviderSinkFactories() {
+        RefinedStorageApi.INSTANCE.addPatternProviderExternalPatternSinkFactory(
+            new ItemHandlerExternalPatternProviderSinkFactory()
         );
-        RefinedStorageNeoForgeApi.INSTANCE.addResourceHandlerExternalPatternSinkStrategyFactory(
-            FluidResource.class,
-            new ResourceHandlerExternalPatternSinkStrategyFactoryImpl<>(
-                VariantUtil::optionalFluidToPlatform,
-                VariantUtil::ofPlatform,
-                Capabilities.Fluid.BLOCK
-            )
+        RefinedStorageApi.INSTANCE.addPatternProviderExternalPatternSinkFactory(
+            new FluidHandlerExternalPatternProviderSinkFactory()
         );
     }
 
@@ -370,6 +336,7 @@ public class ModInitializer extends AbstractModInitializer {
         registerBlockEntities(eventBus);
         registerMenus(eventBus);
         registerDataComponents(eventBus);
+        registerAttachmentTypes(eventBus);
     }
 
     private void registerBlocks(final IEventBus eventBus) {
@@ -483,10 +450,11 @@ public class ModInitializer extends AbstractModInitializer {
         registerBlockEntities(
             new ForgeRegistryCallback<>(blockEntityTypeRegistry),
             new BlockEntityTypeFactory() {
+                @SuppressWarnings("DataFlowIssue") // data type can be null
                 @Override
                 public <T extends BlockEntity> BlockEntityType<T> create(final BlockEntityProvider<T> factory,
                                                                          final Block... allowedBlocks) {
-                    return new BlockEntityType<>(factory::create, new HashSet<>(Arrays.asList(allowedBlocks)));
+                    return new BlockEntityType<>(factory::create, new HashSet<>(Arrays.asList(allowedBlocks)), null);
                 }
             },
             BLOCK_ENTITY_PROVIDERS
@@ -520,6 +488,12 @@ public class ModInitializer extends AbstractModInitializer {
         dataComponentTypeRegistry.register(eventBus);
     }
 
+    private void registerAttachmentTypes(final IEventBus eventBus) {
+        TenthAnniversaryCape.setAttachment(attachmentTypeDeferredRegister.register(TENTH_ANNIVERSARY_CAPE.getPath(),
+            () -> AttachmentType.builder(() -> false).sync(ByteBufCodecs.BOOL).serialize(Codec.BOOL).build()));
+        attachmentTypeDeferredRegister.register(eventBus);
+    }
+
     private void registerCapabilities(final RegisterCapabilitiesEvent event) {
         registerNetworkNodeContainerProvider(event, BlockEntities.INSTANCE.getCable());
         registerNetworkNodeContainerProvider(event, BlockEntities.INSTANCE.getConstructor());
@@ -550,74 +524,70 @@ public class ModInitializer extends AbstractModInitializer {
         registerNetworkNodeContainerProvider(event, BlockEntities.INSTANCE.getAutocrafterManager());
         registerNetworkNodeContainerProvider(event, BlockEntities.INSTANCE.getAutocraftingMonitor());
         event.registerBlockEntity(
-            Capabilities.Item.BLOCK,
+            Capabilities.ItemHandler.BLOCK,
             BlockEntities.INSTANCE.getDiskDrive(),
-            (be, side) -> VanillaContainerWrapper.of(be.getDiskInventory())
+            (be, side) -> new InvWrapper(be.getDiskInventory())
         );
         event.registerBlockEntity(
-            Capabilities.Item.BLOCK,
+            Capabilities.ItemHandler.BLOCK,
             BlockEntities.INSTANCE.getInterface(),
-            (be, side) -> VanillaContainerWrapper.of(be.getExportedResourcesAsContainer())
+            (be, side) -> new InvWrapper(be.getExportedResourcesAsContainer())
         );
         event.registerBlockEntity(
-            Capabilities.Item.BLOCK,
+            Capabilities.ItemHandler.BLOCK,
             BlockEntities.INSTANCE.getPatternGrid(),
-            (be, side) -> VanillaContainerWrapper.of(be.getPatternInput())
+            (be, side) -> new InvWrapper(be.getPatternInput())
         );
         event.registerBlockEntity(
-            Capabilities.Fluid.BLOCK,
+            Capabilities.FluidHandler.BLOCK,
             BlockEntities.INSTANCE.getInterface(),
-            (be, side) -> new ResourceContainerResourceHandlerAdapter(be.getExportedResources())
+            (be, side) -> new ResourceContainerFluidHandlerAdapter(be.getExportedResources())
         );
         event.registerBlockEntity(
-            Capabilities.Energy.BLOCK,
+            Capabilities.EnergyStorage.BLOCK,
             BlockEntities.INSTANCE.getController(),
-            (be, side) -> new EnergyStorageEnergyHandlerAdapter(be.getEnergyStorage())
+            (be, side) -> new EnergyStorageAdapter(be.getEnergyStorage())
         );
         event.registerBlockEntity(
-            Capabilities.Energy.BLOCK,
+            Capabilities.EnergyStorage.BLOCK,
             BlockEntities.INSTANCE.getPortableGrid(),
-            (be, side) -> new EnergyStorageEnergyHandlerAdapter(be.getEnergyStorage())
+            (be, side) -> new EnergyStorageAdapter(be.getEnergyStorage())
         );
         event.registerItem(
-            Capabilities.Energy.ITEM,
-            (stack, ctx) -> new EnergyStorageEnergyHandlerAdapter(
-                WirelessGridItem.createEnergyStorage(stack, new ItemAccessEnergyItemContext(ctx))),
+            Capabilities.EnergyStorage.ITEM,
+            (stack, ctx) -> new EnergyStorageAdapter(Items.INSTANCE.getWirelessGrid().createEnergyStorage(stack)),
             Items.INSTANCE.getWirelessGrid()
         );
         Items.INSTANCE.getControllers().forEach(controllerItem -> event.registerItem(
-            Capabilities.Energy.ITEM,
-            (stack, ctx) -> new EnergyStorageEnergyHandlerAdapter(ControllerBlockItem.createEnergyStorage(stack,
-                new ItemAccessEnergyItemContext(ctx))),
+            Capabilities.EnergyStorage.ITEM,
+            (stack, ctx) -> new EnergyStorageAdapter(controllerItem.get().createEnergyStorage(stack)),
             controllerItem.get()
         ));
         event.registerItem(
-            Capabilities.Energy.ITEM,
-            (stack, ctx) -> new EnergyStorageEnergyHandlerAdapter(
-                PortableGridBlockItem.createEnergyStorage(stack, new ItemAccessEnergyItemContext(ctx))),
+            Capabilities.EnergyStorage.ITEM,
+            (stack, ctx) -> new EnergyStorageAdapter(PortableGridBlockItem.createEnergyStorage(stack)),
             Items.INSTANCE.getPortableGrid()
         );
         event.registerItem(
-            Capabilities.Energy.ITEM,
-            (stack, ctx) -> new EnergyStorageEnergyHandlerAdapter(
-                WirelessAutocraftingMonitorItem.createEnergyStorage(stack, new ItemAccessEnergyItemContext(ctx))
+            Capabilities.EnergyStorage.ITEM,
+            (stack, ctx) -> new EnergyStorageAdapter(
+                Items.INSTANCE.getWirelessAutocraftingMonitor().createEnergyStorage(stack)
             ),
             Items.INSTANCE.getWirelessAutocraftingMonitor()
         );
         event.registerBlockEntity(
-            Capabilities.Item.BLOCK,
+            Capabilities.ItemHandler.BLOCK,
             BlockEntities.INSTANCE.getDiskInterface(),
             (be, side) -> {
-                final ResourceHandler<net.neoforged.neoforge.transfer.item.ItemResource> diskHandler =
-                    VanillaContainerWrapper.of(be.getDiskInventory());
-                return new InsertExtractResourceHandler<>(
-                    RangedResourceHandler.of(
-                        diskHandler,
+                final InvWrapper wrapper = new InvWrapper(be.getDiskInventory());
+                return new InsertExtractItemHandler(
+                    new RangedWrapper(
+                        wrapper,
                         0,
                         AbstractDiskInterfaceBlockEntity.AMOUNT_OF_DISKS / 2
                     ),
-                    RangedResourceHandler.of(
-                        diskHandler,
+                    new RangedWrapper(
+                        wrapper,
                         AbstractDiskInterfaceBlockEntity.AMOUNT_OF_DISKS / 2,
                         AbstractDiskInterfaceBlockEntity.AMOUNT_OF_DISKS
                     )
@@ -688,11 +658,6 @@ public class ModInitializer extends AbstractModInitializer {
     }
 
     @SubscribeEvent
-    private void registerRecipeSync(final OnDatapackSyncEvent e) {
-        e.sendRecipes(RecipeType.CRAFTING, RecipeType.STONECUTTING, RecipeType.SMITHING);
-    }
-
-    @SubscribeEvent
     public void registerWrenchingEvent(final PlayerInteractEvent.RightClickBlock e) {
         final Level level = e.getLevel();
         final BlockState state = level.getBlockState(e.getHitVec().getBlockPos());
@@ -712,11 +677,8 @@ public class ModInitializer extends AbstractModInitializer {
     }
 
     @SubscribeEvent
-    public void registerSecurityBlockBreakEvent(final BreakBlockEvent e) {
+    public void registerSecurityBlockBreakEvent(final BlockEvent.BreakEvent e) {
         if (!(e.getLevel() instanceof Level level)) {
-            return;
-        }
-        if (level.isClientSide()) {
             return;
         }
         final NetworkNodeContainerProvider provider = Platform.INSTANCE.getContainerProvider(level, e.getPos(), null);
@@ -857,21 +819,6 @@ public class ModInitializer extends AbstractModInitializer {
             ExportingIndicatorUpdatePacket.PACKET_TYPE,
             ExportingIndicatorUpdatePacket.STREAM_CODEC,
             wrapHandler(ExportingIndicatorUpdatePacket::handle)
-        );
-        registrar.playToClient(
-            GridAutocraftingTaskAddedPacket.PACKET_TYPE,
-            GridAutocraftingTaskAddedPacket.STREAM_CODEC,
-            wrapHandler(GridAutocraftingTaskAddedPacket::handle)
-        );
-        registrar.playToClient(
-            GridAutocraftingTaskRemovedPacket.PACKET_TYPE,
-            GridAutocraftingTaskRemovedPacket.STREAM_CODEC,
-            wrapHandler(GridAutocraftingTaskRemovedPacket::handle)
-        );
-        registrar.playToClient(
-            GridAutocraftingTasksUpdatePacket.PACKET_TYPE,
-            GridAutocraftingTasksUpdatePacket.STREAM_CODEC,
-            wrapHandler(GridAutocraftingTasksUpdatePacket::handle)
         );
     }
 
@@ -1027,9 +974,9 @@ public class ModInitializer extends AbstractModInitializer {
             wrapHandler((packet, ctx) -> AutocraftingMonitorCancelAllPacket.handle(ctx))
         );
         registrar.playToServer(
-            GridAutocraftingTasksSubscriptionPacket.PACKET_TYPE,
-            GridAutocraftingTasksSubscriptionPacket.STREAM_CODEC,
-            wrapHandler(GridAutocraftingTasksSubscriptionPacket::handle)
+            SetTenthAnniversaryCapePacket.PACKET_TYPE,
+            SetTenthAnniversaryCapePacket.STREAM_CODEC,
+            wrapHandler(SetTenthAnniversaryCapePacket::handle)
         );
     }
 
@@ -1054,7 +1001,7 @@ public class ModInitializer extends AbstractModInitializer {
 
     private record ForgeRegistryCallback<T>(DeferredRegister<T> registry) implements RegistryCallback<T> {
         @Override
-        public <R extends T> Supplier<R> register(final Identifier id, final Supplier<R> value) {
+        public <R extends T> Supplier<R> register(final ResourceLocation id, final Supplier<R> value) {
             return registry.register(id.getPath(), value);
         }
     }

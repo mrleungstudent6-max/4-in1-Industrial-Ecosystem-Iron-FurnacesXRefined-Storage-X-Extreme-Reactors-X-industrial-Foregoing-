@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "purple",
-  "ingredient": "#refinedstorage:autocrafter_managers",
+  "dye": {
+    "tag": "c:dyes/purple"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:autocrafter_managers"
+  },
   "result": "refinedstorage:purple_autocrafter_manager"
 }

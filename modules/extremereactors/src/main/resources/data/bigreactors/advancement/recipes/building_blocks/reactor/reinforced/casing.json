@@ -22,7 +22,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:reactor/reinforced/casing"
+        "recipe": "bigreactors:reactor/reinforced/casing"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

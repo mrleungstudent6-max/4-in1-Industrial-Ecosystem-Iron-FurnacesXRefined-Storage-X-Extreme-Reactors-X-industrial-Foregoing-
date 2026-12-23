@@ -2,7 +2,7 @@ package com.refinedmods.refinedstorage.common.autocrafting.autocrafter;
 
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
 import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSink;
-import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkId;
+import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkKey;
 import com.refinedmods.refinedstorage.api.autocrafting.task.StepBehavior;
 import com.refinedmods.refinedstorage.api.autocrafting.task.Task;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskImpl;
@@ -12,6 +12,7 @@ import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.autocrafting.AutocraftingNetworkComponent;
 import com.refinedmods.refinedstorage.api.network.autocrafting.PatternProvider;
 import com.refinedmods.refinedstorage.api.network.autocrafting.PatternProviderExternalPatternSink;
+import com.refinedmods.refinedstorage.api.network.impl.node.patternprovider.ExternalPatternSinkKeyProvider;
 import com.refinedmods.refinedstorage.api.network.impl.node.patternprovider.PatternProviderListener;
 import com.refinedmods.refinedstorage.api.network.impl.node.patternprovider.PatternProviderNetworkNode;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -24,46 +25,47 @@ import com.refinedmods.refinedstorage.common.content.BlockEntities;
 import com.refinedmods.refinedstorage.common.content.ContentNames;
 import com.refinedmods.refinedstorage.common.content.Items;
 import com.refinedmods.refinedstorage.common.support.AbstractDirectionalBlock;
+import com.refinedmods.refinedstorage.common.support.BlockEntityWithDrops;
 import com.refinedmods.refinedstorage.common.support.FilteredContainer;
 import com.refinedmods.refinedstorage.common.support.containermenu.ExtendedMenuProvider;
 import com.refinedmods.refinedstorage.common.support.network.AbstractBaseNetworkNodeContainerBlockEntity;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeContainer;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeDestinations;
+import com.refinedmods.refinedstorage.common.util.ContainerUtil;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.UUID;
+import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamEncoder;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.Containers;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static com.refinedmods.refinedstorage.common.autocrafting.autocrafter.TaskSnapshotPersistence.decodeSnapshot;
+import static com.refinedmods.refinedstorage.common.autocrafting.autocrafter.TaskSnapshotPersistence.encodeSnapshot;
 import static com.refinedmods.refinedstorage.common.support.AbstractDirectionalBlock.tryExtractDirection;
 
 public class AutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBlockEntity<PatternProviderNetworkNode>
-    implements ExtendedMenuProvider<AutocrafterData>, StepBehavior, PatternProviderExternalPatternSink,
-    PatternProviderListener {
+    implements ExtendedMenuProvider<AutocrafterData>, BlockEntityWithDrops, PatternInventory.Listener, StepBehavior,
+    ExternalPatternSinkKeyProvider, PatternProviderExternalPatternSink, PatternProviderListener {
     static final int PATTERNS = 9;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AutocrafterBlockEntity.class);
@@ -77,19 +79,8 @@ public class AutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBloc
     private static final String TAG_VISIBLE_TO_THE_AUTOCRAFTER_MANAGER = "vaum";
     private static final String TAG_LOCKED = "locked";
     private static final String TAG_WAS_POWERED = "wp";
-    private static final String TAG_ID = "auid";
 
-    private final PatternInventory patternContainer = new PatternInventory(PATTERNS, this::getLevel) {
-        @Override
-        public void setChanged() {
-            super.setChanged();
-            final long upgradeEnergyUsage = upgradeContainer.getEnergyUsage();
-            final long baseEnergyUsage = Platform.INSTANCE.getConfig().getAutocrafter().getEnergyUsage();
-            final long patternEnergyUsage = patternContainer.getEnergyUsage();
-            mainNetworkNode.setEnergyUsage(baseEnergyUsage + patternEnergyUsage + upgradeEnergyUsage);
-            AutocrafterBlockEntity.this.setChanged();
-        }
-    };
+    private final PatternInventory patternContainer = new PatternInventory(PATTERNS, this::getLevel);
     private final UpgradeContainer upgradeContainer;
     private LockMode lockMode = LockMode.NEVER;
     private boolean visibleToTheAutocrafterManager = true;
@@ -99,9 +90,7 @@ public class AutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBloc
     @Nullable
     private PlatformPatternProviderExternalPatternSink sink;
     @Nullable
-    private ExternalPatternSinkId id;
-    @Nullable
-    private AutocrafterExternalPatternSinkDetails lazyDetails;
+    private ExternalPatternSinkKey sinkKey;
     private boolean wasPowered;
     private boolean locked;
 
@@ -119,10 +108,18 @@ public class AutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBloc
             final int amountOfSpeedUpgrades = c.getAmount(Items.INSTANCE.getSpeedUpgrade());
             tickRate = getTickRate(amountOfSpeedUpgrades);
             steps = getSteps(amountOfSpeedUpgrades);
-        }, this::setChanged);
-        this.patternContainer.setListener(this::onPatternChanged);
+            setChanged();
+        });
+        this.patternContainer.addListener(container -> {
+            final long upgradeEnergyUsage = upgradeContainer.getEnergyUsage();
+            final long baseEnergyUsage = Platform.INSTANCE.getConfig().getAutocrafter().getEnergyUsage();
+            final long patternEnergyUsage = patternContainer.getEnergyUsage();
+            mainNetworkNode.setEnergyUsage(baseEnergyUsage + patternEnergyUsage + upgradeEnergyUsage);
+            setChanged();
+        });
+        this.patternContainer.setListener(this);
         this.mainNetworkNode.setStepBehavior(this);
-        this.mainNetworkNode.setDetailsProvider(this::getOrLoadDetails);
+        this.mainNetworkNode.setSinkKeyProvider(this);
         this.mainNetworkNode.setSink(this);
         this.mainNetworkNode.setListener(this);
         this.mainNetworkNode.onAddedIntoContainer(new AutocrafterParentContainer(this));
@@ -138,7 +135,7 @@ public class AutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBloc
         );
     }
 
-    public FilteredContainer getPatternContainer() {
+    FilteredContainer getPatternContainer() {
         return patternContainer;
     }
 
@@ -242,69 +239,74 @@ public class AutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBloc
     }
 
     @Override
-    public void saveAdditional(final ValueOutput output) {
-        super.saveAdditional(output);
-        output.store(TAG_PATTERNS, ItemContainerContents.CODEC,
-            ItemContainerContents.fromItems(patternContainer.getItems()));
-        output.store(TAG_UPGRADES, ItemContainerContents.CODEC,
-            ItemContainerContents.fromItems(upgradeContainer.getItems()));
-        output.store(TAG_TASKS, TaskSnapshotCodecs.LIST_CODEC, collectTaskSnapshots());
-        output.putBoolean(TAG_LOCKED, locked);
-        output.putBoolean(TAG_WAS_POWERED, wasPowered);
-        if (id != null) {
-            output.store(TAG_ID, UUIDUtil.CODEC, id.id());
-        }
-    }
-
-    private List<TaskSnapshot> collectTaskSnapshots() {
-        final List<TaskSnapshot> snapshots = new ArrayList<>();
+    public void saveAdditional(final CompoundTag tag, final HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.put(TAG_PATTERNS, ContainerUtil.write(patternContainer, provider));
+        tag.put(TAG_UPGRADES, ContainerUtil.write(upgradeContainer, provider));
+        tag.putBoolean(TAG_LOCKED, locked);
+        tag.putBoolean(TAG_WAS_POWERED, wasPowered);
+        final ListTag tasks = new ListTag();
         for (final Task task : mainNetworkNode.getTasks()) {
             if (task instanceof TaskImpl taskImpl) {
                 try {
-                    snapshots.add(taskImpl.createSnapshot());
+                    tasks.add(encodeSnapshot(taskImpl.createSnapshot()));
                 } catch (final Exception e) {
-                    LOGGER.error("Error while creating snapshot for task {} {}", task.getResource(), task.getAmount(),
-                        e);
+                    LOGGER.error("Error while saving task {} {}", task.getResource(), task.getAmount(), e);
                 }
             }
         }
-        return snapshots;
+        tag.put(TAG_TASKS, tasks);
     }
 
     @Override
-    public void writeConfiguration(final ValueOutput output) {
-        super.writeConfiguration(output);
-        output.putInt(TAG_LOCK_MODE, LockModeSettings.getLockMode(lockMode));
-        output.putInt(TAG_PRIORITY, mainNetworkNode.getPriority());
-        output.putBoolean(TAG_VISIBLE_TO_THE_AUTOCRAFTER_MANAGER, visibleToTheAutocrafterManager);
+    public void writeConfiguration(final CompoundTag tag, final HolderLookup.Provider provider) {
+        super.writeConfiguration(tag, provider);
+        tag.putInt(TAG_LOCK_MODE, LockModeSettings.getLockMode(lockMode));
+        tag.putInt(TAG_PRIORITY, mainNetworkNode.getPriority());
+        tag.putBoolean(TAG_VISIBLE_TO_THE_AUTOCRAFTER_MANAGER, visibleToTheAutocrafterManager);
     }
 
     @Override
-    public void loadAdditional(final ValueInput input) {
-        input.read(TAG_PATTERNS, ItemContainerContents.CODEC)
-            .ifPresent(contents -> contents.copyInto(patternContainer.getItems()));
-        input.read(TAG_UPGRADES, ItemContainerContents.CODEC).ifPresent(upgradeContainer::load);
-        input.read(TAG_TASKS, TaskSnapshotCodecs.LIST_CODEC)
-            .ifPresent(snapshots ->
-                snapshots.forEach(snapshot -> mainNetworkNode.addTask(new TaskImpl(snapshot))));
-        this.locked = input.getBooleanOr(TAG_LOCKED, false);
-        this.wasPowered = input.getBooleanOr(TAG_WAS_POWERED, false);
-        if (level != null && !level.isClientSide()) {
-            onPatternChanged();
+    public void loadAdditional(final CompoundTag tag, final HolderLookup.Provider provider) {
+        if (tag.contains(TAG_PATTERNS)) {
+            ContainerUtil.read(tag.getCompound(TAG_PATTERNS), patternContainer, provider);
         }
-        this.id = new ExternalPatternSinkId(input.read(TAG_ID, UUIDUtil.CODEC).orElseGet(UUID::randomUUID));
-        this.mainNetworkNode.setId(id);
-        super.loadAdditional(input);
+        if (tag.contains(TAG_UPGRADES)) {
+            ContainerUtil.read(tag.getCompound(TAG_UPGRADES), upgradeContainer, provider);
+        }
+        if (tag.contains(TAG_TASKS)) {
+            final ListTag tasks = tag.getList(TAG_TASKS, Tag.TAG_COMPOUND);
+            for (int i = 0; i < tasks.size(); ++i) {
+                final CompoundTag taskTag = tasks.getCompound(i);
+                try {
+                    final TaskSnapshot snapshot = decodeSnapshot(taskTag);
+                    mainNetworkNode.addTask(new TaskImpl(snapshot));
+                } catch (final Exception e) {
+                    LOGGER.error("Error while loading task, skipping", e);
+                }
+            }
+        }
+        if (tag.contains(TAG_LOCKED)) {
+            locked = tag.getBoolean(TAG_LOCKED);
+        }
+        if (tag.contains(TAG_WAS_POWERED)) {
+            wasPowered = tag.getBoolean(TAG_WAS_POWERED);
+        }
+        super.loadAdditional(tag, provider);
     }
 
     @Override
-    public void readConfiguration(final ValueInput input) {
-        super.readConfiguration(input);
-        lockMode = input.getInt(TAG_LOCK_MODE)
-            .map(LockModeSettings::getLockMode)
-            .orElse(LockMode.NEVER);
-        input.getInt(TAG_PRIORITY).ifPresent(mainNetworkNode::setPriority);
-        visibleToTheAutocrafterManager = input.getBooleanOr(TAG_VISIBLE_TO_THE_AUTOCRAFTER_MANAGER, true);
+    public void readConfiguration(final CompoundTag tag, final HolderLookup.Provider provider) {
+        super.readConfiguration(tag, provider);
+        if (tag.contains(TAG_LOCK_MODE)) {
+            lockMode = LockModeSettings.getLockMode(tag.getInt(TAG_LOCK_MODE));
+        }
+        if (tag.contains(TAG_PRIORITY)) {
+            mainNetworkNode.setPriority(tag.getInt(TAG_PRIORITY));
+        }
+        if (tag.contains(TAG_VISIBLE_TO_THE_AUTOCRAFTER_MANAGER)) {
+            visibleToTheAutocrafterManager = tag.getBoolean(TAG_VISIBLE_TO_THE_AUTOCRAFTER_MANAGER);
+        }
     }
 
     @Override
@@ -323,16 +325,13 @@ public class AutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBloc
     }
 
     @Override
-    public void preRemoveSideEffects(final BlockPos pos, final BlockState state) {
-        super.preRemoveSideEffects(pos, state);
-        if (level != null) {
-            final NonNullList<ItemStack> drops = NonNullList.create();
-            drops.addAll(upgradeContainer.getDrops());
-            for (int i = 0; i < patternContainer.getContainerSize(); ++i) {
-                drops.add(patternContainer.getItem(i));
-            }
-            Containers.dropContents(level, pos, drops);
+    public NonNullList<ItemStack> getDrops() {
+        final NonNullList<ItemStack> drops = NonNullList.create();
+        drops.addAll(upgradeContainer.getDrops());
+        for (int i = 0; i < patternContainer.getContainerSize(); ++i) {
+            drops.add(patternContainer.getItem(i));
         }
+        return drops;
     }
 
     void setCustomName(final String name) {
@@ -375,8 +374,11 @@ public class AutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBloc
     @Override
     public void setLevel(final Level level) {
         super.setLevel(level);
-        if (!level.isClientSide()) {
-            onPatternChanged();
+        if (level.isClientSide()) {
+            return;
+        }
+        for (int i = 0; i < patternContainer.getContainerSize(); ++i) {
+            patternChanged(i);
         }
     }
 
@@ -385,24 +387,19 @@ public class AutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBloc
         super.initialize(level, direction);
         final Direction incomingDirection = direction.getOpposite();
         final BlockPos sourcePosition = worldPosition.relative(direction);
-        if (id == null) {
-            this.id = ExternalPatternSinkId.create();
-            this.mainNetworkNode.setId(id);
-        }
-        invalidateDetails();
-        this.sink = Platform.INSTANCE.getPatternProviderExternalPatternSinkFactory()
+        invalidateSinkKey();
+        this.sink = RefinedStorageApi.INSTANCE.getPatternProviderExternalPatternSinkFactory()
             .create(level, sourcePosition, incomingDirection);
     }
 
-    private void onPatternChanged() {
+    @Override
+    public void patternChanged(final int slot) {
         if (level == null) {
             return;
         }
-        for (int i = 0; i < patternContainer.getContainerSize(); ++i) {
-            final Pattern pattern = RefinedStorageApi.INSTANCE.getPattern(patternContainer.getItem(i), level)
-                .orElse(null);
-            mainNetworkNode.tryUpdatePattern(i, pattern);
-        }
+        final Pattern pattern = RefinedStorageApi.INSTANCE.getPattern(patternContainer.getItem(slot), level)
+            .orElse(null);
+        mainNetworkNode.setPattern(slot, pattern);
     }
 
     @Override
@@ -516,42 +513,29 @@ public class AutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBloc
         return AbstractDirectionalBlock.didDirectionChange(oldBlockState, newBlockState);
     }
 
-    private void invalidateDetails() {
-        this.lazyDetails = null;
-    }
-
+    @Override
     @Nullable
-    private AutocrafterExternalPatternSinkDetails getOrLoadDetails() {
-        if (lazyDetails != null) {
-            return lazyDetails;
+    public ExternalPatternSinkKey getKey() {
+        if (sinkKey == null) {
+            tryUpdateSinkKey();
         }
-        lazyDetails = loadDetails();
-        return lazyDetails;
+        return sinkKey;
     }
 
-    @Nullable
-    private AutocrafterExternalPatternSinkDetails loadDetails() {
+    private void tryUpdateSinkKey() {
         if (!(level instanceof ServerLevel serverLevel)) {
-            return null;
+            return;
         }
         final Direction direction = tryExtractDirection(getBlockState());
         if (direction == null) {
-            return null;
+            return;
         }
         final AutocrafterBlockEntity root = getChainingRoot();
         final BlockEntity connectedMachine = root.getConnectedMachine();
         if (connectedMachine == null) {
-            return null;
+            invalidateSinkKey();
+            return;
         }
-        return loadDetails(serverLevel, connectedMachine, direction);
-    }
-
-    @Nullable
-    private AutocrafterExternalPatternSinkDetails loadDetails(
-        final ServerLevel serverLevel,
-        final BlockEntity connectedMachine,
-        final Direction direction
-    ) {
         final BlockState connectedMachineState = connectedMachine.getBlockState();
         final Player fakePlayer = getFakePlayer(serverLevel);
         final ItemStack connectedMachineStack = Platform.INSTANCE.getBlockAsItemStack(
@@ -563,16 +547,21 @@ public class AutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBloc
             fakePlayer
         );
         if (connectedMachineStack.isEmpty()) {
-            return null;
+            invalidateSinkKey();
+            return;
         }
-        return new AutocrafterExternalPatternSinkDetails(getName().getString(), connectedMachineStack);
+        sinkKey = new InWorldExternalPatternSinkKey(getName().getString(), connectedMachineStack);
+    }
+
+    private void invalidateSinkKey() {
+        sinkKey = null;
     }
 
     @Override
-    public ExternalPatternSink.Result insertAll(final Collection<ResourceAmount> resources, final Action action) {
+    public ExternalPatternSink.Result accept(final Collection<ResourceAmount> resources, final Action action) {
         final AutocrafterBlockEntity root = getChainingRoot();
         if (root != this) {
-            return root.insertAll(resources, action);
+            return root.accept(resources, action);
         }
         if (sink == null) {
             return ExternalPatternSink.Result.SKIPPED;
@@ -580,7 +569,7 @@ public class AutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBloc
         if (locked) {
             return ExternalPatternSink.Result.LOCKED;
         }
-        final ExternalPatternSink.Result result = sink.insertAll(resources, action);
+        final ExternalPatternSink.Result result = sink.accept(resources, action);
         updateLockedAfterAccept(action, result);
         return result;
     }

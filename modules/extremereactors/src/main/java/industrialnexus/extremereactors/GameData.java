@@ -2,11 +2,11 @@ package industrialnexus.extremereactors;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -29,7 +29,7 @@ public final class GameData {
     public static final Moderator AIR = new Moderator(0.1f, 0.25f, 1.1f, 0.05f);
 
     public static final Map<TagKey<Block>, Moderator> SOLID_MODERATORS = new LinkedHashMap<>();
-    public static final Map<Identifier, Moderator> FLUID_MODERATORS = new LinkedHashMap<>();
+    public static final Map<ResourceLocation, Moderator> FLUID_MODERATORS = new LinkedHashMap<>();
     public static final Map<TagKey<Block>, Coil> COILS = new LinkedHashMap<>();
 
     /** Lookups by block; emptied whenever tags are loaded. */
@@ -145,7 +145,7 @@ public final class GameData {
     }
 
     private static TagKey<Block> key(String tag) {
-        return TagKey.create(Registries.BLOCK, Identifier.parse(tag));
+        return TagKey.create(Registries.BLOCK, ResourceLocation.parse(tag));
     }
 
     private static void tag(String tag, float absorption, float heatEfficiency, float moderation, float conductivity) {
@@ -153,7 +153,7 @@ public final class GameData {
     }
 
     private static void fluid(String id, float absorption, float heatEfficiency, float moderation, float conductivity) {
-        FLUID_MODERATORS.put(Identifier.parse(id), new Moderator(absorption, heatEfficiency, moderation, conductivity));
+        FLUID_MODERATORS.put(ResourceLocation.parse(id), new Moderator(absorption, heatEfficiency, moderation, conductivity));
     }
 
     private static void coil(String tag, float efficiency, float bonus, float extraction) {

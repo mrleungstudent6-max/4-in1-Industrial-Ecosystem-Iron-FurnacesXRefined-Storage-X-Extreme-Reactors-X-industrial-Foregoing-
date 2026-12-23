@@ -10,11 +10,9 @@ import com.refinedmods.refinedstorage.api.resource.list.MutableResourceListImpl;
 import com.refinedmods.refinedstorage.api.resource.list.ResourceList;
 import com.refinedmods.refinedstorage.api.storage.root.RootStorage;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.List;
+import javax.annotation.Nullable;
 
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,14 +24,14 @@ class ExternalTaskPattern extends AbstractTaskPattern {
     private final MutableResourceList expectedOutputs;
     private final ResourceList simulatedIterationInputs;
     private final long originalIterationsToSendToSink;
-    private final Deque<ExternalPatternSinkId> pendingSinkIds;
     private long iterationsToSendToSink;
     private long iterationsReceived;
     private boolean interceptedAnythingSinceLastStep;
     private boolean interceptedAnIterationAtLeastOnceSinceLastStep;
-    private ExternalPatternSink.@Nullable Result lastSinkResult;
     @Nullable
-    private ExternalPatternSinkDetails lastSinkDetails;
+    private ExternalPatternSink.Result lastSinkResult;
+    @Nullable
+    private ExternalPatternSinkKey lastSinkResultKey;
     private int currentSinkIndex;
 
     ExternalTaskPattern(final Pattern pattern, final TaskPlan.PatternPlan plan) {
@@ -45,22 +43,22 @@ class ExternalTaskPattern extends AbstractTaskPattern {
         );
         this.iterationsToSendToSink = plan.iterations();
         this.simulatedIterationInputs = calculateIterationInputs(Action.SIMULATE);
-        this.pendingSinkIds = new ArrayDeque<>();
     }
 
     ExternalTaskPattern(final TaskSnapshot.PatternSnapshot snapshot) {
-        super(snapshot.pattern(), new TaskPlan.PatternPlan(snapshot.root(),
-            requireNonNull(snapshot.externalPattern()).originalIterationsToSendToSink(), snapshot.ingredients()));
-        final TaskSnapshot.ExternalPatternSnapshot externalPattern = snapshot.externalPattern();
-        this.expectedOutputs = externalPattern.copyExpectedOutputs();
-        this.simulatedIterationInputs = externalPattern.simulatedIterationInputs();
-        this.originalIterationsToSendToSink = externalPattern.originalIterationsToSendToSink();
-        this.iterationsToSendToSink = externalPattern.iterationsToSendToSink();
-        this.iterationsReceived = externalPattern.iterationsReceived();
-        this.interceptedAnythingSinceLastStep = externalPattern.interceptedAnythingSinceLastStep();
-        this.lastSinkResult = externalPattern.lastSinkResult();
-        this.lastSinkDetails = externalPattern.lastSinkDetails();
-        this.pendingSinkIds = externalPattern.pendingSinkIds();
+        super(snapshot.pattern(), new TaskPlan.PatternPlan(
+            snapshot.root(),
+            requireNonNull(snapshot.externalPattern()).originalIterationsToSendToSink(),
+            snapshot.ingredients()
+        ));
+        this.expectedOutputs = snapshot.externalPattern().copyExpectedOutputs();
+        this.simulatedIterationInputs = snapshot.externalPattern().simulatedIterationInputs();
+        this.originalIterationsToSendToSink = snapshot.externalPattern().originalIterationsToSendToSink();
+        this.iterationsToSendToSink = snapshot.externalPattern().iterationsToSendToSink();
+        this.iterationsReceived = snapshot.externalPattern().iterationsReceived();
+        this.interceptedAnythingSinceLastStep = snapshot.externalPattern().interceptedAnythingSinceLastStep();
+        this.lastSinkResult = snapshot.externalPattern().lastSinkResult();
+        this.lastSinkResultKey = snapshot.externalPattern().lastSinkResultKey();
     }
 
     @Override
@@ -70,10 +68,7 @@ class ExternalTaskPattern extends AbstractTaskPattern {
                            final TaskListener listener) {
         if (interceptedAnIterationAtLeastOnceSinceLastStep) {
             interceptedAnIterationAtLeastOnceSinceLastStep = false;
-            if (!pendingSinkIds.isEmpty()) {
-                final ExternalPatternSinkId sinkId = pendingSinkIds.remove();
-                listener.receivedExternalIteration(pattern, sinkId);
-            }
+            listener.receivedExternalIteration(pattern);
         }
         if (expectedOutputs.isEmpty()) {
             return PatternStepResult.COMPLETED;
@@ -91,7 +86,7 @@ class ExternalTaskPattern extends AbstractTaskPattern {
         return PatternStepResult.RUNNING;
     }
 
-    private PatternStepResult idleOrRunning(final ExternalPatternSink.@Nullable Result previousSinkResult) {
+    private PatternStepResult idleOrRunning(@Nullable final ExternalPatternSink.Result previousSinkResult) {
         if (interceptedAnythingSinceLastStep) {
             interceptedAnythingSinceLastStep = false;
             return PatternStepResult.RUNNING;
@@ -187,7 +182,7 @@ class ExternalTaskPattern extends AbstractTaskPattern {
                 builder.processing(
                     input,
                     simulatedIterationInputs.get(input) * iterationsProcessing,
-                    lastSinkDetails
+                    lastSinkResultKey
                 );
             }
         }
@@ -239,11 +234,9 @@ class ExternalTaskPattern extends AbstractTaskPattern {
         // across the sink and the internal storage.
         // The end result is that we lie, do as if the insertion was successful,
         // and potentially void the extracted resources from the internal storage.
-        if (sink.insertAll(pattern, iterationInputs.copyState(), Action.EXECUTE)
-            != ExternalPatternSink.Result.ACCEPTED) {
+        if (sink.accept(pattern, iterationInputs.copyState(), Action.EXECUTE) != ExternalPatternSink.Result.ACCEPTED) {
             LOGGER.warn("Sink {} did not accept all inputs for pattern {}", sink, pattern);
         }
-        pendingSinkIds.add(sink.unwrapId(pattern));
         return true;
     }
 
@@ -255,13 +248,13 @@ class ExternalTaskPattern extends AbstractTaskPattern {
         }
         while (currentSinkIndex < sinks.size()) {
             final ExternalPatternSink sink = sinks.get(currentSinkIndex);
-            final ExternalPatternSink.Result simulatedResult = sink.insertAll(
+            final ExternalPatternSink.Result simulatedResult = sink.accept(
                 pattern,
                 iterationInputsSimulated.copyState(),
                 Action.SIMULATE
             );
             lastSinkResult = simulatedResult;
-            lastSinkDetails = sink.getDetails();
+            lastSinkResultKey = sink.getKey();
             currentSinkIndex++;
             if (simulatedResult != ExternalPatternSink.Result.ACCEPTED) {
                 continue;
@@ -286,8 +279,7 @@ class ExternalTaskPattern extends AbstractTaskPattern {
                 iterationsReceived,
                 interceptedAnythingSinceLastStep,
                 lastSinkResult,
-                lastSinkDetails,
-                pendingSinkIds
+                lastSinkResultKey
             )
         );
     }

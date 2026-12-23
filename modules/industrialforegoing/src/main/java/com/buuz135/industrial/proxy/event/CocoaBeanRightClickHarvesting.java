@@ -22,7 +22,6 @@
 
 package com.buuz135.industrial.proxy.event;
 
-import net.minecraft.util.Prediction;
 import com.buuz135.industrial.utils.Reference;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -49,7 +48,7 @@ public class CocoaBeanRightClickHarvesting {
             }
             ForgeEventFactory.fireBlockHarvesting(drops, event.getWorld(), event.getPos(), state, fortune, 1f, false, event.getPlayerEntity());
             event.getWorld().setBlockState(event.getPos(), state.withProperty(BlockCocoa.AGE, 0));
-            for (ItemStack stack : drops) event.getPlayerEntity().getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
+            for (ItemStack stack : drops) ItemHandlerHelper.giveItemToPlayer(event.getPlayerEntity(), stack);
         }
 
          */

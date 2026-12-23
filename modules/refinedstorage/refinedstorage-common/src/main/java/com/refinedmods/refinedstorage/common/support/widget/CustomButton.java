@@ -1,16 +1,12 @@
 package com.refinedmods.refinedstorage.common.support.widget;
 
-
-import net.minecraft.client.gui.GuiPipeline;
 import java.util.function.Consumer;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-
-import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
+import net.minecraft.resources.ResourceLocation;
 
 public class CustomButton extends Button {
     protected WidgetSprites sprites;
@@ -31,9 +27,9 @@ public class CustomButton extends Button {
     }
 
     @Override
-    protected void extractContents(final GuiGraphicsExtractor graphics) {
+    public void renderWidget(final GuiGraphics graphics, final int x, final int y, final float partialTicks) {
         // only takes isHovered in account, not isFocused
-        final Identifier location = sprites.get(isActive(), isHovered());
-        graphics.blitSprite(TEXTURED, location, getX(), getY(), width, height);
+        final ResourceLocation location = sprites.get(isActive(), isHovered());
+        graphics.blitSprite(location, getX(), getY(), width, height);
     }
 }

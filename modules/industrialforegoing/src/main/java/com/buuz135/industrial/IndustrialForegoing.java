@@ -21,12 +21,13 @@
  */
 package com.buuz135.industrial;
 
-
-
-import net.neoforged.fml.loading.FMLEnvironment;
-import com.buuz135.industrial.proxy.client.ClientProxy;
+import com.buuz135.industrial.gui.conveyor.ContainerConveyor;
+import com.buuz135.industrial.gui.conveyor.GuiConveyor;
+import com.buuz135.industrial.gui.transporter.ContainerTransporter;
+import com.buuz135.industrial.gui.transporter.GuiTransporter;
 import com.buuz135.industrial.module.*;
 import com.buuz135.industrial.proxy.CommonProxy;
+import com.buuz135.industrial.proxy.client.ClientProxy;
 import com.buuz135.industrial.proxy.network.*;
 import com.buuz135.industrial.recipe.LaserDrillRarity;
 import com.buuz135.industrial.registry.IFRegistries;
@@ -40,25 +41,33 @@ import com.hrznstudio.titanium.network.locator.PlayerInventoryFinder;
 import com.hrznstudio.titanium.reward.Reward;
 import com.hrznstudio.titanium.reward.RewardGiver;
 import com.hrznstudio.titanium.reward.RewardManager;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.packs.PackType;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.Lazy;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.neoforged.neoforgespi.language.IModInfo;
@@ -81,7 +90,7 @@ public class IndustrialForegoing extends ModuleController {
     public static Reward CAT_EARS;
     public static List<String> OWN_MODS_LOADED = new ArrayList<>();
 
-    public IndustrialForegoing(IEventBus modBus, ModContainer container) {
+    public IndustrialForegoing(Dist dist, IEventBus modBus, ModContainer container) {
         super(container);
         NETWORK.registerMessage("conveyor_button_interact", ConveyorButtonInteractMessage.class);
         NETWORK.registerMessage("conveyor_splitting_sync_entity", ConveyorSplittingSyncEntityMessage.class);
@@ -93,7 +102,15 @@ public class IndustrialForegoing extends ModuleController {
         NETWORK.registerMessage("transporter_button_interact", TransporterButtonInteractMessage.class);
         NETWORK.registerMessage("plunger_player_hit", PlungerPlayerHitMessage.class);
         proxy = new CommonProxy();
-        if (FMLEnvironment.getDist().isClient()) ClientProxy.registerClientRegistries(modBus);
+        if (dist.isClient()) {
+            EventManager.mod(FMLClientSetupEvent.class).process(fmlClientSetupEvent -> fmlClientSetupEvent.enqueueWork(() -> new ClientProxy().run())).subscribe();
+            EventManager.mod(ModelEvent.RegisterAdditional.class).process(modelRegistryEvent -> {
+                modelRegistryEvent.register(new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/catears"), "standalone"));
+                modelRegistryEvent.register(new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "item/clean_hydroponic_simulation_processor"), "standalone"));
+            }).subscribe();
+            this.initClient();
+        }
+
         EventManager.mod(FMLCommonSetupEvent.class).process(fmlCommonSetupEvent -> proxy.run()).subscribe();
         EventManager.forge(ServerStartingEvent.class).process(fmlServerStartingEvent -> worldFakePlayer.clear()).subscribe();
         EventManager.mod(NewRegistryEvent.class).process(IFRegistries::create).subscribe();
@@ -103,17 +120,12 @@ public class IndustrialForegoing extends ModuleController {
         })).subscribe();*/
         RewardGiver giver = RewardManager.get().getGiver(UUID.fromString("d28b7061-fb92-4064-90fb-7e02b95a72a6"), "Buuz135");
         try {
-            CAT_EARS = new Reward(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "cat_ears"), new URL("https://raw.githubusercontent.com/Buuz135/Industrial-Foregoing/master/contributors.json"), () -> iDist -> {
+            CAT_EARS = new Reward(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "cat_ears"), new URL("https://raw.githubusercontent.com/Buuz135/Industrial-Foregoing/master/contributors.json"), () -> iDist -> {
             }, new String[]{"normal", "cat", "spooky", "snowy"});
             giver.addReward(CAT_EARS);
         } catch (MalformedURLException e) {
             LOGGER.catching(e);
         }
-
-        EventManager.forge(OnDatapackSyncEvent.class).process(event -> event.sendRecipes(
-                ModuleCore.DISSOLUTION_TYPE.get(), ModuleCore.FLUID_EXTRACTOR_TYPE.get(), ModuleCore.LASER_DRILL_TYPE.get(),
-                ModuleCore.LASER_DRILL_FLUID_TYPE.get(), ModuleCore.STONEWORK_GENERATE_TYPE.get(), ModuleCore.CRUSHER_TYPE.get(),
-                RecipeType.CRAFTING, RecipeType.SMELTING)).subscribe();
 
         LaserDrillRarity.init();
         PlayerInventoryFinder.init();
@@ -140,7 +152,7 @@ public class IndustrialForegoing extends ModuleController {
 
     public static FakePlayer getFakePlayer(Level world, BlockPos pos, String uuid) {
         FakePlayer player = getFakePlayer(world, uuid);
-        if (player != null) player.absSnapTo(pos.getX(), pos.getY(), pos.getZ(), 90, 90);
+        if (player != null) player.absMoveTo(pos.getX(), pos.getY(), pos.getZ(), 90, 90);
         return player;
     }
 
@@ -148,17 +160,6 @@ public class IndustrialForegoing extends ModuleController {
     public void onPreInit() {
         super.onPreInit();
     }
-
-    public static List<Block> getDatagenBlocks() {
-        return BuiltInRegistries.BLOCK.stream()
-                .filter(block -> !block.getClass().equals(LiquidBlock.class))
-                .filter(block -> Optional.ofNullable(BuiltInRegistries.BLOCK.getKey(block))
-                        .map(Identifier::getNamespace)
-                        .filter(Reference.MOD_ID::equalsIgnoreCase)
-                        .isPresent())
-                .collect(Collectors.toList());
-    }
-
 
     @Override
     protected void initModules() {
@@ -182,4 +183,24 @@ public class IndustrialForegoing extends ModuleController {
         this.addCreativeTab("tool", () ->  new ItemStack(ModuleTool.INFINITY_DRILL.get()), Reference.MOD_ID + "_tool", ModuleTool.TAB_TOOL);
     }
 
+    @OnlyIn(Dist.CLIENT)
+    private void initClient() {
+        EventManager.mod(RegisterMenuScreensEvent.class).process(registerMenuScreensEvent -> {
+            registerMenuScreensEvent.register((MenuType<? extends ContainerTransporter>) ContainerTransporter.TYPE.get(), GuiTransporter::new);
+            registerMenuScreensEvent.register((MenuType<? extends ContainerConveyor>) ContainerConveyor.TYPE.get(), GuiConveyor::new);
+        }).subscribe();
+        EventManager.mod(ModelEvent.BakingCompleted.class).process(event -> {
+            ClientProxy.ears_baked = event.getModels().get(new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/catears"), "standalone"));
+            ClientProxy.HYDROPONIC_SIM_PROCESSOR = event.getModels().get(new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "item/clean_hydroponic_simulation_processor"), "standalone"));
+        }).subscribe();
+        ClientProxy.OPEN_BACKPACK = new KeyMapping("key.industrialforegoing.backpack.desc", -1, "key.industrialforegoing.category");
+        EventManager.mod(RegisterKeyMappingsEvent.class).process(event -> {
+            event.register(ClientProxy.OPEN_BACKPACK);
+        }).subscribe();
+        EventManager.forge(ClientTickEvent.Post.class).process(event -> {
+            if (ClientProxy.OPEN_BACKPACK.consumeClick()) {
+                IndustrialForegoing.NETWORK.sendToServer(new BackpackOpenMessage(Screen.hasControlDown()));
+            }
+        }).subscribe();
+    }
 }

@@ -11,5 +11,5 @@ def nexusQa = System.getenv('NEXUS_QA')
 if (nexusQa) {
     include 'qa', 'qart'
     project(':qa').projectDir = file(nexusQa)
-    project(':qart').projectDir = file("${nexusQa}/../qartfo")
+    project(":qart").projectDir = file("${nexusQa}/../qart")
 }

@@ -21,9 +21,7 @@
  */
 package com.buuz135.industrial.proxy.block.filter;
 
-import com.buuz135.industrial.utils.ItemStackUtils;
-
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
@@ -151,14 +149,14 @@ public abstract class RegulatorFilter<TYPE, CAP> {
         }
     }
 
-    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag compound = new CompoundTag();
         compound.putBoolean("Whitelist", whitelisted);
         compound.putBoolean("Regulated", isRegulated);
         for (int i = 0; i < this.getFilterSlots().length; i++) {
             if (!this.getFilterSlots()[i].getStack().isEmpty()) {
                 CompoundTag slot = new CompoundTag();
-                slot.put("Stack", ItemStackUtils.writeStack(provider, this.getFilterSlots()[i].getStack()));
+                slot.put("Stack", this.getFilterSlots()[i].getStack().saveOptional(provider));
                 slot.putInt("Amount", this.getFilterSlots()[i].getAmount());
                 compound.put(String.valueOf(i), slot);
             }
@@ -166,14 +164,14 @@ public abstract class RegulatorFilter<TYPE, CAP> {
         return compound;
     }
 
-    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
-        whitelisted = nbt.getBooleanOr("Whitelist", false);
-        isRegulated = nbt.getBooleanOr("Regulated", false);
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        whitelisted = nbt.getBoolean("Whitelist");
+        isRegulated = nbt.getBoolean("Regulated");
         for (int i = 0; i < this.getFilterSlots().length; i++) {
             if (nbt.contains(String.valueOf(i))) {
-                CompoundTag slot = nbt.getCompoundOrEmpty(String.valueOf(i));
-                this.getFilterSlots()[i].setStack(ItemStackUtils.readStack(provider, slot.getCompoundOrEmpty("Stack")));
-                this.getFilterSlots()[i].setAmount(slot.getIntOr("Amount", 0));
+                CompoundTag slot = nbt.getCompound(String.valueOf(i));
+                this.getFilterSlots()[i].setStack(ItemStack.parseOptional(provider, slot.getCompound("Stack")));
+                this.getFilterSlots()[i].setAmount(slot.getInt("Amount"));
             } else {
                 this.getFilterSlots()[i].setStack(ItemStack.EMPTY);
             }

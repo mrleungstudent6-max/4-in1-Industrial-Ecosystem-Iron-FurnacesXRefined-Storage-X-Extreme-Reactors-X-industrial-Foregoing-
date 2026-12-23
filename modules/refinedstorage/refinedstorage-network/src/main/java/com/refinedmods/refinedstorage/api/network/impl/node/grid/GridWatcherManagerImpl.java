@@ -1,15 +1,14 @@
 package com.refinedmods.refinedstorage.api.network.impl.node.grid;
 
-import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatusProvider;
 import com.refinedmods.refinedstorage.api.network.node.grid.GridWatcher;
 import com.refinedmods.refinedstorage.api.storage.Actor;
 import com.refinedmods.refinedstorage.api.storage.root.RootStorage;
 
 import java.util.HashMap;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 import org.apiguardian.api.API;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,8 +22,7 @@ public class GridWatcherManagerImpl implements GridWatcherManager {
     public void addWatcher(
         final GridWatcher watcher,
         final Class<? extends Actor> actorType,
-        @Nullable final RootStorage rootStorage,
-        @Nullable final TaskStatusProvider taskStatusProvider
+        @Nullable final RootStorage rootStorage
     ) {
         if (watchers.containsKey(watcher)) {
             throw new IllegalArgumentException("Watcher is already registered");
@@ -33,16 +31,12 @@ public class GridWatcherManagerImpl implements GridWatcherManager {
         if (rootStorage != null) {
             attach(registration, rootStorage, false);
         }
-        if (taskStatusProvider != null) {
-            attach(registration, taskStatusProvider, false);
-        }
         watchers.put(watcher, registration);
         LOGGER.debug("Added watcher {}, new count is {}", watcher, watchers.size());
     }
 
     @Override
-    public void attachAll(@Nullable final RootStorage rootStorage,
-                          @Nullable final TaskStatusProvider taskStatusProvider) {
+    public void attachAll(@Nullable final RootStorage rootStorage) {
         // If we get here we are affected by a network split or network merge.
         // At this point, all the storages that are affected by the split or merge have not yet been processed
         // as the grid has the highest priority.
@@ -56,9 +50,6 @@ public class GridWatcherManagerImpl implements GridWatcherManager {
                 // but those will be synced when the storages are re-added.
                 attach(registration, rootStorage, true);
             }
-            if (taskStatusProvider != null) {
-                attach(registration, taskStatusProvider, true);
-            }
         });
     }
 
@@ -71,19 +62,8 @@ public class GridWatcherManagerImpl implements GridWatcherManager {
         registration.attach(rootStorage, replay);
     }
 
-    private void attach(
-        final GridWatcherRegistration registration,
-        final TaskStatusProvider taskStatusProvider,
-        final boolean replay
-    ) {
-        LOGGER.debug("Attaching {} to {}", registration, taskStatusProvider);
-        registration.attach(taskStatusProvider, replay);
-    }
-
     @Override
-    public void removeWatcher(final GridWatcher watcher,
-                              @Nullable final RootStorage rootStorage,
-                              @Nullable final TaskStatusProvider taskStatusProvider) {
+    public void removeWatcher(final GridWatcher watcher, @Nullable final RootStorage rootStorage) {
         final GridWatcherRegistration registration = watchers.get(watcher);
         if (registration == null) {
             throw new IllegalArgumentException("Watcher is not registered");
@@ -91,32 +71,19 @@ public class GridWatcherManagerImpl implements GridWatcherManager {
         if (rootStorage != null) {
             detach(registration, rootStorage);
         }
-        if (taskStatusProvider != null) {
-            detach(registration, taskStatusProvider);
-        }
         watchers.remove(watcher);
         LOGGER.debug("Removed watcher {}, remaining {}", watcher, watchers.size());
     }
 
     @Override
-    public void detachAll(final RootStorage rootStorage, @Nullable final TaskStatusProvider taskStatusProvider) {
+    public void detachAll(final RootStorage rootStorage) {
         LOGGER.debug("Detaching {} watchers", watchers.size());
-        watchers.values().forEach(watcher -> {
-            detach(watcher, rootStorage);
-            if (taskStatusProvider != null) {
-                detach(watcher, taskStatusProvider);
-            }
-        });
+        watchers.values().forEach(watcher -> detach(watcher, rootStorage));
     }
 
     private void detach(final GridWatcherRegistration registration, final RootStorage rootStorage) {
         LOGGER.debug("Detaching {} from {}", registration, rootStorage);
         registration.detach(rootStorage);
-    }
-
-    private void detach(final GridWatcherRegistration registration, final TaskStatusProvider taskStatusProvider) {
-        LOGGER.debug("Detaching {} from {}", registration, taskStatusProvider);
-        registration.detach(taskStatusProvider);
     }
 
     @Override

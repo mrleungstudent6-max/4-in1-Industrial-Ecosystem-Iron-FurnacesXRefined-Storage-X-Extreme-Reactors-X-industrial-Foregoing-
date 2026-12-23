@@ -21,7 +21,6 @@
  */
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
-import net.minecraft.world.entity.EntityTypes;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.RangeManager;
 import com.buuz135.industrial.capability.tile.BigEnergyHandler;
@@ -30,12 +29,10 @@ import com.buuz135.industrial.module.ModuleAgricultureHusbandry;
 import com.buuz135.industrial.utils.BlockUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
-import com.hrznstudio.titanium.component.inventory.InventoryComponent;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.item.DyeColor;
@@ -45,10 +42,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
-import java.util.List;
 
 public class WitherBuilderTile extends IndustrialAreaWorkingTile<WitherBuilderTile> {
 
@@ -96,19 +93,19 @@ public class WitherBuilderTile extends IndustrialAreaWorkingTile<WitherBuilderTi
             }
         }
         //CHECK IF WE HAVE ITEMS
-        for (var handler : List.of(top, middle)) {
+        for (ItemStackHandler handler : new ItemStackHandler[]{top, middle}) {
             for (int slot = 0; slot < handler.getSlots(); ++slot) {
                 if (handler.getStackInSlot(slot).isEmpty()) return new WorkAction(1, 0);
             }
         }
-        for (var handler : List.of(top, middle)) {
+        for (ItemStackHandler handler : new ItemStackHandler[]{top, middle}) {
             for (int slot = 0; slot < handler.getSlots(); ++slot) {
-                handler.extractItem(slot, 1, false);
+                handler.getStackInSlot(slot).shrink(1);
             }
         }
-        var wither = (WitherBoss) EntityTypes.WITHER.create(level, EntitySpawnReason.MOB_SUMMONED);
+        var wither = (WitherBoss) EntityType.WITHER.create(level);
         BlockPos pos = this.worldPosition.offset(0, 2, 0);
-        wither.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5f);
+        wither.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5f);
         wither.yBodyRot = this.getFacingDirection().getAxis() != Direction.Axis.X ? 0.0F : 90.0F;
         wither.makeInvulnerable();
         level.addFreshEntity(wither);
@@ -154,9 +151,9 @@ public class WitherBuilderTile extends IndustrialAreaWorkingTile<WitherBuilderTi
     }
 
 
-    public ItemStack getDefaultOrFind(int i, InventoryComponent<?> handler, ItemStack filter) {
+    public ItemStack getDefaultOrFind(int i, ItemStackHandler handler, ItemStack filter) {
         if (ItemStack.isSameItem(handler.getStackInSlot(i), filter)) return handler.getStackInSlot(i);
-        for (var h : List.of(top, middle)) {
+        for (ItemStackHandler h : new ItemStackHandler[]{top, middle}) {
             for (int s = 0; s < h.getSlots(); ++s) {
                 if (ItemStack.isSameItem(h.getStackInSlot(s), filter)) return h.getStackInSlot(s);
             }

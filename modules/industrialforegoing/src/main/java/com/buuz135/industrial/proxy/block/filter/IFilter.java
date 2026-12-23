@@ -25,12 +25,10 @@ package com.buuz135.industrial.proxy.block.filter;
 import com.buuz135.industrial.gui.component.custom.ICanSendNetworkMessage;
 import com.buuz135.industrial.gui.conveyor.GuiConveyor;
 import com.buuz135.industrial.gui.transporter.GuiTransporter;
-import com.buuz135.industrial.utils.ItemStackUtils;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -51,9 +49,9 @@ public interface IFilter<T extends Entity> {
 
     GhostSlot[] getFilter();
 
-    CompoundTag serializeNBT(HolderGetter.Provider provider);
+    CompoundTag serializeNBT(HolderLookup.Provider provider);
 
-    void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt);
+    void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt);
 
     public static class GhostSlot {
 
@@ -105,7 +103,7 @@ public interface IFilter<T extends Entity> {
         }
 
         public Rect2i getArea() {
-            Screen screen = Minecraft.getInstance().gui.screen();
+            Screen screen = Minecraft.getInstance().screen;
             if (screen instanceof GuiConveyor) {
                 GuiConveyor gui = (GuiConveyor) screen;
                 return new Rect2i(x + gui.getX(), y + gui.getY(), 18, 18);
@@ -118,8 +116,8 @@ public interface IFilter<T extends Entity> {
         }
 
         public void accept(ItemStack ingredient) {
-            if (Minecraft.getInstance().gui.screen() instanceof ICanSendNetworkMessage) {
-                ((ICanSendNetworkMessage) Minecraft.getInstance().gui.screen()).sendMessage(id, ItemStackUtils.writeStack(Minecraft.getInstance().level.registryAccess(), ingredient));
+            if (Minecraft.getInstance().screen instanceof ICanSendNetworkMessage) {
+                ((ICanSendNetworkMessage) Minecraft.getInstance().screen).sendMessage(id, (CompoundTag) ingredient.saveOptional(Minecraft.getInstance().level.registryAccess()));
             }
         }
     }

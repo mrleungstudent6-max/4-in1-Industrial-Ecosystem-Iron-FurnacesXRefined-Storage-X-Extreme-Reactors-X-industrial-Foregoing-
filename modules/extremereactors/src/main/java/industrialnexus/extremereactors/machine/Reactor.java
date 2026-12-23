@@ -1,5 +1,6 @@
 package industrialnexus.extremereactors.machine;
 
+import industrialnexus.extremereactors.Nbt;
 import industrialnexus.extremereactors.Config;
 import industrialnexus.extremereactors.Content;
 import industrialnexus.extremereactors.GameData;
@@ -17,9 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -514,7 +513,7 @@ public class Reactor extends Machine implements FluidUser {
     }
 
     @Override
-    protected void save(ValueOutput output) {
+    protected void save(CompoundTag output) {
         output.putDouble("fuelHeat", fuelHeat);
         output.putDouble("reactorHeat", reactorHeat);
         output.putFloat("fertility", fertility);
@@ -525,22 +524,22 @@ public class Reactor extends Machine implements FluidUser {
         output.putFloat("burnt", burnt);
         output.putBoolean("autoEject", autoEject);
         output.putLong("energy", energy.amount());
-        coolant.serialize(output.child("coolant"));
-        vapor.serialize(output.child("vapor"));
+        output.put("coolant", coolant.serializeNBT(level.registryAccess()));
+        output.put("vapor", vapor.serializeNBT(level.registryAccess()));
     }
 
     @Override
-    protected void load(ValueInput input) {
-        fuelHeat = input.getDoubleOr("fuelHeat", AMBIENT);
-        reactorHeat = input.getDoubleOr("reactorHeat", AMBIENT);
-        fertility = input.getFloatOr("fertility", 1);
-        fuelType = Reactant.byId(input.getStringOr("fuelType", ""));
-        wasteType = Reactant.byId(input.getStringOr("wasteType", ""));
-        fuel = fuelType == null ? 0 : Math.clamp(input.getIntOr("fuel", 0), 0, fuelCapacity());
-        waste = wasteType == null ? 0 : Math.clamp(input.getIntOr("waste", 0), 0, fuelCapacity() - fuel);
-        burnt = input.getFloatOr("burnt", 0);
-        autoEject = input.getBooleanOr("autoEject", true);
-        energy.set(input.getLongOr("energy", 0));
+    protected void load(CompoundTag input) {
+        fuelHeat = Nbt.getDouble(input, "fuelHeat", AMBIENT);
+        reactorHeat = Nbt.getDouble(input, "reactorHeat", AMBIENT);
+        fertility = Nbt.getFloat(input, "fertility", 1);
+        fuelType = Reactant.byId(input.getString("fuelType"));
+        wasteType = Reactant.byId(input.getString("wasteType"));
+        fuel = fuelType == null ? 0 : Math.clamp(input.getInt("fuel"), 0, fuelCapacity());
+        waste = wasteType == null ? 0 : Math.clamp(input.getInt("waste"), 0, fuelCapacity() - fuel);
+        burnt = input.getFloat("burnt");
+        autoEject = Nbt.getBoolean(input, "autoEject", true);
+        energy.set(input.getLong("energy"));
         loadTank(input, "coolant", coolant);
         loadTank(input, "vapor", vapor);
     }

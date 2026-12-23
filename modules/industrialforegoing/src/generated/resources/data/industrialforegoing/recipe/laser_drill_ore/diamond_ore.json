@@ -1,9 +1,11 @@
 {
   "type": "industrialforegoing:laser_drill_ore",
-  "catalyst": "industrialforegoing:light_blue_laser_lens",
+  "catalyst": {
+    "item": "industrialforegoing:light_blue_laser_lens"
+  },
   "output": {
     "count": 1,
-    "ingredient": "minecraft:diamond_ore"
+    "item": "minecraft:diamond_ore"
   },
   "rarity": [
     {

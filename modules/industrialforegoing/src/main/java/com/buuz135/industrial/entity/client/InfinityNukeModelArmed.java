@@ -24,13 +24,16 @@ package com.buuz135.industrial.entity.client;// Made with Blockbench 3.8.4
 // Exported for Minecraft version 1.15 - 1.16
 // Paste this class into your mod and generate all required imports
 
-import net.minecraft.client.model.Model;
+
+import com.buuz135.industrial.entity.InfinityNukeEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 
-public class InfinityNukeModelArmed extends Model.Simple {
+public class InfinityNukeModelArmed extends EntityModel<InfinityNukeEntity> {
     private final ModelPart top;
     private final ModelPart bottom;
     private final ModelPart core;
@@ -39,7 +42,6 @@ public class InfinityNukeModelArmed extends Model.Simple {
     private final ModelPart bone;
 
     public InfinityNukeModelArmed(ModelPart model) {
-        super(model, RenderTypes::entityTranslucent);
         this.top = model;
         this.bottom = model;
         this.core = model;
@@ -89,4 +91,18 @@ public class InfinityNukeModelArmed extends Model.Simple {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        top.render(poseStack, buffer, packedLight, packedOverlay);
+        bottom.render(poseStack, buffer, packedLight, packedOverlay);
+        core.render(poseStack, buffer, packedLight, packedOverlay);
+        leg_left.render(poseStack, buffer, packedLight, packedOverlay);
+        leg_right.render(poseStack, buffer, packedLight, packedOverlay);
+        bone.render(poseStack, buffer, packedLight, packedOverlay);
+    }
+
+    @Override
+    public void setupAnim(InfinityNukeEntity p_102618_, float p_102619_, float p_102620_, float p_102621_, float p_102622_, float p_102623_) {
+
+    }
 }

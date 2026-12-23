@@ -3,15 +3,33 @@
   "category": "misc",
   "group": "bigreactors:reactants",
   "ingredients": [
-    "bigreactors:cyanite_ingot",
-    "bigreactors:cyanite_ingot",
-    "bigreactors:cyanite_ingot",
-    "bigreactors:cyanite_ingot",
-    "bigreactors:cyanite_ingot",
-    "bigreactors:cyanite_ingot",
-    "bigreactors:cyanite_ingot",
-    "bigreactors:cyanite_ingot",
-    "bigreactors:cyanite_ingot"
+    {
+      "item": "bigreactors:cyanite_ingot"
+    },
+    {
+      "item": "bigreactors:cyanite_ingot"
+    },
+    {
+      "item": "bigreactors:cyanite_ingot"
+    },
+    {
+      "item": "bigreactors:cyanite_ingot"
+    },
+    {
+      "item": "bigreactors:cyanite_ingot"
+    },
+    {
+      "item": "bigreactors:cyanite_ingot"
+    },
+    {
+      "item": "bigreactors:cyanite_ingot"
+    },
+    {
+      "item": "bigreactors:cyanite_ingot"
+    },
+    {
+      "item": "bigreactors:cyanite_ingot"
+    }
   ],
   "result": {
     "count": 1,

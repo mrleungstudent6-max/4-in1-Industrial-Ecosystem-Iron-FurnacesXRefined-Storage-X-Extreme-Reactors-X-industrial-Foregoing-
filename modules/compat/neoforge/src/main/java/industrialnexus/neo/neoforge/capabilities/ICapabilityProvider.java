@@ -1,14 +1,14 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) NeoForged and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.capabilities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 @FunctionalInterface
 public interface ICapabilityProvider<O, C extends @Nullable Object, T> {

@@ -1,48 +1,33 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) NeoForged and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.common;
 
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public interface MutableDataComponentHolder extends DataComponentHolder {
     /**
      * Sets a data component.
      */
     @Nullable
-    <T> T set(DataComponentType<T> componentType, @Nullable T value);
+    <T> T set(DataComponentType<? super T> componentType, @Nullable T value);
 
     /**
      * Sets a data component.
      */
     @Nullable
-    default <T> T set(Supplier<? extends DataComponentType<T>> componentType, @Nullable T value) {
+    default <T> T set(Supplier<? extends DataComponentType<? super T>> componentType, @Nullable T value) {
         return set(componentType.get(), value);
-    }
-
-    /**
-     * Copies a data component from a component getter.
-     */
-    default <T> void copyFrom(DataComponentType<T> type, DataComponentGetter getter) {
-        this.set(type, getter.get(type));
-    }
-
-    /**
-     * Copies a data component from a component getter.
-     */
-    default <T> void copyFrom(Supplier<? extends DataComponentType<T>> type, DataComponentGetter getter) {
-        this.copyFrom(type.get(), getter);
     }
 
     /**

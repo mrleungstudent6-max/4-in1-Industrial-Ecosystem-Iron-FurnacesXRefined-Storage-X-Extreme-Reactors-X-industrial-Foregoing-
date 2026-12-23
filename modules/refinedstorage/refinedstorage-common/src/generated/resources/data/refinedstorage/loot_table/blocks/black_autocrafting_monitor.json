@@ -1,24 +1,29 @@
 {
   "type": "minecraft:block",
-  "modifier": {
-    "type": "minecraft:copy_components",
-    "include": [
-      "minecraft:custom_name"
-    ],
-    "source": "block_entity"
-  },
+  "functions": [
+    {
+      "function": "minecraft:copy_components",
+      "include": [
+        "minecraft:custom_name"
+      ],
+      "source": "block_entity"
+    }
+  ],
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
       "entries": [
         {
           "type": "minecraft:item",
           "name": "refinedstorage:black_autocrafting_monitor"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "random_sequence": "refinedstorage:blocks/black_autocrafting_monitor"

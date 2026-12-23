@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Astryxion
+ * Copyright 2025 pizzaatime and XenoMustache
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.container.slots;
 
 import ironfurnaces.items.ItemHeater;
@@ -29,7 +28,7 @@ public class SlotIronFurnaceInputGenerator extends Slot {
 
     BlockIronFurnaceTileBase te;
     public SlotIronFurnaceInputGenerator(BlockIronFurnaceTileBase te, int index, int x, int y) {
-        super(te, index, x, y, Section.FUEL);
+        super(te, index, x, y);
         this.te = te;
     }
 
@@ -46,7 +45,7 @@ public class SlotIronFurnaceInputGenerator extends Slot {
             }
             if (te.getItem(3).getItem() instanceof ItemAugmentSmoking)
             {
-                if (stack.getCraftingRemainder() != null)
+                if (stack.hasCraftingRemainingItem())
                 {
                     return te.getItem(6).isEmpty() && te.getSmokingBurn(stack) > 0;
                 }
@@ -58,12 +57,12 @@ public class SlotIronFurnaceInputGenerator extends Slot {
             return false;
         }
 
-        return BlockIronFurnaceTileBase.isItemFuel(stack, RecipeType.SMELTING, te.getLevel());
+        return BlockIronFurnaceTileBase.isItemFuel(stack, RecipeType.SMELTING);
     }
 
     @Override
     public ItemStack safeInsert(ItemStack stack, int increment) {
-        if (stack.getCraftingRemainder() != null)
+        if (stack.hasCraftingRemainingItem())
         {
             if (stack.getCount() > 1)
             {
@@ -80,6 +79,6 @@ public class SlotIronFurnaceInputGenerator extends Slot {
 
     @Override
     public boolean isActive() {
-        return te.isGenerator() && !te.getAugmentGUI();
+        return te.isGenerator() && te.getAugmentGUI() == 0;
     }
 }

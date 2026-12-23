@@ -26,7 +26,6 @@ import com.buuz135.industrial.block.tile.IndustrialWorkingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.MechanicalDirtConfig;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.module.ModuleResourceProduction;
-import com.buuz135.industrial.utils.FluidUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
@@ -40,14 +39,16 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import javax.annotation.Nonnull;
+import java.util.List;
 
 public class MechanicalDirtTile extends IndustrialWorkingTile<MechanicalDirtTile> {
 
@@ -58,24 +59,20 @@ public class MechanicalDirtTile extends IndustrialWorkingTile<MechanicalDirtTile
 
     public MechanicalDirtTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleResourceProduction.MECHANICAL_DIRT, MechanicalDirtConfig.powerPerOperation, blockPos, blockState);
-        addTank(meat = (SidedFluidTankComponent<MechanicalDirtTile>) new SidedFluidTankComponent<MechanicalDirtTile>("meat", MechanicalDirtConfig.maxMeatTankSize, 43, 20, 0) {
-                    @Override
-                    public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid() == ModuleCore.MEAT.getSourceFluid().get();
-                    }
-                }.
+        addTank(meat = (SidedFluidTankComponent<MechanicalDirtTile>) new SidedFluidTankComponent<MechanicalDirtTile>("meat", MechanicalDirtConfig.maxMeatTankSize, 43, 20, 0).
                 setColor(DyeColor.BROWN).
                 setComponentHarness(this).
-                        setTankAction(FluidTankComponent.Action.FILL)
+                setTankAction(FluidTankComponent.Action.FILL).
+                setValidator(fluidStack -> fluidStack.getFluid().isSame(ModuleCore.MEAT.getSourceFluid().get()))
         );
         this.getPowerPerOperation = MechanicalDirtConfig.powerPerOperation;
     }
 
     @Override
     public WorkAction work() {
-        if (level.getRandom().nextDouble() > 0.1
+        if (level.random.nextDouble() > 0.1
                 || level.getDifficulty() == Difficulty.PEACEFUL
-                || (level.isBrightOutside() && level.getBrightness(LightLayer.SKY, worldPosition.above()) > 0.5f && level.canSeeSkyFromBelowWater(worldPosition.above()))
+                || (level.isDay() && level.getBrightness(LightLayer.SKY, worldPosition.above()) > 0.5f && level.canSeeSkyFromBelowWater(worldPosition.above()))
                 || level.getEntitiesOfClass(Mob.class, new AABB(0, 0, 0, 1, 1, 1).move(worldPosition).inflate(3)).size() > 10
                 || level.getMaxLocalRawBrightness(worldPosition.above()) > 7) {
             if (hasEnergy(getPowerPerOperation / 10)) return new WorkAction(0.5f, getPowerPerOperation / 10);
@@ -85,7 +82,7 @@ public class MechanicalDirtTile extends IndustrialWorkingTile<MechanicalDirtTile
             Mob entity = getMobToSpawn();
             if (entity != null) {
                 level.addFreshEntity(entity);
-                FluidUtils.extractForced(meat, 20, false);
+                meat.drainForced(20, IFluidHandler.FluidAction.EXECUTE);
                 if (hasEnergy(getPowerPerOperation)) return new WorkAction(0.5f, getPowerPerOperation);
             }
         }
@@ -93,14 +90,14 @@ public class MechanicalDirtTile extends IndustrialWorkingTile<MechanicalDirtTile
     }
 
     private Mob getMobToSpawn() {
-        var spawnListEntries = ((ServerLevel) this.level).getChunkSource().getGenerator().getMobsAt(this.level, ((ServerLevel) this.level).structureManager(), MobCategory.MONSTER, this.worldPosition.above());
-        var spawnListEntry = spawnListEntries.getRandom(level.getRandom()).orElse(null);
-        if (spawnListEntry == null) return null;
-        if (!SpawnPlacements.checkSpawnRules(spawnListEntry.type(), (ServerLevelAccessor) this.level, EntitySpawnReason.NATURAL, worldPosition.above(), level.getRandom()))
+        List<MobSpawnSettings.SpawnerData> spawnListEntries = ((ServerLevel) this.level).getChunkSource().getGenerator().getMobsAt(this.level.getBiome(this.worldPosition.above()), ((ServerLevel) this.level).structureManager(), MobCategory.MONSTER, this.worldPosition.above()).unwrap();
+        if (spawnListEntries.isEmpty()) return null;
+        MobSpawnSettings.SpawnerData spawnListEntry = spawnListEntries.get(level.random.nextInt(spawnListEntries.size()));
+        if (!SpawnPlacements.checkSpawnRules(spawnListEntry.type, (ServerLevelAccessor) this.level, MobSpawnType.NATURAL, worldPosition.above(), level.random))
             return null;
-        Entity entity = spawnListEntry.type().create(level, EntitySpawnReason.NATURAL);
+        Entity entity = spawnListEntry.type.create(level);
         if (entity instanceof Mob) {
-            EventHooks.finalizeMobSpawn((Mob) entity, (ServerLevelAccessor) level, ((ServerLevel) level).getCurrentDifficultyAt(worldPosition), EntitySpawnReason.NATURAL, null);
+            EventHooks.finalizeMobSpawn((Mob) entity, (ServerLevelAccessor) level, level.getCurrentDifficultyAt(worldPosition), MobSpawnType.NATURAL, null);
             entity.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 1.001, worldPosition.getZ() + 0.5);
             if (level.noCollision(entity) && level.isUnobstructed(entity, level.getBlockState(worldPosition.above()).getShape(level, worldPosition.above()))) { //doesNotCollide
                 return (Mob) entity;
@@ -126,7 +123,7 @@ public class MechanicalDirtTile extends IndustrialWorkingTile<MechanicalDirtTile
                         if (difference <= 25) difference = difference / 2;
                         else difference = 25;
                         if (meat.getFluidAmount() >= difference) {
-                            FluidUtils.moveFromTank(meat, ((MechanicalDirtTile) tile).getMeat(), difference);
+                            meat.drainForced(((MechanicalDirtTile) tile).getMeat().fill(new FluidStack(ModuleCore.MEAT.getSourceFluid().get(), meat.drainForced(difference, IFluidHandler.FluidAction.SIMULATE).getAmount()), IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
                         }
                     }
                     difference = getEnergyStorage().getEnergyStored() - ((MechanicalDirtTile) tile).getEnergyStorage().getEnergyStored();
@@ -134,7 +131,7 @@ public class MechanicalDirtTile extends IndustrialWorkingTile<MechanicalDirtTile
                         if (difference <= 1000 && difference > 1) difference = difference / 2;
                         if (difference > 1000) difference = 1000;
                         if (getEnergyStorage().getEnergyStored() >= difference) {
-                            EnergyHandlerUtil.move(getEnergyStorage(), ((MechanicalDirtTile) tile).getEnergyStorage(), difference, null);
+                            getEnergyStorage().extractEnergy(((MechanicalDirtTile) tile).getEnergyStorage().receiveEnergy(difference, false), false);
                         }
                     }
                 }

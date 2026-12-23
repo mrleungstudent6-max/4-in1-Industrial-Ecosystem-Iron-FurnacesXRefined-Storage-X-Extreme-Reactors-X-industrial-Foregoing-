@@ -1,4 +1,5 @@
 // Builds a module of the NeoForge version against the compatibility layer: the sources are copied and the NeoForge packages renamed.
+apply from: '../natives.gradle'
 version = project.property("${project.name}_version")
 def moduleRoot = file("../../modules/${project.name}")
 def javaRoots = project.findProperty('nexusJava') ?: ["$moduleRoot/src/main/java"]
@@ -10,7 +11,7 @@ def relocate = tasks.register('relocateSources', Sync) {
     from "$moduleRoot/src/multiloader/java"
     from(javaRoots) { exclude project.findProperty('nexusExclude') ?: [] }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    inputs.file(file('../neo-module.gradle'))
+    inputs.files(file('../neo-module.gradle'), file('../natives.gradle'))
     into layout.buildDirectory.dir('relocated')
     includeEmptyDirs = false
     filteringCharset = 'UTF-8'
@@ -19,22 +20,24 @@ def relocate = tasks.register('relocateSources', Sync) {
     inputs.property 'own', own
     filter { String line ->
         own.each { from, to -> line = line.replace(from, to) }
-        line.replace('net.neoforged.neoforge.client.settings.Key', 'net.minecraftforge.client.settings.Key')
-                .replace('net.neoforged.', 'industrialnexus.neo.')
+        line = line.replace('net.neoforged.', 'industrialnexus.neo.')
+        nexusNative.each { from, to -> line = line.replace(from, to) }
+        line.replace('@OnlyIn(Dist.CLIENT)', '@net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)')
                 .replace('CreativeModeTab.builder()', 'industrialnexus.neo.Shims.creativeTab()')
-                .replace('new BlockEntityType<>(', 'industrialnexus.neo.Shims.blockEntityType(')
                 .replace('RecipeType.simple(', 'industrialnexus.neo.Shims.recipeType(')
-                .replace('new SavedDataType<>(', 'industrialnexus.neo.Shims.savedData(')
                 .replace('ItemTags.create(', 'industrialnexus.neo.Shims.itemTag(')
-                .replace('net.minecraft.tags.industrialnexus', 'industrialnexus')
-                .replace('level.getModelData(pos)', 'industrialnexus.neo.platform.Services.PLATFORM.modelData(level, pos)')
-                .replace('ModelData getModelData()', 'ModelData nexusModelData()')
-                .replace('sprite.getPixelARGB(0, x, y)', 'sprite.contents().originalImage.getPixel(x, y)')
+                .replace('ItemBlockRenderTypes.setRenderLayer(', 'industrialnexus.neo.platform.ClientPlatform.get().renderLayer(')
+                .replace('Minecraft.getInstance().getItemColors().register(', 'industrialnexus.neo.forge.client.Colors.item(')
+                .replace('Minecraft.getInstance().getBlockColors().register(', 'industrialnexus.neo.forge.client.Colors.block(')
+                .replace('sprite.getPixelRGBA(0, x, y)', 'sprite.contents().originalImage.getPixelRGBA(x, y)')
                 .replace('BoneMealItem.applyBonemeal(itemstack, worldIn, pos, player)', 'BoneMealItem.growCrop(itemstack, worldIn, pos)')
+                .replace('net.minecraft.tags.industrialnexus', 'industrialnexus')
+                .replace('.getBurnTime(RecipeType.SMELTING)', '.nexusBurnTime(RecipeType.SMELTING)')
+                .replace('stack.getBurnTime(recipeType)', 'stack.nexusBurnTime(recipeType)')
+                .replace('item.getBurnTime(new ItemStack(item), RecipeType.SMELTING)', 'new ItemStack(item).nexusBurnTime(RecipeType.SMELTING)')
+                .replaceAll(/(?<=player)\.openMenu\((?=$)|(?<=\w|\))\.openMenu\((?=.*(buffer|buf|packetBuffer) ->)/, '.nexusOpenMenu(')
                 .replaceAll(/^import .*client\.gui\.ConfigurationScreen;$/, '')
                 .replaceAll(/^.*ConfigurationScreen::new.*$/, '')
-                .replace('model.fluidTintSource()', 'industrialnexus.neo.ext.client.ClientHooks.fluidTint(model)')
-                .replace('.withOptionalParameter(NeoForgeLootContextParams.QUERIED_STACK, stack)', '')
                 .replaceAll(/^\s*\.withTabsBefore\(.*\)\s*$/, '')
     }
 }
@@ -51,6 +54,7 @@ forgeCondition = { Map c ->
         case 'neoforge:not': return [type: 'forge:not', value: forgeCondition(c.value)]
         case 'neoforge:tag_empty': return [type: 'forge:tag_empty', tag: c.tag]
         case 'neoforge:mod_loaded': return [type: 'forge:mod_loaded', modid: c.modid]
+        case 'neoforge:item_exists': return [type: 'forge:item_exists', item: c.item]
         case 'neoforge:registered': return [type: 'forge:item_exists', item: c.value]
         default: throw new GradleException("Unknown condition $c")
     }
@@ -87,7 +91,9 @@ dependencies {
     implementation project(':compat')
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     compileOnly 'org.jetbrains:annotations:26.0.2'
+    compileOnly 'org.apache.commons:commons-lang3:3.14.0'
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}"
 }
 
 jar { from(moduleRoot) { include 'LICENSE*', 'README-LICENSE*', 'NOTICE*', 'COPYING*', 'CHANGES*' } }

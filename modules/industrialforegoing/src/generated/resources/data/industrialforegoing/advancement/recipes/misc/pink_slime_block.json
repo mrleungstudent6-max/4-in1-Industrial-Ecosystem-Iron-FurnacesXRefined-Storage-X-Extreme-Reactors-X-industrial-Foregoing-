@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:pink_slime_block"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:pink_slime_block"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:pink_slime_block"
+        "recipe": "industrialforegoing:pink_slime_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -11,11 +11,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "bigreactors:reinforced_reactorcasing",
-    "G": "#c:storage_blocks/gold",
-    "M": "#c:ingots/steel",
-    "X": "minecraft:repeater",
-    "Z": "minecraft:comparator"
+    "C": {
+      "item": "bigreactors:reinforced_reactorcasing"
+    },
+    "G": {
+      "tag": "c:storage_blocks/gold"
+    },
+    "M": {
+      "tag": "c:ingots/steel"
+    },
+    "X": {
+      "item": "minecraft:repeater"
+    },
+    "Z": {
+      "item": "minecraft:comparator"
+    }
   },
   "pattern": [
     "CZC",

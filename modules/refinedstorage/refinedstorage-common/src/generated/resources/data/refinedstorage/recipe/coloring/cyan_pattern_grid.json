@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "cyan",
-  "ingredient": "#refinedstorage:pattern_grids",
+  "dye": {
+    "tag": "c:dyes/cyan"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:pattern_grids"
+  },
   "result": "refinedstorage:cyan_pattern_grid"
 }

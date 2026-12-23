@@ -2,28 +2,40 @@ package industrialnexus.neo.neoforge.client.event;
 
 import industrialnexus.neo.bus.api.Event;
 import industrialnexus.neo.fml.event.IModBusEvent;
-import industrialnexus.neo.neoforge.client.model.standalone.StandaloneModelKey;
-import industrialnexus.neo.neoforge.client.model.standalone.UnbakedStandaloneModel;
-import net.minecraft.client.resources.model.ModelBakery;
-
 import java.util.Map;
+import java.util.Set;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 
 public abstract class ModelEvent extends Event implements IModBusEvent {
-    /** The baked models may be replaced here. */
-    public static class ModifyBakingResult extends ModelEvent {
-        private final ModelBakery.BakingResult result;
-
-        public ModifyBakingResult(ModelBakery.BakingResult result) { this.result = result; }
-
-        public ModelBakery.BakingResult getBakingResult() { return result; }
+    /** Adds models that belong to no block or item. */
+    public static class RegisterAdditional extends ModelEvent {
+        private final Set<ModelResourceLocation> models;
+        public RegisterAdditional(Set<ModelResourceLocation> models) { this.models = models; }
+        public void register(ModelResourceLocation model) { models.add(model); }
     }
 
-    /** Adds models that belong to no block or item. */
-    public static class RegisterStandalone extends ModelEvent {
-        private final Map<StandaloneModelKey<?>, UnbakedStandaloneModel<?>> models;
+    /** The baked models may be replaced here. */
+    public static class ModifyBakingResult extends ModelEvent {
+        private final Map<ModelResourceLocation, BakedModel> models;
+        public ModifyBakingResult(Map<ModelResourceLocation, BakedModel> models) { this.models = models; }
+        public Map<ModelResourceLocation, BakedModel> getModels() { return models; }
+    }
 
-        public RegisterStandalone(Map<StandaloneModelKey<?>, UnbakedStandaloneModel<?>> models) { this.models = models; }
-
-        public <T> void register(StandaloneModelKey<T> key, UnbakedStandaloneModel<T> model) { models.put(key, model); }
+    /** All models are ready. */
+    public static class BakingCompleted extends ModelEvent {
+        private final ModelManager manager;
+        private final ModelBakery bakery;
+        private final Map<ModelResourceLocation, BakedModel> models;
+        public BakingCompleted(ModelManager manager, Map<ModelResourceLocation, BakedModel> models, ModelBakery bakery) {
+            this.bakery = bakery;
+            this.manager = manager;
+            this.models = models;
+        }
+        public ModelBakery getModelBakery() { return bakery; }
+        public ModelManager getModelManager() { return manager; }
+        public Map<ModelResourceLocation, BakedModel> getModels() { return models; }
     }
 }

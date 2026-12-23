@@ -1,33 +1,30 @@
 package com.refinedmods.refinedstorage.common.autocrafting;
 
-
-import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
 
 import java.util.List;
+import javax.annotation.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW;
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_HEIGHT;
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_WIDTH;
 import static com.refinedmods.refinedstorage.common.support.Sprites.SLOT;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
     private static final long CYCLE_MS = 1000;
     private static final int ARROW_SPACING = 8;
-    private static final Identifier LARGE_SLOT = createIdentifier("large_slot");
+    private static final ResourceLocation LARGE_SLOT = createIdentifier("large_slot");
     private static final int LARGE_SLOT_WIDTH = 26;
     private static final int LARGE_SLOT_HEIGHT = 26;
 
@@ -57,12 +54,12 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
             : null;
         this.outputText = outputResource != null
             ? Component.literal(String.format("%dx ", pattern.output().amount()))
-              .append(outputResource.toItemStack().getHoverName())
-              .withStyle(ChatFormatting.GRAY) : null;
+            .append(outputResource.toItemStack().getHoverName())
+            .withStyle(ChatFormatting.GRAY) : null;
     }
 
     @Override
-    public int getHeight(final Font font) {
+    public int getHeight() {
         return 9 + 2 + height * 18 + 3;
     }
 
@@ -75,8 +72,7 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
+    public void renderImage(final Font font, final int x, final int y, final GuiGraphics graphics) {
         final long now = System.currentTimeMillis();
         if (cycleStart == 0) {
             cycleStart = now;
@@ -86,14 +82,14 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
             cycleStart = now;
         }
         if (outputText != null) {
-            graphics.text(font, outputText, x, y, 0xFFAAAAAA);
+            graphics.drawString(font, outputText, x, y, 0xAAAAAA);
         }
         renderInputSlots(x, y + 9 + 2, graphics);
         renderArrow(x, y + 9 + 2, graphics);
         renderResultSlot(font, x, y + 9 + 2, graphics);
     }
 
-    private void renderInputSlots(final int x, final int y, final GuiGraphicsExtractor graphics) {
+    private void renderInputSlots(final int x, final int y, final GuiGraphics graphics) {
         for (int sx = 0; sx < width; ++sx) {
             for (int sy = 0; sy < height; ++sy) {
                 renderInputSlot(x, y, graphics, sx, sy);
@@ -101,9 +97,8 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
         }
     }
 
-    private void renderInputSlot(final int x, final int y, final GuiGraphicsExtractor graphics, final int sx,
-                                 final int sy) {
-        graphics.blitSprite(TEXTURED, SLOT, x + sx * 18, y + sy * 18, 18, 18);
+    private void renderInputSlot(final int x, final int y, final GuiGraphics graphics, final int sx, final int sy) {
+        graphics.blitSprite(SLOT, x + sx * 18, y + sy * 18, 18, 18);
         final int index = sy * width + sx;
         final List<ResourceKey> inputs = pattern.inputs().get(index);
         if (inputs.isEmpty()) {
@@ -119,9 +114,8 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
         );
     }
 
-    private void renderArrow(final int x, final int y, final GuiGraphicsExtractor graphics) {
+    private void renderArrow(final int x, final int y, final GuiGraphics graphics) {
         graphics.blitSprite(
-            TEXTURED,
             LIGHT_ARROW,
             x + width * 18 + ARROW_SPACING,
             y + ((height * 18) / 2) - (LIGHT_ARROW_HEIGHT / 2),
@@ -130,15 +124,15 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
         );
     }
 
-    private void renderResultSlot(final Font font, final int x, final int y, final GuiGraphicsExtractor graphics) {
+    private void renderResultSlot(final Font font, final int x, final int y, final GuiGraphics graphics) {
         final int slotX = x + width * 18 + ARROW_SPACING + LIGHT_ARROW_WIDTH + ARROW_SPACING;
         final int slotY = y + ((height * 18) / 2) - (LARGE_SLOT_HEIGHT / 2);
-        graphics.blitSprite(TEXTURED, LARGE_SLOT, slotX, slotY, LARGE_SLOT_WIDTH, LARGE_SLOT_HEIGHT);
+        graphics.blitSprite(LARGE_SLOT, slotX, slotY, LARGE_SLOT_WIDTH, LARGE_SLOT_HEIGHT);
         if (outputStack != null) {
             final int stackX = slotX + 5;
             final int stackY = slotY + 5;
-            graphics.item(outputStack, stackX, stackY);
-            graphics.itemDecorations(font, outputStack, stackX, stackY);
+            graphics.renderItem(outputStack, stackX, stackY);
+            graphics.renderItemDecorations(font, outputStack, stackX, stackY);
         }
     }
 }

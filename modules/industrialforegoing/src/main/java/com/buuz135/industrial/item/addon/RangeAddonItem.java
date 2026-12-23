@@ -36,6 +36,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -52,18 +53,24 @@ public class RangeAddonItem extends AddonItem implements ISpecialCreativeTabItem
     private int tier;
 
     public RangeAddonItem(int tier, TitaniumTab group) {
-        super("range_addon_tier_" + tier, group, new Properties().stacksTo(16).component(AugmentWrapper.ATTACHMENT.get(), java.util.Map.of(RANGE.getType(), (float) tier)));
+        super("range_addon_tier_" + tier, group, new Properties().stacksTo(16));
         this.tier = tier;
     }
 
     @Override
-    public void onCraftedBy(ItemStack stack, Player playerIn) {
-        super.onCraftedBy(stack, playerIn);
+    public void onCraftedBy(ItemStack stack, Level worldIn, Player playerIn) {
+        super.onCraftedBy(stack, worldIn, playerIn);
     }
 
     @Override
-    public Component getName(ItemStack stack) {
-        return Component.literal(Component.translatable("item.industrialforegoing.addon").getString() + Component.translatable("item.industrialforegoing.range_addon").getString() + Component.translatable("item.industrialforegoing.tier").getString() + (tier + 1) + " ");
+    public void verifyComponentsAfterLoad(ItemStack stack) {
+        super.verifyComponentsAfterLoad(stack);
+        AugmentWrapper.setType(stack, RANGE, tier);
+    }
+
+    @Override
+    public String getDescriptionId() {
+        return Component.translatable("item.industrialforegoing.addon").getString() + Component.translatable("item.industrialforegoing.range_addon").getString() + Component.translatable("item.industrialforegoing.tier").getString() + (tier + 1) + " ";
     }
 
     @Override
@@ -79,14 +86,14 @@ public class RangeAddonItem extends AddonItem implements ISpecialCreativeTabItem
     @Override
     public void registerRecipe(RecipeOutput consumer) {
         DissolutionChamberRecipe.createRecipe(consumer, "range_addon_tier_" + tier, new DissolutionChamberRecipe(List.of(
-                Ingredient.of(Items.REDSTONE),
-                Ingredient.of(Items.REDSTONE),
-                Ingredient.of(Items.GLASS_PANE),
-                Ingredient.of(Items.GLASS_PANE),
-                Ingredient.of(new ItemStack(MATERIALS[tier]).getItem()),
-                Ingredient.of(new ItemStack(MATERIALS[tier]).getItem()),
-                Ingredient.of(new ItemStack(MATERIALS[tier]).getItem()),
-                Ingredient.of(new ItemStack(MATERIALS[tier]).getItem())
+                Ingredient.of(new ItemStack(Items.REDSTONE)),
+                Ingredient.of(new ItemStack(Items.REDSTONE)),
+                Ingredient.of(new ItemStack(Items.GLASS_PANE)),
+                Ingredient.of(new ItemStack(Items.GLASS_PANE)),
+                Ingredient.of(new ItemStack(MATERIALS[tier])),
+                Ingredient.of(new ItemStack(MATERIALS[tier])),
+                Ingredient.of(new ItemStack(MATERIALS[tier])),
+                Ingredient.of(new ItemStack(MATERIALS[tier]))
         ), new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1000), 200, Optional.of(new ItemStack(this)), Optional.empty()));
 
     }

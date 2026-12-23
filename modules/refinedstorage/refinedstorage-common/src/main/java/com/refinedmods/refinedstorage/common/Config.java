@@ -11,7 +11,7 @@ import com.refinedmods.refinedstorage.common.support.stretching.ScreenSize;
 
 import java.util.Optional;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public interface Config {
     ScreenSize getScreenSize();
@@ -19,6 +19,10 @@ public interface Config {
     void setScreenSize(ScreenSize size);
 
     boolean isRequireEnergy();
+
+    boolean isTenthAnniversaryCape();
+
+    void setTenthAnniversaryCape(boolean enabled);
 
     boolean isDebug();
 
@@ -113,9 +117,9 @@ public interface Config {
 
         boolean isRememberSearchQuery();
 
-        Optional<Identifier> getSynchronizer();
+        Optional<ResourceLocation> getSynchronizer();
 
-        void setSynchronizer(Identifier synchronizerId);
+        void setSynchronizer(ResourceLocation synchronizerId);
 
         void clearSynchronizer();
 
@@ -131,9 +135,9 @@ public interface Config {
 
         void setViewType(GridViewType viewType);
 
-        Optional<Identifier> getResourceType();
+        Optional<ResourceLocation> getResourceType();
 
-        void setResourceType(Identifier resourceTypeId);
+        void setResourceType(ResourceLocation resourceTypeId);
 
         void clearResourceType();
     }

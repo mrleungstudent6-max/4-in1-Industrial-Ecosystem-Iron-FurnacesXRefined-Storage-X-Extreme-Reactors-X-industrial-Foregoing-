@@ -1,6 +1,6 @@
 package com.refinedmods.refinedstorage.api.autocrafting.status;
 
-import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkDetails;
+import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkKey;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskState;
 import com.refinedmods.refinedstorage.api.core.CoreValidations;
@@ -9,8 +9,7 @@ import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class TaskStatusBuilder {
     private final TaskStatus.TaskInfo info;
@@ -35,10 +34,10 @@ public class TaskStatusBuilder {
 
     public void processing(final ResourceKey resource,
                            final long processing,
-                           @Nullable final ExternalPatternSinkDetails details) {
+                           @Nullable final ExternalPatternSinkKey sinkKey) {
         CoreValidations.validateLargerThanZero(processing, "Processing");
         get(resource).processing += processing;
-        get(resource).details = details;
+        get(resource).sinkKey = sinkKey;
     }
 
     public void scheduled(final ResourceKey resource, final long scheduled) {
@@ -71,7 +70,7 @@ public class TaskStatusBuilder {
         final List<TaskStatus.Item> mappedItems = items.entrySet().stream().map(entry -> new TaskStatus.Item(
             entry.getKey(),
             entry.getValue().type,
-            entry.getValue().details,
+            entry.getValue().sinkKey,
             entry.getValue().stored,
             entry.getValue().extracting,
             entry.getValue().processing,
@@ -87,7 +86,7 @@ public class TaskStatusBuilder {
         private long extracting;
         private long processing;
         @Nullable
-        private ExternalPatternSinkDetails details;
+        private ExternalPatternSinkKey sinkKey;
         private long scheduled;
         private long crafting;
 

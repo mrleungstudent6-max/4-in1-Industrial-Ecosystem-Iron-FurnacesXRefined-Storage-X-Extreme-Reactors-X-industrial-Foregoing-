@@ -1,13 +1,12 @@
 package com.refinedmods.refinedstorage.common.controller;
 
-import com.refinedmods.refinedstorage.common.content.BlockProperties;
+import com.refinedmods.refinedstorage.common.content.BlockConstants;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseBlock;
 import com.refinedmods.refinedstorage.common.support.BlockItemProvider;
 import com.refinedmods.refinedstorage.common.support.ColorableBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
@@ -19,7 +18,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractControllerBlock<I extends BlockItem>
     extends AbstractBaseBlock
@@ -35,12 +33,11 @@ public abstract class AbstractControllerBlock<I extends BlockItem>
     private final ControllerBlockEntityTicker ticker;
     private final DyeColor color;
 
-    protected AbstractControllerBlock(final Identifier id,
-                                      final ControllerType type,
+    protected AbstractControllerBlock(final ControllerType type,
                                       final MutableComponent name,
                                       final ControllerBlockEntityTicker ticker,
                                       final DyeColor color) {
-        super(BlockProperties.stone(id));
+        super(BlockConstants.PROPERTIES);
         this.type = type;
         this.name = name;
         this.ticker = ticker;
@@ -69,7 +66,6 @@ public abstract class AbstractControllerBlock<I extends BlockItem>
     }
 
     @Override
-    @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(final Level level,
                                                                   final BlockState state,
                                                                   final BlockEntityType<T> blockEntityType) {

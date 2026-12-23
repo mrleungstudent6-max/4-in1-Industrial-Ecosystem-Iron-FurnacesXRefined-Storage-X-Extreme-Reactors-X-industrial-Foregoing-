@@ -1,9 +1,11 @@
 package com.refinedmods.refinedstorage.common.support.amount;
 
-import java.util.Optional;
+import com.refinedmods.refinedstorage.common.util.MathUtil;
 
-import net.minecraft.util.Mth;
-import org.jspecify.annotations.Nullable;
+import java.util.Optional;
+import javax.annotation.Nullable;
+
+import static java.util.Objects.requireNonNullElse;
 
 public class LongAmountOperations implements AmountOperations<Long> {
     public static final AmountOperations<Long> INSTANCE = new LongAmountOperations();
@@ -39,11 +41,17 @@ public class LongAmountOperations implements AmountOperations<Long> {
                              final int delta,
                              @Nullable final Long minAmount,
                              @Nullable final Long maxAmount) {
-        final long correctedMinAmount = minAmount == null ? Long.MIN_VALUE : minAmount;
-        final long correctedMaxAmount = maxAmount == null ? Long.MAX_VALUE : maxAmount;
         if (current == null) {
-            return Math.max(correctedMinAmount, Math.min(delta, correctedMaxAmount));
+            return MathUtil.clamp(
+                delta,
+                requireNonNullElse(minAmount, Long.MIN_VALUE),
+                requireNonNullElse(maxAmount, Long.MAX_VALUE)
+            );
         }
-        return Math.max(correctedMinAmount, Math.min(current + delta, correctedMaxAmount));
+        return MathUtil.clamp(
+            current + delta,
+            requireNonNullElse(minAmount, Long.MIN_VALUE),
+            requireNonNullElse(maxAmount, Long.MAX_VALUE)
+        );
     }
 }

@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:energizer/casing"
+        "recipe": "bigreactors:energizer/casing"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

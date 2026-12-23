@@ -14,11 +14,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
+import static net.minecraft.client.gui.screens.Screen.hasAltDown;
 
 public class StoragePrioritySideButtonWidget extends AbstractSideButtonWidget {
     private static final MutableComponent TITLE = createTranslation("gui", "priority");
@@ -46,7 +47,7 @@ public class StoragePrioritySideButtonWidget extends AbstractSideButtonWidget {
         .append(CMD_INSERT_PRIORITY_HELP)
         .append(" ")
         .append(EXTRACT_PRIORITY_HELP);
-    private static final Identifier SPRITE = createIdentifier("widget/side_button/priority");
+    private static final ResourceLocation SPRITE = createIdentifier("widget/side_button/priority");
 
     private final ClientProperty<Integer> insertProperty;
     private final ClientProperty<Integer> extractProperty;
@@ -84,12 +85,12 @@ public class StoragePrioritySideButtonWidget extends AbstractSideButtonWidget {
                     extractProperty.setValue(value);
                 };
             }
-            Minecraft.getInstance().gui.setScreen(new PriorityScreen(title, priority, listener, parent, playerInventory));
+            Minecraft.getInstance().setScreen(new PriorityScreen(title, priority, listener, parent, playerInventory));
         };
     }
 
     @Override
-    protected Identifier getSprite() {
+    protected ResourceLocation getSprite() {
         return SPRITE;
     }
 
@@ -122,7 +123,7 @@ public class StoragePrioritySideButtonWidget extends AbstractSideButtonWidget {
     }
 
     private static boolean isModifyingExtract() {
-        return Minecraft.getInstance().hasAltDown();
+        return hasAltDown();
     }
 
     @Override

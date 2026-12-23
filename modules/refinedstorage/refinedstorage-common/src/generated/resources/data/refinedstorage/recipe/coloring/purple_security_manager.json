@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "purple",
-  "ingredient": "#refinedstorage:security_managers",
+  "dye": {
+    "tag": "c:dyes/purple"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:security_managers"
+  },
   "result": "refinedstorage:purple_security_manager"
 }

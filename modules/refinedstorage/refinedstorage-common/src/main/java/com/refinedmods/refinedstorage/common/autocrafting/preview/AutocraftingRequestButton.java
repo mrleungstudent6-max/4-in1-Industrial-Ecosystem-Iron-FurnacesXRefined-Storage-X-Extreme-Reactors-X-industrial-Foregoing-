@@ -11,10 +11,9 @@ import com.refinedmods.refinedstorage.common.support.widget.TextMarquee;
 import java.util.function.Consumer;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
 import static com.refinedmods.refinedstorage.common.autocrafting.preview.AutocraftingPreviewScreen.REQUEST_BUTTON_HEIGHT;
@@ -36,9 +35,9 @@ class AutocraftingRequestButton extends AbstractButton {
         this.text = new TextMarquee(
             rendering.getDisplayName(resource),
             REQUEST_BUTTON_WIDTH - 16 - 4 - 4 - 4,
-            0xFFFFFFFF,
+            0xFFFFFF,
             true,
-            true
+            TextMarquee.Style.SMALL
         );
         this.onPress = onPress;
     }
@@ -48,16 +47,18 @@ class AutocraftingRequestButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(final GuiGraphicsExtractor graphics) {
-        final float partialTicks = graphics.partialTicks();
-        extractDefaultSprite(graphics);
+    protected void renderWidget(final GuiGraphics graphics,
+                                final int mouseX,
+                                final int mouseY,
+                                final float partialTicks) {
+        super.renderWidget(graphics, mouseX, mouseY, partialTicks);
         renderResourceIcon(graphics);
         final int yOffset = SmallText.isSmall() ? 8 : 5;
-        text.render(graphics, getX() + 3 + 16 + 3, getY() + yOffset, Minecraft.getInstance().font, isHovered,
-            partialTicks);
+        text.updateStateAndRender(graphics, getX() + 3 + 16 + 3, getY() + yOffset, Minecraft.getInstance().font,
+            isHovered, partialTicks);
     }
 
-    private void renderResourceIcon(final GuiGraphicsExtractor graphics) {
+    private void renderResourceIcon(final GuiGraphics graphics) {
         final ResourceKey resource = request.getResource();
         final ResourceRendering rendering = RefinedStorageClientApi.INSTANCE.getResourceRendering(resource.getClass());
         final int resourceX = getX() + 3;
@@ -70,7 +71,7 @@ class AutocraftingRequestButton extends AbstractButton {
     }
 
     @Override
-    public void onPress(final InputWithModifiers inputWithModifiers) {
+    public void onPress() {
         onPress.accept(request);
     }
 

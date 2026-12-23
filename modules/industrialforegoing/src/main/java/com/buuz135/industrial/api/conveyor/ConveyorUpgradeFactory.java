@@ -27,7 +27,7 @@ import com.google.common.collect.ImmutableSet;
 import com.hrznstudio.titanium.api.IRecipeProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -60,12 +60,12 @@ public abstract class ConveyorUpgradeFactory implements IRecipeProvider {
     }
 
     @Nonnull
-    public abstract Identifier getModel(Direction upgradeSide, Direction conveyorFacing);
+    public abstract ResourceLocation getModel(Direction upgradeSide, Direction conveyorFacing);
 
     @Nonnull
-    public abstract Identifier getItemModel();
+    public abstract ResourceLocation getItemModel();
 
-    public Set<Identifier> getTextures() {
+    public Set<ResourceLocation> getTextures() {
         return Collections.emptySet();
     }
 

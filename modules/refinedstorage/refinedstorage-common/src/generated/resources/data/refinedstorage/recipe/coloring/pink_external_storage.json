@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "pink",
-  "ingredient": "#refinedstorage:external_storages",
+  "dye": {
+    "tag": "c:dyes/pink"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:external_storages"
+  },
   "result": "refinedstorage:pink_external_storage"
 }

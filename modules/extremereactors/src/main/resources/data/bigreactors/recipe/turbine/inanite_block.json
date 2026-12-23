@@ -3,8 +3,12 @@
   "category": "building",
   "group": "bigreactors:coil",
   "key": {
-    "I": "bigreactors:inanite_ingot",
-    "S": "minecraft:netherite_block"
+    "I": {
+      "item": "bigreactors:inanite_ingot"
+    },
+    "S": {
+      "item": "minecraft:netherite_block"
+    }
   },
   "pattern": [
     "III",

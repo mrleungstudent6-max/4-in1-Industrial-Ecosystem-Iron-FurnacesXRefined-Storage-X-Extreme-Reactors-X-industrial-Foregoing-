@@ -1,12 +1,10 @@
 package industrialnexus.extremereactors.machine;
 
-import net.neoforged.neoforge.transfer.TransferPreconditions;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+
 
 /** An energy buffer that also keeps the fractions of FE that generators make. */
-public class EnergyStore extends SnapshotJournal<Long> {
+public class EnergyStore {
     private long amount;
     private double fraction;
     private long capacity;
@@ -54,59 +52,56 @@ public class EnergyStore extends SnapshotJournal<Long> {
         return capacity == 0 ? 0 : (double) amount / capacity;
     }
 
-    @Override
-    protected Long createSnapshot() {
-        return amount;
-    }
-
-    @Override
-    protected void revertToSnapshot(Long snapshot) {
-        amount = snapshot;
-    }
-
-    @Override
-    protected void onRootCommit(Long before) {
-        if (amount > before) {
-            inserted += amount - before;
-        } else {
-            extracted += before - amount;
-        }
-    }
-
     /** A view for one port. */
-    public EnergyHandler access(int maxInsert, int maxExtract) {
-        return new EnergyHandler() {
+    public IEnergyStorage access(int maxInsert, int maxExtract) {
+        return new IEnergyStorage() {
             @Override
-            public long getAmountAsLong() {
-                return amount;
+            public int getEnergyStored() {
+                return (int) Math.min(Integer.MAX_VALUE, amount);
             }
 
             @Override
-            public long getCapacityAsLong() {
-                return capacity;
+            public int getMaxEnergyStored() {
+                return (int) Math.min(Integer.MAX_VALUE, capacity);
             }
 
             @Override
-            public int insert(int wanted, TransactionContext transaction) {
-                TransferPreconditions.checkNonNegative(wanted);
-                int moved = (int) Math.min(Math.min(wanted, maxInsert), capacity - amount);
-                if (moved > 0) {
-                    updateSnapshots(transaction);
+            public int receiveEnergy(int wanted, boolean simulate) {
+                int moved = (int) Math.max(0, Math.min(Math.min(wanted, maxInsert), capacity - amount));
+                if (!simulate) {
                     amount += moved;
+                    inserted += moved;
                 }
                 return moved;
             }
 
             @Override
-            public int extract(int wanted, TransactionContext transaction) {
-                TransferPreconditions.checkNonNegative(wanted);
-                int moved = (int) Math.min(Math.min(wanted, maxExtract), amount);
-                if (moved > 0) {
-                    updateSnapshots(transaction);
+            public int extractEnergy(int wanted, boolean simulate) {
+                int moved = (int) Math.max(0, Math.min(Math.min(wanted, maxExtract), amount));
+                if (!simulate) {
                     amount -= moved;
+                    extracted += moved;
                 }
                 return moved;
+            }
+
+            @Override
+            public boolean canExtract() {
+                return maxExtract > 0;
+            }
+
+            @Override
+            public boolean canReceive() {
+                return maxInsert > 0;
             }
         };
+    }
+
+    /** Gives energy to something else. */
+    public void push(IEnergyStorage target, long max) {
+        int wanted = (int) Math.min(Math.min(max, amount), Integer.MAX_VALUE);
+        if (wanted > 0 && target.canReceive()) {
+            access(0, wanted).extractEnergy(target.receiveEnergy(wanted, false), false);
+        }
     }
 }

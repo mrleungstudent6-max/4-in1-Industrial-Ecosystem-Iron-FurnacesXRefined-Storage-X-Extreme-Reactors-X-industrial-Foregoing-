@@ -25,17 +25,15 @@ package com.buuz135.industrial.block.misc.tile;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.misc.EnchantmentSorterConfig;
 import com.buuz135.industrial.module.ModuleMisc;
-import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 public class EnchantmentSorterTile extends IndustrialProcessingTile<EnchantmentSorterTile> {
 
@@ -72,21 +70,15 @@ public class EnchantmentSorterTile extends IndustrialProcessingTile<EnchantmentS
 
     @Override
     public boolean canIncrease() {
-        return !input.getStackInSlot(0).isEmpty() && ((isEnchanted(input.getStackInSlot(0)) && ItemStackUtils.insertForced(enchantedItems, input.getStackInSlot(0).copy(), true).isEmpty()) || (!isEnchanted(input.getStackInSlot(0)) && ItemStackUtils.insertForced(noEnchanted, input.getStackInSlot(0).copy(), true).isEmpty()));
+        return !input.getStackInSlot(0).isEmpty() && ((isEnchanted(input.getStackInSlot(0)) && ItemHandlerHelper.insertItem(enchantedItems, input.getStackInSlot(0).copy(), true).isEmpty()) || (!isEnchanted(input.getStackInSlot(0)) && ItemHandlerHelper.insertItem(noEnchanted, input.getStackInSlot(0).copy(), true).isEmpty()));
     }
 
     @Override
     public Runnable onFinish() {
         return () -> {
-            ItemStack stack = input.getStackInSlot(0);
-            if (stack.isEmpty()) return;
-            try (var transaction = Transaction.openRoot()) {
-                if (!ItemStackUtils.insertForced(isEnchanted(stack) ? enchantedItems : noEnchanted, stack, transaction).isEmpty())
-                    return;
-                if (ItemStackUtils.extractForced(input, 0, stack.getCount(), transaction).getCount() != stack.getCount())
-                    return;
-                transaction.commit();
-            }
+            ItemStack stack = input.getStackInSlot(0).copy();
+            ItemHandlerHelper.insertItem(isEnchanted(stack) ? enchantedItems : noEnchanted, stack, false);
+            input.setStackInSlot(0, ItemStack.EMPTY);
         };
     }
 
@@ -106,6 +98,6 @@ public class EnchantmentSorterTile extends IndustrialProcessingTile<EnchantmentS
     }
 
     private boolean isEnchanted(ItemStack stack) {
-        return stack.isEnchanted() || stack.is(Items.ENCHANTED_BOOK);
+        return stack.isEnchanted() || stack.getItem() instanceof EnchantedBookItem;
     }
 }

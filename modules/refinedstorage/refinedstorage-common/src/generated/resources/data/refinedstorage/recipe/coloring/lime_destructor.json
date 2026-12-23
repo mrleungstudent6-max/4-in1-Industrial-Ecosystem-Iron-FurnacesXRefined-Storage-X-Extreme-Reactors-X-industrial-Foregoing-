@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "lime",
-  "ingredient": "#refinedstorage:destructors",
+  "dye": {
+    "tag": "c:dyes/lime"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:destructors"
+  },
   "result": "refinedstorage:lime_destructor"
 }

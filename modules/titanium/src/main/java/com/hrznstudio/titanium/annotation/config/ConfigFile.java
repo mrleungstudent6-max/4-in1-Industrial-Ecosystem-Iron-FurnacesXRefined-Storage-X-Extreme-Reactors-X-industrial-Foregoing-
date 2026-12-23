@@ -23,7 +23,7 @@ public @interface ConfigFile {
      *
      * @return the type
      */
-    ModConfig.Type type() default ModConfig.Type.LOCAL;
+    ModConfig.Type type() default ModConfig.Type.COMMON;
 
     /**
      * The file name of the config

@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "magenta",
-  "ingredient": "#refinedstorage:autocrafting_monitors",
+  "dye": {
+    "tag": "c:dyes/magenta"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:autocrafting_monitors"
+  },
   "result": "refinedstorage:magenta_autocrafting_monitor"
 }

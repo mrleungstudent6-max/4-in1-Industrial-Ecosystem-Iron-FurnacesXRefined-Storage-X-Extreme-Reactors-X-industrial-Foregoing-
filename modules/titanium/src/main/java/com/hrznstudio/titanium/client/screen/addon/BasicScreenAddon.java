@@ -7,12 +7,10 @@
 
 package com.hrznstudio.titanium.client.screen.addon;
 
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import com.hrznstudio.titanium.api.client.IScreenAddon;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 
-public abstract class BasicScreenAddon implements IScreenAddon {
+public abstract class BasicScreenAddon implements IScreenAddon, GuiEventListener {
 
     private int posX;
     private int posY;
@@ -26,11 +24,6 @@ public abstract class BasicScreenAddon implements IScreenAddon {
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        Screen screen = Minecraft.getInstance().gui.screen();
-        if (screen instanceof AbstractContainerScreen abstractContainerScreen) {
-            mouseX -= abstractContainerScreen.getLeftPos();
-            mouseY -= abstractContainerScreen.getTopPos();
-        }
         return mouseX >= this.getPosX() && mouseX <= this.getPosX() + getXSize() && mouseY >= this.getPosY() && mouseY <= this.getPosY() + getYSize();
     }
 

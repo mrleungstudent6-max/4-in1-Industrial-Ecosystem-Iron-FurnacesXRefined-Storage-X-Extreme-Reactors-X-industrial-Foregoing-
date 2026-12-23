@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "magenta",
-  "ingredient": "#refinedstorage:crafting_grids",
+  "dye": {
+    "tag": "c:dyes/magenta"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:crafting_grids"
+  },
   "result": "refinedstorage:magenta_crafting_grid"
 }

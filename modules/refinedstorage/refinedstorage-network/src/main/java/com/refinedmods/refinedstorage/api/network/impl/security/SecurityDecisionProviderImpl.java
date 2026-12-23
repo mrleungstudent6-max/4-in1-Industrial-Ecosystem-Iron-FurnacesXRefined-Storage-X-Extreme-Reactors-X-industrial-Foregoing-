@@ -8,8 +8,7 @@ import com.refinedmods.refinedstorage.api.network.security.SecurityPolicy;
 
 import java.util.HashMap;
 import java.util.Map;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class SecurityDecisionProviderImpl implements SecurityDecisionProvider {
     private final Map<SecurityActor, SecurityPolicy> policyByActor = new HashMap<>();

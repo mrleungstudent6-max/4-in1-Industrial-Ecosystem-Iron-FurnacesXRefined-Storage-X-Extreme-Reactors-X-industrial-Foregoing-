@@ -16,21 +16,23 @@
 
 package ironfurnaces.capability;
 
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 
-public class PlayerShowConfigProvider implements ValueIOSerializable {
+public class PlayerShowConfigProvider implements INBTSerializable<CompoundTag> {
 
     public int config = 0;
 
     @Override
-    public void serialize(ValueOutput output) {
-        output.putInt("show", config);
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("show", config);
+        return tag;
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        config = input.getIntOr("show", 0);
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        config = nbt.getInt("show");
     }
 }

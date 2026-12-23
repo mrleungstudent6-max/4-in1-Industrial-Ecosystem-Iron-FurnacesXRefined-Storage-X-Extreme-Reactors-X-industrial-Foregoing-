@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:crafting/cyanite_storage_to_component"
+        "recipe": "bigreactors:crafting/cyanite_storage_to_component"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

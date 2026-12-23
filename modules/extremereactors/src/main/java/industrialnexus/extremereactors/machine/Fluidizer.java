@@ -14,11 +14,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -124,9 +121,9 @@ public class Fluidizer extends Machine {
                 progress = 0;
             }
         } else {
-            FluidStack result = job.recipe.result().create();
+            FluidStack result = job.recipe.result().copy();
             ticks = job.recipe.ticks();
-            boolean fits = output.space() >= result.getAmount() && (output.amount() == 0 || output.getResource(0).equals(FluidResource.of(result)));
+            boolean fits = output.space() >= result.getAmount() && (output.amount() == 0 || FluidStack.isSameFluidSameComponents(output.getFluid(), result));
             if (fits && energy.consume(job.recipe.energyPerTick()) && ++progress >= ticks) {
                 progress = 0;
                 job.consume.run();
@@ -176,16 +173,16 @@ public class Fluidizer extends Machine {
     }
 
     @Override
-    protected void save(ValueOutput out) {
+    protected void save(CompoundTag out) {
         out.putLong("energy", energy.amount());
         out.putInt("progress", progress);
-        output.serialize(out.child("output"));
+        out.put("output", output.serializeNBT(level.registryAccess()));
     }
 
     @Override
-    protected void load(ValueInput input) {
-        energy.set(input.getLongOr("energy", 0));
-        progress = input.getIntOr("progress", 0);
+    protected void load(CompoundTag input) {
+        energy.set(input.getLong("energy"));
+        progress = input.getInt("progress");
         loadTank(input, "output", output);
     }
 }

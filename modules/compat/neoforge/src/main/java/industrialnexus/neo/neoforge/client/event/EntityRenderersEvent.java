@@ -1,36 +1,42 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) Forge Development LLC and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.client.event;
 
+import com.google.common.collect.ImmutableMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.client.entity.ClientMannequin;
+import net.minecraft.client.model.SkullModel;
+import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.SkullBlock;
+import net.minecraft.world.level.block.SkullBlock.Type;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import industrialnexus.neo.bus.api.Event;
 import industrialnexus.neo.bus.api.ICancellableEvent;
 import industrialnexus.neo.fml.LogicalSide;
 import industrialnexus.neo.fml.event.IModBusEvent;
 import org.jetbrains.annotations.ApiStatus;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Fired for on different events/actions relating to {@linkplain EntityRenderer entity renderers}.
@@ -39,6 +45,7 @@ import org.jspecify.annotations.Nullable;
  * <p>These events are fired on the mod-specific event bus, only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
  *
  * @see EntityRenderersEvent.RegisterLayerDefinitions
+ * @see EntityRenderersEvent.RegisterRenderers
  * @see EntityRenderersEvent.AddLayers
  */
 public abstract class EntityRenderersEvent extends Event implements IModBusEvent {
@@ -75,6 +82,40 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
     }
 
     /**
+     * Fired for registering entity and block entity renderers at the appropriate time.
+     * For registering entity renderer layers to existing entity renderers (whether vanilla or registered through this
+     * event), listen for the {@link AddLayers} event instead.
+     *
+     * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.</p>
+     *
+     * <p>This event is fired on the mod-specific event bus, only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
+     */
+    public static class RegisterRenderers extends EntityRenderersEvent {
+        @ApiStatus.Internal
+        public RegisterRenderers() {}
+
+        /**
+         * Registers an entity renderer for the given entity type.
+         *
+         * @param entityType             the entity type to register a renderer for
+         * @param entityRendererProvider the renderer provider
+         */
+        public <T extends Entity> void registerEntityRenderer(EntityType<? extends T> entityType, EntityRendererProvider<T> entityRendererProvider) {
+            EntityRenderers.register(entityType, entityRendererProvider);
+        }
+
+        /**
+         * Registers a block entity renderer for the given block entity type.
+         *
+         * @param blockEntityType             the block entity type to register a renderer for
+         * @param blockEntityRendererProvider the renderer provider
+         */
+        public <T extends BlockEntity> void registerBlockEntityRenderer(BlockEntityType<? extends T> blockEntityType, BlockEntityRendererProvider<T> blockEntityRendererProvider) {
+            BlockEntityRenderers.register(blockEntityType, blockEntityRendererProvider);
+        }
+    }
+
+    /**
      * Fired for registering entity renderer layers at the appropriate time, after the entity and player renderers maps
      * have been created.
      *
@@ -84,20 +125,14 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
      * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
      */
     public static class AddLayers extends EntityRenderersEvent {
-        private final Map<EntityType<?>, EntityRenderer<?, ?>> renderers;
-        private final Map<PlayerModelType, AvatarRenderer<AbstractClientPlayer>> playerRenderers;
-        private final Map<PlayerModelType, AvatarRenderer<ClientMannequin>> mannequinRenderers;
+        private final Map<EntityType<?>, EntityRenderer<?>> renderers;
+        private final Map<PlayerSkin.Model, EntityRenderer<? extends Player>> skinMap;
         private final EntityRendererProvider.Context context;
 
         @ApiStatus.Internal
-        public AddLayers(
-                Map<EntityType<?>, EntityRenderer<?, ?>> renderers,
-                Map<PlayerModelType, AvatarRenderer<AbstractClientPlayer>> playerRenderers,
-                Map<PlayerModelType, AvatarRenderer<ClientMannequin>> mannequinRenderers,
-                EntityRendererProvider.Context context) {
+        public AddLayers(Map<EntityType<?>, EntityRenderer<?>> renderers, Map<PlayerSkin.Model, EntityRenderer<? extends Player>> playerRenderers, EntityRendererProvider.Context context) {
             this.renderers = renderers;
-            this.playerRenderers = playerRenderers;
-            this.mannequinRenderers = mannequinRenderers;
+            this.skinMap = playerRenderers;
             this.context = context;
         }
 
@@ -108,36 +143,22 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
          * {@linkplain ModelLayers#PLAYER regular player model} and {@code slim} for the
          * {@linkplain ModelLayers#PLAYER_SLIM slim player model}.
          */
-        public Set<PlayerModelType> getSkins() {
-            return playerRenderers.keySet();
+        public Set<PlayerSkin.Model> getSkins() {
+            return skinMap.keySet();
         }
 
         /**
          * Returns a player skin renderer for the given skin name.
          *
          * @param skinModel the skin model to get the renderer for
-         * @param <R>       the type of the skin renderer, usually {@link AvatarRenderer}
+         * @param <R>       the type of the skin renderer, usually {@link PlayerRenderer}
          * @return the skin renderer, or {@code null} if no renderer is registered for that skin name
          * @see #getSkins()
          */
         @Nullable
         @SuppressWarnings("unchecked")
-        public <R extends AvatarRenderer<AbstractClientPlayer>> R getPlayerRenderer(PlayerModelType skinModel) {
-            return (R) playerRenderers.get(skinModel);
-        }
-
-        /**
-         * Returns a player skin renderer for the given skin name.
-         *
-         * @param skinModel the skin model to get the renderer for
-         * @param <R>       the type of the skin renderer, usually {@link AvatarRenderer}
-         * @return the skin renderer, or {@code null} if no renderer is registered for that skin name
-         * @see #getSkins()
-         */
-        @Nullable
-        @SuppressWarnings("unchecked")
-        public <R extends AvatarRenderer<ClientMannequin>> R getMannequinRenderer(PlayerModelType skinModel) {
-            return (R) mannequinRenderers.get(skinModel);
+        public <R extends EntityRenderer<? extends Player>> R getSkin(PlayerSkin.Model skinModel) {
+            return (R) skinMap.get(skinModel);
         }
 
         /**
@@ -158,7 +179,7 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
          */
         @Nullable
         @SuppressWarnings("unchecked")
-        public <T extends Entity, R extends EntityRenderer<T, ?>> R getRenderer(EntityType<? extends T> entityType) {
+        public <T extends Entity, R extends EntityRenderer<T>> R getRenderer(EntityType<? extends T> entityType) {
             return (R) renderers.get(entityType);
         }
 
@@ -174,6 +195,47 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
          */
         public EntityRendererProvider.Context getContext() {
             return context;
+        }
+    }
+
+    /**
+     * Fired for registering additional {@linkplain net.minecraft.client.model.SkullModelBase skull models} at the appropriate time.
+     *
+     * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.</p>
+     *
+     * <p>This event is fired on the mod-specific event bus,
+     * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
+     */
+    public static class CreateSkullModels extends EntityRenderersEvent {
+        private final ImmutableMap.Builder<Type, SkullModelBase> builder;
+        private final EntityModelSet entityModelSet;
+
+        @ApiStatus.Internal
+        public CreateSkullModels(ImmutableMap.Builder<Type, SkullModelBase> builder, EntityModelSet entityModelSet) {
+            this.builder = builder;
+            this.entityModelSet = entityModelSet;
+        }
+
+        /**
+         * {@return the set of entity models}
+         */
+        public EntityModelSet getEntityModelSet() {
+            return entityModelSet;
+        }
+
+        /**
+         * Registers the constructor for a skull block with the given {@link SkullBlock.Type}.
+         * These will be inserted into the maps used by the item, entity, and block model renderers at the appropriate
+         * time.
+         *
+         * @param type  a unique skull type; an exception will be thrown later if multiple mods (including vanilla)
+         *              register models for the same type
+         * @param model the skull model instance. A typical implementation will simply bake a model using
+         *              {@link EntityModelSet#bakeLayer(ModelLayerLocation)} and pass it to the constructor for
+         *              {@link SkullModel}.
+         */
+        public void registerSkullModel(SkullBlock.Type type, SkullModelBase model) {
+            builder.put(type, model);
         }
     }
 }

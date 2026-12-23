@@ -1,5 +1,7 @@
-{
+﻿{
   "type": "ironfurnaces:generator_blasting",
   "energy": 1000000,
-  "ingredient": "#c:nether_stars"
+  "ingredient": {
+    "item": "minecraft:nether_star"
+  }
 }

@@ -21,5 +21,7 @@ public final class JeiFluids {
 
     public static List<IJeiFluidIngredient> of(List<FluidStack> stacks) { return stacks.stream().map(JeiFluids::of).toList(); }
 
+    public static List<IJeiFluidIngredient> of(FluidStack[] stacks) { return of(List.of(stacks)); }
+
     public static long amount(long millibuckets) { return millibuckets * 81; }
 }

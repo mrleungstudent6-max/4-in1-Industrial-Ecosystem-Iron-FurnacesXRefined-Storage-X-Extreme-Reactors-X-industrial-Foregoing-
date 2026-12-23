@@ -97,7 +97,7 @@ public abstract class ModuleController {
         EventManager.mod(FMLCommonSetupEvent.class).process(fmlClientSetupEvent -> this.modPluginManager.execute(PluginPhase.COMMON_SETUP)).subscribe();
         EventManager.mod(BuildCreativeModeTabContentsEvent.class).process(buildCreativeModeTabContentsEvent -> {
             for (TitaniumTab titaniumTab : titaniumTabs) {
-                if (titaniumTab.getIdentifier().equals(buildCreativeModeTabContentsEvent.getTabKey().identifier())) {
+                if (titaniumTab.getResourceLocation().equals(buildCreativeModeTabContentsEvent.getTabKey().location())){
                     for (Item item : titaniumTab.getTabList()) {
                         if (item instanceof ISpecialCreativeTabItem specialCreativeTabItem){
                             specialCreativeTabItem.addToTab(buildCreativeModeTabContentsEvent);

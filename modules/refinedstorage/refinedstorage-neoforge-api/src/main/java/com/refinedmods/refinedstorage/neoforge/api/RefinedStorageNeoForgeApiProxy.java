@@ -1,11 +1,11 @@
 package com.refinedmods.refinedstorage.neoforge.api;
 
-import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.api.support.network.NetworkNodeContainerProvider;
+
+import javax.annotation.Nullable;
 
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.capabilities.BlockCapability;
-import org.jspecify.annotations.Nullable;
 
 public class RefinedStorageNeoForgeApiProxy implements RefinedStorageNeoForgeApi {
     @Nullable
@@ -19,17 +19,8 @@ public class RefinedStorageNeoForgeApiProxy implements RefinedStorageNeoForgeApi
     }
 
     @Override
-    public BlockCapability<NetworkNodeContainerProvider,
-        @Nullable Direction> getNetworkNodeContainerProviderCapability() {
+    public BlockCapability<NetworkNodeContainerProvider, Direction> getNetworkNodeContainerProviderCapability() {
         return ensureLoaded().getNetworkNodeContainerProviderCapability();
-    }
-
-    @Override
-    public void addResourceHandlerExternalPatternSinkStrategyFactory(
-        final Class<? extends ResourceKey> resourceType,
-        final ResourceHandlerExternalPatternSinkStrategyFactory factory
-    ) {
-        ensureLoaded().addResourceHandlerExternalPatternSinkStrategyFactory(resourceType, factory);
     }
 
     private RefinedStorageNeoForgeApi ensureLoaded() {

@@ -1,3 +1,4 @@
+apply from: '../natives.gradle'
 def root = file('../../modules/compat')
 version = nexus_version
 
@@ -6,8 +7,19 @@ def layers = ['forge', 'common', 'neoforge'].collect { file("$root/$it/src/main/
 def sources = tasks.register('layerSources', Sync) {
     layers.each { from it }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    // Forge has these classes itself.
+    exclude '**/neoforge/client/model/data/**', '**/neoforge/client/model/SimpleModelState.java', '**/MushroomCowMixin.java', '**/ItemStackMixin.java', '**/ServerPlayerGameModeMixin.java', '**/TrunkPlacerMixin.java',
+            '**/ModelManagerMixin.java', '**/neo/mixin/EntityRenderDispatcherMixin.java', '**/neo/mixin/ModelBakeryMixin.java', '**/MultiPlayerGameModeMixin.java', '**/ext/DropCapture.java', '**/ext/FreshBlockEntities.java'
     // Forge has aliases in a registry class of its own.
-    filesMatching('**/DeferredRegister.java') { filter { it.replace('this.aliases.forEach(registry::addAlias);', 'this.aliases.forEach((from, to) -> ((net.minecraftforge.registries.ForgeRegistry<?>) net.minecraftforge.registries.RegistryManager.ACTIVE.getRegistry(this.registryKey.identifier())).addAlias(from, to));') } }
+    filesMatching('**/DeferredRegister.java') { filter { it.replace('this.aliases.forEach(registry::addAlias);', 'this.aliases.forEach((from, to) -> ((net.minecraftforge.registries.ForgeRegistry<?>) net.minecraftforge.registries.RegistryManager.ACTIVE.getRegistry(this.registryKey.location())).addAlias(from, to));') } }
+    // Forge gives players a method like this one that returns nothing.
+    filesMatching('**/FakePlayer.java') { filter { it.replace('public OptionalInt openMenu(@Nullable MenuProvider menuProvider, @Nullable Consumer<RegistryFriendlyByteBuf> extraDataWriter) {',
+            'public void openMenu(MenuProvider provider, Consumer<net.minecraft.network.FriendlyByteBuf> data) {}\n\n    @Override\n    public OptionalInt nexusOpenMenu(@Nullable MenuProvider menuProvider, @Nullable Consumer<RegistryFriendlyByteBuf> extraDataWriter) {') } }
+    inputs.property 'natives', nexusNative
+    filesNotMatching('**/neo/forge/**') { filter { String line ->
+        nexusNative.each { from, to -> line = line.replace(from, to) }
+        line
+    } }
     into layout.buildDirectory.dir('layered')
 }
 sourceSets.main {

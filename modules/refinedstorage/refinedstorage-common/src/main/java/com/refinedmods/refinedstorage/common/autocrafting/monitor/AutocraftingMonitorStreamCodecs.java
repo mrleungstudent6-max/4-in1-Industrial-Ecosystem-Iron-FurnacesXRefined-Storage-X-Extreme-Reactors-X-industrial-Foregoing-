@@ -1,15 +1,16 @@
 package com.refinedmods.refinedstorage.common.autocrafting.monitor;
 
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
-import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkDetails;
+import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkKey;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskState;
 import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResourceKey;
-import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.AutocrafterExternalPatternSinkDetails;
+import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.InWorldExternalPatternSinkKey;
 import com.refinedmods.refinedstorage.common.support.resource.ResourceCodecs;
 import com.refinedmods.refinedstorage.common.util.PlatformUtil;
 
 import java.util.ArrayList;
+import javax.annotation.Nullable;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.UUIDUtil;
@@ -17,7 +18,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 
 public final class AutocraftingMonitorStreamCodecs {
     public static final StreamCodec<RegistryFriendlyByteBuf, TaskId> TASK_ID_STREAM_CODEC = StreamCodec.composite(
@@ -56,7 +56,7 @@ public final class AutocraftingMonitorStreamCodecs {
             return new TaskStatus.Item(
                 ResourceCodecs.STREAM_CODEC.decode(buf),
                 TYPE_STREAM_CODEC.decode(buf),
-                decodeDetails(buf),
+                decodeSinkKey(buf),
                 buf.readLong(),
                 buf.readLong(),
                 buf.readLong(),
@@ -66,9 +66,9 @@ public final class AutocraftingMonitorStreamCodecs {
         }
 
         @Nullable
-        private ExternalPatternSinkDetails decodeDetails(final RegistryFriendlyByteBuf buf) {
+        private ExternalPatternSinkKey decodeSinkKey(final RegistryFriendlyByteBuf buf) {
             if (buf.readBoolean()) {
-                return new AutocrafterExternalPatternSinkDetails(buf.readUtf(), ItemStack.STREAM_CODEC.decode(buf));
+                return new InWorldExternalPatternSinkKey(buf.readUtf(), ItemStack.STREAM_CODEC.decode(buf));
             }
             return null;
         }
@@ -77,7 +77,7 @@ public final class AutocraftingMonitorStreamCodecs {
         public void encode(final RegistryFriendlyByteBuf buf, final TaskStatus.Item item) {
             ResourceCodecs.STREAM_CODEC.encode(buf, (PlatformResourceKey) item.resource());
             TYPE_STREAM_CODEC.encode(buf, item.type());
-            encodeDetails(buf, item.details());
+            encodeSinkKey(buf, item.sinkKey());
             buf.writeLong(item.stored());
             buf.writeLong(item.extracting());
             buf.writeLong(item.processing());
@@ -85,9 +85,9 @@ public final class AutocraftingMonitorStreamCodecs {
             buf.writeLong(item.crafting());
         }
 
-        private void encodeDetails(final RegistryFriendlyByteBuf buf,
-                                   @Nullable final ExternalPatternSinkDetails details) {
-            if (details instanceof AutocrafterExternalPatternSinkDetails(String name, ItemStack stack)) {
+        private void encodeSinkKey(final RegistryFriendlyByteBuf buf,
+                                   @Nullable final ExternalPatternSinkKey sinkKey) {
+            if (sinkKey instanceof InWorldExternalPatternSinkKey(String name, ItemStack stack)) {
                 buf.writeBoolean(true);
                 buf.writeUtf(name);
                 ItemStack.STREAM_CODEC.encode(buf, stack);

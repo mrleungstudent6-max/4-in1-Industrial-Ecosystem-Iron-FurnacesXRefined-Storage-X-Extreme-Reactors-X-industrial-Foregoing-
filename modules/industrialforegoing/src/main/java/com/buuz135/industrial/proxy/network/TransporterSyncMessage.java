@@ -24,7 +24,6 @@ package com.buuz135.industrial.proxy.network;
 import com.buuz135.industrial.block.transportstorage.tile.TransporterTile;
 import com.hrznstudio.titanium.network.Message;
 import com.hrznstudio.titanium.util.TileUtil;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -49,11 +48,7 @@ public class TransporterSyncMessage extends Message {
     }
 
     @Override
-    protected void handleServerMessage(IPayloadContext context) {
-    }
-
-    @Override
-    public void handleClientMessage(IPayloadContext context) {
+    protected void handleMessage(IPayloadContext context) {
         context.enqueueWork(() -> {
             TileUtil.getTileEntity(Minecraft.getInstance().level, pos, TransporterTile.class).ifPresent(tileEntity -> {
                 tileEntity.getTransporterTypeMap().get(Direction.from3DDataValue(direction)).handleRenderSync(Direction.from3DDataValue(originDirection), sync);

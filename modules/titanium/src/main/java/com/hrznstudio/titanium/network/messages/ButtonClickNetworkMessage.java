@@ -34,7 +34,7 @@ public class ButtonClickNetworkMessage extends Message {
     }
 
     @Override
-    protected void handleServerMessage(IPayloadContext context) {
+    protected void handleMessage(IPayloadContext context) {
         Player player = context.player();
         // same reach as BasicAddonContainer#stillValid, so a client can't click buttons on far away (or unloaded) tiles
         boolean inReach = locatorInstance.getWorldPosCallable(player.level()).evaluate((level, pos) ->

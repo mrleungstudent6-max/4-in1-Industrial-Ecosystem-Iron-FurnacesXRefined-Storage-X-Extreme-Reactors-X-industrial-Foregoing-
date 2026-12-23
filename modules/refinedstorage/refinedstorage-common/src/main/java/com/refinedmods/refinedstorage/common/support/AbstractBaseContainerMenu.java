@@ -1,7 +1,7 @@
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.common.Platform;
-import com.refinedmods.refinedstorage.common.api.support.slotreference.PlayerSlotReference;
+import com.refinedmods.refinedstorage.common.api.support.slotreference.SlotReference;
 import com.refinedmods.refinedstorage.common.support.containermenu.ClientProperty;
 import com.refinedmods.refinedstorage.common.support.containermenu.DisabledSlot;
 import com.refinedmods.refinedstorage.common.support.containermenu.FilterSlot;
@@ -12,23 +12,23 @@ import com.refinedmods.refinedstorage.common.support.containermenu.TransferManag
 
 import java.util.HashMap;
 import java.util.Map;
+import javax.annotation.Nullable;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 
 import static java.util.Objects.requireNonNull;
 
 public abstract class AbstractBaseContainerMenu extends AbstractContainerMenu {
     protected final TransferManager transferManager;
     @Nullable
-    protected PlayerSlotReference disabledSlot;
+    protected SlotReference disabledSlot;
     private final Map<PropertyType<?>, Property<?>> propertyMap = new HashMap<>();
 
     protected AbstractBaseContainerMenu(@Nullable final MenuType<?> type, final int syncId) {
@@ -45,7 +45,7 @@ public abstract class AbstractBaseContainerMenu extends AbstractContainerMenu {
         return (ClientProperty<T>) requireNonNull(propertyMap.get(type), "Property not found");
     }
 
-    public void receivePropertyChangeFromClient(final Identifier id, final int newValue) {
+    public void receivePropertyChangeFromClient(final ResourceLocation id, final int newValue) {
         for (final Map.Entry<PropertyType<?>, Property<?>> entry : propertyMap.entrySet()) {
             final PropertyType<?> type = entry.getKey();
             if (!type.id().equals(id)) {
@@ -81,7 +81,7 @@ public abstract class AbstractBaseContainerMenu extends AbstractContainerMenu {
                 final int slotX = inventoryX + x * 18;
                 final int slotY = inventoryY + y * 18;
                 final boolean disabled = disabledSlot != null
-                    && disabledSlot.isDisabled(id);
+                    && disabledSlot.isDisabledSlot(id);
                 final Slot slot = disabled
                     ? new DisabledSlot(inventory, id, slotX, slotY)
                     : new PlayerInventorySlot(inventory, id, slotX, slotY, listener);
@@ -95,7 +95,7 @@ public abstract class AbstractBaseContainerMenu extends AbstractContainerMenu {
             final int x = inventoryX + i * 18;
             final int y = inventoryY + 4 + (3 * 18);
             final boolean disabled = disabledSlot != null
-                && disabledSlot.isDisabled(id);
+                && disabledSlot.isDisabledSlot(id);
             final Slot slot = disabled
                 ? new DisabledSlot(inventory, id, x, y)
                 : new PlayerInventorySlot(inventory, id, x, y, listener);
@@ -111,10 +111,9 @@ public abstract class AbstractBaseContainerMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public void clicked(final int slotIndex, final int buttonNum, final ContainerInput containerInput,
-                        final Player player) {
-        final Slot slot = slotIndex >= 0 ? getSlot(slotIndex) : null;
-        if (isSwappingDisabledSlotWithNumberKeys(buttonNum, containerInput)) {
+    public void clicked(final int id, final int dragType, final ClickType clickType, final Player player) {
+        final Slot slot = id >= 0 ? getSlot(id) : null;
+        if (isSwappingDisabledSlotWithNumberKeys(dragType, clickType)) {
             return;
         }
         if (slot instanceof FilterSlot) {
@@ -129,7 +128,7 @@ public abstract class AbstractBaseContainerMenu extends AbstractContainerMenu {
         if (slot instanceof DisabledSlot) {
             return;
         }
-        super.clicked(slotIndex, buttonNum, containerInput, player);
+        super.clicked(id, dragType, clickType, player);
     }
 
     @Override
@@ -140,10 +139,10 @@ public abstract class AbstractBaseContainerMenu extends AbstractContainerMenu {
         return super.canTakeItemForPickAll(stack, slot);
     }
 
-    private boolean isSwappingDisabledSlotWithNumberKeys(final int buttonNum, final ContainerInput input) {
+    private boolean isSwappingDisabledSlotWithNumberKeys(final int dragType, final ClickType clickType) {
         return disabledSlot != null
-            && input == ContainerInput.SWAP
-            && disabledSlot.isDisabled(buttonNum);
+            && clickType == ClickType.SWAP
+            && disabledSlot.isDisabledSlot(dragType);
     }
 
     public void handleFilterSlotChange(final int slotIndex, final ItemStack stack) {

@@ -58,7 +58,7 @@ public final class ModLoader {
     }
 
     public static void setup() {
-        ModConfig.loadAll(ModConfig.Type.LOCAL);
+        ModConfig.loadAll(ModConfig.Type.COMMON);
         if (Services.PLATFORM.isClient()) ModConfig.loadAll(ModConfig.Type.CLIENT);
         Services.PLATFORM.registerPayload(industrialnexus.neo.neoforge.common.extensions.MenuDataPayload.TYPE, industrialnexus.neo.neoforge.common.extensions.MenuDataPayload.CODEC,
                 null, (payload, context) -> industrialnexus.neo.neoforge.common.extensions.DataMenuType.receive(payload));
@@ -109,8 +109,8 @@ public final class ModLoader {
     private static Class<?> load(Type type) {
         try {
             return Class.forName(type.getClassName(), true, ModLoader.class.getClassLoader());
-        } catch (ClassNotFoundException e) {
-            throw new IllegalStateException(e);
+        } catch (ClassNotFoundException | LinkageError e) {
+            throw new IllegalStateException("Could not load " + type.getClassName(), e);
         }
     }
 

@@ -11,8 +11,7 @@ import com.refinedmods.refinedstorage.api.autocrafting.calculation.PatternCycleD
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 
 import java.util.Collections;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 import static java.util.Objects.requireNonNull;
 

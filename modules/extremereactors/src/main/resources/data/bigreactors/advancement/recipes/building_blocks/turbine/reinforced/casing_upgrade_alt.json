@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:turbine/reinforced/casing_upgrade_alt"
+        "recipe": "bigreactors:turbine/reinforced/casing_upgrade_alt"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

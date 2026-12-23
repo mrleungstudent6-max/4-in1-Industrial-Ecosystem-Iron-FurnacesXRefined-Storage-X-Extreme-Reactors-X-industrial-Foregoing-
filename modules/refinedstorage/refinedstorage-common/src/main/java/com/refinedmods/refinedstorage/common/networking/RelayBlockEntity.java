@@ -1,6 +1,5 @@
 package com.refinedmods.refinedstorage.common.networking;
 
-import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkId;
 import com.refinedmods.refinedstorage.api.network.impl.node.relay.RelayComponentType;
 import com.refinedmods.refinedstorage.api.network.impl.node.relay.RelayInputNetworkNode;
 import com.refinedmods.refinedstorage.api.network.impl.node.relay.RelayOutputNetworkNode;
@@ -24,22 +23,19 @@ import com.refinedmods.refinedstorage.common.support.resource.ResourceContainerI
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.UUID;
+import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamEncoder;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.support.AbstractDirectionalBlock.tryExtractDirection;
 import static java.util.Objects.requireNonNull;
@@ -55,7 +51,6 @@ public class RelayBlockEntity extends AbstractBaseNetworkNodeContainerBlockEntit
     private static final String TAG_ACCESS_MODE = "am";
     private static final String TAG_INSERT_PRIORITY = "pri";
     private static final String TAG_EXTRACT_PRIORITY = "epri";
-    private static final String TAG_ID = "auid";
 
     private final FilterWithFuzzyMode filter;
     private final RelayOutputNetworkNode outputNode;
@@ -65,8 +60,6 @@ public class RelayBlockEntity extends AbstractBaseNetworkNodeContainerBlockEntit
     private AccessMode accessMode = AccessMode.INSERT_EXTRACT;
     private int insertPriority = 0;
     private int extractPriority = 0;
-    @Nullable
-    private ExternalPatternSinkId id;
 
     public RelayBlockEntity(final BlockPos pos, final BlockState state) {
         super(BlockEntities.INSTANCE.getRelay(), pos, state, new RelayInputNetworkNode(
@@ -249,73 +242,60 @@ public class RelayBlockEntity extends AbstractBaseNetworkNodeContainerBlockEntit
     }
 
     @Override
-    protected void initialize(final ServerLevel level, final Direction direction) {
-        super.initialize(level, direction);
-        if (id == null) {
-            this.id = ExternalPatternSinkId.create();
-            this.mainNetworkNode.setId(id);
+    public void writeConfiguration(final CompoundTag tag, final HolderLookup.Provider provider) {
+        super.writeConfiguration(tag, provider);
+        filter.save(tag, provider);
+        tag.putInt(TAG_FILTER_MODE, FilterModeSettings.getFilterMode(filterMode));
+        tag.putBoolean(TAG_PASS_THROUGH, passThrough);
+        tag.putBoolean(TAG_PASS_ENERGY, mainNetworkNode.hasComponentType(RelayComponentType.ENERGY));
+        tag.putBoolean(TAG_PASS_STORAGE, mainNetworkNode.hasComponentType(RelayComponentType.STORAGE));
+        tag.putBoolean(TAG_PASS_SECURITY, mainNetworkNode.hasComponentType(RelayComponentType.SECURITY));
+        tag.putBoolean(TAG_PASS_AUTOCRAFTING, mainNetworkNode.hasComponentType(RelayComponentType.AUTOCRAFTING));
+        tag.putInt(TAG_ACCESS_MODE, AccessModeSettings.getAccessMode(accessMode));
+        tag.putInt(TAG_INSERT_PRIORITY, insertPriority);
+        tag.putInt(TAG_EXTRACT_PRIORITY, extractPriority);
+    }
+
+    @Override
+    public void readConfiguration(final CompoundTag tag, final HolderLookup.Provider provider) {
+        super.readConfiguration(tag, provider);
+        filter.load(tag, provider);
+        if (tag.contains(TAG_FILTER_MODE)) {
+            filterMode = FilterModeSettings.getFilterMode(tag.getInt(TAG_FILTER_MODE));
         }
-    }
-
-    @Override
-    public void saveAdditional(final ValueOutput output) {
-        super.saveAdditional(output);
-        if (id != null) {
-            output.store(TAG_ID, UUIDUtil.CODEC, id.id());
-        }
-    }
-
-    @Override
-    public void loadAdditional(final ValueInput input) {
-        this.id = new ExternalPatternSinkId(input.read(TAG_ID, UUIDUtil.CODEC).orElseGet(UUID::randomUUID));
-        this.mainNetworkNode.setId(id);
-        super.loadAdditional(input);
-    }
-
-    @Override
-    public void writeConfiguration(final ValueOutput output) {
-        super.writeConfiguration(output);
-        filter.store(output);
-        output.putInt(TAG_FILTER_MODE, FilterModeSettings.getFilterMode(filterMode));
-        output.putBoolean(TAG_PASS_THROUGH, passThrough);
-        output.putBoolean(TAG_PASS_ENERGY, mainNetworkNode.hasComponentType(RelayComponentType.ENERGY));
-        output.putBoolean(TAG_PASS_STORAGE, mainNetworkNode.hasComponentType(RelayComponentType.STORAGE));
-        output.putBoolean(TAG_PASS_SECURITY, mainNetworkNode.hasComponentType(RelayComponentType.SECURITY));
-        output.putBoolean(TAG_PASS_AUTOCRAFTING, mainNetworkNode.hasComponentType(RelayComponentType.AUTOCRAFTING));
-        output.putInt(TAG_ACCESS_MODE, AccessModeSettings.getAccessMode(accessMode));
-        output.putInt(TAG_INSERT_PRIORITY, insertPriority);
-        output.putInt(TAG_EXTRACT_PRIORITY, extractPriority);
-    }
-
-    @Override
-    public void readConfiguration(final ValueInput input) {
-        super.readConfiguration(input);
-        filter.read(input);
-        filterMode = input.getInt(TAG_FILTER_MODE).map(FilterModeSettings::getFilterMode).orElse(FilterMode.BLOCK);
         mainNetworkNode.setFilterMode(filterMode);
-        passThrough = input.getBooleanOr(TAG_PASS_THROUGH, false);
-        mainNetworkNode.setComponentTypes(getComponentTypes(input));
-        accessMode = input.getInt(TAG_ACCESS_MODE).map(AccessModeSettings::getAccessMode)
-            .orElse(AccessMode.INSERT_EXTRACT);
+        if (tag.contains(TAG_PASS_THROUGH)) {
+            passThrough = tag.getBoolean(TAG_PASS_THROUGH);
+        }
+        mainNetworkNode.setComponentTypes(getComponentTypes(tag));
+        if (tag.contains(TAG_ACCESS_MODE)) {
+            accessMode = AccessModeSettings.getAccessMode(tag.getInt(TAG_ACCESS_MODE));
+        }
         mainNetworkNode.setAccessMode(accessMode);
-        insertPriority = input.getIntOr(TAG_INSERT_PRIORITY, 0);
+        if (tag.contains(TAG_INSERT_PRIORITY)) {
+            insertPriority = tag.getInt(TAG_INSERT_PRIORITY);
+        }
         mainNetworkNode.setInsertPriority(insertPriority);
-        extractPriority = input.getIntOr(TAG_EXTRACT_PRIORITY, 0);
+        if (tag.contains(TAG_EXTRACT_PRIORITY)) {
+            extractPriority = tag.getInt(TAG_EXTRACT_PRIORITY);
+        } else {
+            extractPriority = insertPriority; // bit of compat
+        }
         mainNetworkNode.setExtractPriority(extractPriority);
     }
 
-    private Set<RelayComponentType<?>> getComponentTypes(final ValueInput input) {
+    private Set<RelayComponentType<?>> getComponentTypes(final CompoundTag tag) {
         final Set<RelayComponentType<?>> types = new HashSet<>();
-        if (input.getBooleanOr(TAG_PASS_ENERGY, false)) {
+        if (tag.getBoolean(TAG_PASS_ENERGY)) {
             types.add(RelayComponentType.ENERGY);
         }
-        if (input.getBooleanOr(TAG_PASS_SECURITY, false)) {
+        if (tag.getBoolean(TAG_PASS_SECURITY)) {
             types.add(RelayComponentType.SECURITY);
         }
-        if (input.getBooleanOr(TAG_PASS_STORAGE, false)) {
+        if (tag.getBoolean(TAG_PASS_STORAGE)) {
             types.add(RelayComponentType.STORAGE);
         }
-        if (input.getBooleanOr(TAG_PASS_AUTOCRAFTING, false)) {
+        if (tag.getBoolean(TAG_PASS_AUTOCRAFTING)) {
             types.add(RelayComponentType.AUTOCRAFTING);
         }
         return types;

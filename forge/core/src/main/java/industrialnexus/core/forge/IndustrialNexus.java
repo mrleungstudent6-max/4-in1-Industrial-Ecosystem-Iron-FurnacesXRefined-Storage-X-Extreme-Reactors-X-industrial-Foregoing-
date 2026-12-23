@@ -22,7 +22,7 @@ public final class IndustrialNexus {
     }
 
     public IndustrialNexus() {
-        RegisterCommandsEvent.BUS.addListener(event -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             event.getDispatcher().register(Commands.literal("industrialnexus").executes(command -> {
                 MODULES.forEach((id, name) -> command.getSource().sendSuccess(() -> status(id, name), false));
                 return 1;
@@ -31,7 +31,7 @@ public final class IndustrialNexus {
     }
 
     private static Component status(String id, String name) {
-        var file = ModList.getModFileById(id);
+        var file = ModList.get().getModFileById(id);
         return file == null ? Component.literal(name + ": off (see the log for the reason)").withStyle(ChatFormatting.GRAY)
                 : Component.literal(name + ": " + file.versionString()).withStyle(ChatFormatting.GREEN);
     }

@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "brown",
-  "ingredient": "#refinedstorage:constructors",
+  "dye": {
+    "tag": "c:dyes/brown"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:constructors"
+  },
   "result": "refinedstorage:brown_constructor"
 }

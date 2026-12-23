@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "light_blue",
-  "ingredient": "#refinedstorage:autocrafters",
+  "dye": {
+    "tag": "c:dyes/light_blue"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:autocrafters"
+  },
   "result": "refinedstorage:autocrafter"
 }

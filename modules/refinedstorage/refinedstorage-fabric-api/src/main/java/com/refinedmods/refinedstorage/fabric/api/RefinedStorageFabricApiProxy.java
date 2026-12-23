@@ -1,11 +1,11 @@
 package com.refinedmods.refinedstorage.fabric.api;
 
-import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.api.support.network.NetworkNodeContainerProvider;
+
+import javax.annotation.Nullable;
 
 import net.fabricmc.fabric.api.lookup.v1.block.BlockApiLookup;
 import net.minecraft.core.Direction;
-import org.jspecify.annotations.Nullable;
 
 public class RefinedStorageFabricApiProxy implements RefinedStorageFabricApi {
     @Nullable
@@ -26,13 +26,13 @@ public class RefinedStorageFabricApiProxy implements RefinedStorageFabricApi {
     }
 
     @Override
-    public BlockApiLookup<NetworkNodeContainerProvider, @Nullable Direction> getNetworkNodeContainerProviderLookup() {
+    public BlockApiLookup<NetworkNodeContainerProvider, Direction> getNetworkNodeContainerProviderLookup() {
         return ensureLoaded().getNetworkNodeContainerProviderLookup();
     }
 
     @Override
-    public void addStorageExternalPatternSinkStrategyFactory(final Class<? extends ResourceKey> resourceType,
-                                                             final StorageExternalPatternSinkStrategyFactory factory) {
-        ensureLoaded().addStorageExternalPatternSinkStrategyFactory(resourceType, factory);
+    public void addStorageExternalPatternSinkStrategyFactory(
+        final FabricStorageExternalPatternSinkStrategyFactory factory) {
+        ensureLoaded().addStorageExternalPatternSinkStrategyFactory(factory);
     }
 }

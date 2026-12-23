@@ -12,8 +12,7 @@ import com.refinedmods.refinedstorage.common.support.resource.ResourceContainerI
 
 import java.util.Collection;
 import java.util.Collections;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class ExportedResourcesContainer extends ResourceContainerImpl implements InterfaceExportState {
     private final FilterWithFuzzyMode filter;

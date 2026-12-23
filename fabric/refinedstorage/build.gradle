@@ -15,8 +15,8 @@ loom { accessWidenerPath = file("$root/refinedstorage-fabric/src/main/resources/
 dependencies {
     compileOnly 'org.apiguardian:apiguardian-api:1.1.2'
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
-    implementation "maven.modrinth:cloth-config:${cloth_config_version}"
-    compileOnly "maven.modrinth:modmenu:${modmenu_version}"
+    modImplementation "maven.modrinth:cloth-config:${cloth_config_version}"
+    modCompileOnly "maven.modrinth:modmenu:${modmenu_version}"
 }
 
 processResources {

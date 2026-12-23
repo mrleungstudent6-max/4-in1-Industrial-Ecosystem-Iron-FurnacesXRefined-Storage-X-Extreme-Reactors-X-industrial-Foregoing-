@@ -4,14 +4,8 @@ import industrialnexus.neo.neoforge.capabilities.BlockCapability;
 import industrialnexus.neo.neoforge.capabilities.Capabilities;
 import industrialnexus.neo.neoforge.capabilities.ItemCapability;
 import industrialnexus.neo.neoforge.common.NeoForgeMod;
-import industrialnexus.neo.neoforge.model.data.ModelData;
 import industrialnexus.neo.neoforge.network.handling.IPayloadContext;
 import industrialnexus.neo.neoforge.network.handling.IPayloadHandler;
-import industrialnexus.neo.neoforge.transfer.ResourceHandler;
-import industrialnexus.neo.neoforge.transfer.access.ItemAccess;
-import industrialnexus.neo.neoforge.transfer.energy.EnergyHandler;
-import industrialnexus.neo.neoforge.transfer.fluid.FluidResource;
-import industrialnexus.neo.neoforge.transfer.item.ItemResource;
 import industrialnexus.neo.platform.Platform;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -44,17 +38,19 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.MilkBucketItem;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import industrialnexus.neo.neoforge.client.model.data.ModelData;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import team.reborn.energy.api.EnergyStorage;
 
 public final class FabricPlatform implements Platform {
-    private static final int MAX_PACKET = 8 << 20;
     private final FabricLoader loader = FabricLoader.getInstance();
 
     @Override
@@ -103,12 +99,12 @@ public final class FabricPlatform implements Platform {
     public <T extends CustomPacketPayload> void registerPayload(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
                                                                 @Nullable IPayloadHandler<T> onServer, @Nullable IPayloadHandler<T> onClient) {
         if (onServer != null) {
-            PayloadTypeRegistry.serverboundPlay().registerLarge(type, codec, MAX_PACKET);
+            PayloadTypeRegistry.playC2S().register(type, codec);
             ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) ->
                     onServer.handle(payload, new Context(context.player(), PacketFlow.SERVERBOUND, context.responseSender()::sendPacket)));
         }
         if (onClient != null) {
-            PayloadTypeRegistry.clientboundPlay().registerLarge(type, codec, MAX_PACKET);
+            PayloadTypeRegistry.playS2C().register(type, codec);
             if (isClient()) industrialnexus.neo.fabric.client.ClientNetwork.receive(type, onClient);
         }
     }
@@ -125,17 +121,17 @@ public final class FabricPlatform implements Platform {
     @SuppressWarnings("unchecked")
     public <T, C> @Nullable T findBlock(BlockCapability<T, C> capability, Level level, BlockPos pos, BlockState state, @Nullable BlockEntity entity, C context) {
         Direction side = context instanceof Direction d ? d : null;
-        if ((Object) capability == Capabilities.Item.BLOCK) {
+        if ((Object) capability == Capabilities.ItemHandler.BLOCK) {
             var storage = ItemStorage.SIDED.find(level, pos, state, entity, side);
-            return storage == null ? null : (T) new StorageHandler<>(storage, Kind.ITEM);
+            return storage == null ? null : (T) new Items.Foreign(storage);
         }
-        if ((Object) capability == Capabilities.Fluid.BLOCK) {
+        if ((Object) capability == Capabilities.FluidHandler.BLOCK) {
             var storage = FluidStorage.SIDED.find(level, pos, state, entity, side);
-            return storage == null ? null : (T) new StorageHandler<>(storage, Kind.FLUID);
+            return storage == null ? null : (T) new Fluids.Foreign(storage);
         }
-        if ((Object) capability == Capabilities.Energy.BLOCK) {
+        if ((Object) capability == Capabilities.EnergyStorage.BLOCK) {
             var storage = EnergyStorage.SIDED.find(level, pos, state, entity, side);
-            return storage == null ? null : (T) new Energy.Handler(storage);
+            return storage == null ? null : (T) new Energy.Foreign(storage);
         }
         return null;
     }
@@ -143,57 +139,39 @@ public final class FabricPlatform implements Platform {
     @Override
     @SuppressWarnings("unchecked")
     public <T, C> @Nullable T findItem(ItemCapability<T, C> capability, ItemStack stack, C context) {
-        if (!(context instanceof ItemAccess access)) return null;
-        var place = new ItemContexts.Context(access);
-        if ((Object) capability == Capabilities.Item.ITEM) {
-            var storage = ItemStorage.ITEM.find(stack, place);
-            return storage == null ? null : (T) new StorageHandler<>(storage, Kind.ITEM);
-        }
-        if ((Object) capability == Capabilities.Fluid.ITEM) {
-            var storage = FluidStorage.ITEM.find(stack, place);
-            return storage == null ? null : (T) new StorageHandler<>(storage, Kind.FLUID);
-        }
-        if ((Object) capability == Capabilities.Energy.ITEM) {
-            var storage = EnergyStorage.ITEM.find(stack, place);
-            return storage == null ? null : (T) new Energy.Handler(storage);
-        }
+        if ((Object) capability == Capabilities.FluidHandler.ITEM) return (T) Fluids.ForeignItem.of(stack);
+        if ((Object) capability == Capabilities.EnergyStorage.ITEM) return (T) Energy.ofItem(stack);
         return null;
     }
-
-    private static Block[] blocks(BlockCapability<?, ?> capability) { return capability.providedBlocks().toArray(Block[]::new); }
-
-    private static Item[] items(ItemCapability<?, ?> capability) { return capability.providedItems().toArray(Item[]::new); }
 
     @Override
     public void exposeCapabilities() {
         // Vanilla's milk is not a fluid, so Fabric does not know its bucket.
-        FluidStorage.combinedItemApiProvider(Items.BUCKET).register(context -> new EmptyItemFluidStorage(context, Items.MILK_BUCKET, NeoForgeMod.MILK.get(), FluidConstants.BUCKET));
-        FluidStorage.combinedItemApiProvider(Items.MILK_BUCKET).register(context -> new FullItemFluidStorage(context, Items.BUCKET, FluidVariant.of(NeoForgeMod.MILK.get()), FluidConstants.BUCKET));
-        if (!Capabilities.Item.BLOCK.providedBlocks().isEmpty()) ItemStorage.SIDED.registerForBlocks((level, pos, state, entity, side) -> {
-            ResourceHandler<ItemResource> handler = Capabilities.Item.BLOCK.getCapability(level, pos, state, entity, side);
-            return handler == null ? null : new HandlerStorage<>(handler, Kind.ITEM);
-        }, blocks(Capabilities.Item.BLOCK));
-        if (!Capabilities.Fluid.BLOCK.providedBlocks().isEmpty()) FluidStorage.SIDED.registerForBlocks((level, pos, state, entity, side) -> {
-            ResourceHandler<FluidResource> handler = Capabilities.Fluid.BLOCK.getCapability(level, pos, state, entity, side);
-            return handler == null ? null : new HandlerStorage<>(handler, Kind.FLUID);
-        }, blocks(Capabilities.Fluid.BLOCK));
-        if (!Capabilities.Energy.BLOCK.providedBlocks().isEmpty()) EnergyStorage.SIDED.registerForBlocks((level, pos, state, entity, side) -> {
-            EnergyHandler handler = Capabilities.Energy.BLOCK.getCapability(level, pos, state, entity, side);
-            return handler == null ? null : new Energy.Storage(handler);
-        }, blocks(Capabilities.Energy.BLOCK));
-        if (!Capabilities.Item.ITEM.providedItems().isEmpty()) ItemStorage.ITEM.registerForItems((stack, context) -> {
-            ResourceHandler<ItemResource> handler = Capabilities.Item.ITEM.getCapability(stack, new ItemContexts.Access(context));
-            return handler == null ? null : new HandlerStorage<>(handler, Kind.ITEM);
-        }, items(Capabilities.Item.ITEM));
-        if (!Capabilities.Fluid.ITEM.providedItems().isEmpty()) FluidStorage.ITEM.registerForItems((stack, context) -> {
-            ResourceHandler<FluidResource> handler = Capabilities.Fluid.ITEM.getCapability(stack, new ItemContexts.Access(context));
-            return handler == null ? null : new HandlerStorage<>(handler, Kind.FLUID);
-        }, items(Capabilities.Fluid.ITEM));
-        if (!Capabilities.Energy.ITEM.providedItems().isEmpty()) EnergyStorage.ITEM.registerForItems((stack, context) -> {
-            EnergyHandler handler = Capabilities.Energy.ITEM.getCapability(stack, new ItemContexts.Access(context));
-            return handler == null ? null : new Energy.Storage(handler);
-        }, items(Capabilities.Energy.ITEM));
+        FluidStorage.combinedItemApiProvider(net.minecraft.world.item.Items.BUCKET).register(context -> new EmptyItemFluidStorage(context, net.minecraft.world.item.Items.MILK_BUCKET, NeoForgeMod.MILK.get(), FluidConstants.BUCKET));
+        FluidStorage.combinedItemApiProvider(net.minecraft.world.item.Items.MILK_BUCKET).register(context -> new FullItemFluidStorage(context, net.minecraft.world.item.Items.BUCKET, FluidVariant.of(NeoForgeMod.MILK.get()), FluidConstants.BUCKET));
+        for (Block block : Capabilities.ItemHandler.BLOCK.providedBlocks()) ItemStorage.SIDED.registerForBlocks((level, pos, state, entity, side) -> {
+            var handler = Capabilities.ItemHandler.BLOCK.getCapability(level, pos, state, entity, side);
+            return handler == null ? null : Items.expose(handler);
+        }, block);
+        for (Block block : Capabilities.FluidHandler.BLOCK.providedBlocks()) FluidStorage.SIDED.registerForBlocks((level, pos, state, entity, side) -> {
+            var handler = Capabilities.FluidHandler.BLOCK.getCapability(level, pos, state, entity, side);
+            return handler == null ? null : Fluids.expose(handler);
+        }, block);
+        for (Block block : Capabilities.EnergyStorage.BLOCK.providedBlocks()) EnergyStorage.SIDED.registerForBlocks((level, pos, state, entity, side) -> {
+            var storage = Capabilities.EnergyStorage.BLOCK.getCapability(level, pos, state, entity, side);
+            return storage == null ? null : Energy.expose(storage);
+        }, block);
+        for (Item item : Capabilities.FluidHandler.ITEM.providedItems()) if (!(item instanceof BucketItem || item instanceof MilkBucketItem)) FluidStorage.ITEM.registerForItems((stack, context) ->
+                Capabilities.FluidHandler.ITEM.getCapability(stack, null) == null ? null : new Fluids.ExposedItem(context, s -> Capabilities.FluidHandler.ITEM.getCapability(s, null)), item);
+        for (Item item : Capabilities.EnergyStorage.ITEM.providedItems()) EnergyStorage.ITEM.registerForItems((stack, context) ->
+                Capabilities.EnergyStorage.ITEM.getCapability(stack, null) == null ? null : new Energy.ExposedItem(context, s -> Capabilities.EnergyStorage.ITEM.getCapability(s, null)), item);
     }
+
+    @Override
+    public ItemStack remainder(ItemStack stack) { return stack.getRecipeRemainder(); }
+
+    @Override
+    public int burnTime(ItemStack stack) { return AbstractFurnaceBlockEntity.getFuel().getOrDefault(stack.getItem(), 0); }
 
     @Override
     public ModelData modelData(BlockGetter level, BlockPos pos) { return level.getBlockEntityRenderData(pos) instanceof ModelData data ? data : ModelData.EMPTY; }

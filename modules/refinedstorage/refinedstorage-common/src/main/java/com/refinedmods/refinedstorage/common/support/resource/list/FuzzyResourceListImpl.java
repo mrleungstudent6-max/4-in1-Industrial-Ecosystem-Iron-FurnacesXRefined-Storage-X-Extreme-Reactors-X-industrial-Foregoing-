@@ -12,8 +12,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class FuzzyResourceListImpl extends AbstractProxyMutableResourceList implements FuzzyResourceList {
     private final Map<ResourceKey, Set<ResourceKey>> normalizedFuzzyMap = new HashMap<>();

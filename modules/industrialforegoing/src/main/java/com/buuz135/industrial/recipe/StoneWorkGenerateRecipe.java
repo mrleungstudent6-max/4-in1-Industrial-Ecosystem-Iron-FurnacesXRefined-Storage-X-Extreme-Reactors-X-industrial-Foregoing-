@@ -22,68 +22,49 @@
 package com.buuz135.industrial.recipe;
 
 import com.buuz135.industrial.module.ModuleCore;
-import com.buuz135.industrial.utils.FluidUtils;
 import com.buuz135.industrial.utils.Reference;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeBookCategories;
-import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 public class StoneWorkGenerateRecipe implements Recipe<CraftingInput> {
 
     public static final MapCodec<StoneWorkGenerateRecipe> CODEC = RecordCodecBuilder.mapCodec(in -> in.group(
-            ItemStackTemplate.CODEC.fieldOf("output").forGetter(o -> o.output),
+            ItemStack.CODEC.fieldOf("output").forGetter(o -> o.output),
             Codec.INT.fieldOf("waterNeed").forGetter(o -> o.waterNeed),
             Codec.INT.fieldOf("lavaNeed").forGetter(o -> o.lavaNeed),
             Codec.INT.fieldOf("waterConsume").forGetter(o -> o.waterConsume),
             Codec.INT.fieldOf("lavaConsume").forGetter(o -> o.lavaConsume)
     ).apply(in, StoneWorkGenerateRecipe::new));
-    private final ItemStackTemplate output;
+    public ItemStack output;
     public int waterNeed;
     public int lavaNeed;
     public int waterConsume;
     public int lavaConsume;
-
-    private StoneWorkGenerateRecipe(ItemStackTemplate output, int waterNeed, int lavaNeed, int waterConsume, int lavaConsume) {
+    public StoneWorkGenerateRecipe(ItemStack output, int waterNeed, int lavaNeed, int waterConsume, int lavaConsume) {
         this.output = output;
         this.waterNeed = waterNeed;
         this.lavaNeed = lavaNeed;
         this.waterConsume = waterConsume;
         this.lavaConsume = lavaConsume;
     }
-
-    public StoneWorkGenerateRecipe(ItemStack output, int waterNeed, int lavaNeed, int waterConsume, int lavaConsume) {
-        this(ItemStackTemplate.fromNonEmptyStack(output), waterNeed, lavaNeed, waterConsume, lavaConsume);
-    }
-
-    public static void createRecipe(RecipeOutput recipeOutput, String name, StoneWorkGenerateRecipe recipe) {
-        var rl = generateRL(name);
-        var key = ResourceKey.create(Registries.RECIPE, rl);
-        var advancementHolder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(Registries.RECIPE).getOrThrow(key)))
-                .rewards(AdvancementRewards.Builder.recipe(key))
-                .requirements(AdvancementRequirements.Strategy.OR).build(rl);
-        recipeOutput.accept(key, recipe, advancementHolder);
+    public StoneWorkGenerateRecipe() {
     }
 
     public static void init(RecipeOutput output) {
@@ -95,12 +76,17 @@ public class StoneWorkGenerateRecipe implements Recipe<CraftingInput> {
         createRecipe(output, "andesite", new StoneWorkGenerateRecipe(new ItemStack(Blocks.ANDESITE), 300, 300, 300, 300));
     }
 
-    public static Identifier generateRL(String key) {
-        return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "stonework_generate/" + key);
+    public static void createRecipe(RecipeOutput recipeOutput, String name, StoneWorkGenerateRecipe recipe) {
+        var rl = generateRL(name);
+        var advancementHolder = recipeOutput.advancement()
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(rl))
+                .rewards(AdvancementRewards.Builder.recipe(rl))
+                .requirements(AdvancementRequirements.Strategy.OR).build(rl);
+        recipeOutput.accept(rl, recipe, advancementHolder);
     }
 
-    public ItemStack getOutput() {
-        return output.create();
+    public static ResourceLocation generateRL(String key) {
+        return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "stonework_generate/" + key);
     }
 
     @Override
@@ -109,57 +95,37 @@ public class StoneWorkGenerateRecipe implements Recipe<CraftingInput> {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput craftingInput) {
-        return ItemStack.EMPTY;
-    }
-
-
-    public ItemStack getResultItem(HolderGetter.Provider provider) {
+    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean isSpecial() {
-        return true;
-    }
-
-    @Override
-    public boolean showNotification() {
+    public boolean canCraftInDimensions(int width, int height) {
         return false;
     }
 
     @Override
-    public String group() {
-        return "";
+    public ItemStack getResultItem(HolderLookup.Provider provider) {
+        return ItemStack.EMPTY;
     }
 
     @Override
-    public PlacementInfo placementInfo() {
-        return PlacementInfo.NOT_PLACEABLE;
-    }
-
-    @Override
-    public RecipeBookCategory recipeBookCategory() {
-        return RecipeBookCategories.CRAFTING_MISC;
-    }
-
-    @Override
-    public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
+    public RecipeSerializer<?> getSerializer() {
         return ModuleCore.STONEWORK_GENERATE_SERIALIZER.get();
     }
 
     @Override
-    public RecipeType<? extends Recipe<CraftingInput>> getType() {
+    public RecipeType<?> getType() {
         return ModuleCore.STONEWORK_GENERATE_TYPE.get();
     }
 
-    public boolean canIncrease(FluidTankComponent<?> fluidTank, FluidTankComponent<?> fluidTank2) {
+    public boolean canIncrease(FluidTank fluidTank, FluidTank fluidTank2) {
         return fluidTank.getFluidAmount() >= waterNeed && fluidTank2.getFluidAmount() >= lavaNeed;
     }
 
-    public void consume(FluidTankComponent<?> fluidTank, FluidTankComponent<?> fluidTank2) {
-        FluidUtils.extractForced(fluidTank, waterConsume, false);
-        FluidUtils.extractForced(fluidTank2, lavaConsume, false);
+    public void consume(FluidTankComponent fluidTank, FluidTankComponent fluidTank2) {
+        fluidTank.drainForced(waterConsume, IFluidHandler.FluidAction.EXECUTE);
+        fluidTank2.drainForced(lavaConsume, IFluidHandler.FluidAction.EXECUTE);
     }
 
 }

@@ -3,15 +3,33 @@
   "category": "misc",
   "group": "bigreactors:reactants",
   "ingredients": [
-    "bigreactors:blutonium_ingot",
-    "bigreactors:blutonium_ingot",
-    "bigreactors:blutonium_ingot",
-    "bigreactors:blutonium_ingot",
-    "bigreactors:blutonium_ingot",
-    "bigreactors:blutonium_ingot",
-    "bigreactors:blutonium_ingot",
-    "bigreactors:blutonium_ingot",
-    "bigreactors:blutonium_ingot"
+    {
+      "item": "bigreactors:blutonium_ingot"
+    },
+    {
+      "item": "bigreactors:blutonium_ingot"
+    },
+    {
+      "item": "bigreactors:blutonium_ingot"
+    },
+    {
+      "item": "bigreactors:blutonium_ingot"
+    },
+    {
+      "item": "bigreactors:blutonium_ingot"
+    },
+    {
+      "item": "bigreactors:blutonium_ingot"
+    },
+    {
+      "item": "bigreactors:blutonium_ingot"
+    },
+    {
+      "item": "bigreactors:blutonium_ingot"
+    },
+    {
+      "item": "bigreactors:blutonium_ingot"
+    }
   ],
   "result": {
     "count": 1,

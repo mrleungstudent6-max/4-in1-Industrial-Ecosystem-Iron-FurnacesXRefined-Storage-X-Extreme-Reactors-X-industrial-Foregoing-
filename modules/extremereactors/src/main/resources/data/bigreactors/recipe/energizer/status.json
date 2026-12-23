@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "bigreactors:energizercasing",
-    "D": "minecraft:glowstone_dust",
-    "G": "#c:glass_panes",
-    "R": "minecraft:redstone"
+    "C": {
+      "item": "bigreactors:energizercasing"
+    },
+    "D": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "G": {
+      "tag": "c:glass_panes"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
   },
   "pattern": [
     "CGC",

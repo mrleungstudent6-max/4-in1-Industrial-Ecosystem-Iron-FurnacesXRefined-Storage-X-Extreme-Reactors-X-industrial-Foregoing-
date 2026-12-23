@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "1": "minecraft:piston",
-    "2": "#c:gems/prismarine",
-    "3": "#c:gems/lapis",
-    "C": "bigreactors:reprocessorcasing"
+    "1": {
+      "item": "minecraft:piston"
+    },
+    "2": {
+      "tag": "c:gems/prismarine"
+    },
+    "3": {
+      "tag": "c:gems/lapis"
+    },
+    "C": {
+      "item": "bigreactors:reprocessorcasing"
+    }
   },
   "pattern": [
     "C2C",

@@ -29,14 +29,11 @@ import com.buuz135.industrial.block.transportstorage.transporter.TransporterVoxe
 import com.buuz135.industrial.proxy.network.TransporterSyncMessage;
 import com.hrznstudio.titanium.api.augment.AugmentTypes;
 import com.hrznstudio.titanium.item.AugmentWrapper;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -44,8 +41,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.util.INBTSerializable;
+import org.joml.Vector3f;
 
-public class TransporterType {
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+public class TransporterType implements INBTSerializable<CompoundTag> {
 
     private IBlockContainer container;
     private TransporterTypeFactory factory;
@@ -194,18 +199,20 @@ public class TransporterType {
             action = TransporterTypeFactory.TransporterAction.EXTRACT;
         }
         this.getContainer().requestSync();
-        if (this.getLevel().isClientSide() && getContainer() instanceof BlockEntity)
+        if (this.getLevel().isClientSide && getContainer() instanceof BlockEntity)
             this.getLevel().getModelDataManager().requestRefresh((BlockEntity) getContainer());
     }
 
-    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag compoundNBT = new CompoundTag();
         compoundNBT.putBoolean("Insert", action == TransporterTypeFactory.TransporterAction.INSERT);
         return compoundNBT;
     }
 
-    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
-        action = nbt.getBooleanOr("Insert", false) ? TransporterTypeFactory.TransporterAction.INSERT : TransporterTypeFactory.TransporterAction.EXTRACT;
+    @Override
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        action = nbt.getBoolean("Insert") ? TransporterTypeFactory.TransporterAction.INSERT : TransporterTypeFactory.TransporterAction.EXTRACT;
     }
 
     public float getSpeed() {
@@ -224,4 +231,8 @@ public class TransporterType {
         return 1;
     }
 
+    @OnlyIn(Dist.CLIENT)
+    public void renderTransfer(Vector3f pos, Direction direction, int step, PoseStack stack, int combinedOverlayIn, MultiBufferSource buffer, float frame, Level level) {
+
+    }
 }

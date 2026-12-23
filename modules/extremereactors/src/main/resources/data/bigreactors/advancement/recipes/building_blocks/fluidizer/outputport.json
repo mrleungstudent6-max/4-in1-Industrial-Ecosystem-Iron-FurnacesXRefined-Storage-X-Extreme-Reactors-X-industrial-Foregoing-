@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:fluidizer/outputport"
+        "recipe": "bigreactors:fluidizer/outputport"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

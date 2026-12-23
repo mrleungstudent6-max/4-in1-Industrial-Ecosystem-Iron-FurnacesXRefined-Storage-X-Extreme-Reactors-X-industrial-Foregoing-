@@ -7,9 +7,12 @@
     "AbstractContainerMenuMixin"
   ],
   "client": [
+    "AbstractModelBakerImplMixin",
     "EditBoxAccessor",
+    "ItemPropertiesAccessor",
     "KeyMappingAccessor",
-    "AbstractGuiGraphicsExtractorMixin"
+    "AbstractGuiGraphicsMixin",
+    "AbstractCapeLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

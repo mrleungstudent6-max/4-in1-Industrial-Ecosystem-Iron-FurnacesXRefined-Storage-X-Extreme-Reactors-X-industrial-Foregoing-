@@ -1,9 +1,11 @@
 {
   "type": "industrialforegoing:laser_drill_ore",
-  "catalyst": "industrialforegoing:lime_laser_lens",
+  "catalyst": {
+    "item": "industrialforegoing:lime_laser_lens"
+  },
   "output": {
     "count": 1,
-    "ingredient": "minecraft:emerald_ore"
+    "item": "minecraft:emerald_ore"
   },
   "rarity": [
     {

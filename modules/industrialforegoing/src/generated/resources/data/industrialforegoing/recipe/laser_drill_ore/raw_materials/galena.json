@@ -9,10 +9,12 @@
     }
   ],
   "type": "industrialforegoing:laser_drill_ore",
-  "catalyst": "industrialforegoing:purple_laser_lens",
+  "catalyst": {
+    "item": "industrialforegoing:purple_laser_lens"
+  },
   "output": {
     "count": 1,
-    "ingredient": "#c:raw_materials/galena"
+    "tag": "c:raw_materials/galena"
   },
   "rarity": [
     {

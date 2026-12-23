@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "pink",
-  "ingredient": "#refinedstorage:grids",
+  "dye": {
+    "tag": "c:dyes/pink"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:grids"
+  },
   "result": "refinedstorage:pink_grid"
 }

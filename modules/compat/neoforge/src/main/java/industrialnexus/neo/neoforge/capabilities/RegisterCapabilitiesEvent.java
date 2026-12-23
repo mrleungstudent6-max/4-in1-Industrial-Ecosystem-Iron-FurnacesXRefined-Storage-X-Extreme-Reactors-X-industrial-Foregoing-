@@ -1,9 +1,9 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) NeoForged and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.capabilities;
 
 import java.util.ArrayList;
@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import industrialnexus.neo.bus.api.Event;
 import industrialnexus.neo.bus.api.EventPriority;
 import industrialnexus.neo.fml.event.IModBusEvent;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Fired to register capability providers at an appropriate time.
@@ -38,7 +38,7 @@ public class RegisterCapabilitiesEvent extends Event implements IModBusEvent {
      * {@link Level#invalidateCapabilities(BlockPos)} MUST be called to notify the caches.</b>
      * See {@link IBlockCapabilityProvider} for details.
      */
-    public <T, C extends @Nullable Object> void registerBlock(BlockCapability<T, C> capability, IBlockCapabilityProvider<T, C> provider, Block... blocks) {
+    public <T, C> void registerBlock(BlockCapability<T, C> capability, IBlockCapabilityProvider<T, C> provider, Block... blocks) {
         Objects.requireNonNull(provider);
         // Probably a programmer error
         if (blocks.length == 0)
@@ -134,7 +134,7 @@ public class RegisterCapabilitiesEvent extends Event implements IModBusEvent {
     /**
      * Register a capability provider for some items.
      */
-    public <T, C extends @Nullable Object> void registerItem(ItemCapability<T, C> capability, ICapabilityProvider<ItemStack, C, T> provider, ItemLike... items) {
+    public <T, C> void registerItem(ItemCapability<T, C> capability, ICapabilityProvider<ItemStack, C, T> provider, ItemLike... items) {
         Objects.requireNonNull(provider);
         // Probably a programmer error
         if (items.length == 0)

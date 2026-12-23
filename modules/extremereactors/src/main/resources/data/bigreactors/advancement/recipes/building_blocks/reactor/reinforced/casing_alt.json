@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:reactor/reinforced/casing_alt"
+        "recipe": "bigreactors:reactor/reinforced/casing_alt"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

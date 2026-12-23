@@ -1,17 +1,19 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) Forge Development LLC and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.client.event;
 
 import com.google.common.collect.ImmutableList;
-import java.util.List;
+import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.color.item.ItemColor;
+import net.minecraft.client.color.item.ItemColors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ColorResolver;
+import net.minecraft.world.level.ItemLike;
 import industrialnexus.neo.bus.api.Event;
 import industrialnexus.neo.bus.api.ICancellableEvent;
 import industrialnexus.neo.fml.LogicalSide;
@@ -24,8 +26,8 @@ import org.jetbrains.annotations.ApiStatus;
  *
  * <p>These events are fired on the mod-specific event bus, only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
  *
- * @see BlockTintSources
- * @see RegisterColorHandlersEvent.ColorResolvers
+ * @see RegisterColorHandlersEvent.Block
+ * @see RegisterColorHandlersEvent.Item
  */
 public abstract class RegisterColorHandlersEvent extends Event implements IModBusEvent {
     @ApiStatus.Internal
@@ -34,20 +36,100 @@ public abstract class RegisterColorHandlersEvent extends Event implements IModBu
     /**
      * Fired for registering block color handlers.
      *
-     * <p>This event is not {@linkplain ICancellableEvent cancellable}.</p>
+     * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.</p>
      *
      * <p>This event is fired on the mod-specific event bus, only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
      */
-    public static class BlockTintSources extends RegisterColorHandlersEvent {
-        private final java.util.function.BiConsumer<List<BlockTintSource>, net.minecraft.world.level.block.Block[]> output;
+    public static class Block extends RegisterColorHandlersEvent {
+        private final BlockColors blockColors;
 
         @ApiStatus.Internal
-        public BlockTintSources(java.util.function.BiConsumer<List<BlockTintSource>, net.minecraft.world.level.block.Block[]> output) {
-            this.output = output;
+        public Block(BlockColors blockColors) {
+            this.blockColors = blockColors;
         }
 
-        public void register(List<BlockTintSource> tintSources, net.minecraft.world.level.block.Block... blocks) {
-            output.accept(tintSources, blocks);
+        /**
+         * {@return the block colors registry}
+         *
+         * @see BlockColors#register(BlockColor, net.minecraft.world.level.block.Block...)
+         */
+        public BlockColors getBlockColors() {
+            return blockColors;
+        }
+
+        /**
+         * Registers a {@link BlockColor} instance for a set of blocks.
+         *
+         * @param blockColor The color provider
+         * @param blocks     The blocks
+         */
+        public void register(BlockColor blockColor, net.minecraft.world.level.block.Block... blocks) {
+            blockColors.register(blockColor, blocks);
+        }
+    }
+
+    /**
+     * Fired for registering item color handlers.
+     *
+     * <p>The block colors should only be used for referencing or delegating item colors to their respective block
+     * colors. Use {@link RegisterColorHandlersEvent.Block} for registering your block color handlers.</p>
+     *
+     * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.</p>
+     *
+     * <p>This event is fired on the mod-specific event bus, only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
+     */
+    public static class Item extends RegisterColorHandlersEvent {
+        private final ItemColors itemColors;
+        private final BlockColors blockColors;
+
+        @ApiStatus.Internal
+        public Item(ItemColors itemColors, BlockColors blockColors) {
+            this.itemColors = itemColors;
+            this.blockColors = blockColors;
+        }
+
+        /**
+         * {@return the item colors registry}
+         *
+         * @see ItemColors#register(ItemColor, ItemLike...)
+         */
+        public ItemColors getItemColors() {
+            return itemColors;
+        }
+
+        /**
+         * {@return the block colors registry}
+         * This should only be used for referencing or delegating item colors to their respective block colors.
+         */
+        public BlockColors getBlockColors() {
+            return blockColors;
+        }
+
+        /**
+         * Registers a {@link ItemColor} instance for a set of blocks.
+         *
+         * @param itemColor The color provider
+         * @param items     The items
+         */
+        public void register(ItemColor itemColor, ItemLike... items) {
+            itemColors.register(itemColor, items);
+        }
+    }
+
+    /**
+     * Allows registration of custom {@link ColorResolver} implementations to be used with
+     * {@link net.minecraft.world.level.BlockAndTintGetter#getBlockTint(BlockPos, ColorResolver)}.
+     */
+    public static class ColorResolvers extends RegisterColorHandlersEvent {
+        private final ImmutableList.Builder<ColorResolver> builder;
+
+        @ApiStatus.Internal
+        public ColorResolvers(ImmutableList.Builder<ColorResolver> builder) {
+            this.builder = builder;
+        }
+
+        public void register(ColorResolver resolver) {
+            this.builder.add(resolver);
         }
     }
 }

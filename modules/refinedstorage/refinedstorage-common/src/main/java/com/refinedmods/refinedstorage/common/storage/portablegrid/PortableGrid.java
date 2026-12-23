@@ -3,7 +3,6 @@ package com.refinedmods.refinedstorage.common.storage.portablegrid;
 import com.refinedmods.refinedstorage.api.autocrafting.calculation.CancellationToken;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.Preview;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.TreePreview;
-import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
@@ -12,6 +11,7 @@ import com.refinedmods.refinedstorage.api.network.impl.node.grid.GridWatcherMana
 import com.refinedmods.refinedstorage.api.network.node.grid.EmptyGridOperations;
 import com.refinedmods.refinedstorage.api.network.node.grid.GridOperations;
 import com.refinedmods.refinedstorage.api.network.node.grid.GridWatcher;
+import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.api.storage.Actor;
 import com.refinedmods.refinedstorage.api.storage.NoopStorage;
@@ -20,6 +20,7 @@ import com.refinedmods.refinedstorage.api.storage.Storage;
 import com.refinedmods.refinedstorage.api.storage.StorageState;
 import com.refinedmods.refinedstorage.api.storage.TrackedResourceAmount;
 import com.refinedmods.refinedstorage.api.storage.root.RootStorage;
+import com.refinedmods.refinedstorage.api.storage.tracked.TrackedResource;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.grid.Grid;
@@ -28,32 +29,30 @@ import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResour
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceType;
 import com.refinedmods.refinedstorage.common.storage.DiskInventory;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import org.jspecify.annotations.Nullable;
 
 class PortableGrid implements Grid {
     private final EnergyStorage energyStorage;
     private final DiskInventory diskInventory;
     private final GridWatcherManager watchers = new GridWatcherManagerImpl();
-    private final StateTrackedStorage.@Nullable Listener diskListener;
+    private final StateTrackedStorage.Listener diskListener;
     @Nullable
     private PortableGridStorage storage;
 
-    PortableGrid(final EnergyStorage energyStorage, final DiskInventory diskInventory) {
-        this(energyStorage, diskInventory, null);
-    }
-
     PortableGrid(final EnergyStorage energyStorage,
                  final DiskInventory diskInventory,
-                 final StateTrackedStorage.@Nullable Listener diskListener) {
+                 final StateTrackedStorage.Listener diskListener) {
         this.energyStorage = energyStorage;
         this.diskInventory = diskInventory;
         this.diskListener = diskListener;
@@ -61,13 +60,15 @@ class PortableGrid implements Grid {
 
     void updateStorage() {
         if (storage != null) {
-            watchers.detachAll(storage.getRootStorage(), null);
+            watchers.detachAll(storage.getRootStorage());
         }
+
         this.storage = diskInventory.resolve(0)
             .map(diskStorage -> new StateTrackedStorage(diskStorage, diskListener))
             .map(PortableGridStorage::new)
             .orElse(null);
-        watchers.attachAll(getRootStorage(), null);
+
+        watchers.attachAll(getRootStorage());
     }
 
     void activeChanged(final boolean active) {
@@ -87,12 +88,12 @@ class PortableGrid implements Grid {
     @Override
     public void addWatcher(final GridWatcher watcher, final Class<? extends Actor> actorType) {
         energyStorage.extract(Platform.INSTANCE.getConfig().getPortableGrid().getOpenEnergyUsage(), Action.EXECUTE);
-        watchers.addWatcher(watcher, actorType, getRootStorage(), null);
+        watchers.addWatcher(watcher, actorType, getRootStorage());
     }
 
     @Override
     public void removeWatcher(final GridWatcher watcher) {
-        watchers.removeWatcher(watcher, getRootStorage(), null);
+        watchers.removeWatcher(watcher, getRootStorage());
     }
 
     @Nullable
@@ -119,25 +120,20 @@ class PortableGrid implements Grid {
             return Collections.emptyList();
         }
         final RootStorage rootStorage = storage.getRootStorage();
-        return rootStorage.getAll().stream().map(resource -> new TrackedResourceAmount(
+        final Collection<ResourceAmount> all = rootStorage.getAll();
+        final Map<ResourceKey, TrackedResource> trackedResources = rootStorage.getTrackedResourcesByActorType(
+            actorType,
+            all.stream().map(ResourceAmount::resource).collect(Collectors.toSet())
+        );
+        return all.stream().map(resource -> new TrackedResourceAmount(
             resource,
-            rootStorage.findTrackedResourceByActorType(resource.resource(), actorType).orElse(null)
+            trackedResources.get(resource.resource())
         )).toList();
     }
 
     @Override
     public Set<PlatformResourceKey> getAutocraftableResources() {
         return Collections.emptySet();
-    }
-
-    @Override
-    public Map<PlatformResourceKey, Set<TaskId>> getCurrentlyAutocrafting() {
-        return Collections.emptyMap();
-    }
-
-    @Override
-    public List<TaskStatus> getAutocraftingTaskStatuses(final Set<TaskId> taskIds) {
-        return Collections.emptyList();
     }
 
     @Override

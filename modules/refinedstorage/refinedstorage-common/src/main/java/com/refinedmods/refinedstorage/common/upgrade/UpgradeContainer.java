@@ -14,6 +14,7 @@ import com.refinedmods.refinedstorage.common.support.network.NetworkNodeTicker;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -21,8 +22,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -35,59 +34,47 @@ public class UpgradeContainer extends SimpleContainer implements UpgradeState {
     private final UpgradeDestination destination;
     private final UpgradeRegistry registry;
     private final Object2IntMap<UpgradeItem> index = new Object2IntOpenHashMap<>();
-    private final @Nullable Listener listener;
     @Nullable
-    private final Runnable changeListener;
+    private final UpgradeContainerListener listener;
     private final int defaultWorkTickRate;
     private final ThrottledNetworkNodeTicker ticker;
 
     public UpgradeContainer(final UpgradeDestination destination) {
-        this(destination, null, null);
+        this(destination, null);
     }
 
     public UpgradeContainer(final UpgradeDestination destination, final int size) {
-        this(size, destination, null, null, DEFAULT_WORK_TICK_RATE);
+        this(size, destination, null, DEFAULT_WORK_TICK_RATE);
     }
 
-    public UpgradeContainer(final UpgradeDestination destination,
-                            @Nullable final Listener listener,
-                            @Nullable final Runnable changeListener) {
-        this(destination, listener, changeListener, DEFAULT_WORK_TICK_RATE);
+    public UpgradeContainer(final UpgradeDestination destination, @Nullable final UpgradeContainerListener listener) {
+        this(destination, listener, DEFAULT_WORK_TICK_RATE);
     }
 
     public UpgradeContainer(final int size,
                             final UpgradeDestination destination,
-                            @Nullable final Listener listener,
-                            @Nullable final Runnable changeListener) {
-        this(size, destination, listener, changeListener, DEFAULT_WORK_TICK_RATE);
+                            @Nullable final UpgradeContainerListener listener) {
+        this(size, destination, listener, DEFAULT_WORK_TICK_RATE);
     }
 
     public UpgradeContainer(final UpgradeDestination destination,
-                            @Nullable final Listener listener,
-                            @Nullable final Runnable changeListener,
+                            @Nullable final UpgradeContainerListener listener,
                             final int defaultWorkTickRate) {
-        this(DEFAULT_SIZE, destination, listener, changeListener, defaultWorkTickRate);
+        this(DEFAULT_SIZE, destination, listener, defaultWorkTickRate);
     }
 
     public UpgradeContainer(final int size,
                             final UpgradeDestination destination,
-                            @Nullable final Listener listener,
-                            @Nullable final Runnable changeListener,
+                            @Nullable final UpgradeContainerListener listener,
                             final int defaultWorkTickRate) {
         super(size);
         this.destination = destination;
         this.registry = RefinedStorageApi.INSTANCE.getUpgradeRegistry();
+        this.addListener(container -> updateIndex());
+        this.addListener(container -> notifyListener());
         this.listener = listener;
-        this.changeListener = changeListener;
         this.defaultWorkTickRate = defaultWorkTickRate;
         this.ticker = new ThrottledNetworkNodeTicker(defaultWorkTickRate);
-    }
-
-    @Override
-    public void setChanged() {
-        super.setChanged();
-        updateIndex();
-        notifyListeners(true);
     }
 
     public NetworkNodeTicker getTicker() {
@@ -153,15 +140,14 @@ public class UpgradeContainer extends SimpleContainer implements UpgradeState {
         index.put(upgradeItem, index.getInt(upgradeItem) + 1);
     }
 
-    private void notifyListeners(final boolean changed) {
-        if (changed && changeListener != null) {
-            changeListener.run();
+    private void notifyListener() {
+        if (listener == null) {
+            return;
         }
+        LOGGER.debug("Reconfiguring for upgrades");
         final int amountOfSpeedUpgrades = getAmount(Items.INSTANCE.getSpeedUpgrade());
         ticker.workTickRate = defaultWorkTickRate - (amountOfSpeedUpgrades * 2);
-        if (listener != null) {
-            listener.apply(this, getEnergyUsage());
-        }
+        listener.updateState(this, getEnergyUsage());
     }
 
     @Override
@@ -205,12 +191,6 @@ public class UpgradeContainer extends SimpleContainer implements UpgradeState {
         return drops;
     }
 
-    public void load(final ItemContainerContents contents) {
-        contents.copyInto(getItems());
-        updateIndex();
-        notifyListeners(false);
-    }
-
     private static class ThrottledNetworkNodeTicker implements NetworkNodeTicker {
         private int workTickRate;
         private int workTicks;
@@ -225,10 +205,5 @@ public class UpgradeContainer extends SimpleContainer implements UpgradeState {
                 networkNode.doWork();
             }
         }
-    }
-
-    @FunctionalInterface
-    public interface Listener {
-        void apply(UpgradeContainer container, long upgradeEnergyUsage);
     }
 }

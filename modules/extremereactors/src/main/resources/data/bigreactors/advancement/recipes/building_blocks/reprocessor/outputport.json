@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:reprocessor/outputport"
+        "recipe": "bigreactors:reprocessor/outputport"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,8 +1,10 @@
 package com.refinedmods.refinedstorage.common.grid;
 
 import com.refinedmods.refinedstorage.common.api.grid.Grid;
-import com.refinedmods.refinedstorage.common.api.support.slotreference.PlayerSlotReference;
+import com.refinedmods.refinedstorage.common.api.support.slotreference.SlotReference;
 import com.refinedmods.refinedstorage.common.support.containermenu.ExtendedMenuProvider;
+
+import javax.annotation.Nullable;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -10,25 +12,23 @@ import net.minecraft.network.codec.StreamEncoder;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import org.jspecify.annotations.Nullable;
 
 class WirelessGridExtendedMenuProvider implements ExtendedMenuProvider<WirelessGridData> {
     private final Component name;
     private final Grid grid;
-    private final PlayerSlotReference playerSlotReference;
+    private final SlotReference slotReference;
 
-    WirelessGridExtendedMenuProvider(final Component name, final Grid grid,
-                                     final PlayerSlotReference playerSlotReference) {
+    WirelessGridExtendedMenuProvider(final Component name, final Grid grid, final SlotReference slotReference) {
         this.name = name;
         this.grid = grid;
-        this.playerSlotReference = playerSlotReference;
+        this.slotReference = slotReference;
     }
 
     @Override
     public WirelessGridData getMenuData() {
         return new WirelessGridData(
             GridData.of(grid),
-            playerSlotReference
+            slotReference
         );
     }
 
@@ -45,6 +45,6 @@ class WirelessGridExtendedMenuProvider implements ExtendedMenuProvider<WirelessG
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(final int syncId, final Inventory inventory, final Player player) {
-        return new WirelessGridContainerMenu(syncId, inventory, grid, playerSlotReference);
+        return new WirelessGridContainerMenu(syncId, inventory, grid, slotReference);
     }
 }

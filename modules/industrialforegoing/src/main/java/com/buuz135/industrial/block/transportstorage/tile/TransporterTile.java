@@ -21,7 +21,6 @@
  */
 package com.buuz135.industrial.block.transportstorage.tile;
 
-import com.buuz135.industrial.utils.DataMenuProvider;
 import com.buuz135.industrial.api.IBlockContainer;
 import com.buuz135.industrial.api.transporter.TransporterType;
 import com.buuz135.industrial.api.transporter.TransporterTypeFactory;
@@ -46,9 +45,10 @@ import com.hrznstudio.titanium.item.AugmentWrapper;
 import com.hrznstudio.titanium.util.FacingUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -59,9 +59,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -86,6 +86,7 @@ public class TransporterTile extends ActiveTile<TransporterTile> implements IBlo
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public void initClient() {
         super.initClient();
         addGuiAddonFactory(getAugmentBackground());
@@ -145,14 +146,14 @@ public class TransporterTile extends ActiveTile<TransporterTile> implements IBlo
         if (!hasUpgrade(facing)) {
             transporterTypeMap.put(facing, factory.create(this, facing, TransporterTypeFactory.TransporterAction.EXTRACT));
             requestSync();
-            if (level.isClientSide()) this.getLevel().getModelDataManager().requestRefresh(this);
+            if (level.isClientSide) this.getLevel().getModelDataManager().requestRefresh(this);
         }
     }
 
     @Override
     public void removeUpgrade(Direction facing, boolean drop) {
         if (hasUpgrade(facing)) {
-            if (!level.isClientSide() && drop) {
+            if (!level.isClientSide && drop) {
                 TransporterType upgrade = transporterTypeMap.get(facing);
                 for (ItemStack stack : upgrade.getDrops()) {
                     ItemEntity item = new ItemEntity(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, stack);
@@ -163,7 +164,7 @@ public class TransporterTile extends ActiveTile<TransporterTile> implements IBlo
             transporterTypeMap.get(facing).onUpgradeRemoved();
             transporterTypeMap.remove(facing);
             requestSync();
-            if (level.isClientSide()) this.getLevel().getModelDataManager().requestRefresh(this);
+            if (level.isClientSide) this.getLevel().getModelDataManager().requestRefresh(this);
         }
         if (transporterTypeMap.isEmpty()) {
             this.level.setBlockAndUpdate(this.worldPosition, Blocks.AIR.defaultBlockState());
@@ -172,10 +173,10 @@ public class TransporterTile extends ActiveTile<TransporterTile> implements IBlo
 
     public void openGui(Player player, Direction facing) {
         if (player instanceof ServerPlayer) {
-            player.openMenu(new DataMenuProvider(this, packetBuffer -> {
+            player.openMenu(this, packetBuffer -> {
                 packetBuffer.writeBlockPos(worldPosition);
                 packetBuffer.writeEnum(facing);
-            }));
+            });
         }
     }
 
@@ -201,9 +202,8 @@ public class TransporterTile extends ActiveTile<TransporterTile> implements IBlo
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        var provider = level.registryAccess();
+    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
+        super.saveAdditional(compoundTag, provider);
         CompoundTag upgrades = new CompoundTag();
         for (Direction facing : Direction.values()) {
             if (!hasUpgrade(facing)) {
@@ -217,24 +217,22 @@ public class TransporterTile extends ActiveTile<TransporterTile> implements IBlo
                 upgradeTag.put("customNBT", customNBT);
             upgrades.put(facing.getSerializedName(), upgradeTag);
         }
-        output.store("Transporters", CompoundTag.CODEC, upgrades);
+        compoundTag.put("Transporters", upgrades);
     }
 
     @Override
-    public void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        var provider = input.lookup();
-        var savedUpgrades = input.read("Transporters", CompoundTag.CODEC);
-        if (savedUpgrades.isPresent()) {
-            CompoundTag upgradesTag = savedUpgrades.get();
+    public void loadAdditional(CompoundTag compound, HolderLookup.Provider provider) {
+        super.loadAdditional(compound, provider);
+        if (compound.contains("Transporters")) {
+            CompoundTag upgradesTag = compound.getCompound("Transporters");
             //upgradeMap.clear();
             for (Direction facing : Direction.values()) {
                 if (!upgradesTag.contains(facing.getSerializedName()))
                     continue;
-                CompoundTag upgradeTag = upgradesTag.getCompoundOrEmpty(facing.getSerializedName());
+                CompoundTag upgradeTag = upgradesTag.getCompound(facing.getSerializedName());
                 TransporterTypeFactory factory = null;
                 for (TransporterTypeFactory transporterTypeFactory : TransporterTypeFactory.FACTORIES) {
-                    if (BuiltInRegistries.ITEM.getKey(transporterTypeFactory.getUpgradeItem()).equals(Identifier.parse(upgradeTag.getStringOr("factory", "")))) {
+                    if (BuiltInRegistries.ITEM.getKey(transporterTypeFactory.getUpgradeItem()).equals(ResourceLocation.parse(upgradeTag.getString("factory")))) {
                         factory = transporterTypeFactory;
                         break;
                     }
@@ -242,7 +240,7 @@ public class TransporterTile extends ActiveTile<TransporterTile> implements IBlo
                 if (factory != null) {
                     TransporterType upgrade = transporterTypeMap.getOrDefault(facing, factory.create(this, facing, TransporterTypeFactory.TransporterAction.EXTRACT));
                     if (upgradeTag.contains("customNBT")) {
-                        upgrade.deserializeNBT(provider, upgradeTag.getCompoundOrEmpty("customNBT"));
+                        upgrade.deserializeNBT(provider, upgradeTag.getCompound("customNBT"));
                         //upgradeMap.get(facing).deserializeNBT(upgradeTag.getCompound("customNBT"));
                     }
                     transporterTypeMap.put(facing, upgrade);
@@ -271,14 +269,9 @@ public class TransporterTile extends ActiveTile<TransporterTile> implements IBlo
                 .setRange(1, 4);
     }
 
+    @OnlyIn(Dist.CLIENT)
     public IFactory<? extends IScreenAddon> getAugmentBackground() {
-        return ClientScreen.getAugmentBackground();
-    }
-
-    private static class ClientScreen {
-        private static IFactory<? extends IScreenAddon> getAugmentBackground() {
-            return () -> new AssetScreenAddon(AssetTypes.AUGMENT_BACKGROUND, 175, 4, true);
-        }
+        return () -> new AssetScreenAddon(AssetTypes.AUGMENT_BACKGROUND, 175, 4, true);
     }
 
     private List<ItemStack> getItemStackAugments() {

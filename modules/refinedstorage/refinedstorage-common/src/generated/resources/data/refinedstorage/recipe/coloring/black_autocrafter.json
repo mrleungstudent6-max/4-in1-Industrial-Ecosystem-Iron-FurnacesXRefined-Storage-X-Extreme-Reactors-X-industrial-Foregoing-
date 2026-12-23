@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "black",
-  "ingredient": "#refinedstorage:autocrafters",
+  "dye": {
+    "tag": "c:dyes/black"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:autocrafters"
+  },
   "result": "refinedstorage:black_autocrafter"
 }

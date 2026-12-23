@@ -12,19 +12,16 @@ import java.util.List;
 import java.util.Locale;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.minecraft.world.level.Level;
 
 public class FluidResourceRendering implements ResourceRendering {
     private static final DecimalFormat FORMATTER = new DecimalFormat(
         "#,###.###",
         DecimalFormatSymbols.getInstance(Locale.US)
     );
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(FluidResourceRendering.class);
 
     private final long bucketAmount;
 
@@ -50,29 +47,27 @@ public class FluidResourceRendering implements ResourceRendering {
         if (!(resource instanceof FluidResource fluidResource)) {
             return Collections.emptyList();
         }
-        try {
-            return Platform.INSTANCE.getFluidRenderer().getTooltip(fluidResource);
-        } catch (final Throwable t) {
-            LOGGER.warn("Failed to get tooltip for fluid {}", resource, t);
-            return Collections.emptyList();
-        }
+        return Platform.INSTANCE.getFluidRenderer().getTooltip(fluidResource);
     }
 
     @Override
-    public void render(final ResourceKey resource, final GuiGraphicsExtractor graphics, final int x, final int y) {
+    public void render(final ResourceKey resource, final GuiGraphics graphics, final int x, final int y) {
         if (!(resource instanceof FluidResource fluidResource)) {
             return;
         }
-        Platform.INSTANCE.getFluidRenderer().render(graphics, x, y, fluidResource);
+        Platform.INSTANCE.getFluidRenderer().render(graphics.pose(), x, y, fluidResource);
     }
 
     @Override
-    public void render(final ResourceKey resource, final PoseStack poseStack, final SubmitNodeCollector nodes,
-                       final int light, final long seed) {
+    public void render(final ResourceKey resource,
+                       final PoseStack poseStack,
+                       final MultiBufferSource renderTypeBuffer,
+                       final int light,
+                       final Level level) {
         if (!(resource instanceof FluidResource fluidResource)) {
             return;
         }
-        Platform.INSTANCE.getFluidRenderer().render(poseStack, nodes, light, seed, fluidResource);
+        Platform.INSTANCE.getFluidRenderer().render(poseStack, renderTypeBuffer, light, fluidResource);
     }
 
     private static String formatWithUnits(final long droplets, final long bucketAmount) {

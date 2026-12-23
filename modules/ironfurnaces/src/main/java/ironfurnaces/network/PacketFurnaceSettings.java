@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Astryxion
+ * Copyright 2025 pizzaatime and XenoMustache
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,13 +19,12 @@ package ironfurnaces.network;
 
 import ironfurnaces.IronFurnaces;
 import ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase;
-import ironfurnaces.util.DirectionUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -33,7 +32,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record PacketFurnaceSettings(int x, int y, int z, int index, int set) implements CustomPacketPayload {
 
 
-    public static final Identifier ID = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "furnace_settings_packet");
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "furnace_settings_packet");
     public static final CustomPacketPayload.Type<PacketFurnaceSettings> TYPE = new Type<>(ID);
 
 
@@ -65,7 +64,7 @@ public record PacketFurnaceSettings(int x, int y, int z, int index, int set) imp
             BlockPos pos = new BlockPos(x, y, z);
             BlockIronFurnaceTileBase te = (BlockIronFurnaceTileBase) player.level().getBlockEntity(pos);
             if (player.level().isLoaded(pos)) {
-                te.furnaceSettings.setSideSetting(DirectionUtil.fromId(index), set);
+                te.furnaceSettings.set(index, set);
                 te.getLevel().markAndNotifyBlock(pos, player.level().getChunkAt(pos), te.getLevel().getBlockState(pos).getBlock().defaultBlockState(), te.getLevel().getBlockState(pos), 2, 0);
                 te.setChanged();
             }

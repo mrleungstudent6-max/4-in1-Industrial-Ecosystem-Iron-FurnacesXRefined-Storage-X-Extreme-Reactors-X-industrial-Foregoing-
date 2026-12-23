@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "green",
-  "ingredient": "#refinedstorage:disk_interfaces",
+  "dye": {
+    "tag": "c:dyes/green"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:disk_interfaces"
+  },
   "result": "refinedstorage:green_disk_interface"
 }

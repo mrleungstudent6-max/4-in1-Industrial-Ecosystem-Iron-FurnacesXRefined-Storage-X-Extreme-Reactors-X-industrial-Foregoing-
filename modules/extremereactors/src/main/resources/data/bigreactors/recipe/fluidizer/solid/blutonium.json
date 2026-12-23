@@ -1,7 +1,9 @@
 {
   "type": "bigreactors:fluidizersolid",
   "ingredient": {
-    "ingredient": "bigreactors:blutonium_ingot",
+    "ingredient": {
+      "item": "bigreactors:blutonium_ingot"
+    },
     "count": 1
   },
   "result": {

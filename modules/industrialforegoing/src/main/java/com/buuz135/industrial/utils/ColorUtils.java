@@ -23,22 +23,19 @@
 package com.buuz135.industrial.utils;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.Item;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
+@OnlyIn(Dist.CLIENT)
 public class ColorUtils {
-    public static Item dyeItem(DyeColor color) {
-        return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(color.getSerializedName() + "_dye"));
-    }
 
-
-    public static int getColorFrom(Identifier location) {
-        var texture = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
+    public static int getColorFrom(ResourceLocation location) {
+        AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
         if (texture instanceof TextureAtlas) {
             return getColorFrom(((TextureAtlas) texture).getSprite(location));
         }
@@ -47,22 +44,22 @@ public class ColorUtils {
 
     public static int getColorFrom(TextureAtlasSprite sprite) {
         if (sprite == null) return -1;
-        if (sprite.contents().getUniqueFrames().isEmpty()) return -1;
+        if (sprite.contents().getUniqueFrames().count() == 0) return -1;
         float total = 0, red = 0, blue = 0, green = 0;
         for (int x = 0; x < sprite.contents().width(); x++) {
             for (int y = 0; y < sprite.contents().height(); y++) {
-                int color = sprite.getPixelARGB(0, x, y);
+                int color = sprite.getPixelRGBA(0, x, y);
                 int alpha = color >> 24 & 0xFF;
                 // if (alpha != 255) continue; // this creates problems for translucent textures
                 total += alpha;
-                red += ARGB.red(color) * alpha;
-                green += ARGB.green(color) * alpha;
-                blue += ARGB.blue(color) * alpha;
+                red += (color & 0xFF) * alpha;
+                green += (color >> 8 & 0xFF) * alpha;
+                blue += (color >> 16 & 0xFF) * alpha;
             }
         }
 
         if (total > 0)
-            return ARGB.color(255, (int) (red / total), (int) (green / total), (int) (blue / total));
+            return FastColor.ARGB32.color(255, (int) (red / total), (int) (green / total), (int) (blue / total));
         return -1;
     }
 }

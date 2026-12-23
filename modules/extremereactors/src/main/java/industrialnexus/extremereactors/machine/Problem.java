@@ -3,7 +3,7 @@ package industrialnexus.extremereactors.machine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** Why some blocks do not make a complete machine. */
 public class Problem extends Exception {

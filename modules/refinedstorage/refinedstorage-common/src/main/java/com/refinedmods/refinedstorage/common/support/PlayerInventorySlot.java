@@ -1,9 +1,10 @@
 package com.refinedmods.refinedstorage.common.support;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 
 class PlayerInventorySlot extends Slot {
     @Nullable
@@ -14,7 +15,7 @@ class PlayerInventorySlot extends Slot {
                         final int x,
                         final int y,
                         @Nullable final PlayerInventoryListener listener) {
-        super(container, slot, x, y, slot < 9 ? Section.HOTBAR : Section.INVENTORY);
+        super(container, slot, x, y);
         this.listener = listener;
     }
 

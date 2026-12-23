@@ -7,9 +7,9 @@ import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResour
 
 import java.util.Set;
 import java.util.function.Function;
+import javax.annotation.Nullable;
 
 import org.apiguardian.api.API;
-import org.jspecify.annotations.Nullable;
 
 @API(status = API.Status.STABLE, since = "2.0.0-milestone.3.0")
 public abstract class AbstractGridResource<T extends PlatformResourceKey> implements GridResource {
@@ -28,17 +28,14 @@ public abstract class AbstractGridResource<T extends PlatformResourceKey> implem
         this.attributes = attributes;
     }
 
-    protected AbstractGridResource(final T resource,
-                                   final String sortName,
-                                   final Function<GridResourceAttributeKey, Set<String>> attributes) {
+    protected AbstractGridResource(final T resource, final String sortName,
+                                final Function<GridResourceAttributeKey, Set<String>> attributes) {
         this(resource, sortName, Set.of(sortName), attributes);
     }
 
     @Override
     @Nullable
-    public TrackedResource getTrackedResource(
-        final Function<ResourceKey, @Nullable TrackedResource> trackedResourceProvider
-    ) {
+    public TrackedResource getTrackedResource(final Function<ResourceKey, TrackedResource> trackedResourceProvider) {
         return trackedResourceProvider.apply(resource);
     }
 
@@ -48,7 +45,7 @@ public abstract class AbstractGridResource<T extends PlatformResourceKey> implem
     }
 
     @Override
-    public String getSortName() {
+    public String getName() {
         return sortName;
     }
 
@@ -69,7 +66,7 @@ public abstract class AbstractGridResource<T extends PlatformResourceKey> implem
 
     @Nullable
     @Override
-    public PlatformResourceKey getAutocraftingResource() {
+    public PlatformResourceKey getResourceForRecipeMods() {
         return resource;
     }
 

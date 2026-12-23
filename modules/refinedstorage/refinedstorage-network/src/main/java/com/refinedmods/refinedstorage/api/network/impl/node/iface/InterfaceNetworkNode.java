@@ -16,8 +16,7 @@ import com.refinedmods.refinedstorage.api.storage.root.RootStorage;
 
 import java.util.Collection;
 import java.util.function.ToLongFunction;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class InterfaceNetworkNode extends AbstractNetworkNode {
     private long energyUsage;
@@ -25,7 +24,7 @@ public class InterfaceNetworkNode extends AbstractNetworkNode {
     @Nullable
     private InterfaceExportState exportState;
     @Nullable
-    private InterfaceTransferResult @Nullable [] lastResults;
+    private InterfaceTransferResult[] lastResults;
     private ToLongFunction<ResourceKey> transferQuotaProvider = resource -> Long.MAX_VALUE;
     private OnMissingResources onMissingResources = OnMissingResources.EMPTY;
 

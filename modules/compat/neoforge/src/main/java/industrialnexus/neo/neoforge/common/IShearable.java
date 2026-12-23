@@ -1,9 +1,9 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) Forge Development LLC and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.common;
 
 import java.util.ArrayList;
@@ -11,22 +11,21 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Shearable;
-import net.minecraft.world.entity.animal.cow.MushroomCow;
-import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.animal.MushroomCow;
+import net.minecraft.world.entity.animal.SnowGolem;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.skeleton.Bogged;
+import net.minecraft.world.entity.monster.Bogged;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * This interfaces allows shears (modded & vanilla) and {@linkplain Entity entities} (modded & vanilla) to cooperate
@@ -67,10 +66,10 @@ public interface IShearable {
     @SuppressWarnings("deprecation") // Expected call to deprecated vanilla Shearable#shear
     default List<ItemStack> onSheared(@Nullable Player player, ItemStack item, Level level, BlockPos pos) {
         if (this instanceof LivingEntity entity && this instanceof Shearable shearable) {
-            if (level instanceof ServerLevel serverLevel) {
-                ((industrialnexus.neo.ext.DropCapture) entity).nexus$capture(new ArrayList<>());
-                shearable.shear(serverLevel, player == null ? SoundSource.BLOCKS : SoundSource.PLAYERS, item);
-                return ((industrialnexus.neo.ext.DropCapture) entity).nexus$capture(null).stream().map(ItemEntity::getItem).toList();
+            if (!level.isClientSide) {
+                Collection<ItemEntity> previous = entity.captureDrops(new ArrayList<>());
+                shearable.shear(player == null ? SoundSource.BLOCKS : SoundSource.PLAYERS);
+                return entity.captureDrops(previous).stream().map(ItemEntity::getItem).toList();
             }
         }
         return Collections.emptyList();
@@ -85,23 +84,23 @@ public interface IShearable {
      * @param pos   The block position of this object (if this is an entity, the value of {@link Entity#blockPosition()}.
      * @param drop  The stack to drop, from the list of drops returned by {@link #onSheared}.
      */
-    default void spawnShearedDrop(ServerLevel level, BlockPos pos, ItemStack drop) {
+    default void spawnShearedDrop(Level level, BlockPos pos, ItemStack drop) {
         if (this instanceof SnowGolem golem) {
             // SnowGolem#shear uses spawnAtLocation(..., this.getEyeHeight());
-            golem.spawnAtLocation(level, drop, golem.getEyeHeight());
+            golem.spawnAtLocation(drop, golem.getEyeHeight());
         } else if (this instanceof Bogged bogged) {
             // Bogged#spawnShearedMushrooms uses spawnAtLocation(..., this.getBbHeight());
-            bogged.spawnAtLocation(level, drop, bogged.getBbHeight());
+            bogged.spawnAtLocation(drop, bogged.getBbHeight());
         } else if (this instanceof MushroomCow cow) {
             // We patch Mooshrooms from using addFreshEntity to spawnAtLocation to spawnAtLocation to capture the drops.
             // In case a mod is also capturing drops, we also replicate that logic here.
-            ItemEntity itemEntity = cow.spawnAtLocation(level, drop, cow.getBbHeight());
+            ItemEntity itemEntity = cow.spawnAtLocation(drop, cow.getBbHeight());
             if (itemEntity != null) {
                 itemEntity.setNoPickUpDelay();
             }
         } else if (this instanceof Entity entity) {
             // Everything else uses the "default" rules invented by Sheep#shear, which uses a y-offset of 1 and these random delta movement values.
-            ItemEntity itemEntity = entity.spawnAtLocation(level, drop, 1);
+            ItemEntity itemEntity = entity.spawnAtLocation(drop, 1);
             if (itemEntity != null) {
                 RandomSource rand = entity.getRandom();
                 Vec3 newDelta = itemEntity.getDeltaMovement().add(

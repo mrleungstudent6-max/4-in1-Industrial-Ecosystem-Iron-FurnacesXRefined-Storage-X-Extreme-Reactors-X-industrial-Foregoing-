@@ -1,20 +1,20 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) Forge Development LLC and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.registries;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import industrialnexus.neo.bus.api.Event;
 import industrialnexus.neo.fml.event.IModBusEvent;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Fired for each registry when it is ready to have modded objects registered.
@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>This event is fired on the mod-specific event bus, on both {@linkplain industrialnexus.neo.fml.LogicalSide logical sides}.</p>
  *
- * @see #register(ResourceKey, Identifier, Supplier)
+ * @see #register(ResourceKey, ResourceLocation, Supplier)
  * @see #register(ResourceKey, Consumer)
  */
 public class RegisterEvent extends Event implements IModBusEvent {
@@ -44,7 +44,7 @@ public class RegisterEvent extends Event implements IModBusEvent {
      * @see #register(ResourceKey, Consumer) a register variant making registration of multiple objects less redundant
      */
     @SuppressWarnings({ "unchecked", "rawtypes" })
-    public <T> void register(ResourceKey<? extends Registry<T>> registryKey, Identifier name, Supplier<T> valueSupplier) {
+    public <T> void register(ResourceKey<? extends Registry<T>> registryKey, ResourceLocation name, Supplier<T> valueSupplier) {
         if (this.registryKey.equals(registryKey)) {
             Registry.register((Registry) this.registry, name, valueSupplier.get());
         }
@@ -55,7 +55,7 @@ public class RegisterEvent extends Event implements IModBusEvent {
      *
      * @param registryKey the key of the registry to register objects to
      * @param <T>         the type of the registry
-     * @see #register(ResourceKey, Identifier, Supplier) a register variant targeted towards registering one or two objects
+     * @see #register(ResourceKey, ResourceLocation, Supplier) a register variant targeted towards registering one or two objects
      */
     @SuppressWarnings({ "unchecked", "rawtypes" })
     public <T> void register(ResourceKey<? extends Registry<T>> registryKey, Consumer<RegisterHelper<T>> consumer) {
@@ -98,7 +98,7 @@ public class RegisterEvent extends Event implements IModBusEvent {
          * @param value the object value
          */
         default void register(ResourceKey<T> key, T value) {
-            register(key.identifier(), value);
+            register(key.location(), value);
         }
 
         /**
@@ -107,6 +107,6 @@ public class RegisterEvent extends Event implements IModBusEvent {
          * @param name  the name of the object to register as its key
          * @param value the object value
          */
-        void register(Identifier name, T value);
+        void register(ResourceLocation name, T value);
     }
 }

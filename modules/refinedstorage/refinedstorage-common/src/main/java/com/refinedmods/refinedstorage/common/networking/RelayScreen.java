@@ -10,10 +10,11 @@ import com.refinedmods.refinedstorage.common.support.widget.AbstractSideButtonWi
 import com.refinedmods.refinedstorage.common.support.widget.FuzzyModeSideButtonWidget;
 import com.refinedmods.refinedstorage.common.support.widget.StoragePrioritySideButtonWidget;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Inventory;
-import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 
@@ -48,9 +49,14 @@ public class RelayScreen extends AbstractFilterScreen<RelayContainerMenu>
     private AbstractSideButtonWidget priorityButton;
 
     public RelayScreen(final RelayContainerMenu menu, final Inventory playerInventory, final Component title) {
-        super(menu, playerInventory, title, false);
+        super(menu, playerInventory, title);
         this.playerInventory = playerInventory;
         menu.setPassThroughListener(this);
+    }
+
+    @Override
+    protected boolean hasUpgrades() {
+        return false;
     }
 
     @Override
@@ -67,26 +73,26 @@ public class RelayScreen extends AbstractFilterScreen<RelayContainerMenu>
         if (RefinedStorageApi.INSTANCE.isEnergyRequired()) {
             passEnergyButton = new RelayPassEnergySideButtonWidget(
                 getMenu().getProperty(RelayPropertyTypes.PASS_ENERGY));
-            passEnergyButton.setVisible(visible);
+            passEnergyButton.visible = visible;
             addSideButton(passEnergyButton);
         }
 
         passSecurityButton = new RelayPassSecuritySideButtonWidget(
             getMenu().getProperty(RelayPropertyTypes.PASS_SECURITY)
         );
-        passSecurityButton.setVisible(visible);
+        passSecurityButton.visible = visible;
         addSideButton(passSecurityButton);
 
         passAutocraftingButton = new RelayPassAutocraftingSideButtonWidget(
             getMenu().getProperty(RelayPropertyTypes.PASS_AUTOCRAFTING)
         );
-        passAutocraftingButton.setVisible(visible);
+        passAutocraftingButton.visible = visible;
         addSideButton(passAutocraftingButton);
 
         passStorageButton = new RelayPassStorageSideButtonWidget(
             getMenu().getProperty(RelayPropertyTypes.PASS_STORAGE)
         );
-        passStorageButton.setVisible(visible);
+        passStorageButton.visible = visible;
         addSideButton(passStorageButton);
     }
 
@@ -96,20 +102,20 @@ public class RelayScreen extends AbstractFilterScreen<RelayContainerMenu>
             ALLOW_FILTER_MODE_HELP,
             BLOCK_FILTER_MODE_HELP
         );
-        filterModeButton.setVisible(visible);
+        filterModeButton.visible = visible;
         addSideButton(filterModeButton);
 
         fuzzyModeButton = new FuzzyModeSideButtonWidget(
             getMenu().getProperty(PropertyTypes.FUZZY_MODE),
             () -> FuzzyModeSideButtonWidget.Type.STORAGE
         );
-        fuzzyModeButton.setVisible(visible);
+        fuzzyModeButton.visible = visible;
         addSideButton(fuzzyModeButton);
     }
 
     private void addStorageButtons(final boolean visible) {
         accessModeButton = new AccessModeSideButtonWidget(getMenu().getProperty(StoragePropertyTypes.ACCESS_MODE));
-        accessModeButton.setVisible(visible);
+        accessModeButton.visible = visible;
         addSideButton(accessModeButton);
 
         priorityButton = new StoragePrioritySideButtonWidget(
@@ -118,7 +124,7 @@ public class RelayScreen extends AbstractFilterScreen<RelayContainerMenu>
             playerInventory,
             this
         );
-        priorityButton.setVisible(visible);
+        priorityButton.visible = visible;
         addSideButton(priorityButton);
     }
 
@@ -133,34 +139,34 @@ public class RelayScreen extends AbstractFilterScreen<RelayContainerMenu>
 
     private void updatePassButtons(final boolean passThrough) {
         if (passEnergyButton != null) {
-            passEnergyButton.setVisible(!passThrough);
+            passEnergyButton.visible = !passThrough;
         }
         if (passSecurityButton != null) {
-            passSecurityButton.setVisible(!passThrough);
+            passSecurityButton.visible = !passThrough;
         }
         if (passStorageButton != null) {
-            passStorageButton.setVisible(!passThrough);
+            passStorageButton.visible = !passThrough;
         }
         if (passAutocraftingButton != null) {
-            passAutocraftingButton.setVisible(!passThrough);
+            passAutocraftingButton.visible = !passThrough;
         }
     }
 
     private void updateFilterButtons(final boolean visible) {
         if (filterModeButton != null) {
-            filterModeButton.setVisible(visible);
+            filterModeButton.visible = visible;
         }
         if (fuzzyModeButton != null) {
-            fuzzyModeButton.setVisible(visible);
+            fuzzyModeButton.visible = visible;
         }
     }
 
     private void updateStorageButtons(final boolean visible) {
         if (accessModeButton != null) {
-            accessModeButton.setVisible(visible);
+            accessModeButton.visible = visible;
         }
         if (priorityButton != null) {
-            priorityButton.setVisible(visible);
+            priorityButton.visible = visible;
         }
     }
 }

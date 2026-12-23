@@ -22,19 +22,19 @@
 
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
-import net.minecraft.world.level.block.BonemealSource;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.RangeManager;
 import com.buuz135.industrial.config.machine.agriculturehusbandry.PlantFertilizerConfig;
 import com.buuz135.industrial.module.ModuleAgricultureHusbandry;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
+import com.hrznstudio.titanium.util.ItemHandlerUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -64,17 +64,17 @@ public class PlantFertilizerTile extends IndustrialAreaWorkingTile<PlantFertiliz
 
     @Override
     public WorkAction work() {
-        int slot = ItemStackUtils.getFirstOccupiedSlot(fertilizer);
-        if (slot >= 0 && hasEnergy(powerPerOperation)) {
+        ItemStack stack = ItemHandlerUtil.getFirstItem(fertilizer);
+        if (!stack.isEmpty() && hasEnergy(powerPerOperation)) {
             BlockPos pointer = getPointedBlockPos();
             if (isLoaded(pointer)) {
                 BlockState state = this.level.getBlockState(pointer);
                 Block block = state.getBlock();
                 if (block instanceof BonemealableBlock) {
-                    if (((BonemealableBlock) block).isValidBonemealTarget(level, pointer, state, BonemealSource.INTERACTION) && ((BonemealableBlock) block).isBonemealSuccess(level, level.getRandom(), pointer, state, BonemealSource.INTERACTION)) {
-                        ItemStackUtils.extractForced(fertilizer, slot, 1);
-                        ((BonemealableBlock) block).performBonemeal((ServerLevel) level, level.getRandom(), pointer, state, BonemealSource.INTERACTION);
-                        if (((BonemealableBlock) block).isValidBonemealTarget(level, pointer, state, BonemealSource.INTERACTION)) {
+                    if (((BonemealableBlock) block).isValidBonemealTarget(level, pointer, state) && ((BonemealableBlock) block).isBonemealSuccess(level, level.random, pointer, state)) {
+                        stack.shrink(1);
+                        ((BonemealableBlock) block).performBonemeal((ServerLevel) level, level.random, pointer, state);
+                        if (((BonemealableBlock) block).isValidBonemealTarget(level, pointer, state)) {
                             return new WorkAction(0.25f, powerPerOperation);
                         } else {
                             increasePointer();

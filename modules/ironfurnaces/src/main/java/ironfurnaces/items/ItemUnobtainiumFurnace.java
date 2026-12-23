@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus: removed the @OnlyIn annotations, which NeoForge no longer acts on and warns about.
 package ironfurnaces.items;
 
 import net.minecraft.ChatFormatting;
@@ -25,6 +24,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.List;
 
@@ -40,10 +41,10 @@ public class ItemUnobtainiumFurnace extends ItemFurnace {
 
 
     @Override
-    public void onCraftedBy(ItemStack pStack, Player pPlayer) {
-        super.onCraftedBy(pStack, pPlayer);
+    public void onCraftedBy(ItemStack pStack, Level pLevel, Player pPlayer) {
+        super.onCraftedBy(pStack, pLevel, pPlayer);
         String name = pStack.getDisplayName().copy().getString().replaceAll("]", "").replaceAll("\\[", "");
         Component component = Component.literal(name);
-        pStack.set(DataComponents.CUSTOM_NAME, component.copy().withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.GREEN));
+        pStack.set(DataComponents.CUSTOM_NAME, component.copy().withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

@@ -11,7 +11,7 @@ import com.google.common.collect.Lists;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.api.INBTHandler;
 import com.hrznstudio.titanium.nbthandler.data.*;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -117,7 +117,7 @@ public class NBTManager {
      * @param entity   The tile entity instance.
      * @param compound The NBTTagCompound to save the values.
      */
-    public void readTileEntity(BlockEntity entity, HolderGetter.Provider provider, CompoundTag compound) {
+    public void readTileEntity(BlockEntity entity, HolderLookup.Provider provider, CompoundTag compound) {
         if (tileFieldList.containsKey(entity.getClass())) {
             for (Field field : tileFieldList.get(entity.getClass())) {
                 Save save = field.getAnnotation(Save.class);
@@ -167,7 +167,7 @@ public class NBTManager {
      * @param value    The value to store in the NBTTagCompound.
      * @return the modified NBTTagCompound.
      */
-    private CompoundTag handleNBTWrite(HolderGetter.Provider provider, CompoundTag compound, String name, Object value, Field field) {
+    private CompoundTag handleNBTWrite(HolderLookup.Provider provider, CompoundTag compound, String name, Object value, Field field) {
         for (INBTHandler handler : handlerList) {
             if (handler.isClassValid(value == null ? field.getType() : value.getClass())) {
                 if (handler.storeToNBT(provider, compound, name, value)) return compound;
@@ -184,7 +184,7 @@ public class NBTManager {
      * @param value    The current value.
      * @return
      */
-    private Object handleNBTRead(HolderGetter.Provider provider, CompoundTag compound, String name, @Nullable Object value, Field field) {
+    private Object handleNBTRead(HolderLookup.Provider provider, CompoundTag compound, String name, @Nullable Object value, Field field) {
         for (INBTHandler handler : handlerList) {
             if (handler.isClassValid(value == null ? field.getType() : value.getClass())) {
                 if (!compound.contains(name)) continue;

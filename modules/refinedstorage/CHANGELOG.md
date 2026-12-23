@@ -7,32 +7,19 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [3.2.1] - 2026-06-07
+## [2.0.10] - 2026-12-22
 
 ### Fixed
 
--   Minor rendering fix for the new autocrafting pins in the Grid.
+-   Crash when another mod tries to extract zero amount out of an Interface, on Fabric.
+-   Detector emitting an incorrect redstone signal for a brief moment on chunk load, because network storages weren't fully initialized yet. The Detector now only changes its redstone signal after the change has been stable for 1 second.
+-   Action buttons in amount screens going out of bounds in certain languages.
+-   "Craft" text in Grid going out of bounds in certain languages.
+-   Slow Grid searching on networks with many different resources.
+-   Autocrafting preview being slow or timing out after reloading the world in some cases.
+-   Slow Grid opening on networks with many different resources.
 
-## [3.2.0] - 2026-05-31
-
-### Added
-
--   When an autocrafting task starts, its output resource is automatically added to the Grid's pinned resources row. If the resource is already pinned, the existing pin is enhanced with autocrafting status information instead of creating a duplicate entry.
--   While the task is running, hovering over the resource displays its crafting progress.
--   After the task completes, the resource remains visible in the pinned row until the Grid is reopened. Temporary autocrafting pins are removed when the Grid is reopened, while manually pinned resources remain pinned.
-
-## [3.1.0] - 2026-05-30
-
-### Added
-
--   You can now pin resources to the top of the Grid. Drag and drop to pin. Drag outside the pinned area to unpin.
-
-### Fixed
-
--   Search box highlight marking text as invalid when the cursor is positioned within the text.
--   Autocrafting tasks started from a subnetwork not completing when the processing output is imported into the main network, through a Relay that shares both autocrafting and storage.
-
-## [3.0.5] - 2026-05-20
+## [2.0.9] - 2026-06-07
 
 ### Added
 
@@ -40,122 +27,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
--   Security Manager not initializing correctly.
-
-## [3.0.4] - 2026-05-17
-
-### Fixed
-
--   Autocrafting reporting it has more resources than available when using a processing pattern combined with allowed alternatives.
-
-## [3.0.3] - 2026-05-17
-
-### Fixed
-
--   World hanging on load on Fabric.
--   Because of all these autocrafting fixes, we had to break compatibility with processing autocrafting tasks that were still running from v3.0.0, v3.0.1 and v3.0.2. If you load your world with this version (v3.0.3), and the world still contains running tasks that contain a processing pattern, that task will be voided.
-
-## [3.0.2] - 2026-05-17
-
-### Fixed
-
--   Wireless Grid reporting duplicate amount of resources.
--   Grid updates are now throttled to 4 times per second per resource type to prevent client performance issues. Throttled updates will be queued and synced every second.
-
-## [3.0.1] - 2026-05-16
-
-### Changed
-
--   The slot limit for a fluid in the processing pattern configuration has been increased to maximum 64 buckets.
-
-### Fixed
-
--   Locking mode always locking/unlocking the first autocrafter when load balancing.
--   Processing patterns not inserting interleaved ingredient types in the correct order.
--   Grid search only matching original item names and not renamed items.
--   Grid tooltip search not taking into account player sensitive tooltip information.
--   The slot limit for an item in the processing pattern configuration being calculated in a stack insensitive way.
--   Crash when a crafting pattern's recipe returns an empty output.
--   Autocrafting tasks getting stuck when multiple tasks using the same pattern were crafting through the same external machine at the same time.
--   Ability to insert non-pattern items into Autocrafters via the Autocrafter Manager.
--   Autocrafting Monitor not notified (without reopening) when an external machine became full or unavailable.
--   Because of all these autocrafting fixes, we had to break compatibility with processing autocrafting tasks that were still running from v3.0.0. If you load your world with this version (v3.0.1), and the world still contains running tasks that contain a processing pattern, that task will be voided.
-
-## [3.0.0] - 2026-05-14
-
-### Fixed
-
--   Fuzzy crafting recipes in patterns causing a wrong expansion.
-
-## [3.0.0-beta.8] - 2026-05-03
-
-### Fixed
-
--   Contents of network devices being dropped and configuration being cleared after recoloring it.
--   Recoloring recipes not accounting for existing dismantled device configuration.
--   Shift clicking upgrades into a network device also adding the upgrade to the filters.
--   Crash when another mod tries to extract zero amount out of an Interface.
-
-## [3.0.0-beta.7] - 2026-04-30
-
-### Fixed
-
--   Locking out of the Autocrafting Monitor while certain processing tasks are running.
-
-## [3.0.0-beta.6] - 2026-04-26
-
-### Fixed
-
--   Not being able to charge energy items.
-
-## [3.0.0-beta.5] - 2026-04-21
-
-### Fixed
-
--   Adapt to breaking changes in NeoForge. v26.1.2.22 is now required.
--   Creative variants of energy items not being active.
--   Wrong autocrafter rotation for up/down direction.
-
-## [3.0.0-beta.4] - 2026-04-16
-
-### Added
-
--   You can now configure Refined Storage to not require energy. Controllers are not necessary in this case. Creative variants of items will be hidden and items will function without energy.
-
-### Fixed
-
--   The mouse cursor can now go out of the scrollbar bounds while scrolling.
--   You can no longer change the energy capacity to be zero.
--   Fixed stonecutter patterns not respecting output larger than one.
--   Fixed title marquee effect when hovering being FPS dependant.
-
-## [3.0.0-beta.3] - 2026-04-16
-
-### Fixed
-
--   Fixed Autocrafter renaming not working.
--   Fixed search bar not being able to lose focus.
--   Fixed not being able to extract resources used in External Storage from the Grid.
-
-## [3.0.0-beta.2] - 2026-04-13
-
-### Fixed
-
--   For keybindings on Mac, CMD is now always used instead of CTRL.
--   Missing translation key for Refined Storage controls.
--   Missing background sprite on bulk autocrafting request buttons.
--   Grid scrolling between grid and inventory always going to inventory.
--   Warning on startup about missing particle texture on item models.
-
-## [3.0.0-beta.1] - 2026-04-13
-
-### Added
-
--   Ported to Minecraft 26.1.2.
-
-### Fixed
-
--   Correct the torch model for detectors.
+-   Search box highlight marking text as invalid when the cursor is positioned within the text.
+-   Autocrafting tasks started from a subnetwork not completing when the processing output is imported into the main network, through a Relay that shares both autocrafting and storage.
 
 ## [2.0.8] - 2026-05-17
 
@@ -1321,55 +1194,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 -   The Grid can now use smooth scrolling.
 -   The Grid now has syntax highlighting for the search query.
 
-[Unreleased]: https://github.com/refinedmods/refinedstorage2/compare/v3.2.1...HEAD
-
-[3.2.1]: https://github.com/refinedmods/refinedstorage2/compare/v3.2.0...v3.2.1
-
-[3.2.0]: https://github.com/refinedmods/refinedstorage2/compare/v3.1.0...v3.2.0
-
-[3.1.0]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.5...v3.1.0
-
-[3.0.5]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.4...v3.0.5
-
-[3.0.4]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.3...v3.0.4
-
-[3.0.3]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.2...v3.0.3
-
-[3.0.2]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.1...v3.0.2
-
-[3.0.1]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.0...v3.0.1
-
-[3.0.0]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.0-beta.8...v3.0.0
-
-[3.0.0-beta.8]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.0-beta.7...v3.0.0-beta.8
-
-[3.0.0-beta.7]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.0-beta.6...v3.0.0-beta.7
-
-[3.0.0-beta.6]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.0-beta.5...v3.0.0-beta.6
-
-[3.0.0-beta.5]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.0-beta.4...v3.0.0-beta.5
-
-[3.0.0-beta.4]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.0-beta.3...v3.0.0-beta.4
-
-[3.0.0-beta.3]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.0-beta.2...v3.0.0-beta.3
-
-[3.0.0-beta.2]: https://github.com/refinedmods/refinedstorage2/compare/v3.0.0-beta.1...v3.0.0-beta.2
-
-[3.0.0-beta.1]: https://github.com/refinedmods/refinedstorage2/compare/v2.0.1...v3.0.0-beta.1
-
-[2.0.8]: https://github.com/refinedmods/refinedstorage2/compare/v2.0.7...v2.0.8
-
-[2.0.7]: https://github.com/refinedmods/refinedstorage2/compare/v2.0.6...v2.0.7
-
-[2.0.6]: https://github.com/refinedmods/refinedstorage2/compare/v2.0.5...v2.0.6
-
-[2.0.5]: https://github.com/refinedmods/refinedstorage2/compare/v2.0.4...v2.0.5
-
-[2.0.4]: https://github.com/refinedmods/refinedstorage2/compare/v2.0.3...v2.0.4
-
-[2.0.3]: https://github.com/refinedmods/refinedstorage2/compare/v2.0.2...v2.0.3
-
-[2.0.2]: https://github.com/refinedmods/refinedstorage2/compare/v2.0.1...v2.0.2
+[Unreleased]: https://github.com/refinedmods/refinedstorage2/compare/v2.0.1...HEAD
 
 [2.0.1]: https://github.com/refinedmods/refinedstorage2/compare/v2.0.0...v2.0.1
 

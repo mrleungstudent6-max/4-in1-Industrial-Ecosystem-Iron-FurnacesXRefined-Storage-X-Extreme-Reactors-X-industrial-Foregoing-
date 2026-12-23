@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "black",
-  "ingredient": "#refinedstorage:relays",
+  "dye": {
+    "tag": "c:dyes/black"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:relays"
+  },
   "result": "refinedstorage:black_relay"
 }

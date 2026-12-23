@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:turbine/basic/chargingfe"
+        "recipe": "bigreactors:turbine/basic/chargingfe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

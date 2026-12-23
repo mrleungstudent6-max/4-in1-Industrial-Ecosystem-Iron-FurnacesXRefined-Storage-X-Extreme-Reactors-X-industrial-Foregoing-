@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "black",
-  "ingredient": "#refinedstorage:autocrafting_monitors",
+  "dye": {
+    "tag": "c:dyes/black"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:autocrafting_monitors"
+  },
   "result": "refinedstorage:black_autocrafting_monitor"
 }

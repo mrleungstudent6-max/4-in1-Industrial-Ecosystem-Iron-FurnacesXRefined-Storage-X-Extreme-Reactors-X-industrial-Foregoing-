@@ -4,17 +4,16 @@ import com.refinedmods.refinedstorage.common.support.containermenu.AbstractSingl
 
 import java.util.function.Supplier;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import org.joml.Vector3f;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 
 public abstract class AbstractSingleAmountScreen<T extends AbstractSingleAmountContainerMenu>
     extends AbstractAmountScreen<T, Double> {
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/amount_with_inventory.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/amount_with_inventory.png");
 
     protected AbstractSingleAmountScreen(final T containerMenu,
                                          final Inventory playerInventory,
@@ -26,15 +25,17 @@ public abstract class AbstractSingleAmountScreen<T extends AbstractSingleAmountC
                 .withInitialAmount(initialAmount)
                 .withIncrementsTop(1, 10, 64)
                 .withIncrementsBottom(-1, -10, -64)
-                .withIncrementsTopStartPosition(new Vector3f(40, 20, 0))
-                .withIncrementsBottomStartPosition(new Vector3f(40, 70, 0))
+                .withIncrementsTopStartPosition(40, 20)
+                .withIncrementsBottomStartPosition(40, 70)
                 .withAmountFieldWidth(59)
-                .withAmountFieldPosition(new Vector3f(45, 51, 0))
+                .withAmountFieldPosition(45, 51)
                 .withActionButtonsEnabled(false)
                 .withMinAmount(minAmount)
                 .withResetAmount(minAmount.get())
-                .build(), DoubleAmountOperations.INSTANCE, 176, 188);
+                .build(), DoubleAmountOperations.INSTANCE);
         this.inventoryLabelY = 94;
+        this.imageWidth = 176;
+        this.imageHeight = 188;
     }
 
     @Override
@@ -44,13 +45,13 @@ public abstract class AbstractSingleAmountScreen<T extends AbstractSingleAmountC
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics) {
-        super.extractLabels(graphics);
+    protected void renderLabels(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+        super.renderLabels(graphics, mouseX, mouseY);
         renderPlayerInventoryTitle(graphics);
     }
 }

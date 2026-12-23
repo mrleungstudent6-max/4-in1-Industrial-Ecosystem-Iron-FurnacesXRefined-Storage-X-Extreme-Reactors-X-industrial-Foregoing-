@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "1": "minecraft:repeater",
-    "2": "#c:storage_blocks/redstone",
-    "3": "#c:gems/diamond",
-    "C": "bigreactors:fluidizercasing"
+    "1": {
+      "item": "minecraft:repeater"
+    },
+    "2": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "3": {
+      "tag": "c:gems/diamond"
+    },
+    "C": {
+      "item": "bigreactors:fluidizercasing"
+    }
   },
   "pattern": [
     "C2C",

@@ -22,8 +22,6 @@
 
 package com.buuz135.industrial.gui.conveyor;
 
-
-import net.minecraft.client.gui.GuiPipeline;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgrade;
 import com.buuz135.industrial.api.conveyor.gui.IGuiComponent;
@@ -32,14 +30,15 @@ import com.buuz135.industrial.gui.component.custom.ICanSendNetworkMessage;
 import com.buuz135.industrial.proxy.block.filter.IFilter;
 import com.buuz135.industrial.proxy.network.ConveyorButtonInteractMessage;
 import com.buuz135.industrial.utils.Reference;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 import java.util.ArrayList;
@@ -48,7 +47,7 @@ import java.util.List;
 
 public class GuiConveyor extends AbstractContainerScreen<ContainerConveyor> implements ICanSendNetworkMessage {
 
-    public static final Identifier BG_TEXTURE = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/conveyor.png");
+    public static final ResourceLocation BG_TEXTURE = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/conveyor.png");
 
     private ConveyorUpgrade upgrade;
     private List<IGuiComponent> componentList;
@@ -76,16 +75,15 @@ public class GuiConveyor extends AbstractContainerScreen<ContainerConveyor> impl
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        final int mouseX = guiGraphics.mouseX();
-        final int mouseY = guiGraphics.mouseY(); //background
-
+    protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) { //background
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         x = (width - imageWidth) / 2;
         y = (height - imageHeight) / 2;
-        guiGraphics.blit(GuiPipeline.TEXTURED, BG_TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
+        guiGraphics.blit(BG_TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
         if (upgrade != null) {
             String localized = Component.translatable(String.format("conveyor.upgrade.%s.%s", BuiltInRegistries.ITEM.getKey(upgrade.getFactory().getUpgradeItem()).getNamespace(), BuiltInRegistries.ITEM.getKey(upgrade.getFactory().getUpgradeItem()).getPath())).getString();
-            guiGraphics.text(Minecraft.getInstance().font, localized, x + imageWidth / 2 - getMinecraft().font.width(localized) / 2, y + 6, 0x404040, false);
+            guiGraphics.drawString(Minecraft.getInstance().font, localized, x + imageWidth / 2 - getMinecraft().font.width(localized) / 2, y + 6, 0x404040, false);
         }
         for (IGuiComponent iGuiComponent : componentList) {
             iGuiComponent.drawGuiBackgroundLayer(guiGraphics, x, y, mouseX, mouseY);
@@ -93,19 +91,17 @@ public class GuiConveyor extends AbstractContainerScreen<ContainerConveyor> impl
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
-        final int mouseX = guiGraphics.mouseX();
-        final int mouseY = guiGraphics.mouseY(); //foreground
+    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) { //foreground
         x = (width - imageWidth) / 2;
         y = (height - imageHeight) / 2;
         for (IGuiComponent iGuiComponent : componentList) {
             iGuiComponent.drawGuiForegroundLayer(guiGraphics, x, y, mouseX, mouseY);
         }
+        renderTooltip(guiGraphics, mouseX - x, mouseY - y);
         for (IGuiComponent iGuiComponent : componentList) {
             if (iGuiComponent.isInside(mouseX - x, mouseY - y)) {
                 List<Component> tooltips = iGuiComponent.getTooltip(x, y, mouseX, mouseY);
-                if (tooltips != null)
-                    guiGraphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, tooltips, mouseX - x, mouseY - y);
+                if (tooltips != null) guiGraphics.renderComponentTooltip(Minecraft.getInstance().font, tooltips, mouseX - x, mouseY - y);
             }
         }
     }
@@ -115,11 +111,8 @@ public class GuiConveyor extends AbstractContainerScreen<ContainerConveyor> impl
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) { //mouseClicked
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int mouseButton = event.button();
-        boolean click = super.mouseClicked(event, doubleClick);
+    public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) { //mouseClicked
+        boolean click = super.mouseClicked(mouseX, mouseY, mouseButton);
         for (IGuiComponent iGuiComponent : componentList) {
             if (iGuiComponent.isInside(mouseX - x, mouseY - y)) {
                 if (iGuiComponent.handleClick(this, x, y, mouseX, mouseY))

@@ -1,21 +1,16 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) Forge Development LLC and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.event;
 
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
-import it.unimi.dsi.fastutil.objects.ReferenceSet;
-import java.util.Collections;
-import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
-import net.minecraft.world.item.crafting.RecipeType;
 import industrialnexus.neo.bus.api.Event;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Fires when a player joins the server or when the reload command is ran,
@@ -26,8 +21,6 @@ public class OnDatapackSyncEvent extends Event {
     private final PlayerList playerList;
     @Nullable
     private final ServerPlayer player;
-
-    private final ReferenceSet<RecipeType<?>> recipeTypesToSend = new ReferenceOpenHashSet<>();
 
     public OnDatapackSyncEvent(PlayerList playerList, @Nullable ServerPlayer player) {
         this.playerList = playerList;
@@ -60,30 +53,5 @@ public class OnDatapackSyncEvent extends Event {
     @Nullable
     public ServerPlayer getPlayer() {
         return this.player;
-    }
-
-    /// Requests that all recipes of the given types should be sent to the players.
-    /// If the client only needs the recipe's ingredients (i.e. for slot validity checks), use [RegisterRecipePropertiesEvent] instead.
-    ///
-    /// @see industrialnexus.neo.neoforge.client.event.RecipesReceivedEvent
-    public void sendRecipes(RecipeType<?>... recipeTypes) {
-        Collections.addAll(this.recipeTypesToSend, recipeTypes);
-    }
-
-    /// Requests that all recipes of the given types should be sent to the players.
-    /// If the client only needs the recipe's ingredients (i.e. for slot validity checks), use [RegisterRecipePropertiesEvent] instead.
-    ///
-    /// @see industrialnexus.neo.neoforge.client.event.RecipesReceivedEvent
-    public void sendRecipes(Iterable<RecipeType<?>> recipeTypes) {
-        for (var recipeType : recipeTypes) {
-            this.recipeTypesToSend.add(recipeType);
-        }
-    }
-
-    /**
-     * @return The recipe types that have already been requested to be sent to the players.
-     */
-    public Set<RecipeType<?>> getRecipeTypesToSend() {
-        return Collections.unmodifiableSet(recipeTypesToSend);
     }
 }

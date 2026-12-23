@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:laser_drill_fluid/lava"
+        "recipe": "industrialforegoing:laser_drill_fluid/lava"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

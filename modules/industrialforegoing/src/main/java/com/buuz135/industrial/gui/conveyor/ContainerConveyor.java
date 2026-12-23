@@ -23,7 +23,6 @@
 package com.buuz135.industrial.gui.conveyor;
 
 import com.buuz135.industrial.block.transportstorage.tile.ConveyorTile;
-
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -42,7 +41,7 @@ public class ContainerConveyor extends AbstractContainerMenu {
     private Direction facing;
 
     public ContainerConveyor(int id, Inventory player, FriendlyByteBuf buffer) {
-        this(id, (ConveyorTile) player.player.level().getBlockEntity(buffer.readBlockPos()), buffer.readEnum(Direction.class), player);
+        this(id, (ConveyorTile) player.player.getCommandSenderWorld().getBlockEntity(buffer.readBlockPos()), buffer.readEnum(Direction.class), player);
     }
 
     public ContainerConveyor(int id, ConveyorTile conveyor, Direction facing, Inventory player) {
@@ -57,11 +56,11 @@ public class ContainerConveyor extends AbstractContainerMenu {
 
     private void createPlayerInventory(Inventory player) {
         for (int k = 0; k < 9; k++) {
-            addSlot(new Slot(player, k, 8 + k * 18, 142, Slot.Section.HOTBAR));
+            addSlot(new Slot(player, k, 8 + k * 18, 142));
         }
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(player, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
+                addSlot(new Slot(player, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
     }

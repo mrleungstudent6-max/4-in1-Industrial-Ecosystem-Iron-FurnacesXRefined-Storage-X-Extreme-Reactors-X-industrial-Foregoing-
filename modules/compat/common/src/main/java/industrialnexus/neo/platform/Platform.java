@@ -1,9 +1,9 @@
 package industrialnexus.neo.platform;
 
+import industrialnexus.neo.neoforge.client.model.data.ModelData;
 import industrialnexus.neo.neoforge.capabilities.BlockCapability;
 import industrialnexus.neo.neoforge.capabilities.ItemCapability;
 import industrialnexus.neo.neoforge.network.handling.IPayloadHandler;
-import industrialnexus.neo.neoforge.model.data.ModelData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.Registry;
@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -48,6 +48,11 @@ public interface Platform {
 
     /** Called when the abilities of the bundled mods are known, to show them to other mods. */
     void exposeCapabilities();
+
+    /** What is left of an item that was used to craft or burn. */
+    ItemStack remainder(ItemStack stack);
+    /** How long an item burns, in ticks. */
+    int burnTime(ItemStack stack);
 
     /** What a block entity gives to the model of its block, taken when its chunk section is drawn. */
     ModelData modelData(BlockGetter level, BlockPos pos);

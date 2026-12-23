@@ -2,14 +2,16 @@
   "type": "industrialforegoing:fluid_extractor",
   "breakChance": 0.01,
   "defaultRecipe": false,
-  "input": "minecraft:jungle_log",
+  "input": {
+    "item": "minecraft:jungle_log"
+  },
   "output": {
     "amount": 2,
     "id": "industrialforegoing:latex"
   },
   "result": {
-    "id": "minecraft:stripped_jungle_log",
-    "properties": {
+    "Name": "minecraft:stripped_jungle_log",
+    "Properties": {
       "axis": "y"
     }
   }

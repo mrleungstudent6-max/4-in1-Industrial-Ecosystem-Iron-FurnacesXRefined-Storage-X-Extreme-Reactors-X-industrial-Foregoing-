@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Astryxion
+ * Copyright 2025 pizzaatime and XenoMustache
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,26 +14,31 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.items;
 
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
+import ironfurnaces.IronFurnaces;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.RecipeType;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+
+import javax.annotation.Nullable;
+import java.util.List;
 
 public class ItemRainbowCoal extends Item {
 
-    public ItemRainbowCoal(Properties properties) {
+    public ItemRainbowCoal(Properties properties)
+    {
         super(properties.durability(5120));
     }
+
 
     @Override
     public boolean isBarVisible(ItemStack p_150899_) {
@@ -42,28 +47,45 @@ public class ItemRainbowCoal extends Item {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return (int) ((int) 13 * (1 - (double) stack.getDamageValue() / (double) 5120));
+        return (int) ((int)13 * (1 - (double) stack.getDamageValue() / (double) 5120));
     }
 
     @Override
     public int getBarColor(ItemStack p_150901_) {
-        float f = Math.max(0.0F, ((float) 5120 - (float) p_150901_.getDamageValue()) / (float) 5120);
+        float f = Math.max(0.0F, ((float)5120 - (float)p_150901_.getDamageValue()) / (float)5120);
         return Mth.hsvToRgb(f / 3.0F, 1.0F, 1.0F);
     }
 
     @Override
-    public @Nullable ItemStackTemplate getCraftingRemainder(ItemInstance instance) {
-        ItemStack stack = (ItemStack) instance;
-        int damage = stack.getDamageValue();
-        if (damage + 1 >= 5120) {
-            return null;
+    public int getBurnTime(ItemStack itemStack, @Nullable RecipeType<?> recipeType) {
+        return 200 ;
+    }
+
+
+    @Override
+    public boolean hasCraftingRemainingItem(ItemStack stack) {
+        return true;
+    }
+
+
+    @Override
+    public ItemStack getCraftingRemainingItem(ItemStack itemStack) {
+        ItemStack stack = new ItemStack(this);
+        stack.setDamageValue(itemStack.getDamageValue() + 1);
+        if (stack.getDamageValue() >= 5120)
+        {
+            stack = ItemStack.EMPTY;
         }
-        DataComponentPatch patch = DataComponentPatch.builder().set(DataComponents.DAMAGE, damage + 1).build();
-        return new ItemStackTemplate(this.builtInRegistryHolder(), 1, patch);
+        return stack;
+    }
+
+
+    public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+        return false;
     }
 
     @Override
-    public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+    public boolean isEnchantable(ItemStack p_77616_1_) {
         return false;
     }
 }

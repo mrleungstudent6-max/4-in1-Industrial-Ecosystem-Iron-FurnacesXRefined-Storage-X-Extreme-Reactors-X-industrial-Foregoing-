@@ -14,12 +14,13 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus: removed the @OnlyIn annotations, which NeoForge no longer acts on and warns about.
 package ironfurnaces.gui.furnaces;
 
 import ironfurnaces.container.furnaces.BlockIronFurnaceContainer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 
 public class BlockIronFurnaceScreen extends BlockIronFurnaceScreenBase<BlockIronFurnaceContainer> {

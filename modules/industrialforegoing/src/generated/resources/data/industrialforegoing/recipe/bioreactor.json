@@ -1,19 +1,31 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:bioreactor"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:bioreactor"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "minecraft:brick",
-    "D": "#c:gears/diamond",
-    "M": "#industrialforegoing:machine_frame/pity",
-    "P": "#c:plastics",
-    "R": "minecraft:sugar",
-    "S": "#c:slime_balls"
+    "A": {
+      "item": "minecraft:brick"
+    },
+    "D": {
+      "tag": "c:gears/diamond"
+    },
+    "M": {
+      "tag": "industrialforegoing:machine_frame/pity"
+    },
+    "P": {
+      "tag": "c:plastics"
+    },
+    "R": {
+      "item": "minecraft:sugar"
+    },
+    "S": {
+      "tag": "c:slimeballs"
+    }
   },
   "pattern": [
     "PDP",
@@ -21,6 +33,7 @@
     "ARA"
   ],
   "result": {
+    "count": 1,
     "id": "industrialforegoing:bioreactor"
   }
 }

@@ -77,7 +77,10 @@ public class DiskInterfaceContainerMenu extends AbstractResourceContainerMenu {
         super(Menus.INSTANCE.getDiskInterface(), syncId);
         addSlots(
             playerInventory.player,
-            new FilteredContainer(AbstractDiskInterfaceBlockEntity.AMOUNT_OF_DISKS, StorageContainerItem.VALIDATOR),
+            new FilteredContainer(
+                AbstractDiskInterfaceBlockEntity.AMOUNT_OF_DISKS,
+                StorageContainerItem.stackValidator()
+            ),
             ResourceContainerImpl.createForFilter(resourceContainerData),
             new UpgradeContainer(UpgradeDestinations.DISK_INTERFACE)
         );

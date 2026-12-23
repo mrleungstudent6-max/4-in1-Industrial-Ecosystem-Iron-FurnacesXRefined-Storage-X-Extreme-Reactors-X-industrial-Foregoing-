@@ -13,7 +13,6 @@ import com.refinedmods.refinedstorage.api.autocrafting.preview.TreePreview;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatusListener;
 import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSink;
-import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkId;
 import com.refinedmods.refinedstorage.api.autocrafting.task.Task;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskImpl;
@@ -41,8 +40,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -57,7 +56,6 @@ public class AutocraftingNetworkComponentImpl implements AutocraftingNetworkComp
     private final ExecutorService executorService;
     private final Set<PatternProvider> providers = new HashSet<>();
     private final Map<Pattern, PatternProvider> providerByPattern = new HashMap<>();
-    private final Map<ExternalPatternSinkId, PatternProvider> providerById = new HashMap<>();
     private final Map<PatternLayout, List<ExternalPatternSink>> sinksByPatternLayout = new HashMap<>();
     private final Map<TaskId, PatternProvider> providerByTaskId = new HashMap<>();
     private final Set<PatternListener> patternListeners = new HashSet<>();
@@ -75,9 +73,6 @@ public class AutocraftingNetworkComponentImpl implements AutocraftingNetworkComp
         if (container.getNode() instanceof PatternProvider provider) {
             provider.onAddedIntoContainer(this);
             providers.add(provider);
-            final ExternalPatternSinkId id = CoreValidations.validateNotNull(provider.getId(),
-                "Sink ID can not be null");
-            providerById.put(id, provider);
         }
     }
 
@@ -86,9 +81,6 @@ public class AutocraftingNetworkComponentImpl implements AutocraftingNetworkComp
         if (container.getNode() instanceof PatternProvider provider) {
             provider.onRemovedFromContainer(this);
             providers.remove(provider);
-            final ExternalPatternSinkId id = CoreValidations.validateNotNull(provider.getId(),
-                "Sink ID can not be null");
-            providerById.remove(id);
         }
     }
 
@@ -106,12 +98,6 @@ public class AutocraftingNetworkComponentImpl implements AutocraftingNetworkComp
     @Override
     public PatternProvider getProviderByPattern(final Pattern pattern) {
         return providerByPattern.get(pattern);
-    }
-
-    @Override
-    @Nullable
-    public PatternProvider getProviderById(final ExternalPatternSinkId id) {
-        return providerById.get(id);
     }
 
     @Override

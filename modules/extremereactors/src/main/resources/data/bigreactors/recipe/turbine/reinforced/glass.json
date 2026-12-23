@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "bigreactors:reinforced_turbinecasing",
-    "G": "#c:glass_blocks"
+    "C": {
+      "item": "bigreactors:reinforced_turbinecasing"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    }
   },
   "pattern": [
     "GCG"

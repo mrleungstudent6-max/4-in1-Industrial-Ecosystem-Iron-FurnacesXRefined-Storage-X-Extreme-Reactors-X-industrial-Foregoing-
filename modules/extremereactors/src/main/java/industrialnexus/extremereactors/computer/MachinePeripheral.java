@@ -14,7 +14,7 @@ import industrialnexus.extremereactors.machine.Reactor;
 import industrialnexus.extremereactors.machine.Turbine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Locale;

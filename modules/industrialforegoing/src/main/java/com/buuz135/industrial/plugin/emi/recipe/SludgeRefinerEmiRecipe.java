@@ -1,7 +1,5 @@
 package com.buuz135.industrial.plugin.emi.recipe;
 
-
-import net.minecraft.world.item.component.FireworkExplosion;
 import com.buuz135.industrial.config.machine.resourceproduction.SludgeRefinerConfig;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.plugin.emi.IFEmiPlugin;
@@ -15,7 +13,7 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.tuple.Pair;
@@ -28,7 +26,7 @@ public class SludgeRefinerEmiRecipe extends CustomEmiRecipe {
     private static List<EmiStack> POSSIBLE_OUTPUTS = null;
 
     public SludgeRefinerEmiRecipe(EmiStack output) {
-        super(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "/emi/sludge_refiner/" + output.getItemStack().getItem().builtInRegistryHolder().getKey().identifier().toString().replace(':', '/')), IFEmiPlugin.SLUDGE_REFINER_EMI_CATEGORY,
+        super(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "/emi/sludge_refiner/" + output.getItemStack().getItem().builtInRegistryHolder().getKey().location().toString().replace(':', '/')), IFEmiPlugin.SLUDGE_REFINER_EMI_CATEGORY,
                 List.of(SLUDGE), List.of(output));
     }
 
@@ -63,7 +61,7 @@ public class SludgeRefinerEmiRecipe extends CustomEmiRecipe {
         widgets.add(new NormalTankEmiWidget(SLUDGE, SludgeRefinerConfig.maxSludgeTankSize, 24, 0));
 
         widgets.addDrawable(0, 0, 0, 0, (draw, mouseX, mouseY, delta) -> {
-            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 80, 2, 0, 0, 3, integer -> Pair.of(18 * (integer % 1), 18 * (integer / 1)), integer -> ItemStack.EMPTY, true, integer -> new Color(FireworkExplosion.DEFAULT_COLOR_TINTS.pick(DyeColor.ORANGE)), integer -> true, 1);
+            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 80, 2, 0, 0, 3, integer -> Pair.of(18 * (integer % 1), 18 * (integer / 1)), integer -> ItemStack.EMPTY, true, integer -> new Color(DyeColor.ORANGE.getFireworkColor()), integer -> true, 1);
         });
     }
 }

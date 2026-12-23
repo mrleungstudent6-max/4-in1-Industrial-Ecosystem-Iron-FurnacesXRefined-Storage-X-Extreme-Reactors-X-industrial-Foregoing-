@@ -1,7 +1,0 @@
-{
-  "variants": {
-    "": {
-      "model": "refinedstorage:block/storage_block/64k_storage_block"
-    }
-  }
-}

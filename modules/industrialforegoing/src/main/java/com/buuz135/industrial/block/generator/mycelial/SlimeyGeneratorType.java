@@ -23,22 +23,23 @@
 package com.buuz135.industrial.block.generator.mycelial;
 
 import com.buuz135.industrial.plugin.jei.generator.MycelialGeneratorRecipe;
-import com.buuz135.industrial.utils.CraftingUtils;
-import com.buuz135.industrial.utils.FluidUtils;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.hrznstudio.titanium.component.fluid.SidedFluidTankComponent;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
@@ -62,25 +63,25 @@ public class SlimeyGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public List<BiPredicate<ItemStack, Integer>> getSlotInputPredicates() {
-        return Arrays.asList(null, (stack, slot) -> stack.is(Tags.Items.SLIME_BALLS));
+        return Arrays.asList(null, (stack, slot) -> stack.is(Tags.Items.SLIMEBALLS));
     }
 
     @Override
     public List<Predicate<FluidStack>> getTankInputPredicates() {
-        return Arrays.asList(fluidStack -> fluidStack.getFluid() == NeoForgeMod.MILK.get(), null);
+        return Arrays.asList(fluidStack -> fluidStack.getFluid().isSame(NeoForgeMod.MILK.get()), null);
     }
 
     @Override
-    public boolean canStart(ValueIOSerializable[] inputs) {
+    public boolean canStart(INBTSerializable<CompoundTag>[] inputs) {
         return inputs.length >= 2 && inputs[0] instanceof SidedFluidTankComponent && inputs[1] instanceof SidedInventoryComponent && ((SidedFluidTankComponent<?>) inputs[0]).getFluidAmount() >= 250 && ((SidedInventoryComponent<?>) inputs[1]).getStackInSlot(0).getCount() > 0;
     }
 
     @Override
-    public Pair<Integer, Integer> getTimeAndPowerGeneration(ValueIOSerializable[] inputs) {
+    public Pair<Integer, Integer> getTimeAndPowerGeneration(INBTSerializable<CompoundTag>[] inputs) {
         if (inputs.length >= 2 && inputs[0] instanceof SidedFluidTankComponent && inputs[1] instanceof SidedInventoryComponent) {
             if (((SidedFluidTankComponent<?>) inputs[0]).getFluidAmount() >= 250 && ((SidedInventoryComponent<?>) inputs[1]).getStackInSlot(0).getCount() > 0) {
-                FluidUtils.extractForced(((SidedFluidTankComponent<?>) inputs[0]), 250, false);
-                ((SidedInventoryComponent<?>) inputs[1]).extractItem(0, 1, false);
+                ((SidedFluidTankComponent<?>) inputs[0]).drainForced(250, IFluidHandler.FluidAction.EXECUTE);
+                ((SidedInventoryComponent<?>) inputs[1]).getStackInSlot(0).shrink(1);
                 return Pair.of(20 * 20, 200);
             }
         }
@@ -104,11 +105,11 @@ public class SlimeyGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public List<MycelialGeneratorRecipe> getRecipes(RegistryAccess registryAccess) {
-        return Collections.singletonList(new MycelialGeneratorRecipe(Arrays.asList(new ArrayList<>(), Collections.singletonList(CraftingUtils.ingredient(Tags.Items.SLIME_BALLS))), Arrays.asList(Arrays.asList(new FluidStack(NeoForgeMod.MILK.get(), 250)), Arrays.asList()), 20 * 20, 200));
+        return Collections.singletonList(new MycelialGeneratorRecipe(Arrays.asList(new ArrayList<>(), Collections.singletonList(Ingredient.of(Tags.Items.SLIMEBALLS))), Arrays.asList(Arrays.asList(new FluidStack(NeoForgeMod.MILK.get(), 250)), Arrays.asList()), 20 * 20, 200));
     }
 
     @Override
-    public TitaniumShapedRecipeBuilder addIngredients(TitaniumShapedRecipeBuilder recipeBuilder) {
+    public ShapedRecipeBuilder addIngredients(ShapedRecipeBuilder recipeBuilder) {
         recipeBuilder = recipeBuilder.define('B', Blocks.SLIME_BLOCK)
                 .define('C', Items.MILK_BUCKET)
                 .define('M', IndustrialTags.Items.MACHINE_FRAME_ADVANCED);

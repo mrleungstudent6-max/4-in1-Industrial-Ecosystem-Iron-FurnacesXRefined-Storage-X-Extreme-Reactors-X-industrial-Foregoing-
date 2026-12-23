@@ -9,10 +9,12 @@
     }
   ],
   "type": "industrialforegoing:laser_drill_ore",
-  "catalyst": "industrialforegoing:green_laser_lens",
+  "catalyst": {
+    "item": "industrialforegoing:green_laser_lens"
+  },
   "output": {
     "count": 1,
-    "ingredient": "#c:ores/peridot"
+    "tag": "c:ores/peridot"
   },
   "rarity": [
     {

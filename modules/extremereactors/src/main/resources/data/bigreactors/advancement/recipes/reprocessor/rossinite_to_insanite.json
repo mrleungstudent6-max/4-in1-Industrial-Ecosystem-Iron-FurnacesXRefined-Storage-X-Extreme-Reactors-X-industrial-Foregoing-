@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:reprocessor/rossinite_to_insanite"
+        "recipe": "bigreactors:reprocessor/rossinite_to_insanite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

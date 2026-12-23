@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:fluid_extractor/mangrove"
+        "recipe": "industrialforegoing:fluid_extractor/mangrove"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

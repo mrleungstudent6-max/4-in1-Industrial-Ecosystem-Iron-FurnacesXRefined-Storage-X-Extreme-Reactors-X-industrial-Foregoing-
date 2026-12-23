@@ -22,21 +22,9 @@
 
 package com.buuz135.industrial.utils;
 
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-
 import java.text.DecimalFormat;
 
 public class NumberUtils {
-    public static int extractEnergy(EnergyHandler storage, int amount) {
-        if (amount <= 0) return 0;
-        try (var transaction = Transaction.openRoot()) {
-            int extracted = storage.extract(amount, transaction);
-            transaction.commit();
-            return extracted;
-        }
-    }
-
 
     private static DecimalFormat formatterWithUnits = new DecimalFormat("####0.#");
 

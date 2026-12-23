@@ -1,7 +1,5 @@
 package com.refinedmods.refinedstorage.common.security;
 
-
-import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.api.security.PlatformPermission;
 import com.refinedmods.refinedstorage.common.support.stretching.AbstractStretchingScreen;
 import com.refinedmods.refinedstorage.common.support.widget.CheckboxWidget;
@@ -10,22 +8,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardContainerMenu>
     extends AbstractStretchingScreen<T> {
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/security_card.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/security_card.png");
 
     private static final int RESET_BUTTON_WIDTH = 40;
     private static final int RESET_BUTTON_RIGHT_PADDING = 16;
@@ -36,8 +33,10 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
     private final List<Permission> permissions = new ArrayList<>();
 
     protected AbstractSecurityCardScreen(final T menu, final Inventory playerInventory, final Component title) {
-        super(menu, playerInventory, title, 193, 176);
+        super(menu, playerInventory, title);
         this.inventoryLabelY = 97;
+        this.imageWidth = 193;
+        this.imageHeight = 176;
     }
 
     @Override
@@ -79,7 +78,7 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
             menuPermission.allowed(),
             CheckboxWidget.Size.REGULAR
         );
-        checkbox.setVisible(visible);
+        checkbox.visible = visible;
         checkbox.setTooltip(getPermissionTooltip(menuPermission));
         return checkbox;
     }
@@ -111,7 +110,7 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
             .pos(leftPos + imageWidth - RESET_BUTTON_RIGHT_PADDING - RESET_BUTTON_WIDTH - 11, y)
             .size(RESET_BUTTON_WIDTH, 16)
             .build();
-        resetButton.setVisible(visible);
+        resetButton.visible = visible;
         resetButton.active = menuPermission.dirty();
         return resetButton;
     }
@@ -165,21 +164,21 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
     }
 
     @Override
-    protected void renderRows(final GuiGraphicsExtractor graphics,
+    protected void renderRows(final GuiGraphics graphics,
                               final int x,
                               final int y,
                               final int topHeight,
                               final int rows,
                               final int mouseX,
-                              final int mouseY) {
+                              final int mouseY,
+                              final float partialTicks) {
         for (final Permission permission : permissions) {
             permission.render(graphics, mouseX, mouseY);
         }
     }
 
     @Override
-    protected void renderStretchingBackground(final GuiGraphicsExtractor graphics, final int x, final int y,
-                                              final int rows) {
+    protected void renderStretchingBackground(final GuiGraphics graphics, final int x, final int y, final int rows) {
         for (int row = 0; row < rows; ++row) {
             int textureY = 37;
             if (row == 0) {
@@ -187,8 +186,7 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
             } else if (row == rows - 1) {
                 textureY = 55;
             }
-            graphics.blit(TEXTURED, getTexture(), x, y + (ROW_SIZE * row), 0, textureY, imageWidth, ROW_SIZE,
-                256, 256);
+            graphics.blit(getTexture(), x, y + (ROW_SIZE * row), 0, textureY, imageWidth, ROW_SIZE);
         }
     }
 
@@ -203,7 +201,7 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 
@@ -214,13 +212,13 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
         }
 
         private void setVisible(final boolean visible) {
-            checkbox.setVisible(visible);
-            resetButton.setVisible(visible);
+            checkbox.visible = visible;
+            resetButton.visible = visible;
         }
 
-        private void render(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
-            checkbox.extractRenderState(graphics);
-            resetButton.extractRenderState(graphics);
+        private void render(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+            checkbox.render(graphics, mouseX, mouseY, 0);
+            resetButton.render(graphics, mouseX, mouseY, 0);
         }
     }
 }

@@ -22,32 +22,18 @@
 
 package com.buuz135.industrial.worlddata;
 
-
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
-import com.buuz135.industrial.utils.ItemStackUtils;
-import com.buuz135.industrial.utils.Reference;
-import net.minecraft.SharedConstants;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
-import net.minecraft.world.level.storage.LevelResource;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -57,11 +43,6 @@ public class BackpackDataManager extends SavedData {
     public static HashMap<String, BackpackItemHandler> CLIENT_SIDE_BACKPACKS = new HashMap<>();
 
     public static final String NAME = "IFBackpack";
-    private static final SavedDataType<BackpackDataManager> TYPE = new SavedDataType<>(
-            Identifier.fromNamespaceAndPath(Reference.MOD_ID, "backpack"), BackpackDataManager::new,
-            CompoundTag.CODEC.xmap(tag -> load(ServerLifecycleHooks.getCurrentServer().registryAccess(), tag),
-                    data -> data.save(new CompoundTag(), ServerLifecycleHooks.getCurrentServer().registryAccess())));
-
     public static final int SLOT_AMOUNT = 4 * 8;
     public HashMap<String, BackpackItemHandler> itemHandlers;
 
@@ -74,27 +55,21 @@ public class BackpackDataManager extends SavedData {
     }
 
     public void createBackPack(UUID uuid) {
-        getOrCreateBackpack(uuid.toString());
-    }
-
-    public BackpackItemHandler getOrCreateBackpack(String id) {
-        return itemHandlers.computeIfAbsent(id, key -> {
-            setDirty();
-            return new BackpackItemHandler(this);
-        });
+        this.itemHandlers.put(uuid.toString(), new BackpackItemHandler(this));
+        setDirty();
     }
 
     public BackpackItemHandler getBackpack(String id) {
         return itemHandlers.get(id);
     }
 
-    public static BackpackDataManager load(HolderGetter.Provider provider, CompoundTag nbt) {
+    public static BackpackDataManager load(HolderLookup.Provider provider, CompoundTag nbt) {
         BackpackDataManager manager = new BackpackDataManager();
         manager.itemHandlers = new HashMap<>();
-        CompoundTag backpacks = nbt.getCompoundOrEmpty("Backpacks");
-        for (String s : backpacks.keySet()) {
+        CompoundTag backpacks = nbt.getCompound("Backpacks");
+        for (String s : backpacks.getAllKeys()) {
             BackpackItemHandler hander = new BackpackItemHandler(manager);
-            hander.deserializeNBT(provider, backpacks.getCompoundOrEmpty(s));
+            hander.deserializeNBT(provider, backpacks.getCompound(s));
             manager.itemHandlers.put(s, hander);
         }
 
@@ -105,34 +80,22 @@ public class BackpackDataManager extends SavedData {
     public static BackpackDataManager getData(LevelAccessor world) {
         if (world instanceof ServerLevel) {
             ServerLevel serverWorld = ((ServerLevel) world).getServer().getLevel(Level.OVERWORLD);
-            var storage = serverWorld.getDataStorage();
-            BackpackDataManager data = storage.get(TYPE);
-            if (data != null) return data;
-            var legacyFile = serverWorld.getServer().getWorldPath(LevelResource.ROOT).resolve("data").resolve(NAME + ".dat");
-            if (Files.isRegularFile(legacyFile)) {
-                try {
-                    var legacyData = storage.readTagFromDisk(legacyFile, null, SharedConstants.getCurrentVersion().dataVersion().version());
-                    data = load(serverWorld.registryAccess(), legacyData.getCompoundOrEmpty("data"));
-                    storage.set(TYPE, data);
-                    data.setDirty();
-                    return data;
-                } catch (IOException exception) {
-                    throw new UncheckedIOException("Failed to load " + legacyFile, exception);
-                }
-            }
-            return storage.computeIfAbsent(TYPE);
+            BackpackDataManager data = serverWorld.getDataStorage().computeIfAbsent(
+                    new Factory<>(BackpackDataManager::new, (compoundTag, provider) -> BackpackDataManager.load(provider, compoundTag), null), NAME);
+            return data;
         }
         return null;
     }
 
-    public CompoundTag save(CompoundTag compound, HolderGetter.Provider provider) {
+    @Override
+    public CompoundTag save(CompoundTag compound, HolderLookup.Provider provider) {
         CompoundTag nbt = new CompoundTag();
         itemHandlers.forEach((s, iItemHandler) -> nbt.put(s, iItemHandler.serializeNBT(provider)));
         compound.put("Backpacks", nbt);
         return compound;
     }
 
-    public static class BackpackItemHandler implements ResourceHandler<ItemResource> {
+    public static class BackpackItemHandler implements IItemHandler, INBTSerializable<CompoundTag> {
 
         private List<SlotDefinition> definitionList;
         private int maxAmount;
@@ -147,7 +110,8 @@ public class BackpackDataManager extends SavedData {
             this.dataManager = manager;
         }
 
-        public CompoundTag serializeNBT(HolderGetter.Provider provider) {
+        @Override
+        public CompoundTag serializeNBT(HolderLookup.Provider provider) {
             CompoundTag slots = new CompoundTag();
             for (int i = 0; i < definitionList.size(); i++) {
                 slots.put(i + "", definitionList.get(i).serializeNBT(provider));
@@ -158,95 +122,74 @@ public class BackpackDataManager extends SavedData {
             return output;
         }
 
-        public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
-            CompoundTag slots = nbt.getCompoundOrEmpty("Slots");
-            for (String s : slots.keySet()) {
-                definitionList.get(Integer.parseInt(s)).deserializeNBT(provider, slots.getCompoundOrEmpty(s));
+        @Override
+        public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+            CompoundTag slots = nbt.getCompound("Slots");
+            for (String s : slots.getAllKeys()) {
+                definitionList.get(Integer.parseInt(s)).deserializeNBT(provider, slots.getCompound(s));
             }
-            this.maxAmount = nbt.getIntOr("MaxAmount", 0);
+            this.maxAmount = nbt.getInt("MaxAmount");
         }
 
+        @Override
         public int getSlots() {
             return definitionList.size();
         }
 
         @Nonnull
+        @Override
         public ItemStack getStackInSlot(int slot) {
             return definitionList.get(slot).getStack().copyWithCount(definitionList.get(slot).getAmount());
         }
 
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (stack.isEmpty()) return ItemStack.EMPTY;
-            try (var transaction = Transaction.openRoot()) {
-                int inserted = insert(slot, ItemResource.of(stack), stack.getCount(), transaction);
-                if (!simulate) transaction.commit();
+        @Nonnull
+        @Override
+        public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
+            if (isItemValid(slot, stack)) {
+                SlotDefinition definition = definitionList.get(slot);
+                int inserted = Math.min(maxAmount - definition.getAmount(), stack.getCount());
+                if (definition.isVoidItems()) inserted = stack.getCount(); //Void
+                if (!simulate) {
+                    definition.setStack(stack);
+                    definition.setAmount(Math.min(definition.getAmount() + inserted, maxAmount));
+                    markDirty();
+                }
+                if (inserted == stack.getCount()) return ItemStack.EMPTY;
                 return stack.copyWithCount(stack.getCount() - inserted);
             }
+            return stack;
         }
 
+        @Nonnull
+        @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            var resource = getResource(slot);
-            if (resource.isEmpty()) return ItemStack.EMPTY;
-            try (var transaction = Transaction.openRoot()) {
-                int extracted = extract(slot, resource, amount, transaction);
-                if (!simulate) transaction.commit();
-                return resource.toStack(extracted);
+            if (amount == 0) return ItemStack.EMPTY;
+            SlotDefinition definition = definitionList.get(slot);
+            if (definition.getStack().isEmpty()) return ItemStack.EMPTY;
+            if (definition.getAmount() <= amount) {
+                ItemStack out = definition.getStack().copy();
+                int newAmount = definition.getAmount();
+                if (!simulate) {
+                    definition.setAmount(0);
+                    markDirty();
+                }
+                out.setCount(newAmount);
+                return out;
+            } else {
+                if (!simulate) {
+                    definition.setAmount(definition.getAmount() - amount);
+                    markDirty();
+                }
+                return definition.getStack().copyWithCount(amount);
             }
         }
 
         @Override
-        public int size() {
-            return definitionList.size();
-        }
-
-        @Override
-        public ItemResource getResource(int index) {
-            var slot = definitionList.get(index);
-            return slot.amount == 0 ? ItemResource.EMPTY : ItemResource.of(slot.stack);
-        }
-
-        @Override
-        public long getAmountAsLong(int index) {
-            return definitionList.get(index).amount;
-        }
-
-        @Override
-        public long getCapacityAsLong(int index, ItemResource resource) {
-            return isValid(index, resource) ? maxAmount : 0;
-        }
-
-        @Override
-        public boolean isValid(int index, ItemResource resource) {
-            return isItemValid(index, resource.toStack());
-        }
-
-        @Override
-        public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            if (amount <= 0 || resource.isEmpty() || !isValid(index, resource)) return 0;
-            var slot = definitionList.get(index);
-            int stored = Math.min(amount, Math.max(0, maxAmount - slot.amount));
-            if (stored > 0) {
-                slot.updateSnapshots(transaction);
-                slot.stack = resource.toStack();
-                slot.amount += stored;
-            }
-            return slot.voidItems ? amount : stored;
-        }
-
-        @Override
-        public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            if (amount <= 0 || resource.isEmpty() || !resource.equals(getResource(index))) return 0;
-            var slot = definitionList.get(index);
-            int extracted = Math.min(amount, slot.amount);
-            slot.updateSnapshots(transaction);
-            slot.amount -= extracted;
-            return extracted;
-        }
-
         public int getSlotLimit(int slot) {
             return maxAmount;
         }
 
+        @Override
         public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
             SlotDefinition def = definitionList.get(slot);
             return def.getStack().isEmpty() || ItemStack.isSameItemSameComponents(def.getStack(), stack);
@@ -266,32 +209,7 @@ public class BackpackDataManager extends SavedData {
         }
     }
 
-    public static class SlotDefinition extends SnapshotJournal<SlotDefinition.Snapshot> {
-
-        @Override
-        protected Snapshot createSnapshot() {
-            return new Snapshot(stack, amount);
-        }
-
-        @Override
-        protected void revertToSnapshot(Snapshot snapshot) {
-            stack = snapshot.stack();
-            amount = snapshot.amount();
-        }
-
-        @Override
-        protected void onRootCommit(Snapshot snapshot) {
-            parent.markDirty();
-        }
-
-        public CompoundTag serializeNBT(HolderGetter.Provider provider) {
-            CompoundTag compoundNBT = new CompoundTag();
-            compoundNBT.put("Stack", ItemStackUtils.writeStack(provider, stack));
-            compoundNBT.putInt("Amount", amount);
-            compoundNBT.putBoolean("Void", voidItems);
-            compoundNBT.putBoolean("Refill", refillItems);
-            return compoundNBT;
-        }
+    public static class SlotDefinition implements INBTSerializable<CompoundTag> {
 
         private ItemStack stack;
         private int amount;
@@ -325,14 +243,22 @@ public class BackpackDataManager extends SavedData {
             parent.markDirty();
         }
 
-        public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
-            this.stack = ItemStackUtils.readStack(provider, nbt.getCompoundOrEmpty("Stack"));
-            this.amount = nbt.getIntOr("Amount", 0);
-            this.voidItems = nbt.getBooleanOr("Void", false);
-            this.refillItems = nbt.getBooleanOr("Refill", false);
+        @Override
+        public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+            CompoundTag compoundNBT = new CompoundTag();
+            compoundNBT.put("Stack", stack.saveOptional(provider));
+            compoundNBT.putInt("Amount", amount);
+            compoundNBT.putBoolean("Void", voidItems);
+            compoundNBT.putBoolean("Refill", refillItems);
+            return compoundNBT;
         }
 
-        protected record Snapshot(ItemStack stack, int amount) {
+        @Override
+        public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+            this.stack = ItemStack.parseOptional(provider, nbt.getCompound("Stack"));
+            this.amount = nbt.getInt("Amount");
+            this.voidItems = nbt.getBoolean("Void");
+            this.refillItems = nbt.getBoolean("Refill");
         }
 
         public boolean isVoidItems() {

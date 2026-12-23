@@ -1,0 +1,23 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
+package industrialnexus.neo.neoforge.fluids.capability;
+
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * ItemStacks handled by an {@link IFluidHandler} may change, so this class allows
+ * users of the fluid handler to get the container after it has been used.
+ */
+public interface IFluidHandlerItem extends IFluidHandler {
+    /**
+     * Get the container currently acted on by this fluid handler.
+     * The ItemStack may be different from its initial state, in the case of fluid containers that have different items
+     * for their filled and empty states.
+     * May be an empty item if the container was drained and is consumable.
+     */
+    ItemStack getContainer();
+}

@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge, and only the cauldrons of vanilla are registered.
 package industrialnexus.neo.neoforge.fluids;
 
 import java.util.Collection;
@@ -16,13 +15,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Fluid content information for cauldrons.
  *
  * <p>Empty, water and lava cauldrons are registered by default,
- * and there are no others here.
+ * and additional cauldrons must be registered with {@link RegisterCauldronFluidContentEvent}.
  * Contents can be queried with {@link #getForBlock} and {@link #getForFluid}.
  *
  * <p>The {@code CauldronFluidContent} itself defines:
@@ -100,13 +100,19 @@ public final class CauldronFluidContent {
         return FLUID_TO_CAULDRON.get(fluid);
     }
 
-    static {
-        register(Blocks.CAULDRON, Fluids.EMPTY, FluidInstance.BUCKET_VOLUME, null);
-        register(Blocks.WATER_CAULDRON, Fluids.WATER, FluidInstance.BUCKET_VOLUME, LayeredCauldronBlock.LEVEL);
-        register(Blocks.LAVA_CAULDRON, Fluids.LAVA, FluidInstance.BUCKET_VOLUME, null);
+    static { init(); }
+
+    private static void init() {
+        // Vanilla registrations
+        register(Blocks.CAULDRON, Fluids.EMPTY, FluidType.BUCKET_VOLUME, null);
+        register(Blocks.WATER_CAULDRON, Fluids.WATER, FluidType.BUCKET_VOLUME, LayeredCauldronBlock.LEVEL);
+        register(Blocks.LAVA_CAULDRON, Fluids.LAVA, FluidType.BUCKET_VOLUME, null);
     }
 
-    private static void register(Block block, Fluid fluid, int totalAmount, @Nullable IntegerProperty levelProperty) {
+    /**
+     * Do not try to call, use the {@link RegisterCauldronFluidContentEvent} event instead.
+     */
+    static void register(Block block, Fluid fluid, int totalAmount, @Nullable IntegerProperty levelProperty) {
         if (BLOCK_TO_CAULDRON.get(block) != null) {
             throw new IllegalArgumentException("Duplicate cauldron registration for block %s.".formatted(block));
         }

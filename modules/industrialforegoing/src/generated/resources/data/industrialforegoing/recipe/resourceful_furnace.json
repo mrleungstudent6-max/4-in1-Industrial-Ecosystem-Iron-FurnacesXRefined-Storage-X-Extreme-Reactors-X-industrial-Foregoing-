@@ -1,18 +1,28 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:resourceful_furnace"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:resourceful_furnace"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "minecraft:bucket",
-    "L": "minecraft:furnace",
-    "M": "#industrialforegoing:machine_frame/pity",
-    "P": "#c:plastics",
-    "R": "#c:gears/gold"
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "L": {
+      "item": "minecraft:furnace"
+    },
+    "M": {
+      "tag": "industrialforegoing:machine_frame/pity"
+    },
+    "P": {
+      "tag": "c:plastics"
+    },
+    "R": {
+      "tag": "c:gears/gold"
+    }
   },
   "pattern": [
     "PBP",
@@ -20,6 +30,7 @@
     "PRP"
   ],
   "result": {
+    "count": 1,
     "id": "industrialforegoing:resourceful_furnace"
   }
 }

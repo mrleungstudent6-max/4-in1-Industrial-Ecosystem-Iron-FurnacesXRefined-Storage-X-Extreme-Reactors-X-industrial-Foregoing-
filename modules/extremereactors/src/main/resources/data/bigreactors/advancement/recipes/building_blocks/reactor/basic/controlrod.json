@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:reactor/basic/controlrod"
+        "recipe": "bigreactors:reactor/basic/controlrod"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

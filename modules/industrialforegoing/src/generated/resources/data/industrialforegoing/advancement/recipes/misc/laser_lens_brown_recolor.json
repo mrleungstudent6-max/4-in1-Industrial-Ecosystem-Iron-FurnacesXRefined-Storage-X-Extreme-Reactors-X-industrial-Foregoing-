@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_dye": {
+    "has_item": {
       "conditions": {
         "items": [
           {
-            "items": "#c:dyes/brown"
+            "items": "industrialforegoing:white_laser_lens"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:laser_lens_brown_recolor"
+        "recipe": "industrialforegoing:laser_lens_brown_recolor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_dye"
+      "has_item"
     ]
   ],
   "rewards": {

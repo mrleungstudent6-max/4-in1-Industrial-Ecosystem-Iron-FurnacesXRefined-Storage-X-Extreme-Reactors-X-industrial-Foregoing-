@@ -7,85 +7,77 @@
 
 package com.hrznstudio.titanium.recipe.generator;
 
-import net.minecraft.advancements.triggers.InventoryChangeTrigger;
-import net.minecraft.advancements.predicates.ItemPredicate;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.RegisteredCondition;
+import net.neoforged.neoforge.common.conditions.ItemExistsCondition;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class TitaniumShapedRecipeBuilder {
-    private final ShapedRecipeBuilder delegate;
-    private final List<ICondition> conditions = new ArrayList<>();
-    private Identifier resourceLocation;
+public class TitaniumShapedRecipeBuilder extends ShapedRecipeBuilder {
+
+    private ResourceLocation resourceLocation;
+    private final List<ICondition> conditions;
     private boolean criterion;
 
-    public TitaniumShapedRecipeBuilder(HolderGetter<Item> items, RecipeCategory category, ItemLike result, int count) {
-        this.delegate = ShapedRecipeBuilder.shaped(items, category, result, count);
-        this.resourceLocation = BuiltInRegistries.ITEM.getKey(result.asItem());
-        condition(new RegisteredCondition<>(ResourceKey.create(Registries.ITEM, resourceLocation)));
+    public TitaniumShapedRecipeBuilder(RecipeCategory recipeCategory, ItemLike resultIn, int countIn) {
+        super(recipeCategory, resultIn, countIn);
+        this.resourceLocation = BuiltInRegistries.ITEM.getKey(resultIn.asItem());
+        this.conditions = new ArrayList<>();
+        condition(new ItemExistsCondition(resourceLocation));
     }
 
-    public static TitaniumShapedRecipeBuilder shapedRecipe(ItemLike result) {
-        return shapedRecipe(result, 1);
+    public static TitaniumShapedRecipeBuilder shapedRecipe(ItemLike resultIn) {
+        return shapedRecipe(resultIn, 1);
     }
 
-    public static TitaniumShapedRecipeBuilder shapedRecipe(ItemLike result, int count) {
-        return new TitaniumShapedRecipeBuilder(BuiltInRegistries.ITEM, RecipeCategory.MISC, result, count);
+    /**
+     * Creates a new builder for a shaped recipe.
+     */
+    public static TitaniumShapedRecipeBuilder shapedRecipe(ItemLike resultIn, int countIn) {
+        return new TitaniumShapedRecipeBuilder(RecipeCategory.MISC, resultIn, countIn);
     }
 
-    public TitaniumShapedRecipeBuilder pattern(String row) {
-        delegate.pattern(row);
-        return this;
+    @Override
+    public void save(RecipeOutput pRecipeOutput) {
+        super.save(pRecipeOutput.withConditions(conditions.toArray(ICondition[]::new)));
     }
 
-    public TitaniumShapedRecipeBuilder define(Character symbol, ItemLike item) {
-        return define(symbol, Ingredient.of(item));
-    }
-
-    public TitaniumShapedRecipeBuilder define(Character symbol, TagKey<Item> tag) {
-        if (!criterion) {
-            criterion = true;
-            delegate.unlockedBy("has_item", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(BuiltInRegistries.ITEM, tag).build()));
+    @Override
+    public ShapedRecipeBuilder define(Character symbol, TagKey<Item> tagIn) {
+        if (!this.criterion) {
+            this.criterion = true;
+            unlockedBy("has_item", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(tagIn).build()));
         }
-        delegate.define(symbol, tag);
-        return this;
+        return super.define(symbol, tagIn);
     }
 
-    public TitaniumShapedRecipeBuilder define(Character symbol, Ingredient ingredient) {
-        if (!criterion) {
-            criterion = true;
-            ingredient.items().findFirst().ifPresent(item ->
-                delegate.unlockedBy("has_item", InventoryChangeTrigger.TriggerInstance.hasItems(item.value())));
+    @Override
+    public ShapedRecipeBuilder define(Character symbol, Ingredient ingredientIn) {
+        if (!this.criterion) {
+            this.criterion = true;
+            unlockedBy("has_item", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(ingredientIn.getItems()[0].getItem()).build()));
         }
-        delegate.define(symbol, ingredient);
-        return this;
+        return super.define(symbol, ingredientIn);
     }
 
-    public TitaniumShapedRecipeBuilder setName(Identifier resourceLocation) {
+    public TitaniumShapedRecipeBuilder setName(ResourceLocation resourceLocation) {
         this.resourceLocation = resourceLocation;
         return this;
     }
 
     public TitaniumShapedRecipeBuilder condition(ICondition condition) {
-        conditions.add(condition);
+        this.conditions.add(condition);
         return this;
-    }
-
-    public void save(RecipeOutput output) {
-        delegate.save(output.withConditions(conditions.toArray(ICondition[]::new)), ResourceKey.create(Registries.RECIPE, resourceLocation));
     }
 }

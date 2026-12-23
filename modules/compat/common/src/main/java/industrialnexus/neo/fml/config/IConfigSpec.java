@@ -1,7 +1,7 @@
 package industrialnexus.neo.fml.config;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public interface IConfigSpec {
     boolean isEmpty();

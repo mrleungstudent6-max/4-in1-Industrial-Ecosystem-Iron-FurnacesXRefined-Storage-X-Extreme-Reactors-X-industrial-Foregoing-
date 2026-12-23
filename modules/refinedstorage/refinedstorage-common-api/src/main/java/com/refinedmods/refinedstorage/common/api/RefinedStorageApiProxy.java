@@ -7,7 +7,9 @@ import com.refinedmods.refinedstorage.api.network.NetworkComponent;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
 import com.refinedmods.refinedstorage.api.network.node.NetworkNode;
 import com.refinedmods.refinedstorage.api.network.security.SecurityPolicy;
+import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.api.resource.repository.ResourceRepositoryMapper;
+import com.refinedmods.refinedstorage.common.api.autocrafting.PatternProviderExternalPatternSinkFactory;
 import com.refinedmods.refinedstorage.common.api.constructordestructor.ConstructorStrategyFactory;
 import com.refinedmods.refinedstorage.common.api.constructordestructor.DestructorStrategyFactory;
 import com.refinedmods.refinedstorage.common.api.exporter.ExporterTransferStrategyFactory;
@@ -20,7 +22,6 @@ import com.refinedmods.refinedstorage.common.api.grid.strategy.GridInsertionStra
 import com.refinedmods.refinedstorage.common.api.grid.strategy.GridScrollingStrategy;
 import com.refinedmods.refinedstorage.common.api.grid.strategy.GridScrollingStrategyFactory;
 import com.refinedmods.refinedstorage.common.api.grid.view.GridResource;
-import com.refinedmods.refinedstorage.common.api.grid.view.GridResourceType;
 import com.refinedmods.refinedstorage.common.api.importer.ImporterTransferStrategyFactory;
 import com.refinedmods.refinedstorage.common.api.security.PlatformPermission;
 import com.refinedmods.refinedstorage.common.api.storage.StorageBlockData;
@@ -31,7 +32,6 @@ import com.refinedmods.refinedstorage.common.api.storage.StorageType;
 import com.refinedmods.refinedstorage.common.api.storage.externalstorage.ExternalStorageProviderFactory;
 import com.refinedmods.refinedstorage.common.api.storagemonitor.StorageMonitorExtractionStrategy;
 import com.refinedmods.refinedstorage.common.api.storagemonitor.StorageMonitorInsertionStrategy;
-import com.refinedmods.refinedstorage.common.api.support.energy.EnergyItemContext;
 import com.refinedmods.refinedstorage.common.api.support.energy.EnergyItemHelper;
 import com.refinedmods.refinedstorage.common.api.support.network.AbstractNetworkNodeContainerBlockEntity;
 import com.refinedmods.refinedstorage.common.api.support.network.InWorldNetworkNodeContainer;
@@ -42,20 +42,22 @@ import com.refinedmods.refinedstorage.common.api.support.resource.RecipeModIngre
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceContainerInsertStrategy;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceFactory;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceType;
-import com.refinedmods.refinedstorage.common.api.support.slotreference.PlayerSlotReference;
-import com.refinedmods.refinedstorage.common.api.support.slotreference.PlayerSlotReferenceProvider;
+import com.refinedmods.refinedstorage.common.api.support.slotreference.SlotReference;
+import com.refinedmods.refinedstorage.common.api.support.slotreference.SlotReferenceFactory;
+import com.refinedmods.refinedstorage.common.api.support.slotreference.SlotReferenceProvider;
 import com.refinedmods.refinedstorage.common.api.upgrade.UpgradeRegistry;
 import com.refinedmods.refinedstorage.common.api.wirelesstransmitter.WirelessTransmitterRangeModifier;
 
 import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -69,7 +71,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jspecify.annotations.Nullable;
 
 public class RefinedStorageApiProxy implements RefinedStorageApi {
     @Nullable
@@ -168,6 +169,17 @@ public class RefinedStorageApiProxy implements RefinedStorageApi {
     }
 
     @Override
+    public void addPatternProviderExternalPatternSinkFactory(
+        final PatternProviderExternalPatternSinkFactory factory) {
+        ensureLoaded().addPatternProviderExternalPatternSinkFactory(factory);
+    }
+
+    @Override
+    public PatternProviderExternalPatternSinkFactory getPatternProviderExternalPatternSinkFactory() {
+        return ensureLoaded().getPatternProviderExternalPatternSinkFactory();
+    }
+
+    @Override
     public ComponentMapFactory<NetworkComponent, Network> getNetworkComponentMapFactory() {
         return ensureLoaded().getNetworkComponentMapFactory();
     }
@@ -183,8 +195,9 @@ public class RefinedStorageApiProxy implements RefinedStorageApi {
     }
 
     @Override
-    public PlatformRegistry<GridResourceType> getGridResourceTypeRegistry() {
-        return ensureLoaded().getGridResourceTypeRegistry();
+    public void addGridResourceRepositoryMapper(final Class<? extends ResourceKey> resourceClass,
+                                                final ResourceRepositoryMapper<GridResource> mapper) {
+        ensureLoaded().addGridResourceRepositoryMapper(resourceClass, mapper);
     }
 
     @Override
@@ -319,8 +332,8 @@ public class RefinedStorageApiProxy implements RefinedStorageApi {
     }
 
     @Override
-    public Optional<EnergyStorage> getEnergyStorage(final ItemStack stack, final EnergyItemContext context) {
-        return ensureLoaded().getEnergyStorage(stack, context);
+    public Optional<EnergyStorage> getEnergyStorage(final ItemStack stack) {
+        return ensureLoaded().getEnergyStorage(stack);
     }
 
     @Override
@@ -329,16 +342,15 @@ public class RefinedStorageApiProxy implements RefinedStorageApi {
     }
 
     @Override
-    public EnergyStorage createItemEnergyStorage(final EnergyStorage energyStorage, final ItemStack stack,
-                                                 final EnergyItemContext context) {
-        return ensureLoaded().createItemEnergyStorage(energyStorage, stack, context);
+    public EnergyStorage asItemEnergyStorage(final EnergyStorage energyStorage, final ItemStack stack) {
+        return ensureLoaded().asItemEnergyStorage(energyStorage, stack);
     }
 
     @Override
-    public EnergyStorage createBlockItemEnergyStorage(final EnergyStorage energyStorage, final ItemStack stack,
-                                                      final BlockEntityType<?> blockEntityType,
-                                                      final EnergyItemContext context) {
-        return ensureLoaded().createBlockItemEnergyStorage(energyStorage, stack, blockEntityType, context);
+    public EnergyStorage asBlockItemEnergyStorage(final EnergyStorage energyStorage,
+                                                  final ItemStack stack,
+                                                  final BlockEntityType<?> blockEntityType) {
+        return ensureLoaded().asBlockItemEnergyStorage(energyStorage, stack, blockEntityType);
     }
 
     @Override
@@ -347,24 +359,23 @@ public class RefinedStorageApiProxy implements RefinedStorageApi {
     }
 
     @Override
-    public PlatformRegistry<StreamCodec<RegistryFriendlyByteBuf,
-        ? extends PlayerSlotReference>> getPlayerSlotReferenceFactories() {
-        return ensureLoaded().getPlayerSlotReferenceFactories();
+    public PlatformRegistry<SlotReferenceFactory> getSlotReferenceFactoryRegistry() {
+        return ensureLoaded().getSlotReferenceFactoryRegistry();
     }
 
     @Override
-    public void addPlayerSlotReferenceProvider(final PlayerSlotReferenceProvider playerSlotReferenceProvider) {
-        ensureLoaded().addPlayerSlotReferenceProvider(playerSlotReferenceProvider);
+    public void addSlotReferenceProvider(final SlotReferenceProvider slotReferenceProvider) {
+        ensureLoaded().addSlotReferenceProvider(slotReferenceProvider);
     }
 
     @Override
-    public PlayerSlotReference createPlayerInventorySlotReference(final Player player, final InteractionHand hand) {
-        return ensureLoaded().createPlayerInventorySlotReference(player, hand);
+    public SlotReference createInventorySlotReference(final Player player, final InteractionHand hand) {
+        return ensureLoaded().createInventorySlotReference(player, hand);
     }
 
     @Override
-    public void usePlayerSlotReferencedItem(final Player player, final Item... items) {
-        ensureLoaded().usePlayerSlotReferencedItem(player, items);
+    public void useSlotReferencedItem(final Player player, final Item... items) {
+        ensureLoaded().useSlotReferencedItem(player, items);
     }
 
     @Override
@@ -406,12 +417,12 @@ public class RefinedStorageApiProxy implements RefinedStorageApi {
     }
 
     @Override
-    public Identifier getCreativeModeTabId() {
+    public ResourceLocation getCreativeModeTabId() {
         return ensureLoaded().getCreativeModeTabId();
     }
 
     @Override
-    public Identifier getColoredCreativeModeTabId() {
+    public ResourceLocation getColoredCreativeModeTabId() {
         return ensureLoaded().getColoredCreativeModeTabId();
     }
 

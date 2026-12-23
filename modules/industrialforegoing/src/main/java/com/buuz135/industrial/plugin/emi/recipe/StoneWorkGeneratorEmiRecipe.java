@@ -1,7 +1,5 @@
 package com.buuz135.industrial.plugin.emi.recipe;
 
-
-import net.minecraft.world.item.component.FireworkExplosion;
 import com.buuz135.industrial.plugin.emi.IFEmiPlugin;
 import com.buuz135.industrial.recipe.StoneWorkGenerateRecipe;
 import com.hrznstudio.titanium.client.screen.addon.SlotsScreenAddon;
@@ -27,9 +25,9 @@ public class StoneWorkGeneratorEmiRecipe extends CustomEmiRecipe {
     private final RecipeHolder<StoneWorkGenerateRecipe> recipe;
 
     public StoneWorkGeneratorEmiRecipe(RecipeHolder<StoneWorkGenerateRecipe> recipe) {
-        super(recipe.id().identifier(), IFEmiPlugin.STONE_WORK_GENERATOR,
+        super(recipe.id(), IFEmiPlugin.STONE_WORK_GENERATOR,
                 List.of(),
-                fromOutput(EmiStack.of(recipe.value().getOutput())));
+                fromOutput(EmiStack.of(recipe.value().output)));
         this.recipe = recipe;
     }
 
@@ -53,7 +51,7 @@ public class StoneWorkGeneratorEmiRecipe extends CustomEmiRecipe {
 
         widgets.addDrawable(0, 0, 0, 0, (draw, mouseX, mouseY, delta) -> {
             List<Component> lines = new ArrayList<>();
-            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 8, 9 * 2, 0, 0, 1, integer -> Pair.of(1, 1), integer -> ItemStack.EMPTY, true, integer -> new Color(FireworkExplosion.DEFAULT_COLOR_TINTS.pick(DyeColor.ORANGE)), integer -> true, 1);
+            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 8, 9 * 2, 0, 0, 1, integer -> Pair.of(1, 1), integer -> ItemStack.EMPTY, true, integer -> new Color(DyeColor.ORANGE.getFireworkColor()), integer -> true, 1);
             lines.add(Component.literal(ChatFormatting.GOLD + LangUtil.getString("tooltip.industrialforegoing.needs")));
             lines.add(Component.literal(ChatFormatting.YELLOW + " - " + ChatFormatting.DARK_GRAY + recipe.value().waterNeed + ChatFormatting.DARK_AQUA + LangUtil.getString("tooltip.industrialforegoing.mb_of", LangUtil.getString("block.minecraft.water"))));
             lines.add(Component.literal(ChatFormatting.YELLOW + " - " + ChatFormatting.DARK_GRAY + recipe.value().lavaNeed + ChatFormatting.DARK_AQUA + LangUtil.getString("tooltip.industrialforegoing.mb_of", LangUtil.getString("block.minecraft.lava"))));
@@ -62,7 +60,7 @@ public class StoneWorkGeneratorEmiRecipe extends CustomEmiRecipe {
             lines.add(Component.literal(ChatFormatting.YELLOW + " - " + ChatFormatting.DARK_GRAY + recipe.value().lavaConsume + ChatFormatting.DARK_AQUA + LangUtil.getString("tooltip.industrialforegoing.mb_of", LangUtil.getString("block.minecraft.lava"))));
             int y = 0;
             for (Component line : lines) {
-                draw.text(Minecraft.getInstance().font, line.getString(), 36, y * Minecraft.getInstance().font.lineHeight, 0xFFFFFFFF, false);
+                draw.drawString(Minecraft.getInstance().font, line.getString(), 36, y * Minecraft.getInstance().font.lineHeight, 0xFFFFFFFF, false);
                 ++y;
             }
 

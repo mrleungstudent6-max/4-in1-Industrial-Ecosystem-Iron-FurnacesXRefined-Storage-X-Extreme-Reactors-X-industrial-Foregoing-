@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:laser_drill_ore/glowstone"
+        "recipe": "industrialforegoing:laser_drill_ore/glowstone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

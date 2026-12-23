@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:dissolution_chamber"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:dissolution_chamber"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:dissolution_chamber"
+        "recipe": "industrialforegoing:dissolution_chamber"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

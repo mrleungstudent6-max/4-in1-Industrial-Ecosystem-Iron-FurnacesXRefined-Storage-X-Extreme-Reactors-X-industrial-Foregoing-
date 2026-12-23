@@ -1,4 +1,5 @@
-@NullMarked
+@ParametersAreNonnullByDefault
+@FieldsAndMethodsAreNonnullByDefault
 package com.refinedmods.refinedstorage.api.core;
 
-import org.jspecify.annotations.NullMarked;
+import javax.annotation.ParametersAreNonnullByDefault;

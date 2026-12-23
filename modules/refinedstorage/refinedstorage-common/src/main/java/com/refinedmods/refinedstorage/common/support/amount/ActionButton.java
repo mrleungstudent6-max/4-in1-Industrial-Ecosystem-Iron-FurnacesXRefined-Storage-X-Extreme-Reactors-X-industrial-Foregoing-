@@ -1,17 +1,18 @@
 package com.refinedmods.refinedstorage.common.support.amount;
 
+import javax.annotation.Nullable;
 
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.gui.ActiveTextCollector;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.support.Sprites.ICON_SIZE;
-import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class ActionButton extends Button {
+    private static final int ICON_SPACING = 4;
+    private static final int TEXT_MARGIN = 2;
+
     @Nullable
     private ActionIcon icon;
 
@@ -25,23 +26,28 @@ public class ActionButton extends Button {
     }
 
     @Override
-    protected void extractContents(final GuiGraphicsExtractor graphics) {
-        extractDefaultSprite(graphics);
+    protected void renderWidget(final GuiGraphics graphics,
+                                final int mouseX,
+                                final int mouseY,
+                                final float partialTick) {
+        super.renderWidget(graphics, mouseX, mouseY, partialTick);
         if (icon != null) {
-            graphics.blitSprite(TEXTURED, icon.getSprite(), getX() + 4, getY() + 4, ICON_SIZE, ICON_SIZE);
+            graphics.blitSprite(icon.getSprite(), getX() + ICON_SPACING, getY() + ICON_SPACING,
+                ICON_SIZE, ICON_SIZE);
         }
-        extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
     }
 
     @Override
-    public void extractScrollingStringOverContents(final ActiveTextCollector output, final Component message,
-                                                   final int margin) {
-        final int offset = icon != null ? (ICON_SIZE - 6) : 0;
-        final int left = this.getX() + margin + offset;
-        final int right = this.getX() + this.getWidth() + offset - margin;
+    protected void renderScrollingString(final GuiGraphics graphics,
+                                         final Font font,
+                                         final int width,
+                                         final int color) {
+        final int offset = icon != null ? (ICON_SIZE + ICON_SPACING) : 0;
+        final int left = this.getX() + TEXT_MARGIN + offset;
+        final int right = this.getX() + this.getWidth() - TEXT_MARGIN;
         final int top = this.getY();
         final int bottom = this.getY() + this.getHeight();
-        output.acceptScrollingWithDefaultCenter(message, left, right, top, bottom);
+        renderScrollingString(graphics, font, getMessage(), left, top, right, bottom, color);
     }
 
     public void setIcon(@Nullable final ActionIcon icon) {

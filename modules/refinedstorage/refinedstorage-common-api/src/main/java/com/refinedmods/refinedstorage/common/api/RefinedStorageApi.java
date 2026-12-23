@@ -7,7 +7,9 @@ import com.refinedmods.refinedstorage.api.network.NetworkComponent;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
 import com.refinedmods.refinedstorage.api.network.node.NetworkNode;
 import com.refinedmods.refinedstorage.api.network.security.SecurityPolicy;
+import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.api.resource.repository.ResourceRepositoryMapper;
+import com.refinedmods.refinedstorage.common.api.autocrafting.PatternProviderExternalPatternSinkFactory;
 import com.refinedmods.refinedstorage.common.api.constructordestructor.ConstructorStrategyFactory;
 import com.refinedmods.refinedstorage.common.api.constructordestructor.DestructorStrategyFactory;
 import com.refinedmods.refinedstorage.common.api.exporter.ExporterTransferStrategyFactory;
@@ -20,7 +22,6 @@ import com.refinedmods.refinedstorage.common.api.grid.strategy.GridInsertionStra
 import com.refinedmods.refinedstorage.common.api.grid.strategy.GridScrollingStrategy;
 import com.refinedmods.refinedstorage.common.api.grid.strategy.GridScrollingStrategyFactory;
 import com.refinedmods.refinedstorage.common.api.grid.view.GridResource;
-import com.refinedmods.refinedstorage.common.api.grid.view.GridResourceType;
 import com.refinedmods.refinedstorage.common.api.importer.ImporterTransferStrategyFactory;
 import com.refinedmods.refinedstorage.common.api.security.PlatformPermission;
 import com.refinedmods.refinedstorage.common.api.storage.StorageBlockData;
@@ -31,7 +32,6 @@ import com.refinedmods.refinedstorage.common.api.storage.StorageType;
 import com.refinedmods.refinedstorage.common.api.storage.externalstorage.ExternalStorageProviderFactory;
 import com.refinedmods.refinedstorage.common.api.storagemonitor.StorageMonitorExtractionStrategy;
 import com.refinedmods.refinedstorage.common.api.storagemonitor.StorageMonitorInsertionStrategy;
-import com.refinedmods.refinedstorage.common.api.support.energy.EnergyItemContext;
 import com.refinedmods.refinedstorage.common.api.support.energy.EnergyItemHelper;
 import com.refinedmods.refinedstorage.common.api.support.network.AbstractNetworkNodeContainerBlockEntity;
 import com.refinedmods.refinedstorage.common.api.support.network.InWorldNetworkNodeContainer;
@@ -42,20 +42,22 @@ import com.refinedmods.refinedstorage.common.api.support.resource.RecipeModIngre
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceContainerInsertStrategy;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceFactory;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceType;
-import com.refinedmods.refinedstorage.common.api.support.slotreference.PlayerSlotReference;
-import com.refinedmods.refinedstorage.common.api.support.slotreference.PlayerSlotReferenceProvider;
+import com.refinedmods.refinedstorage.common.api.support.slotreference.SlotReference;
+import com.refinedmods.refinedstorage.common.api.support.slotreference.SlotReferenceFactory;
+import com.refinedmods.refinedstorage.common.api.support.slotreference.SlotReferenceProvider;
 import com.refinedmods.refinedstorage.common.api.upgrade.UpgradeRegistry;
 import com.refinedmods.refinedstorage.common.api.wirelesstransmitter.WirelessTransmitterRangeModifier;
 
 import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -70,7 +72,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apiguardian.api.API;
-import org.jspecify.annotations.Nullable;
 
 @API(status = API.Status.STABLE, since = "2.0.0-milestone.1.0")
 public interface RefinedStorageApi {
@@ -110,13 +111,18 @@ public interface RefinedStorageApi {
 
     StorageMonitorInsertionStrategy getStorageMonitorInsertionStrategy();
 
+    void addPatternProviderExternalPatternSinkFactory(PatternProviderExternalPatternSinkFactory factory);
+
+    PatternProviderExternalPatternSinkFactory getPatternProviderExternalPatternSinkFactory();
+
     ComponentMapFactory<NetworkComponent, Network> getNetworkComponentMapFactory();
 
     PlatformRegistry<GridSynchronizer> getGridSynchronizerRegistry();
 
     ResourceRepositoryMapper<GridResource> getGridResourceRepositoryMapper();
 
-    PlatformRegistry<GridResourceType> getGridResourceTypeRegistry();
+    void addGridResourceRepositoryMapper(Class<? extends ResourceKey> resourceClass,
+                                         ResourceRepositoryMapper<GridResource> mapper);
 
     UpgradeRegistry getUpgradeRegistry();
 
@@ -174,27 +180,27 @@ public interface RefinedStorageApi {
 
     WirelessTransmitterRangeModifier getWirelessTransmitterRangeModifier();
 
-    Optional<EnergyStorage> getEnergyStorage(ItemStack stack, EnergyItemContext context);
+    Optional<EnergyStorage> getEnergyStorage(ItemStack stack);
 
     EnergyItemHelper getEnergyItemHelper();
 
-    EnergyStorage createItemEnergyStorage(EnergyStorage energyStorage, ItemStack stack, EnergyItemContext context);
+    EnergyStorage asItemEnergyStorage(EnergyStorage energyStorage, ItemStack stack);
 
-    EnergyStorage createBlockItemEnergyStorage(EnergyStorage energyStorage,
-                                               ItemStack stack,
-                                               BlockEntityType<?> blockEntityType,
-                                               EnergyItemContext context);
+    EnergyStorage asBlockItemEnergyStorage(
+        EnergyStorage energyStorage,
+        ItemStack stack,
+        BlockEntityType<?> blockEntityType
+    );
 
     NetworkItemHelper getNetworkItemHelper();
 
-    PlatformRegistry<StreamCodec<RegistryFriendlyByteBuf,
-        ? extends PlayerSlotReference>> getPlayerSlotReferenceFactories();
+    PlatformRegistry<SlotReferenceFactory> getSlotReferenceFactoryRegistry();
 
-    void addPlayerSlotReferenceProvider(PlayerSlotReferenceProvider playerSlotReferenceProvider);
+    void addSlotReferenceProvider(SlotReferenceProvider slotReferenceProvider);
 
-    PlayerSlotReference createPlayerInventorySlotReference(Player player, InteractionHand hand);
+    SlotReference createInventorySlotReference(Player player, InteractionHand hand);
 
-    void usePlayerSlotReferencedItem(Player player, Item... items);
+    void useSlotReferencedItem(Player player, Item... items);
 
     PlatformRegistry<PlatformPermission> getPermissionRegistry();
 
@@ -210,9 +216,9 @@ public interface RefinedStorageApi {
 
     Optional<Pattern> getPattern(ItemStack stack, Level level);
 
-    Identifier getCreativeModeTabId();
+    ResourceLocation getCreativeModeTabId();
 
-    Identifier getColoredCreativeModeTabId();
+    ResourceLocation getColoredCreativeModeTabId();
 
     AbstractNetworkNodeContainerBlockEntity<?> createStorageBlockEntity(BlockPos pos,
                                                                         BlockState state,

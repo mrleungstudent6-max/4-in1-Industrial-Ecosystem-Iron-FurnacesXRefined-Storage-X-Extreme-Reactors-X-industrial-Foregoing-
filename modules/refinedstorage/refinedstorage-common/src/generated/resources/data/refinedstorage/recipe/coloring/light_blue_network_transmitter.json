@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "light_blue",
-  "ingredient": "#refinedstorage:network_transmitters",
+  "dye": {
+    "tag": "c:dyes/light_blue"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:network_transmitters"
+  },
   "result": "refinedstorage:network_transmitter"
 }

@@ -1,14 +1,12 @@
 package industrialnexus.neo.forge;
 
 import industrialnexus.neo.neoforge.fluids.CauldronFluidContent;
-import industrialnexus.neo.neoforge.transfer.fluid.CauldronWrapper;
+import industrialnexus.neo.neoforge.fluids.capability.wrappers.CauldronWrapper;
 import industrialnexus.neo.neoforge.capabilities.BlockCapability;
 import industrialnexus.neo.neoforge.capabilities.Capabilities;
 import industrialnexus.neo.neoforge.capabilities.CapabilityHooks;
 import industrialnexus.neo.neoforge.capabilities.ItemCapability;
-import industrialnexus.neo.neoforge.model.data.ModelData;
 import industrialnexus.neo.neoforge.network.handling.IPayloadHandler;
-import industrialnexus.neo.neoforge.transfer.access.ItemAccess;
 import industrialnexus.neo.platform.Platform;
 import java.nio.file.Path;
 import java.util.Collections;
@@ -33,7 +31,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.data.ModelProperty;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -41,11 +38,9 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.fml.loading.LoadingModList;
 import net.minecraftforge.forgespi.language.IModInfo;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public final class ForgePlatform implements Platform {
-    /** Our data inside the data that Forge carries to the models of blocks. */
-    public static final ModelProperty<ModelData> MODEL_DATA = new ModelProperty<>();
     private static final Set<LazyOptional<?>> WATCHED = Collections.newSetFromMap(new WeakHashMap<>());
 
     @Override
@@ -64,7 +59,7 @@ public final class ForgePlatform implements Platform {
     public List<ModInfo> mods() {
         Map<String, ModInfo> sorted = new LinkedHashMap<>();
         Map<String, IModInfo> all = new LinkedHashMap<>();
-        for (IModInfo mod : LoadingModList.getMods()) all.put(mod.getModId(), mod);
+        for (IModInfo mod : LoadingModList.get().getMods()) all.put(mod.getModId(), mod);
         all.values().forEach(mod -> add(mod, all, sorted));
         return List.copyOf(sorted.values());
     }
@@ -82,7 +77,7 @@ public final class ForgePlatform implements Platform {
     }
 
     @Override
-    public boolean isModLoaded(String id) { return LoadingModList.getModFileById(id) != null; }
+    public boolean isModLoaded(String id) { return LoadingModList.get().getModFileById(id) != null; }
 
     @Override
     public <T extends CustomPacketPayload> void registerPayload(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
@@ -106,20 +101,20 @@ public final class ForgePlatform implements Platform {
     @SuppressWarnings("unchecked")
     public <T, C> @Nullable T findBlock(BlockCapability<T, C> capability, Level level, BlockPos pos, BlockState state, @Nullable BlockEntity entity, C context) {
         // Forge has nothing for cauldrons.
-        if ((Object) capability == Capabilities.Fluid.BLOCK && CauldronFluidContent.getForBlock(state.getBlock()) != null) return (T) CauldronWrapper.get(level, pos);
+        if ((Object) capability == Capabilities.FluidHandler.BLOCK && CauldronFluidContent.getForBlock(state.getBlock()) != null) return (T) new CauldronWrapper(level, pos);
         if (entity == null) return null;
         Direction side = context instanceof Direction d ? d : null;
-        if ((Object) capability == Capabilities.Item.BLOCK) {
+        if ((Object) capability == Capabilities.ItemHandler.BLOCK) {
             var handler = find(ForgeCapabilities.ITEM_HANDLER, level, pos, entity, side);
-            return handler == null ? null : (T) Foreign.of(handler, Foreign.Items::new);
+            return handler == null ? null : (T) new Foreign.Items(handler);
         }
-        if ((Object) capability == Capabilities.Fluid.BLOCK) {
+        if ((Object) capability == Capabilities.FluidHandler.BLOCK) {
             var handler = find(ForgeCapabilities.FLUID_HANDLER, level, pos, entity, side);
-            return handler == null ? null : (T) Foreign.of(handler, Foreign.Fluids::new);
+            return handler == null ? null : (T) new Foreign.Fluids(handler);
         }
-        if ((Object) capability == Capabilities.Energy.BLOCK) {
+        if ((Object) capability == Capabilities.EnergyStorage.BLOCK) {
             var handler = find(ForgeCapabilities.ENERGY, level, pos, entity, side);
-            return handler == null ? null : (T) Foreign.of(handler, Foreign.Energy::new);
+            return handler == null ? null : (T) new Foreign.Energy(handler);
         }
         return null;
     }
@@ -138,14 +133,9 @@ public final class ForgePlatform implements Platform {
     @Override
     @SuppressWarnings("unchecked")
     public <T, C> @Nullable T findItem(ItemCapability<T, C> capability, ItemStack stack, C context) {
-        if (!(context instanceof ItemAccess access)) return null;
-        ItemStack one = stack.copyWithCount(1);
-        if ((Object) capability == Capabilities.Fluid.ITEM) {
-            if (stack.is(Items.MILK_BUCKET)) return (T) new MilkBucket(access);
-            return one.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent() ? (T) new ForeignItem.Fluids(access) : null;
-        }
-        if ((Object) capability == Capabilities.Energy.ITEM) return one.getCapability(ForgeCapabilities.ENERGY).isPresent() ? (T) new ForeignItem.Energy(access) : null;
-        if ((Object) capability == Capabilities.Item.ITEM) return one.getCapability(ForgeCapabilities.ITEM_HANDLER).isPresent() ? (T) new ForeignItem.Items(access) : null;
+        if ((Object) capability == Capabilities.FluidHandler.ITEM) return (T) stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).map(Foreign.FluidItem::new).orElse(null);
+        if ((Object) capability == Capabilities.EnergyStorage.ITEM) return (T) stack.getCapability(ForgeCapabilities.ENERGY).map(Foreign.Energy::new).orElse(null);
+        if ((Object) capability == Capabilities.ItemHandler.ITEM) return (T) stack.getCapability(ForgeCapabilities.ITEM_HANDLER).map(Foreign.Items::new).orElse(null);
         return null;
     }
 
@@ -153,8 +143,22 @@ public final class ForgePlatform implements Platform {
     public void exposeCapabilities() { Exposed.init(); }
 
     @Override
-    public ModelData modelData(BlockGetter level, BlockPos pos) {
-        ModelData data = level.getModelData(pos).get(MODEL_DATA);
-        return data == null ? ModelData.EMPTY : data;
+    public ItemStack remainder(ItemStack stack) { return stack.getCraftingRemainingItem(); }
+
+    @Override
+    public int burnTime(ItemStack stack) { return net.minecraftforge.common.ForgeHooks.getBurnTime(stack, null); }
+
+    @Override
+    public net.minecraftforge.client.model.data.ModelData modelData(BlockGetter level, BlockPos pos) {
+        var data = level.getModelDataManager() == null ? null : level.getModelDataManager().getAt(pos);
+        return data == null ? net.minecraftforge.client.model.data.ModelData.EMPTY : data;
+    }
+
+    /** Forge tells the bundled items about enchantments without saying which ones they are. */
+    public static net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> holder(net.minecraft.world.item.enchantment.Enchantment enchantment) {
+        var server = industrialnexus.neo.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var player = server == null && FMLEnvironment.dist.isClient() ? industrialnexus.neo.forge.client.ForgeClient.player() : null;
+        var registries = server != null ? server.registryAccess() : player != null ? player.registryAccess() : null;
+        return registries == null ? net.minecraft.core.Holder.direct(enchantment) : registries.registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).wrapAsHolder(enchantment);
     }
 }

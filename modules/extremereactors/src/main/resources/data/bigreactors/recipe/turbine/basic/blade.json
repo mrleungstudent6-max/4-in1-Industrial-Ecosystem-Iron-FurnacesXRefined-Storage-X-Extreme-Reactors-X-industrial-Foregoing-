@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "#c:ingots/cyanite",
-    "I": "#c:ingots/iron"
+    "C": {
+      "tag": "c:ingots/cyanite"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
   },
   "pattern": [
     "ICI"

@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:conveyor"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:conveyor"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:conveyor"
+        "recipe": "industrialforegoing:conveyor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -27,7 +27,6 @@ import com.buuz135.industrial.item.infinity.InfinityTier;
 import com.buuz135.industrial.item.infinity.ItemInfinity;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.recipe.DissolutionChamberRecipe;
-import com.buuz135.industrial.utils.CraftingUtils;
 import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.hrznstudio.titanium.api.IFactory;
@@ -53,20 +52,22 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
@@ -87,7 +88,7 @@ public class ItemInfinityTrident extends ItemInfinity {
     public static int FUEL_CONSUMPTION = 30;
 
     public ItemInfinityTrident(TitaniumTab group) {
-        super("infinity_trident", group, new Properties().stacksTo(1).component(IFAttachments.INFINITY_TRIDENT_LOYALTY.get(), 0).component(IFAttachments.INFINITY_TRIDENT_RIPTIDE.get(), 0).component(IFAttachments.INFINITY_TRIDENT_CHANNELING.get(), false), POWER_CONSUMPTION, FUEL_CONSUMPTION, true);
+        super("infinity_trident", group, new Properties().stacksTo(1), POWER_CONSUMPTION, FUEL_CONSUMPTION, true);
     }
 
     @Override
@@ -99,8 +100,17 @@ public class ItemInfinityTrident extends ItemInfinity {
     }
 
     @Override
-    public ItemUseAnimation getUseAnimation(ItemStack stack) {
-        return ItemUseAnimation.SPEAR;
+    public void verifyComponentsAfterLoad(ItemStack stack) {
+        super.verifyComponentsAfterLoad(stack);
+        if (!stack.has(IFAttachments.INFINITY_TRIDENT_LOYALTY)) stack.set(IFAttachments.INFINITY_TRIDENT_LOYALTY, 0);
+        if (!stack.has(IFAttachments.INFINITY_TRIDENT_RIPTIDE)) stack.set(IFAttachments.INFINITY_TRIDENT_RIPTIDE, 0);
+        if (!stack.has(IFAttachments.INFINITY_TRIDENT_CHANNELING))
+            stack.set(IFAttachments.INFINITY_TRIDENT_CHANNELING, false);
+    }
+
+    @Override
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.SPEAR;
     }
 
 
@@ -110,14 +120,14 @@ public class ItemInfinityTrident extends ItemInfinity {
     }
 
     @Override
-    public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn) {
+    public InteractionResultHolder<ItemStack> use(Level worldIn, Player playerIn, InteractionHand handIn) {
         ItemStack itemstack = playerIn.getItemInHand(handIn);
         if (getCurrentRiptide(itemstack) > 0 && !playerIn.isShiftKeyDown()) {
             playerIn.startUsingItem(handIn);
-            return InteractionResult.CONSUME;
+            return InteractionResultHolder.consume(itemstack);
         } else if (!playerIn.isShiftKeyDown()) {
             playerIn.startUsingItem(handIn);
-            return InteractionResult.CONSUME;
+            return InteractionResultHolder.consume(itemstack);
         }
         return super.use(worldIn, playerIn, handIn);
     }
@@ -130,14 +140,14 @@ public class ItemInfinityTrident extends ItemInfinity {
     }
 
     @Override
-    public boolean releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
+    public void releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
         if (entityLiving instanceof Player) {
             Player playerentity = (Player) entityLiving;
             int i = this.getUseDuration(stack, entityLiving) - timeLeft;
-            if (i >= 10 && enoughFuel(stack)) {
+            if (i >= 10) {
                 int riptideModifier = getCurrentRiptide(stack);
                 if (riptideModifier <= 0 && enoughFuel(stack)) {
-                    if (!worldIn.isClientSide()) {
+                    if (!worldIn.isClientSide) {
                         stack.hurtAndBreak(1, playerentity, EquipmentSlot.MAINHAND);
                         if (riptideModifier == 0) {
                             consumeFuel(stack);
@@ -185,10 +195,8 @@ public class ItemInfinityTrident extends ItemInfinity {
                     worldIn.playSound((Player) null, playerentity, soundevent, SoundSource.PLAYERS, 1.0F, 1.0F);
                     consumeFuel(stack);
                 }
-                return true;
             }
         }
-        return false;
     }
 
     //Trident stuff
@@ -232,40 +240,35 @@ public class ItemInfinityTrident extends ItemInfinity {
     }
 
     //GUI Stuff
+    @OnlyIn(Dist.CLIENT)
     @Override
     public List<IFactory<? extends IScreenAddon>> getScreenAddons(Supplier<ItemStack> stack) {
-        return ClientScreen.getAddons(this, stack, super.getScreenAddons(stack));
-    }
-
-    private static class ClientScreen {
-        private static List<IFactory<? extends IScreenAddon>> getAddons(ItemInfinityTrident item, Supplier<ItemStack> stack,
-                                                                        List<IFactory<? extends IScreenAddon>> factory) {
-            factory.add(() -> new ArrowButtonScreenAddon((ArrowButtonComponent) new ArrowButtonComponent(154, 20 + 16 * 2, 14, 14, FacingUtil.Sideness.RIGHT).setId(4)));
-            factory.add(() -> new ArrowButtonScreenAddon((ArrowButtonComponent) new ArrowButtonComponent(54, 20 + 16 * 2, 14, 14, FacingUtil.Sideness.LEFT).setId(5)));
-            factory.add(() -> new TextScreenAddon("", 54 + 14 + 4, 24 + 16 * 2, false) {
-                @Override
-                public String getText() {
-                    return ChatFormatting.DARK_GRAY + Component.translatable("enchantment.minecraft.loyalty").append(": ").append(item.getCurrentLoyalty(stack.get()) + "/" + item.getMaxLoyalty(stack.get())).getString();
-                }
-            });
-            int y = 16;
-            factory.add(() -> new ArrowButtonScreenAddon((ArrowButtonComponent) new ArrowButtonComponent(154, 20 + 16 * 2 + y, 14, 14, FacingUtil.Sideness.RIGHT).setId(6)));
-            factory.add(() -> new ArrowButtonScreenAddon((ArrowButtonComponent) new ArrowButtonComponent(54, 20 + 16 * 2 + y, 14, 14, FacingUtil.Sideness.LEFT).setId(7)));
-            factory.add(() -> new TextScreenAddon("", 54 + 14 + 4, 24 + 16 * 2 + y, false) {
-                @Override
-                public String getText() {
-                    return ChatFormatting.DARK_GRAY + Component.translatable("enchantment.minecraft.riptide").append(": ").append(item.getCurrentRiptide(stack.get()) + "/" + item.getMaxRiptide(stack.get())).getString();
-                }
-            });
-            factory.add(() -> new StateButtonAddon(new ButtonComponent(54, 20 + 16 * 2 + y * 2, 14, 14).setId(8), new StateButtonInfo(0, AssetTypes.BUTTON_SIDENESS_ENABLED), new StateButtonInfo(1, AssetTypes.BUTTON_SIDENESS_DISABLED)) {
-                @Override
-                public int getState() {
-                    return item.getCurrentChanneling(stack.get()) ? 0 : 1;
-                }
-            });
-            factory.add(() -> new TextScreenAddon(ChatFormatting.DARK_GRAY + Component.translatable("enchantment.minecraft.channeling").getString(), 54 + 14 + 4, 24 + 16 * 2 + y * 2, false));
-            return factory;
-        }
+        List<IFactory<? extends IScreenAddon>> factory = super.getScreenAddons(stack);
+        factory.add(() -> new ArrowButtonScreenAddon((ArrowButtonComponent) new ArrowButtonComponent(154, 20 + 16 * 2, 14, 14, FacingUtil.Sideness.RIGHT).setId(4)));
+        factory.add(() -> new ArrowButtonScreenAddon((ArrowButtonComponent) new ArrowButtonComponent(54, 20 + 16 * 2, 14, 14, FacingUtil.Sideness.LEFT).setId(5)));
+        factory.add(() -> new TextScreenAddon("", 54 + 14 + 4, 24 + 16 * 2, false) {
+            @Override
+            public String getText() {
+                return ChatFormatting.DARK_GRAY + Component.translatable("enchantment.minecraft.loyalty").append(": ").append(getCurrentLoyalty(stack.get()) + "/" + getMaxLoyalty(stack.get())).getString();
+            }
+        });
+        int y = 16;
+        factory.add(() -> new ArrowButtonScreenAddon((ArrowButtonComponent) new ArrowButtonComponent(154, 20 + 16 * 2 + y, 14, 14, FacingUtil.Sideness.RIGHT).setId(6)));
+        factory.add(() -> new ArrowButtonScreenAddon((ArrowButtonComponent) new ArrowButtonComponent(54, 20 + 16 * 2 + y, 14, 14, FacingUtil.Sideness.LEFT).setId(7)));
+        factory.add(() -> new TextScreenAddon("", 54 + 14 + 4, 24 + 16 * 2 + y, false) {
+            @Override
+            public String getText() {
+                return ChatFormatting.DARK_GRAY + Component.translatable("enchantment.minecraft.riptide").append(": ").append(getCurrentRiptide(stack.get()) + "/" + getMaxRiptide(stack.get())).getString();
+            }
+        });
+        factory.add(() -> new StateButtonAddon(new ButtonComponent(54, 20 + 16 * 2 + y * 2, 14, 14).setId(8), new StateButtonInfo(0, AssetTypes.BUTTON_SIDENESS_ENABLED), new StateButtonInfo(1, AssetTypes.BUTTON_SIDENESS_DISABLED)) {
+            @Override
+            public int getState() {
+                return getCurrentChanneling(stack.get()) ? 0 : 1;
+            }
+        });
+        factory.add(() -> new TextScreenAddon(ChatFormatting.DARK_GRAY + Component.translatable("enchantment.minecraft.channeling").getString(), 54 + 14 + 4, 24 + 16 * 2 + y * 2, false));
+        return factory;
     }
 
     @Override
@@ -298,14 +301,14 @@ public class ItemInfinityTrident extends ItemInfinity {
     @Override
     public void registerRecipe(RecipeOutput consumer) {
         DissolutionChamberRecipe.createRecipe(consumer, "infinity_trident", new DissolutionChamberRecipe(List.of(
-                Ingredient.of(Items.DIAMOND_BLOCK),
-                Ingredient.of(Items.TRIDENT),
-                Ingredient.of(Items.DIAMOND_BLOCK),
-                Ingredient.of(Items.DIAMOND_HOE),
-                Ingredient.of(new ItemStack(ModuleCore.RANGE_ADDONS[11].get()).getItem()),
-                CraftingUtils.ingredient(IndustrialTags.Items.GEAR_GOLD),
-                CraftingUtils.ingredient(IndustrialTags.Items.GEAR_GOLD),
-                CraftingUtils.ingredient(IndustrialTags.Items.GEAR_GOLD)
+                Ingredient.of(new ItemStack(Items.DIAMOND_BLOCK)),
+                Ingredient.of(new ItemStack(Items.TRIDENT)),
+                Ingredient.of(new ItemStack(Items.DIAMOND_BLOCK)),
+                Ingredient.of(new ItemStack(Items.DIAMOND_HOE)),
+                Ingredient.of(new ItemStack(ModuleCore.RANGE_ADDONS[11].get())),
+                Ingredient.of(IndustrialTags.Items.GEAR_GOLD),
+                Ingredient.of(IndustrialTags.Items.GEAR_GOLD),
+                Ingredient.of(IndustrialTags.Items.GEAR_GOLD)
         ), new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new ItemStack(this)), Optional.empty()));
 
     }

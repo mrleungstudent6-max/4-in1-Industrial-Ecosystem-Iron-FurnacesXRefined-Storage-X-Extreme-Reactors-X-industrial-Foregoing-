@@ -106,9 +106,11 @@ public class Lexer {
     }
 
     private void scanString() {
-        do {
+        position.advance();
+
+        while (isNotEof() && current() != '"') {
             position.advance();
-        } while (isNotEof() && current() != '"');
+        }
 
         if (!isNotEof()) {
             throw new LexerException(position.createRange(), "Unexpected end of string");

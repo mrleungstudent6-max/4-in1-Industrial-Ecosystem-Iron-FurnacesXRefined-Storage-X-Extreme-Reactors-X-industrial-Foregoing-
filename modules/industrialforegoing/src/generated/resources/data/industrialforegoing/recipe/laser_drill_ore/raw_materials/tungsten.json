@@ -9,10 +9,12 @@
     }
   ],
   "type": "industrialforegoing:laser_drill_ore",
-  "catalyst": "industrialforegoing:black_laser_lens",
+  "catalyst": {
+    "item": "industrialforegoing:black_laser_lens"
+  },
   "output": {
     "count": 1,
-    "ingredient": "#c:raw_materials/tungsten"
+    "tag": "c:raw_materials/tungsten"
   },
   "rarity": [
     {

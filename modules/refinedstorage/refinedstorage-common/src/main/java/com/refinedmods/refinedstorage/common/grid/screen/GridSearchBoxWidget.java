@@ -1,7 +1,5 @@
 package com.refinedmods.refinedstorage.common.grid.screen;
 
-
-import org.jspecify.annotations.Nullable;
 import com.refinedmods.refinedstorage.common.grid.GridSearchBox;
 import com.refinedmods.refinedstorage.common.support.widget.History;
 import com.refinedmods.refinedstorage.common.support.widget.SearchFieldWidget;
@@ -33,7 +31,7 @@ class GridSearchBoxWidget extends SearchFieldWidget implements GridSearchBox {
                         final SyntaxHighlighter syntaxHighlighter,
                         final History history) {
         super(textRenderer, x, y, width, history);
-        addFormatter((text, offset) -> format(syntaxHighlighter, text, offset).getVisualOrderText());
+        setFormatter((text, offset) -> format(syntaxHighlighter, text, offset).getVisualOrderText());
         setResponder(text -> listeners.forEach(l -> l.accept(text)));
     }
 
@@ -70,18 +68,8 @@ class GridSearchBoxWidget extends SearchFieldWidget implements GridSearchBox {
     }
 
     private Component toComponent(final SyntaxHighlightedCharacter character) {
-        final ChatFormatting color = findColor(character.getColor());
+        final ChatFormatting color = ChatFormatting.getByName(character.getColor());
         return Component.literal(character.getCharacter()).withStyle(color == null ? ChatFormatting.WHITE : color);
-    }
-
-    @Nullable
-    private static ChatFormatting findColor(final String name) {
-        for (final ChatFormatting formatting : ChatFormatting.values()) {
-            if (formatting.name().equalsIgnoreCase(name)) {
-                return formatting;
-            }
-        }
-        return null;
     }
 
     private Lexer createLexer(final String text) {
@@ -96,6 +84,6 @@ class GridSearchBoxWidget extends SearchFieldWidget implements GridSearchBox {
     @Override
     public void setValid(final boolean valid) {
         this.valid = valid;
-        setTextColor(valid ? 0xFFFFFFFF : 0xFFFF5555);
+        setTextColor(valid ? 0xFFFFFF : 0xFF5555);
     }
 }

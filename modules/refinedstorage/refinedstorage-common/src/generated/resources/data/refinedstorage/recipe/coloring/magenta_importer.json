@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "magenta",
-  "ingredient": "#refinedstorage:importers",
+  "dye": {
+    "tag": "c:dyes/magenta"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:importers"
+  },
   "result": "refinedstorage:magenta_importer"
 }

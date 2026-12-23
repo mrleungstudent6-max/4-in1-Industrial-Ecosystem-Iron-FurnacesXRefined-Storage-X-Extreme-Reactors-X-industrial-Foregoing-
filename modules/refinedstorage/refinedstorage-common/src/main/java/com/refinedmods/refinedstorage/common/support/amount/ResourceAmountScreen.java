@@ -5,18 +5,17 @@ import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import org.joml.Vector3f;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 
 public class ResourceAmountScreen
     extends AbstractAmountScreen<ResourceAmountScreen.SingleResourceContainerMenu, Double> {
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/resource_amount.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/resource_amount.png");
     private static final MutableComponent TITLE = createTranslation("gui", "configure_amount");
 
     private final ResourceSlot slot;
@@ -31,19 +30,20 @@ public class ResourceAmountScreen
                 .withInitialAmount(slot.getDisplayAmount())
                 .withIncrementsTop(1, 10, 64)
                 .withIncrementsBottom(-1, -10, -64)
-                .withIncrementsBottomStartPosition(new Vector3f(7, 72, 0))
-                .withAmountFieldPosition(new Vector3f(9, 51, 0))
-                .withActionButtonsStartPosition(new Vector3f(114, 22, 0))
+                .withIncrementsBottomStartPosition(7, 72)
+                .withAmountFieldPosition(9, 51)
+                .withVerticalActionButtons(114, 22)
                 .withMinAmount(() -> slot.getResource() != null
                     ? slot.getResource().getResourceType().getDisplayAmount(1)
                     : 1)
                 .withMaxAmount(slot.getMaxAmountWhenModifying())
                 .withResetAmount(1D)
                 .build(),
-            DoubleAmountOperations.INSTANCE,
-            180, 99
+            DoubleAmountOperations.INSTANCE
         );
         this.slot = slot;
+        this.imageWidth = 180;
+        this.imageHeight = 99;
     }
 
     @Override
@@ -53,7 +53,7 @@ public class ResourceAmountScreen
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

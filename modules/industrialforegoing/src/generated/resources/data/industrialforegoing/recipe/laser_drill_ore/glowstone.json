@@ -1,9 +1,11 @@
 {
   "type": "industrialforegoing:laser_drill_ore",
-  "catalyst": "industrialforegoing:yellow_laser_lens",
+  "catalyst": {
+    "item": "industrialforegoing:yellow_laser_lens"
+  },
   "output": {
     "count": 1,
-    "ingredient": "minecraft:glowstone"
+    "item": "minecraft:glowstone"
   },
   "rarity": [
     {

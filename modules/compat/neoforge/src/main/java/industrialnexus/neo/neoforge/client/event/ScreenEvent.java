@@ -1,9 +1,9 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) Forge Development LLC and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.client.event;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -11,23 +11,27 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.PreeditEvent;
+import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import industrialnexus.neo.api.distmarker.Dist;
+import industrialnexus.neo.api.distmarker.OnlyIn;
 import industrialnexus.neo.bus.api.Event;
 import industrialnexus.neo.bus.api.ICancellableEvent;
+import industrialnexus.neo.fml.LogicalSide;
+import industrialnexus.neo.neoforge.client.event.ScreenEvent.CharacterTyped;
+import industrialnexus.neo.neoforge.client.event.ScreenEvent.Init;
+import industrialnexus.neo.neoforge.client.event.ScreenEvent.KeyPressed;
+import industrialnexus.neo.neoforge.client.event.ScreenEvent.KeyReleased;
+import industrialnexus.neo.neoforge.client.event.ScreenEvent.MouseButtonPressed;
+import industrialnexus.neo.neoforge.client.event.ScreenEvent.MouseButtonReleased;
+import industrialnexus.neo.neoforge.client.event.ScreenEvent.MouseDragged;
+import industrialnexus.neo.neoforge.client.event.ScreenEvent.MouseScrolled;
 import industrialnexus.neo.neoforge.common.NeoForge;
 import org.jetbrains.annotations.ApiStatus;
-import org.jspecify.annotations.Nullable;
-import org.lwjgl.sdl.SDLKeycode;
-import org.lwjgl.sdl.SDLScancode;
+import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Fired on different events/actions when a {@link Screen} is active and visible.
@@ -38,10 +42,11 @@ import org.lwjgl.sdl.SDLScancode;
  *
  * @see Init
  * @see Render
+ * @see BackgroundRendered
  * @see MouseInput
  * @see KeyInput
- * @see Preedit
  */
+@OnlyIn(Dist.CLIENT)
 public abstract class ScreenEvent extends Event {
     private final Screen screen;
 
@@ -110,7 +115,7 @@ public abstract class ScreenEvent extends Event {
         /**
          * Fired <b>before</b> the screen's overridable initialization method is fired.
          *
-         * <p>This event is {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the initialization method will not be called, and the widgets and children lists
          * will not be cleared.</p>
          *
@@ -127,7 +132,7 @@ public abstract class ScreenEvent extends Event {
         /**
          * Fired <b>after</b> the screen's overridable initialization method is called.
          *
-         * <p>This event is not {@linkplain ICancellableEvent cancellable}.</p>
+         * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.</p>
          *
          * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
          * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
@@ -142,33 +147,58 @@ public abstract class ScreenEvent extends Event {
 
     /**
      * Fired when a screen is being drawn.
-     * See the subclasses for the various rendering stages.
+     * See the two subclasses for listening before and after drawing.
      *
      * @see Render.Pre
-     * @see Render.Background
-     * @see Render.Foreground
      * @see Render.Post
      */
     public static abstract class Render extends ScreenEvent {
-        private final GuiGraphicsExtractor guiGraphics;
+        private final GuiGraphics guiGraphics;
+        private final int mouseX;
+        private final int mouseY;
+        private final float partialTick;
 
         @ApiStatus.Internal
-        protected Render(Screen screen, GuiGraphicsExtractor guiGraphics) {
+        protected Render(Screen screen, GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             super(screen);
             this.guiGraphics = guiGraphics;
+            this.mouseX = mouseX;
+            this.mouseY = mouseY;
+            this.partialTick = partialTick;
         }
 
         /**
          * {@return the gui graphics used for rendering}
          */
-        public GuiGraphicsExtractor getGuiGraphics() {
+        public GuiGraphics getGuiGraphics() {
             return guiGraphics;
+        }
+
+        /**
+         * {@return the X coordinate of the mouse pointer}
+         */
+        public int getMouseX() {
+            return mouseX;
+        }
+
+        /**
+         * {@return the Y coordinate of the mouse pointer}
+         */
+        public int getMouseY() {
+            return mouseY;
+        }
+
+        /**
+         * {@return the partial tick}
+         */
+        public float getPartialTick() {
+            return partialTick;
         }
 
         /**
          * Fired <b>before</b> the screen is drawn.
          *
-         * <p>This event is {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the screen will not be drawn.</p>
          *
          * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
@@ -176,64 +206,62 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Pre extends Render implements ICancellableEvent {
             @ApiStatus.Internal
-            public Pre(Screen screen, GuiGraphicsExtractor guiGraphics) {
-                super(screen, guiGraphics);
-            }
-        }
-
-        /**
-         * Fired <b>after</b> the screen's renderBackground and <b>before</b> its render method.
-         *
-         * <p>This can be used for rendering elements that must be below tooltips and the dragged stack,
-         * such as slot or item stack specific overlays.</p>
-         *
-         * <p>This event is not {@linkplain ICancellableEvent cancellable}.</p>
-         *
-         * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS game event bus},
-         * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
-         */
-        public static class Background extends ScreenEvent.Render {
-            @ApiStatus.Internal
-            public Background(Screen screen, GuiGraphicsExtractor guiGraphics) {
-                super(screen, guiGraphics);
-            }
-        }
-
-        /// Fired after the screen's main contents and before deferred elements (e.g. tooltips and the preedit overlay).
-        ///
-        /// This event is not [cancellable][ICancellableEvent].
-        ///
-        /// This event is fired on the [main NeoForge event bus][NeoForge#EVENT_BUS],
-        /// only on the [logical client][LogicalSide#CLIENT].
-        public static class Foreground extends Render {
-            @ApiStatus.Internal
-            public Foreground(Screen screen, GuiGraphicsExtractor guiGraphics) {
-                super(screen, guiGraphics);
+            public Pre(Screen screen, GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+                super(screen, guiGraphics, mouseX, mouseY, partialTick);
             }
         }
 
         /**
          * Fired <b>after</b> the screen is drawn.
          *
-         * <p>This event is not {@linkplain ICancellableEvent cancellable}.</p>
+         * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.</p>
          *
          * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
          * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
          */
         public static class Post extends Render {
             @ApiStatus.Internal
-            public Post(Screen screen, GuiGraphicsExtractor guiGraphics) {
-                super(screen, guiGraphics);
+            public Post(Screen screen, GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+                super(screen, guiGraphics, mouseX, mouseY, partialTick);
             }
         }
     }
 
     /**
-     * Fired ahead of rendering any active mob effects in the {@link EffectsInInventory} held by a {@link AbstractContainerScreen}.
+     * Fired directly after the background of the screen is drawn. (Only when the screen calls {@link Screen#renderBackground})
+     * Can be used for drawing above the background but below the tooltips.
+     *
+     * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.</p>
+     *
+     * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
+     * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
+     * 
+     * @deprecated Planned on being removed in 1.21.1 due to extreme maintenance burden to make this event fire consistently for most screens.
+     */
+    @Deprecated(forRemoval = true, since = "21.0")
+    public static class BackgroundRendered extends ScreenEvent {
+        private final GuiGraphics guiGraphics;
+
+        @ApiStatus.Internal
+        public BackgroundRendered(Screen screen, GuiGraphics guiGraphics) {
+            super(screen);
+            this.guiGraphics = guiGraphics;
+        }
+
+        /**
+         * {@return the gui graphics used for rendering}
+         */
+        public GuiGraphics getGuiGraphics() {
+            return guiGraphics;
+        }
+    }
+
+    /**
+     * Fired ahead of rendering any active mob effects in the {@link EffectRenderingInventoryScreen inventory screen}.
      * Can be used to select the size of the effects display (full or compact) or even hide or replace vanilla's rendering entirely.
      * This event can also be used to modify the horizontal position of the stack of effects being rendered.
      *
-     * <p>This event is {@linkplain ICancellableEvent cancellable}.
+     * <p>This event is {@linkplain ICancellableEvent cancellable} and does not {@linkplain HasResult have a result}.
      * Cancelling this event will prevent vanilla rendering.</p>
      *
      * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
@@ -338,18 +366,12 @@ public abstract class ScreenEvent extends Event {
      * @see MouseButtonPressed.Post
      */
     public static abstract class MouseButtonPressed extends MouseInput {
-        private final MouseButtonEvent mouseEvent;
-        private final boolean doubleClick;
+        private final int button;
 
         @ApiStatus.Internal
-        public MouseButtonPressed(Screen screen, MouseButtonEvent mouseEvent, boolean doubleClick) {
-            super(screen, mouseEvent.x(), mouseEvent.y());
-            this.mouseEvent = mouseEvent;
-            this.doubleClick = doubleClick;
-        }
-
-        public MouseButtonEvent getMouseButtonEvent() {
-            return this.mouseEvent;
+        public MouseButtonPressed(Screen screen, double mouseX, double mouseY, int button) {
+            super(screen, mouseX, mouseY);
+            this.button = button;
         }
 
         /**
@@ -359,18 +381,13 @@ public abstract class ScreenEvent extends Event {
          * @see <a href="https://www.glfw.org/docs/latest/group__buttons.html" target="_top">the online GLFW documentation</a>
          */
         public int getButton() {
-            return this.mouseEvent.button();
-        }
-
-        /** {@return whether the user double-clicked} */
-        public boolean isDoubleClick() {
-            return doubleClick;
+            return button;
         }
 
         /**
          * Fired <b>before</b> the mouse click is handled by the screen.
          *
-         * <p>This event is {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the screen's mouse click handler will be bypassed
          * and the corresponding {@link MouseButtonPressed.Post} will not be fired.</p>
          *
@@ -379,8 +396,8 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Pre extends MouseButtonPressed implements ICancellableEvent {
             @ApiStatus.Internal
-            public Pre(Screen screen, MouseButtonEvent mouseEvent, boolean doubleClick) {
-                super(screen, mouseEvent, doubleClick);
+            public Pre(Screen screen, double mouseX, double mouseY, int button) {
+                super(screen, mouseX, mouseY, button);
             }
         }
 
@@ -395,8 +412,8 @@ public abstract class ScreenEvent extends Event {
             private Result result = Result.DEFAULT;
 
             @ApiStatus.Internal
-            public Post(Screen screen, MouseButtonEvent mouseEvent, boolean doubleClick, boolean handled) {
-                super(screen, mouseEvent, doubleClick);
+            public Post(Screen screen, double mouseX, double mouseY, int button, boolean handled) {
+                super(screen, mouseX, mouseY, button);
                 this.handled = handled;
             }
 
@@ -409,7 +426,7 @@ public abstract class ScreenEvent extends Event {
 
             /**
              * Changes the result of this event.
-             *
+             * 
              * @see {@link Result} for the possible states.
              */
             public void setResult(Result result) {
@@ -440,8 +457,8 @@ public abstract class ScreenEvent extends Event {
                 FORCE_HANDLED,
 
                 /**
-                 * The result of {@link Screen#mouseClicked(MouseButtonEvent, boolean)} will be used to determine if the click was handled.
-                 *
+                 * The result of {@link Screen#mouseClicked(double, double, int)} will be used to determine if the click was handled.
+                 * 
                  * @see {@link Post#wasClickHandled()}
                  */
                 DEFAULT,
@@ -462,16 +479,12 @@ public abstract class ScreenEvent extends Event {
      * @see MouseButtonReleased.Post
      */
     public static abstract class MouseButtonReleased extends MouseInput {
-        private final MouseButtonEvent mouseEvent;
+        private final int button;
 
         @ApiStatus.Internal
-        public MouseButtonReleased(Screen screen, MouseButtonEvent mouseEvent) {
-            super(screen, mouseEvent.x(), mouseEvent.y());
-            this.mouseEvent = mouseEvent;
-        }
-
-        public MouseButtonEvent getMouseButtonEvent() {
-            return this.mouseEvent;
+        public MouseButtonReleased(Screen screen, double mouseX, double mouseY, int button) {
+            super(screen, mouseX, mouseY);
+            this.button = button;
         }
 
         /**
@@ -481,13 +494,13 @@ public abstract class ScreenEvent extends Event {
          * @see <a href="https://www.glfw.org/docs/latest/group__buttons.html" target="_top">the online GLFW documentation</a>
          */
         public int getButton() {
-            return this.mouseEvent.button();
+            return button;
         }
 
         /**
          * Fired <b>before</b> the mouse release is handled by the screen.
          *
-         * <p>This event is {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the screen's mouse release handler will be bypassed
          * and the corresponding {@link MouseButtonReleased.Post} will not be fired.</p>
          *
@@ -496,8 +509,8 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Pre extends MouseButtonReleased implements ICancellableEvent {
             @ApiStatus.Internal
-            public Pre(Screen screen, MouseButtonEvent mouseEvent) {
-                super(screen, mouseEvent);
+            public Pre(Screen screen, double mouseX, double mouseY, int button) {
+                super(screen, mouseX, mouseY, button);
             }
         }
 
@@ -512,8 +525,8 @@ public abstract class ScreenEvent extends Event {
             private Result result = Result.DEFAULT;
 
             @ApiStatus.Internal
-            public Post(Screen screen, MouseButtonEvent mouseEvent, boolean handled) {
-                super(screen, mouseEvent);
+            public Post(Screen screen, double mouseX, double mouseY, int button, boolean handled) {
+                super(screen, mouseX, mouseY, button);
                 this.handled = handled;
             }
 
@@ -526,7 +539,7 @@ public abstract class ScreenEvent extends Event {
 
             /**
              * Changes the result of this event.
-             *
+             * 
              * @see {@link Result} for the possible states.
              */
             public void setResult(Result result) {
@@ -557,8 +570,8 @@ public abstract class ScreenEvent extends Event {
                 FORCE_HANDLED,
 
                 /**
-                 * The result of {@link Screen#mouseReleased(MouseButtonEvent)} will be used to determine if the click was handled.
-                 *
+                 * The result of {@link Screen#mouseReleased(double, double, int)} will be used to determine if the click was handled.
+                 * 
                  * @see {@link Post#wasReleaseHandled()}
                  */
                 DEFAULT,
@@ -579,20 +592,16 @@ public abstract class ScreenEvent extends Event {
      * @see MouseDragged.Post
      */
     public static abstract class MouseDragged extends MouseInput {
-        private final MouseButtonEvent mouseEvent;
+        private final int mouseButton;
         private final double dragX;
         private final double dragY;
 
         @ApiStatus.Internal
-        public MouseDragged(Screen screen, MouseButtonEvent mouseEvent, double dragX, double dragY) {
-            super(screen, mouseEvent.x(), mouseEvent.y());
-            this.mouseEvent = mouseEvent;
+        public MouseDragged(Screen screen, double mouseX, double mouseY, int mouseButton, double dragX, double dragY) {
+            super(screen, mouseX, mouseY);
+            this.mouseButton = mouseButton;
             this.dragX = dragX;
             this.dragY = dragY;
-        }
-
-        public MouseButtonEvent getMouseButtonEvent() {
-            return this.mouseEvent;
         }
 
         /**
@@ -602,7 +611,7 @@ public abstract class ScreenEvent extends Event {
          * @see <a href="https://www.glfw.org/docs/latest/group__buttons.html" target="_top">the online GLFW documentation</a>
          */
         public int getMouseButton() {
-            return this.mouseEvent.button();
+            return mouseButton;
         }
 
         /**
@@ -622,7 +631,7 @@ public abstract class ScreenEvent extends Event {
         /**
          * Fired <b>before</b> the mouse drag is handled by the screen.
          *
-         * <p>This event is {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the screen's mouse drag handler will be bypassed
          * and the corresponding {@link MouseDragged.Post} will not be fired.</p>
          *
@@ -631,8 +640,8 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Pre extends MouseDragged implements ICancellableEvent {
             @ApiStatus.Internal
-            public Pre(Screen screen, MouseButtonEvent mouseEvent, double dragX, double dragY) {
-                super(screen, mouseEvent, dragX, dragY);
+            public Pre(Screen screen, double mouseX, double mouseY, int mouseButton, double dragX, double dragY) {
+                super(screen, mouseX, mouseY, mouseButton, dragX, dragY);
             }
         }
 
@@ -640,7 +649,7 @@ public abstract class ScreenEvent extends Event {
          * Fired <b>after</b> the mouse drag is handled, if not handled by the screen
          * and the corresponding {@link MouseDragged.Pre} is not cancelled.
          *
-         * <p>This event is not {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the mouse drag will be set as handled.</p>
          *
          * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
@@ -648,8 +657,8 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Post extends MouseDragged {
             @ApiStatus.Internal
-            public Post(Screen screen, MouseButtonEvent mouseEvent, double dragX, double dragY) {
-                super(screen, mouseEvent, dragX, dragY);
+            public Post(Screen screen, double mouseX, double mouseY, int mouseButton, double dragX, double dragY) {
+                super(screen, mouseX, mouseY, mouseButton, dragX, dragY);
             }
         }
     }
@@ -689,7 +698,7 @@ public abstract class ScreenEvent extends Event {
         /**
          * Fired <b>before</b> the mouse scroll is handled by the screen.
          *
-         * <p>This event is {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the screen's mouse scroll handler will be bypassed
          * and the corresponding {@link MouseScrolled.Post} will not be fired.</p>
          *
@@ -707,7 +716,7 @@ public abstract class ScreenEvent extends Event {
          * Fired <b>after</b> the mouse scroll is handled, if not handled by the screen
          * and the corresponding {@link MouseScrolled.Pre} is not cancelled.
          *
-         * <p>This event is not {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the mouse scroll will be set as handled.</p>
          *
          * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
@@ -721,56 +730,65 @@ public abstract class ScreenEvent extends Event {
         }
     }
 
-    /// Fired whenever a keyboard key is pressed or released.
-    /// See the various subclasses to listen for key pressing or releasing.
-    ///
-    /// @see KeyPressed
-    /// @see KeyReleased
-    /// @see InputConstants
-    /// @see <a href="https://wiki.libsdl.org/SDL3/SDL_KeyboardEvent">the online SDL documentation</a>
+    /**
+     * <p>Fired whenever a keyboard key is pressed or released.
+     * See the various subclasses to listen for key pressing or releasing.</p>
+     *
+     * @see KeyPressed
+     * @see KeyReleased
+     * @see InputConstants
+     * @see <a href="https://www.glfw.org/docs/latest/input_guide.html#input_key" target="_top">the online GLFW documentation</a>
+     */
     private static abstract class KeyInput extends ScreenEvent {
-        private final KeyEvent keyEvent;
+        private final int keyCode;
+        private final int scanCode;
+        private final int modifiers;
 
         @ApiStatus.Internal
-        protected KeyInput(Screen screen, KeyEvent keyEvent) {
+        protected KeyInput(Screen screen, int keyCode, int scanCode, int modifiers) {
             super(screen);
-            this.keyEvent = keyEvent;
+            this.keyCode = keyCode;
+            this.scanCode = scanCode;
+            this.modifiers = modifiers;
         }
 
-        public KeyEvent getKeyEvent() {
-            return keyEvent;
+        /**
+         * {@return the {@code GLFW} (platform-agnostic) key code}
+         *
+         * @see InputConstants input constants starting with {@code KEY_}
+         * @see GLFW key constants starting with {@code GLFW_KEY_}
+         * @see <a href="https://www.glfw.org/docs/latest/group__keys.html" target="_top">the online GLFW documentation</a>
+         */
+        public int getKeyCode() {
+            return keyCode;
         }
 
-        /// {@return the {@code SDL} physical key code}
-        ///
-        /// @see InputConstants input constants starting with `KEY_`
-        /// @see SDLScancode key constants
-        /// @see <a href="https://wiki.libsdl.org/SDL3/SDL_Scancode">the online SDL documentation</a>
-        public int getKey() {
-            return this.keyEvent.key();
+        /**
+         * {@return the platform-specific scan code}
+         * <p>
+         * The scan code is unique for every key, regardless of whether it has a key code.
+         * Scan codes are platform-specific but consistent over time, so keys will have different scan codes depending
+         * on the platform but they are safe to save to disk as custom key bindings.
+         *
+         * @see InputConstants#getKey(int, int)
+         */
+        public int getScanCode() {
+            return scanCode;
         }
 
-        /// {@return the {@code SDL} virtual key code}
-        ///
-        /// @see InputConstants input constants starting with `KEYCODE_`
-        /// @see SDLKeycode key constants starting with `SDLK_`
-        /// @see <a href="https://wiki.libsdl.org/SDL3/SDL_Keycode">the online SDL documentation</a>
-        public int getKeycode() {
-            return this.keyEvent.keycode();
-        }
-
-        /// {@return a bit field representing the active modifier keys}
-        ///
-        /// @see InputConstants#MOD_CONTROL CTRL modifier key bit
-        /// @see InputConstants#MOD_SHIFT SHIFT modifier key bit
-        /// @see InputConstants#MOD_ALT ALT modifier key bit
-        /// @see InputConstants#MOD_SUPER SUPER modifier key bit
-        /// @see InputConstants#MOD_CAPS_LOCK CAPS LOCK modifier key bit
-        /// @see InputConstants#MOD_NUM_LOCK NUM LOCK modifier key bit
-        /// @see SDLKeycode key constants starting with `SDL_KMOD`
-        /// @see <a href="https://wiki.libsdl.org/SDL3/SDL_Keymod">the online SDL documentation</a>
+        /**
+         * {@return a bit field representing the active modifier keys}
+         *
+         * @see InputConstants#MOD_CONTROL CTRL modifier key bit
+         * @see GLFW#GLFW_MOD_SHIFT SHIFT modifier key bit
+         * @see GLFW#GLFW_MOD_ALT ALT modifier key bit
+         * @see GLFW#GLFW_MOD_SUPER SUPER modifier key bit
+         * @see GLFW#GLFW_KEY_CAPS_LOCK CAPS LOCK modifier key bit
+         * @see GLFW#GLFW_KEY_NUM_LOCK NUM LOCK modifier key bit
+         * @see <a href="https://www.glfw.org/docs/latest/group__mods.html" target="_top">the online GLFW documentation</a>
+         */
         public int getModifiers() {
-            return this.keyEvent.modifiers();
+            return modifiers;
         }
     }
 
@@ -783,14 +801,14 @@ public abstract class ScreenEvent extends Event {
      */
     public static abstract class KeyPressed extends KeyInput {
         @ApiStatus.Internal
-        public KeyPressed(Screen screen, KeyEvent keyEvent) {
-            super(screen, keyEvent);
+        public KeyPressed(Screen screen, int keyCode, int scanCode, int modifiers) {
+            super(screen, keyCode, scanCode, modifiers);
         }
 
         /**
          * Fired <b>before</b> the key press is handled by the screen.
          *
-         * <p>This event is {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is {@linkplain ICancellableEvent cancellable} and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the screen's key press handler will be bypassed
          * and the corresponding {@link KeyPressed.Post} will not be fired.</p>
          *
@@ -799,8 +817,8 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Pre extends KeyPressed implements ICancellableEvent {
             @ApiStatus.Internal
-            public Pre(Screen screen, KeyEvent keyEvent) {
-                super(screen, keyEvent);
+            public Pre(Screen screen, int keyCode, int scanCode, int modifiers) {
+                super(screen, keyCode, scanCode, modifiers);
             }
         }
 
@@ -808,7 +826,7 @@ public abstract class ScreenEvent extends Event {
          * Fired <b>after</b> the key press is handled, if not handled by the screen
          * and the corresponding {@link KeyPressed.Pre} is not cancelled.
          *
-         * <p>This event is {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the key press will be set as handled.</p>
          *
          * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
@@ -816,8 +834,8 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Post extends KeyPressed implements ICancellableEvent {
             @ApiStatus.Internal
-            public Post(Screen screen, KeyEvent keyEvent) {
-                super(screen, keyEvent);
+            public Post(Screen screen, int keyCode, int scanCode, int modifiers) {
+                super(screen, keyCode, scanCode, modifiers);
             }
         }
     }
@@ -831,14 +849,14 @@ public abstract class ScreenEvent extends Event {
      */
     public static abstract class KeyReleased extends KeyInput {
         @ApiStatus.Internal
-        public KeyReleased(Screen screen, KeyEvent keyEvent) {
-            super(screen, keyEvent);
+        public KeyReleased(Screen screen, int keyCode, int scanCode, int modifiers) {
+            super(screen, keyCode, scanCode, modifiers);
         }
 
         /**
          * Fired <b>before</b> the key release is handled by the screen.
          *
-         * <p>This event is {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the screen's key release handler will be bypassed
          * and the corresponding {@link KeyReleased.Post} will not be fired.</p>
          *
@@ -847,8 +865,8 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Pre extends KeyReleased implements ICancellableEvent {
             @ApiStatus.Internal
-            public Pre(Screen screen, KeyEvent keyEvent) {
-                super(screen, keyEvent);
+            public Pre(Screen screen, int keyCode, int scanCode, int modifiers) {
+                super(screen, keyCode, scanCode, modifiers);
             }
         }
 
@@ -856,7 +874,7 @@ public abstract class ScreenEvent extends Event {
          * Fired <b>after</b> the key release is handled, if not handled by the screen
          * and the corresponding {@link KeyReleased.Pre} is not cancelled.
          *
-         * <p>This event is {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the key release will be set as handled.</p>
          *
          * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
@@ -864,8 +882,8 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Post extends KeyReleased implements ICancellableEvent {
             @ApiStatus.Internal
-            public Post(Screen screen, KeyEvent keyEvent) {
-                super(screen, keyEvent);
+            public Post(Screen screen, int keyCode, int scanCode, int modifiers) {
+                super(screen, keyCode, scanCode, modifiers);
             }
         }
     }
@@ -879,29 +897,42 @@ public abstract class ScreenEvent extends Event {
      * @see <a href="https://www.glfw.org/docs/latest/input_guide.html#input_char" target="_top">the online GLFW documentation</a>
      */
     public static abstract class CharacterTyped extends ScreenEvent {
-        private final CharacterEvent charEvent;
+        private final char codePoint;
+        private final int modifiers;
 
         @ApiStatus.Internal
-        public CharacterTyped(Screen screen, CharacterEvent charEvent) {
+        public CharacterTyped(Screen screen, char codePoint, int modifiers) {
             super(screen);
-            this.charEvent = charEvent;
-        }
-
-        public CharacterEvent getCharacterEvent() {
-            return charEvent;
+            this.codePoint = codePoint;
+            this.modifiers = modifiers;
         }
 
         /**
          * {@return the character code point}
          */
-        public int getCodePoint() {
-            return this.charEvent.codepoint();
+        public char getCodePoint() {
+            return codePoint;
+        }
+
+        /**
+         * {@return a bit field representing the active modifier keys}
+         *
+         * @see InputConstants#MOD_CONTROL CTRL modifier key bit
+         * @see GLFW#GLFW_MOD_SHIFT SHIFT modifier key bit
+         * @see GLFW#GLFW_MOD_ALT ALT modifier key bit
+         * @see GLFW#GLFW_MOD_SUPER SUPER modifier key bit
+         * @see GLFW#GLFW_KEY_CAPS_LOCK CAPS LOCK modifier key bit
+         * @see GLFW#GLFW_KEY_NUM_LOCK NUM LOCK modifier key bit
+         * @see <a href="https://www.glfw.org/docs/latest/group__mods.html" target="_top">the online GLFW documentation</a>
+         */
+        public int getModifiers() {
+            return modifiers;
         }
 
         /**
          * Fired <b>before</b> the character input is handled by the screen.
          *
-         * <p>This event is {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the screen's character input handler will be bypassed
          * and the corresponding {@link CharacterTyped.Post} will not be fired.</p>
          *
@@ -910,8 +941,8 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Pre extends CharacterTyped implements ICancellableEvent {
             @ApiStatus.Internal
-            public Pre(Screen screen, CharacterEvent charEvent) {
-                super(screen, charEvent);
+            public Pre(Screen screen, char codePoint, int modifiers) {
+                super(screen, codePoint, modifiers);
             }
         }
 
@@ -919,7 +950,7 @@ public abstract class ScreenEvent extends Event {
          * Fired <b>after</b> the character input is handled, if not handled by the screen
          * and the corresponding {@link CharacterTyped.Pre} is not cancelled.
          *
-         * <p>This event is {@linkplain ICancellableEvent cancellable}.
+         * <p>This event is {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
          * If the event is cancelled, the character input will be set as handled.</p>
          *
          * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
@@ -927,60 +958,8 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Post extends CharacterTyped {
             @ApiStatus.Internal
-            public Post(Screen screen, CharacterEvent charEvent) {
-                super(screen, charEvent);
-            }
-        }
-    }
-
-    /// Fired when an [Input Method Editor (IME) preedit event][PreeditEvent] is received by a screen.
-    ///
-    /// An IME lets users enter text that is not directly available from their keyboard, such as Chinese, Japanese,
-    /// and Korean characters. While input is being composed, the IME supplies temporary preedit text that can change
-    /// until the user commits it.
-    ///
-    /// @see Preedit.Pre
-    /// @see Preedit.Post
-    /// @see GuiEventListener#preeditUpdated(PreeditEvent)
-    public static abstract class Preedit extends ScreenEvent {
-        private final @Nullable PreeditEvent preeditEvent;
-
-        @ApiStatus.Internal
-        public Preedit(Screen screen, @Nullable PreeditEvent preeditEvent) {
-            super(screen);
-            this.preeditEvent = preeditEvent;
-        }
-
-        /// {@return the current preedit composition, or `null` if there is no active composition}
-        public @Nullable PreeditEvent getPreeditEvent() {
-            return preeditEvent;
-        }
-
-        /// Fired **before** the preedit event is received by the screen's preedit handler.
-        ///
-        /// This event is [cancellable][ICancellableEvent]. If this event is canceled, the screen's preedit handler will
-        /// be bypassed and the corresponding [Post][Preedit.Post] will not be fired.
-        ///
-        /// This event is fired on the [main NeoForge event bus][NeoForge#EVENT_BUS],
-        /// only on the [logical client][LogicalSide#CLIENT].
-        public static class Pre extends Preedit implements ICancellableEvent {
-            @ApiStatus.Internal
-            public Pre(Screen screen, @Nullable PreeditEvent preeditEvent) {
-                super(screen, preeditEvent);
-            }
-        }
-
-        /// Fired **after** the screen's preedit handler, only if the corresponding [Pre][Preedit.Pre] event is not
-        /// canceled and the screen's preedit handler returns `false`.
-        ///
-        /// This event is not [cancellable][ICancellableEvent].
-        ///
-        /// This event is fired on the [main NeoForge event bus][NeoForge#EVENT_BUS],
-        /// only on the [logical client][LogicalSide#CLIENT].
-        public static class Post extends Preedit {
-            @ApiStatus.Internal
-            public Post(Screen screen, @Nullable PreeditEvent preeditEvent) {
-                super(screen, preeditEvent);
+            public Post(Screen screen, char codePoint, int modifiers) {
+                super(screen, codePoint, modifiers);
             }
         }
     }
@@ -989,7 +968,7 @@ public abstract class ScreenEvent extends Event {
      * Fired before any {@link Screen} is opened, to allow changing it or preventing it from being opened.
      * All screen layers on the screen are closed before this event is fired.
      *
-     * <p>This event is {@linkplain ICancellableEvent cancellable}.
+     * <p>This event is {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
      * If this event is cancelled, then the {@code Screen} shall be prevented from opening and any previous screen
      * will remain open. However, cancelling this event will not prevent the closing of screen layers which happened before
      * this event fired.</p>
@@ -1040,7 +1019,7 @@ public abstract class ScreenEvent extends Event {
      * Fired before a {@link Screen} is closed.
      * All screen layers on the screen are closed before this event is fired.
      *
-     * <p>This event is not {@linkplain ICancellableEvent cancellable}.</p>
+     * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.</p>
      *
      * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
      * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>

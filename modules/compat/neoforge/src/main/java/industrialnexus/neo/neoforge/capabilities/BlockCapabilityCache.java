@@ -1,9 +1,9 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) NeoForged and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.capabilities;
 
 import java.util.Objects;
@@ -11,7 +11,7 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A cache for block capabilities, to be used to track capabilities at a specific position, with a specific context.
@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Instances are automatically cleared by the garbage collector when they are no longer in use.
  */
-public final class BlockCapabilityCache<T, C extends @Nullable Object> {
+public final class BlockCapabilityCache<T, C> {
     /**
      * Creates a new cache instance and registers it to the level.
      *
@@ -29,7 +29,7 @@ public final class BlockCapabilityCache<T, C extends @Nullable Object> {
      * @param pos        the position
      * @param context    extra context for the query
      */
-    public static <T, C extends @Nullable Object> BlockCapabilityCache<T, C> create(BlockCapability<T, C> capability, ServerLevel level, BlockPos pos, C context) {
+    public static <T, C> BlockCapabilityCache<T, C> create(BlockCapability<T, C> capability, ServerLevel level, BlockPos pos, C context) {
         return create(capability, level, pos, context, () -> true, () -> {});
     }
 
@@ -57,7 +57,7 @@ public final class BlockCapabilityCache<T, C extends @Nullable Object> {
      *                             that should not receive invalidation notifications anymore once it is removed.
      * @param invalidationListener the invalidation listener. Will be called whenever the capability of the cache might have changed.
      */
-    public static <T, C extends @Nullable Object> BlockCapabilityCache<T, C> create(BlockCapability<T, C> capability, ServerLevel level, BlockPos pos, C context, BooleanSupplier isValid, Runnable invalidationListener) {
+    public static <T, C> BlockCapabilityCache<T, C> create(BlockCapability<T, C> capability, ServerLevel level, BlockPos pos, C context, BooleanSupplier isValid, Runnable invalidationListener) {
         Objects.requireNonNull(capability);
         Objects.requireNonNull(isValid);
         Objects.requireNonNull(invalidationListener);

@@ -8,13 +8,13 @@
 package com.hrznstudio.titanium.api.client;
 
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.awt.*;
 
 public interface IAsset {
 
-    default Identifier getIdentifier() {
+    default ResourceLocation getResourceLocation() {
         return IAssetProvider.DEFAULT_LOCATION;
     }
 

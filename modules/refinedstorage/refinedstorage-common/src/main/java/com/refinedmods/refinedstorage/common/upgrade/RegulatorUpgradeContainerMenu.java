@@ -1,17 +1,17 @@
 package com.refinedmods.refinedstorage.common.upgrade;
 
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceContainer;
-import com.refinedmods.refinedstorage.common.api.support.slotreference.PlayerSlotReference;
+import com.refinedmods.refinedstorage.common.api.support.slotreference.SlotReference;
 import com.refinedmods.refinedstorage.common.content.Menus;
 import com.refinedmods.refinedstorage.common.support.containermenu.AbstractSingleAmountContainerMenu;
 import com.refinedmods.refinedstorage.common.support.containermenu.SingleAmountData;
 
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 
@@ -31,14 +31,14 @@ public class RegulatorUpgradeContainerMenu extends AbstractSingleAmountContainer
                                   final Player player,
                                   final ResourceContainer resourceContainer,
                                   final Consumer<Double> amountAcceptor,
-                                  final PlayerSlotReference playerSlotReference) {
+                                  final SlotReference slotReference) {
         super(
             Menus.INSTANCE.getRegulatorUpgrade(),
             syncId,
             player,
             resourceContainer,
             FILTER_HELP,
-            playerSlotReference
+            slotReference
         );
         this.amountAcceptor = amountAcceptor;
     }

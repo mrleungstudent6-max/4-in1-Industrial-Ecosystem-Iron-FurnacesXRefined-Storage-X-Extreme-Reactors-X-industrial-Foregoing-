@@ -17,7 +17,7 @@ public interface UpgradeRegistry {
     interface DestinationBuilder {
         DestinationBuilder add(Item upgradeItem, int maxAmount);
 
-        default DestinationBuilder add(final Item upgradeItem) {
+        default DestinationBuilder add(Item upgradeItem) {
             return add(upgradeItem, 1);
         }
     }

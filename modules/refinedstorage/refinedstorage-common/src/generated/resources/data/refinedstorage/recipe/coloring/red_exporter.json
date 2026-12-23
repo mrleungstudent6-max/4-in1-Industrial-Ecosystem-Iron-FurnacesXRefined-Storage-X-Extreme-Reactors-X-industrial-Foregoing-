@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "red",
-  "ingredient": "#refinedstorage:exporters",
+  "dye": {
+    "tag": "c:dyes/red"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:exporters"
+  },
   "result": "refinedstorage:red_exporter"
 }

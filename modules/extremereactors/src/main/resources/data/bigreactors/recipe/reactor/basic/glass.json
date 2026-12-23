@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "bigreactors:basic_reactorcasing",
-    "G": "#c:glass_blocks"
+    "C": {
+      "item": "bigreactors:basic_reactorcasing"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    }
   },
   "pattern": [
     "GCG"

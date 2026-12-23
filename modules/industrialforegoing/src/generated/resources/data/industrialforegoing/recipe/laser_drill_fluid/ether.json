@@ -6,7 +6,9 @@
     }
   ],
   "type": "industrialforegoing:laser_drill_fluid",
-  "catalyst": "industrialforegoing:purple_laser_lens",
+  "catalyst": {
+    "item": "industrialforegoing:purple_laser_lens"
+  },
   "entity_data": {
     "data": {},
     "display": "",
@@ -16,7 +18,7 @@
   },
   "output": {
     "amount": 10,
-    "ingredient": "industrialforegoing:ether_gas"
+    "fluid": "industrialforegoing:ether_gas"
   },
   "rarity": [
     {

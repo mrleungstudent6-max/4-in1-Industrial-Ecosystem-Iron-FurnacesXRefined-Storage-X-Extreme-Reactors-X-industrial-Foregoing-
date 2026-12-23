@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Astryxion
+ * Copyright 2025 pizzaatime and XenoMustache
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,11 +14,8 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.tileentity.furnaces;
 
-
-import ironfurnaces.util.FuelTime;
 import com.google.common.collect.Maps;
 import ironfurnaces.Config;
 import ironfurnaces.blocks.furnaces.BlockIronFurnaceBase;
@@ -41,48 +38,34 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.entity.player.StackedItemContents;
+import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.RecipeCraftingHolder;
 import net.minecraft.world.inventory.StackedContentsCompatible;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.crafting.AbstractCookingRecipe;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipePropertySet;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.neoforged.neoforge.common.ModConfigSpec;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -99,8 +82,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     public static final int AUGMENT_BLUE = 5;
     public static final int GENERATOR_FUEL = 6;
     public static final int[] FACTORY_INPUT = new int[]{7, 8, 9, 10, 11, 12};
-    public static final int[] FACTORY_OUTPUT = new int[]{13, 14, 15, 16, 17, 18};
-    public static final int[] FACTORY_INPUTOUTPUT = new int[]{7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18};
+    //public Player savedPlayer;
 
     public final int[] provides = new int[Direction.values().length];
     protected final int[] lastProvides = new int[this.provides.length];
@@ -123,13 +105,17 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
 
     public boolean rainbowGenerating;
 
-    public final Object2IntOpenHashMap<ResourceKey<Recipe<?>>> recipes = new Object2IntOpenHashMap<>();
+    public final Object2IntOpenHashMap<ResourceLocation> recipes = new Object2IntOpenHashMap<>();
     public RecipeType<? extends AbstractCookingRecipe> recipeType;
-    public FurnaceSettings furnaceSettings = new FurnaceSettings();
+    private final RecipeManager.CachedCheck<SingleRecipeInput, ? extends AbstractCookingRecipe> recipeCheckSmelting;
+    private final RecipeManager.CachedCheck<SingleRecipeInput, ? extends AbstractCookingRecipe> recipeCheckSmoking;
+    private final RecipeManager.CachedCheck<SingleRecipeInput, ? extends AbstractCookingRecipe> recipeCheckBlasting;
+    private final RecipeManager.CachedCheck<SingleRecipeInput, ? extends GeneratorRecipe> recipeCheckGenerator;
+    public FurnaceSettings furnaceSettings;
 
     public FEnergyStorage energyStorage = new FEnergyStorage(Config.furnaceEnergyCapacityTier2.get()) {
         @Override
-        protected void onEnergyChanged(int previousAmount) {
+        protected void onEnergyChanged() {
             if (level != null && level.getBlockEntity(getBlockPos()) != null)
             {
                 if (lastGameTickEnergyUpdated <= 0)
@@ -151,16 +137,22 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
 
     public BlockIronFurnaceTileBase(BlockEntityType<?> tileentitytypeIn, BlockPos pos, BlockState state) {
         super(tileentitytypeIn, pos, state, 19);
+        recipeCheckSmelting = RecipeManager.createCheck(RecipeType.SMELTING);
+        recipeCheckSmoking = RecipeManager.createCheck(RecipeType.SMOKING);
+        recipeCheckBlasting = RecipeManager.createCheck(RecipeType.BLASTING);
+        recipeCheckGenerator = RecipeManager.createCheck(Registration.GENERATOR_RECIPE_TYPE.get());
         recipeType = RecipeType.SMELTING;
+        furnaceSettings = new FurnaceSettings() {
+            @Override
+            public void onChanged() {
+                setChanged();
+            }
+        };
+
 
     }
 
-    private static ItemStack getAbstractCookingRecipeOutput(RecipeHolder<?> recipe, ItemStack input, @Nullable Level level) {
-        if (recipe == null || !(recipe.value() instanceof AbstractCookingRecipe cookingRecipe)) {
-            return ItemStack.EMPTY;
-        }
-        return cookingRecipe.assemble(new SingleRecipeInput(input));
-    }
+
 
     public int getEnergy() {
         return energyStorage.getEnergy();
@@ -182,109 +174,47 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         energyStorage.setEnergy(energyStorage.getEnergy() - energy);
     }
 
-    /**
-     * Match cooking recipes on the {@link ServerLevel}; on an integrated client use the running server's
-     * {@link net.minecraft.world.item.crafting.RecipeManager}; on a remote client use synced
-     * {@link RecipePropertySet} furnace/smoker/blast inputs (see {@link Level#recipeAccess()}).
-     */
-    private static <T extends Recipe<SingleRecipeInput>> boolean hasRecipeFor(Level level, RecipeType<T> type, SingleRecipeInput input) {
-        if (level instanceof ServerLevel serverLevel) {
-            return serverLevel.getServer().getRecipeManager().getRecipeFor(type, input, level).isPresent();
-        }
-        MinecraftServer integrated = ServerLifecycleHooks.getCurrentServer();
-        if (integrated != null) {
-            return integrated.getRecipeManager().getRecipeFor(type, input, level).isPresent();
-        }
-        return clientSyncedCookingInputAllowed(level, type, input);
-    }
-
-    private static boolean clientSyncedCookingInputAllowed(Level level, RecipeType<? extends Recipe<SingleRecipeInput>> type, SingleRecipeInput input) {
-        var access = level.recipeAccess();
-        if (type == RecipeType.SMELTING) {
-            return access.propertySet(RecipePropertySet.FURNACE_INPUT).test(input.item());
-        }
-        if (type == RecipeType.SMOKING) {
-            return access.propertySet(RecipePropertySet.SMOKER_INPUT).test(input.item());
-        }
-        if (type == RecipeType.BLASTING) {
-            return access.propertySet(RecipePropertySet.BLAST_FURNACE_INPUT).test(input.item());
-        }
-        return false;
-    }
-
-    @Nullable
-    private static <T extends Recipe<SingleRecipeInput>> RecipeHolder<T> getRecipeHolderFor(Level level, RecipeType<T> type, SingleRecipeInput input) {
-        if (level instanceof ServerLevel serverLevel) {
-            return serverLevel.getServer().getRecipeManager().getRecipeFor(type, input, level).orElse(null);
-        }
-        MinecraftServer integrated = ServerLifecycleHooks.getCurrentServer();
-        if (integrated != null) {
-            return integrated.getRecipeManager().getRecipeFor(type, input, level).orElse(null);
-        }
-        return null;
-    }
-
     public boolean hasRecipe(ItemStack stack) {
-        Level lvl = this.level;
-        if (lvl == null) {
-            return false;
-        }
+
         Item item = stack.getItem();
-        SingleRecipeInput input = new SingleRecipeInput(stack);
-        if (recipeType == RecipeType.SMOKING) {
-            return HAS_RECIPE_SMOKING.computeIfAbsent(item, (value) -> hasRecipeFor(lvl, RecipeType.SMOKING, input));
+        if (recipeType == RecipeType.SMOKING)
+        {
+            return HAS_RECIPE_SMOKING.computeIfAbsent(item, (value) -> this.recipeCheckSmoking.getRecipeFor(new SingleRecipeInput(stack), this.level).isPresent());
         }
-        if (recipeType == RecipeType.BLASTING) {
-            return HAS_RECIPE_BLASTING.computeIfAbsent(item, (value) -> hasRecipeFor(lvl, RecipeType.BLASTING, input));
+        else if (recipeType == RecipeType.BLASTING)
+        {
+            return HAS_RECIPE_BLASTING.computeIfAbsent(item, (value) -> this.recipeCheckBlasting.getRecipeFor(new SingleRecipeInput(stack), this.level).isPresent());
+
         }
-        return HAS_RECIPE.computeIfAbsent(item, (value) -> hasRecipeFor(lvl, RecipeType.SMELTING, input));
+        return HAS_RECIPE.computeIfAbsent(item, (value) -> this.recipeCheckSmelting.getRecipeFor(new SingleRecipeInput(stack), this.level).isPresent());
+
+
     }
 
     protected RecipeHolder<? extends AbstractCookingRecipe> getRecipeNonCached(ItemStack stack) {
-        if (this.level == null) {
-            return null;
+        if (recipeType == RecipeType.SMOKING)
+        {
+            return this.recipeCheckSmoking.getRecipeFor(new SingleRecipeInput(stack), this.level).orElse(null);
         }
-        SingleRecipeInput input = new SingleRecipeInput(stack);
-        if (recipeType == RecipeType.SMOKING) {
-            return getRecipeHolderFor(this.level, RecipeType.SMOKING, input);
+        else if (recipeType == RecipeType.BLASTING)
+        {
+            return this.recipeCheckBlasting.getRecipeFor(new SingleRecipeInput(stack), this.level).orElse(null);
+
         }
-        if (recipeType == RecipeType.BLASTING) {
-            return getRecipeHolderFor(this.level, RecipeType.BLASTING, input);
+        else
+        {
+            return this.recipeCheckSmelting.getRecipeFor(new SingleRecipeInput(stack), this.level).orElse(null);
+
         }
-        return getRecipeHolderFor(this.level, RecipeType.SMELTING, input);
     }
 
     public boolean hasGeneratorBlastingRecipe(ItemStack stack) {
-        if (this.level == null) {
-            return false;
-        }
-        SingleRecipeInput input = new SingleRecipeInput(stack);
-        var generatorType = ironfurnaces.init.Registration.GENERATOR_RECIPE_TYPE.get();
-        if (this.level instanceof ServerLevel serverLevel) {
-            return serverLevel.getServer().getRecipeManager().getRecipeFor(generatorType, input, this.level).isPresent();
-        }
-        MinecraftServer integrated = ServerLifecycleHooks.getCurrentServer();
-        if (integrated != null) {
-            return integrated.getRecipeManager().getRecipeFor(generatorType, input, this.level).isPresent();
-        }
-        // Remote client: no synced generator recipe list; allow non-empty and let the server validate insertion.
-        return !stack.isEmpty();
+        return this.recipeCheckGenerator.getRecipeFor(new SingleRecipeInput(stack), this.level).isPresent();
     }
 
     protected RecipeHolder<? extends GeneratorRecipe> getRecipeGeneratorBlasting(ItemStack stack) {
-        if (this.level == null) {
-            return null;
-        }
-        SingleRecipeInput input = new SingleRecipeInput(stack);
-        var generatorType = ironfurnaces.init.Registration.GENERATOR_RECIPE_TYPE.get();
-        if (this.level instanceof ServerLevel serverLevel) {
-            return serverLevel.getServer().getRecipeManager().getRecipeFor(generatorType, input, this.level).orElse(null);
-        }
-        MinecraftServer integrated = ServerLifecycleHooks.getCurrentServer();
-        if (integrated != null) {
-            return integrated.getRecipeManager().getRecipeFor(generatorType, input, this.level).orElse(null);
-        }
-        return null;
+        return this.recipeCheckGenerator.getRecipeFor(new SingleRecipeInput(stack), this.level).orElse(null);
+
     }
 
     protected void checkRecipeType() {
@@ -328,7 +258,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         RecipeHolder<? extends AbstractCookingRecipe> recipe = getRecipeNonCached(this.getItem(INPUT));
         if (recipe != null)
         {
-            int recipe_cooktime = recipe.value().cookingTime();
+            int recipe_cooktime = recipe.value().getCookingTime();
             double div = 200.0 / recipe_cooktime;
             double i = regular / div;
             return (int)Math.max(1, i);
@@ -362,7 +292,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         RecipeHolder<? extends AbstractCookingRecipe> recipe = getRecipeNonCached(this.getItem(slot));
         if (recipe != null)
         {
-            int recipe_cooktime = recipe.value().cookingTime();
+            int recipe_cooktime = recipe.value().getCookingTime();
             double div = 200.0 / recipe_cooktime;
             double i = regular / div;
             return (int)Math.max(1, i);
@@ -533,7 +463,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         return false;
     }
 
-    // mystery, not even AI can come up with this beauty
+    // ???????????????? what does this even do
     public Map<Integer, Integer> getSplitCounts(int[] slot, int[] input) {
         if (slot.length != input.length) {
             return null;
@@ -606,7 +536,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     }
 
 
-    // trust the process
+    // whaaat
     public void split(boolean fullCheck, int start, int size) {
         ItemStack itemToCheck = ItemStack.EMPTY;
         int fullCheckCount = 0;
@@ -694,146 +624,148 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     }
 
     public static void tick(Level level, BlockPos worldPosition, BlockState blockState, BlockIronFurnaceTileBase e) {
-
-        if (e.furnaceSettings == null)
-        {
-            e.furnaceSettings = new FurnaceSettings();
-        }
-
-        if (!e.level.isClientSide()) {
-            if (e.isGenerator())
-            {
+            if (!e.level.isClientSide) {
+                if (e.isGenerator())
+                {
 
 
-                boolean flag3 = false;
-                List<BlockIronFurnaceTileBase> iron = new ArrayList<>();
-                List<BlockIronFurnaceTileBase> gold = new ArrayList<>();
-                List<BlockIronFurnaceTileBase> diamond = new ArrayList<>();
-                List<BlockIronFurnaceTileBase> emerald = new ArrayList<>();
-                List<BlockIronFurnaceTileBase> obsidian = new ArrayList<>();
-                List<BlockIronFurnaceTileBase> crystal = new ArrayList<>();
-                List<BlockIronFurnaceTileBase> netherite = new ArrayList<>();
-                List<BlockIronFurnaceTileBase> copper = new ArrayList<>();
-                List<BlockIronFurnaceTileBase> silver = new ArrayList<>();
-                List<BlockIronFurnaceTileBase> rainbow = new ArrayList<>();
+                    boolean flag3 = false;
+                    List<BlockIronFurnaceTileBase> iron = new ArrayList<>();
+                    List<BlockIronFurnaceTileBase> gold = new ArrayList<>();
+                    List<BlockIronFurnaceTileBase> diamond = new ArrayList<>();
+                    List<BlockIronFurnaceTileBase> emerald = new ArrayList<>();
+                    List<BlockIronFurnaceTileBase> obsidian = new ArrayList<>();
+                    List<BlockIronFurnaceTileBase> crystal = new ArrayList<>();
+                    List<BlockIronFurnaceTileBase> netherite = new ArrayList<>();
+                    List<BlockIronFurnaceTileBase> copper = new ArrayList<>();
+                    List<BlockIronFurnaceTileBase> silver = new ArrayList<>();
+                    List<BlockIronFurnaceTileBase> rainbow = new ArrayList<>();
 
-                if (e instanceof BlockMillionFurnaceTile) {
-                    BlockMillionFurnaceTile furnaceTile = (BlockMillionFurnaceTile) e;
-                    if (furnaceTile.owner != null)
-                    {
-                        flag3 = true;
-                        if (level.getPlayerByUUID(furnaceTile.owner) != null)
+                    if (e instanceof BlockMillionFurnaceTile) {
+                        BlockMillionFurnaceTile furnaceTile = (BlockMillionFurnaceTile) e;
+                        if (furnaceTile.owner != null)
                         {
-
-                            List<BlockPos> furnacesBlockPos = level.getPlayerByUUID(furnaceTile.owner).getData(ironfurnaces.init.Registration.PLAYER_FURNACES_LIST.get()).furnacesList.get();
-                            if (!furnacesBlockPos.isEmpty())
+                            flag3 = true;
+                            if (level.getPlayerByUUID(furnaceTile.owner) != null)
                             {
 
-                                for (int i = 0; i < furnacesBlockPos.size(); i++)
+                                List<BlockPos> furnacesBlockPos = level.getPlayerByUUID(furnaceTile.owner).getData(Registration.PLAYER_FURNACES_LIST.get()).furnacesList.get();
+                                if (!furnacesBlockPos.isEmpty())
                                 {
-                                    level.getChunkAt(furnacesBlockPos.get(i)).setLoaded(true);
-                                    BlockEntity be = level.getBlockEntity(furnacesBlockPos.get(i));
-                                    if (be != null)
+
+                                    for (int i = 0; i < furnacesBlockPos.size(); i++)
                                     {
-                                        if (be instanceof BlockIronFurnaceTileBase)
+                                        level.getChunkAt(furnacesBlockPos.get(i)).setLoaded(true);
+                                        BlockEntity be = level.getBlockEntity(furnacesBlockPos.get(i));
+                                        if (be != null)
                                         {
-                                            BlockIronFurnaceTileBase te = (BlockIronFurnaceTileBase)be;
-                                            if (te instanceof BlockIronFurnaceTile)
+                                            if (be instanceof BlockIronFurnaceTileBase)
                                             {
-                                                iron.add((BlockIronFurnaceTile) te);
-                                            }
-                                            if (te instanceof BlockGoldFurnaceTile)
-                                            {
-                                                gold.add((BlockGoldFurnaceTile) te);
-                                            }
-                                            if (te instanceof BlockDiamondFurnaceTile)
-                                            {
-                                                diamond.add((BlockDiamondFurnaceTile) te);
-                                            }
+                                                BlockIronFurnaceTileBase te = (BlockIronFurnaceTileBase)be;
+                                                if (te instanceof BlockIronFurnaceTile)
+                                                {
+                                                    iron.add((BlockIronFurnaceTile) te);
+                                                }
+                                                if (te instanceof BlockGoldFurnaceTile)
+                                                {
+                                                    gold.add((BlockGoldFurnaceTile) te);
+                                                }
+                                                if (te instanceof BlockDiamondFurnaceTile)
+                                                {
+                                                    diamond.add((BlockDiamondFurnaceTile) te);
+                                                }
 
-                                            if (te instanceof BlockEmeraldFurnaceTile)
-                                            {
-                                                emerald.add((BlockEmeraldFurnaceTile) te);
-                                            }
-                                            if (te instanceof BlockObsidianFurnaceTile)
-                                            {
-                                                obsidian.add((BlockObsidianFurnaceTile) te);
-                                            }
-                                            if (te instanceof BlockCrystalFurnaceTile)
-                                            {
-                                                crystal.add((BlockCrystalFurnaceTile) te);
-                                            }
+                                                if (te instanceof BlockEmeraldFurnaceTile)
+                                                {
+                                                    emerald.add((BlockEmeraldFurnaceTile) te);
+                                                }
+                                                if (te instanceof BlockObsidianFurnaceTile)
+                                                {
+                                                    obsidian.add((BlockObsidianFurnaceTile) te);
+                                                }
+                                                if (te instanceof BlockCrystalFurnaceTile)
+                                                {
+                                                    crystal.add((BlockCrystalFurnaceTile) te);
+                                                }
 
-                                            if (te instanceof BlockNetheriteFurnaceTile)
-                                            {
-                                                netherite.add((BlockNetheriteFurnaceTile) te);
-                                            }
-                                            if (te instanceof BlockCopperFurnaceTile)
-                                            {
-                                                copper.add((BlockCopperFurnaceTile) te);
-                                            }
-                                            if (te instanceof BlockSilverFurnaceTile)
-                                            {
-                                                silver.add((BlockSilverFurnaceTile) te);
-                                            }
-                                            if (te instanceof BlockMillionFurnaceTile)
-                                            {
-                                                rainbow.add((BlockMillionFurnaceTile) te);
+                                                if (te instanceof BlockNetheriteFurnaceTile)
+                                                {
+                                                    netherite.add((BlockNetheriteFurnaceTile) te);
+                                                }
+                                                if (te instanceof BlockCopperFurnaceTile)
+                                                {
+                                                    copper.add((BlockCopperFurnaceTile) te);
+                                                }
+                                                if (te instanceof BlockSilverFurnaceTile)
+                                                {
+                                                    silver.add((BlockSilverFurnaceTile) te);
+                                                }
+                                                if (te instanceof BlockMillionFurnaceTile)
+                                                {
+                                                    rainbow.add((BlockMillionFurnaceTile) te);
+                                                }
                                             }
                                         }
                                     }
                                 }
                             }
                         }
-                    }
-                    if (rainbow.size() > 1)
-                    {
-                        int rainbowGens = 0;
-                        for (int i = 0; i < rainbow.size(); i++)
+                        if (rainbow.size() > 1)
                         {
-                            if (rainbow.get(i).isGenerator())
+                            int rainbowGens = 0;
+                            for (int i = 0; i < rainbow.size(); i++)
                             {
-                                rainbowGens++;
+                                if (rainbow.get(i).isGenerator())
+                                {
+                                    rainbowGens++;
+                                }
+                            }
+                            if (rainbowGens > 1)
+                            {
+                                flag3 = false;
                             }
                         }
-                        if (rainbowGens > 1)
+                        if (flag3
+                                && e.rainbowCheckFurnaceTiers(iron)
+                                && e.rainbowCheckFurnaceTiers(gold)
+                                && e.rainbowCheckFurnaceTiers(diamond)
+                                && e.rainbowCheckFurnaceTiers(emerald)
+                                && e.rainbowCheckFurnaceTiers(obsidian)
+                                && e.rainbowCheckFurnaceTiers(crystal)
+                                && e.rainbowCheckFurnaceTiers(netherite)
+                                && e.rainbowCheckFurnaceTiers(copper)
+                                && e.rainbowCheckFurnaceTiers(silver)
+                        ) {
+                            e.rainbowGenerating = flag3;
+                            BlockState state = level.getBlockState(worldPosition);
+                            if (state.getValue(BlockMillionFurnace.RAINBOW_GENERATING) != e.rainbowGenerating) {
+                                level.setBlock(worldPosition, state.setValue(BlockMillionFurnace.RAINBOW_GENERATING, e.rainbowGenerating), 3);
+                            }
+                            e.rainbowEnergyOut();
+                        }
+                        else
                         {
-                            flag3 = false;
-                        }
-                    }
-                    if (flag3
-                            && e.rainbowCheckFurnaceTiers(iron)
-                            && e.rainbowCheckFurnaceTiers(gold)
-                            && e.rainbowCheckFurnaceTiers(diamond)
-                            && e.rainbowCheckFurnaceTiers(emerald)
-                            && e.rainbowCheckFurnaceTiers(obsidian)
-                            && e.rainbowCheckFurnaceTiers(crystal)
-                            && e.rainbowCheckFurnaceTiers(netherite)
-                            && e.rainbowCheckFurnaceTiers(copper)
-                            && e.rainbowCheckFurnaceTiers(silver)
-                    ) {
-                        e.rainbowGenerating = flag3;
-                        BlockState state = level.getBlockState(worldPosition);
-                        if (state.getValue(BlockMillionFurnace.RAINBOW_GENERATING) != e.rainbowGenerating) {
-                            level.setBlock(worldPosition, state.setValue(BlockMillionFurnace.RAINBOW_GENERATING, e.rainbowGenerating), 3);
-                        }
-                        e.rainbowEnergyOut();
-                    }
-                    else
-                    {
-                        e.rainbowGenerating = false;
-                        BlockState state = level.getBlockState(worldPosition);
-                        if (state.getValue(BlockMillionFurnace.RAINBOW_GENERATING) != e.rainbowGenerating) {
-                            level.setBlock(worldPosition, state.setValue(BlockMillionFurnace.RAINBOW_GENERATING, e.rainbowGenerating), 3);
+                            e.rainbowGenerating = false;
+                            BlockState state = level.getBlockState(worldPosition);
+                            if (state.getValue(BlockMillionFurnace.RAINBOW_GENERATING) != e.rainbowGenerating) {
+                                level.setBlock(worldPosition, state.setValue(BlockMillionFurnace.RAINBOW_GENERATING, e.rainbowGenerating), 3);
+                            }
                         }
                     }
                 }
             }
-        }
 
 
         boolean flag1 = false;
         boolean wasBurning = e.isBurning();
+        if (e.furnaceSettings.size() <= 0) {
+            e.furnaceSettings = new FurnaceSettings() {
+                @Override
+                public void onChanged() {
+                    e.setChanged();
+                }
+            };
+        }
         for (int i = 3; i <= 5; i++) {
             if (e.currentAugment[i - 3] != e.getAugment(e.getItem(i))) {
                 e.currentAugment[i - 3] = e.getAugment(e.getItem(i));
@@ -845,7 +777,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
 
             }
         }
-        if (!e.level.isClientSide()) {
+        if (!e.level.isClientSide) {
 
             if (e.getCapacity() != e.getCapacityFromTier()) {
                 e.setMaxEnergy(e.getCapacityFromTier());
@@ -854,11 +786,11 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                 e.totalCookTime = e.getCookTime();
             }
             int mode = e.getRedstoneSetting();
-            if (mode != FurnaceSettings.REDSTONE_IGNORED) {
-                if (mode == FurnaceSettings.REDSTONE_LOW) {
+            if (mode != 0) {
+                if (mode == 2) {
                     int i = 0;
                     for (Direction side : Direction.values()) {
-                        if (level.getSignal(worldPosition.relative(side), side) > 0) {
+                        if (level.getSignal(worldPosition.offset(side.getNormal()), side) > 0) {
                             i++;
                         }
                     }
@@ -869,11 +801,11 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                         return;
                     }
                 }
-                if (mode == FurnaceSettings.REDSTONE_HIGH) {
+                if (mode == 1) {
                     boolean flag = false;
                     for (Direction side : Direction.values()) {
 
-                        if (level.getSignal(worldPosition.relative(side), side) > 0) {
+                        if (level.getSignal(worldPosition.offset(side.getNormal()), side) > 0) {
                             flag = true;
                         }
                     }
@@ -901,18 +833,18 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
 
 
         if (e.isFactory()) {
-            if (!e.level.isClientSide()) {
+            if (!e.level.isClientSide) {
 
-                if (!e.energyStorage.canReceiveEnergy()) {
-                    e.energyStorage.setMaxReceive(e.energyStorage.getCapacity());
+                if (!e.energyStorage.canReceive()) {
+                    e.energyStorage.setMaxReceive(e.energyStorage.getMaxEnergyStored());
                 }
-                if (e.energyStorage.canExtractEnergy()) {
+                if (e.energyStorage.canExtract()) {
                     e.energyStorage.setMaxExtract(0);
                 }
                 e.checkRecipeType();
                 int start = e.getTier() == 0 ? 2 : e.getTier() == 1 ? 1 : 0;
                 int size = e.getTier() == 0 ? 4 : e.getTier() == 1 ? 5 : 6;
-                if (e.isAutoSplit() && e.canAutoSplitWork()) {
+                if (e.isAutoSplit()) {
                     e.split(false, start, size);
                 }
                 for (int i = start; i < size; i++) {
@@ -924,10 +856,10 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                         RecipeHolder<? extends AbstractCookingRecipe> irecipe = e.getRecipeNonCached(e.getItem(slot));
                         boolean valid = e.canFactorySmelt(irecipe, slot);
                         if (valid) {
-                            int energyRecipe = irecipe.value().cookingTime() * 20;
+                            int energyRecipe = irecipe.value().getCookingTime() * 20;
                             int energy = e.getItem(AUGMENT_GREEN).getItem() instanceof ItemAugmentSpeed ?
                                     energyRecipe * 2 : e.getItem(AUGMENT_GREEN).getItem() instanceof ItemAugmentFuel ?
-                                                       energyRecipe / 2 : energyRecipe;
+                                    energyRecipe / 2 : energyRecipe;
                             if (e.getEnergy() >= energy || e.factoryCookTime[i] > 0) {
                                 e.factoryCookTime[i]++;
                                 e.usedRF[i] += (double) (energy / e.factoryTotalCookTime[i]);
@@ -943,7 +875,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                                     }
                                     e.usedRF[i] = 0;
                                     e.factoryTotalCookTime[i] = e.getFactoryCookTime(slot);
-                                    if (e.isAutoSplit() && e.canAutoSplitWork()) {
+                                    if (e.isAutoSplit()) {
                                         e.split(true, start, size);
                                     }
                                     e.factorySmelt(irecipe, slot);
@@ -993,12 +925,12 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                 }
             }
         } else if (e.isGenerator()) {
-            if (!level.isClientSide()) {
-                if (e.energyStorage.canReceiveEnergy()) {
+            if (!level.isClientSide) {
+                if (e.energyStorage.canReceive()) {
                     e.energyStorage.setMaxReceive(0);
                 }
-                if (!e.energyStorage.canExtractEnergy()) {
-                    e.energyStorage.setMaxExtract(e.energyStorage.getCapacity());
+                if (!e.energyStorage.canExtract()) {
+                    e.energyStorage.setMaxExtract(e.energyStorage.getMaxEnergyStored());
                 }
                 if (e.getEnergy() < e.getCapacity()) {
                     if (!e.getItem(GENERATOR_FUEL).isEmpty() && e.generatorBurn <= 0) {
@@ -1006,14 +938,12 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                         {
                             e.generatorBurn = e.getGeneratorBurn();
                             e.generatorRecentRecipeRF = (int) e.generatorBurn;
-                            ItemStackTemplate genRem = e.getItem(GENERATOR_FUEL).getCraftingRemainder();
-                            if (genRem != null) {
-                                e.setItem(GENERATOR_FUEL, genRem.create());
-                            } else if (!e.getItem(GENERATOR_FUEL).isEmpty()) {
+                            if (e.getItem(GENERATOR_FUEL).hasCraftingRemainingItem())
+                                e.setItem(GENERATOR_FUEL, e.getItem(GENERATOR_FUEL).getCraftingRemainingItem());
+                            else if (!e.getItem(GENERATOR_FUEL).isEmpty()) {
                                 e.getItem(GENERATOR_FUEL).shrink(1);
                                 if (e.getItem(GENERATOR_FUEL).isEmpty()) {
-                                    ItemStackTemplate genRem2 = e.getItem(GENERATOR_FUEL).getCraftingRemainder();
-                                    e.setItem(GENERATOR_FUEL, genRem2 != null ? genRem2.create() : ItemStack.EMPTY);
+                                    e.setItem(GENERATOR_FUEL, e.getItem(GENERATOR_FUEL).getCraftingRemainingItem());
                                 }
                             }
                         }
@@ -1085,14 +1015,14 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
 
 
         } else if (e.isFurnace()) {
-            if (e.energyStorage.canReceiveEnergy()) {
+            if (e.energyStorage.canReceive()) {
                 e.energyStorage.setMaxReceive(0);
             }
-            if (e.energyStorage.canExtractEnergy()) {
+            if (e.energyStorage.canExtract()) {
                 e.energyStorage.setMaxExtract(0);
             }
 
-            if (!e.level.isClientSide()) {
+            if (!e.level.isClientSide) {
                 if (e.isBurning()) {
                     --e.furnaceBurnTime;
                 }
@@ -1112,9 +1042,9 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                             if (data != null)
                             {
                                 CompoundTag tag = data.copyTag();
-                                int x = tag.getInt("HeaterPosX").orElse(0);
-                                int y = tag.getInt("HeaterPosY").orElse(0);
-                                int z = tag.getInt("HeaterPosZ").orElse(0);
+                                int x = tag.getInt("HeaterPosX");
+                                int y = tag.getInt("HeaterPosY");
+                                int z = tag.getInt("HeaterPosZ");
 
                                 BlockEntity te = level.getBlockEntity(new BlockPos(x, y, z));
                                 if (te != null)
@@ -1147,31 +1077,29 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                             {
                                 if (e.getItem(AUGMENT_GREEN).getItem() instanceof ItemAugmentFuel)
                                 {
-                                    e.furnaceBurnTime = (e.getBurnTime(itemstack, e.recipeType) * e.getCookTime() / 200) * 2;
+                                    e.furnaceBurnTime = (getBurnTime(itemstack, e.recipeType) * e.getCookTime() / 200) * 2;
                                 }
                                 else if (e.getItem(AUGMENT_GREEN).getItem() instanceof ItemAugmentSpeed)
                                 {
-                                    e.furnaceBurnTime = (e.getBurnTime(itemstack, e.recipeType) * e.getCookTime() / 200) / 2;
+                                    e.furnaceBurnTime = (getBurnTime(itemstack, e.recipeType) * e.getCookTime() / 200) / 2;
 
                                 }
                             }
                             else
                             {
-                                e.furnaceBurnTime = e.getBurnTime(itemstack, e.recipeType) * e.getCookTime() / 200;
+                                e.furnaceBurnTime = getBurnTime(itemstack, e.recipeType) * e.getCookTime() / 200;
                             }
                             e.recipesUsed = e.furnaceBurnTime;
                         }
                         if (e.isBurning()) {
                             flag1 = true;
                             if (!(itemstack.getItem() instanceof ItemHeater)) {
-                                ItemStackTemplate fuelRem = itemstack.getCraftingRemainder();
-                                if (fuelRem != null) {
-                                    e.setItem(FUEL, fuelRem.create());
-                                } else if (!itemstack.isEmpty()) {
+                                if (itemstack.hasCraftingRemainingItem())
+                                    e.setItem(FUEL, itemstack.getCraftingRemainingItem());
+                                else if (!itemstack.isEmpty()) {
                                     itemstack.shrink(1);
                                     if (itemstack.isEmpty()) {
-                                        ItemStackTemplate fuelRem2 = itemstack.getCraftingRemainder();
-                                        e.setItem(FUEL, fuelRem2 != null ? fuelRem2.create() : ItemStack.EMPTY);
+                                        e.setItem(FUEL, itemstack.getCraftingRemainingItem());
                                     }
                                 }
                             }
@@ -1261,29 +1189,26 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     {
         Map<BlockEntity, Direction> tiles = Maps.newHashMap();
         for (Direction dir : Direction.values()) {
-            BlockEntity tile = level.getBlockEntity(worldPosition.relative(dir));
+            BlockEntity tile = level.getBlockEntity(worldPosition.offset(dir.getNormal()));
             if (tile == null) {
                 continue;
             }
-            if (furnaceSettings.getSideSetting(dir) == FurnaceSettings.OUTPUT || furnaceSettings.getSideSetting(dir) == FurnaceSettings.INPUT_OUTPUT) {
-                EnergyHandler other = level.getCapability(Capabilities.Energy.BLOCK, tile.getBlockPos(), dir.getOpposite());
+            if (furnaceSettings.get(dir.ordinal()) == 2 || furnaceSettings.get(dir.ordinal()) == 3) {
+                IEnergyStorage other = level.getCapability(Capabilities.EnergyStorage.BLOCK, tile.getBlockPos(), dir.getOpposite());
                 if (other == null) {
                     continue;
                 }
-                if (energyHandlerCanAccept(other)) {
+                if (other.canReceive() && other.getEnergyStored() < other.getMaxEnergyStored()) {
                     tiles.put(tile, dir.getOpposite());
                 }
             }
         }
         for (Map.Entry<BlockEntity, Direction> entry : tiles.entrySet()) {
             int energy = Config.millionFurnacePowerToGenerate.get() / tiles.size();
-            EnergyHandler other = level.getCapability(Capabilities.Energy.BLOCK, entry.getKey().getBlockPos(), entry.getValue());
+            IEnergyStorage other = level.getCapability(Capabilities.EnergyStorage.BLOCK, entry.getKey().getBlockPos(), entry.getValue());
             if (other != null)
             {
-                try (Transaction tx = Transaction.openRoot()) {
-                    other.insert(energy, tx);
-                    tx.commit();
-                }
+                other.receiveEnergy(energy, false);
             }
         }
     }
@@ -1292,118 +1217,106 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
 
         Map<BlockEntity, Direction> tiles = Maps.newHashMap();
         for (Direction dir : Direction.values()) {
-            BlockEntity tile = level.getBlockEntity(worldPosition.relative(dir));
+            BlockEntity tile = level.getBlockEntity(worldPosition.offset(dir.getNormal()));
             if (tile == null) {
                 continue;
             }
-            if (furnaceSettings.getSideSetting(dir) == FurnaceSettings.OUTPUT || furnaceSettings.getSideSetting(dir) == FurnaceSettings.INPUT_OUTPUT) {
-                EnergyHandler other = level.getCapability(Capabilities.Energy.BLOCK, tile.getBlockPos(), dir.getOpposite());
+            if (furnaceSettings.get(dir.ordinal()) == 2 || furnaceSettings.get(dir.ordinal()) == 3) {
+                IEnergyStorage other = level.getCapability(Capabilities.EnergyStorage.BLOCK, tile.getBlockPos(), dir.getOpposite());
                 if (other == null) {
                     continue;
                 }
-                if (energyHandlerCanAccept(other) && other.getAmountAsLong() < other.getCapacityAsLong()) {
+                if (other.canReceive() && other.getEnergyStored() < other.getMaxEnergyStored()) {
 
                     tiles.put(tile, dir.getOpposite());
                 }
             }
         }
         for (Map.Entry<BlockEntity, Direction> entry : tiles.entrySet()) {
-            EnergyHandler other = level.getCapability(Capabilities.Energy.BLOCK, entry.getKey().getBlockPos(), entry.getValue());
+            IEnergyStorage other = level.getCapability(Capabilities.EnergyStorage.BLOCK, entry.getKey().getBlockPos(), entry.getValue());
             int energy = Math.min(energyStorage.getMaxExtract(), getEnergy());
-            if (other != null && energy > 0)
+            if (other != null)
             {
-                try (Transaction tx = Transaction.openRoot()) {
-                    int extracted = energyStorage.extract(energy, tx);
-                    int inserted = other.insert(extracted, tx);
-                    if (inserted < extracted) {
-                        energyStorage.insert(extracted - inserted, tx);
-                    }
-                    tx.commit();
-                }
+                removeEnergy(other.receiveEnergy(energy, false));
+
             }
         }
     }
 
     protected void autoIO() {
         for (Direction dir : Direction.values()) {
-            BlockEntity tile = level.getBlockEntity(worldPosition.relative(dir));
+            BlockEntity tile = level.getBlockEntity(worldPosition.offset(dir.getNormal()));
             if (tile == null) {
                 continue;
             }
-            if (furnaceSettings.getSideSetting(dir) == FurnaceSettings.INPUT || furnaceSettings.getSideSetting(dir) == OUTPUT || furnaceSettings.getSideSetting(dir) == FurnaceSettings.INPUT_OUTPUT || furnaceSettings.getSideSetting(dir) == FurnaceSettings.FUEL_INPUT) {
+            if (furnaceSettings.get(dir.ordinal()) == 1 || furnaceSettings.get(dir.ordinal()) == 2 || furnaceSettings.get(dir.ordinal()) == 3 || furnaceSettings.get(dir.ordinal()) == 4) {
                 if (tile != null) {
-                    ResourceHandler<ItemResource> other = level.getCapability(Capabilities.Item.BLOCK, tile.getBlockPos(), dir.getOpposite());
+                    IItemHandler other = level.getCapability(Capabilities.ItemHandler.BLOCK, tile.getBlockPos(), dir.getOpposite());
 
                     if (other == null) {
                         continue;
                     }
                     if (other != null) {
-                        if (this.getAutoInput()|| this.getAutoOutput()) {
-                            if (this.getAutoInput()) {
-                                if (furnaceSettings.getSideSetting(dir) == FurnaceSettings.INPUT || furnaceSettings.getSideSetting(dir) == FurnaceSettings.INPUT_OUTPUT) {
+                        if (this.getAutoInput() != 0 || this.getAutoOutput() != 0) {
+                            if (this.getAutoInput() == 1) {
+                                if (furnaceSettings.get(dir.ordinal()) == 1 || furnaceSettings.get(dir.ordinal()) == 3) {
                                     if (this.getItem(INPUT).getCount() >= this.getItem(INPUT).getMaxStackSize()) {
                                         continue;
                                     }
-                                    for (int i = 0; i < other.size(); i++) {
-                                        if (resourceStack(other, i).isEmpty()) {
+                                    for (int i = 0; i < other.getSlots(); i++) {
+                                        if (other.getStackInSlot(i).isEmpty()) {
                                             continue;
                                         }
-                                        ItemStack stack = resourceExtract(other, i, resourceStack(other, i).getMaxStackSize(), true);
+                                        ItemStack stack = other.extractItem(i, other.getStackInSlot(i).getMaxStackSize(), true);
                                         if (hasRecipe(stack) && getItem(INPUT).isEmpty() || ItemStack.isSameItemSameComponents(getItem(INPUT), stack)) {
-                                            insertItemInternal(INPUT, resourceExtract(other, i, resourceStack(other, i).getMaxStackSize() - this.getItem(INPUT).getCount(), false), false);
+                                            insertItemInternal(INPUT, other.extractItem(i, other.getStackInSlot(i).getMaxStackSize() - this.getItem(INPUT).getCount(), false), false);
                                         }
                                     }
                                 }
-                                if (furnaceSettings.getSideSetting(dir) == FurnaceSettings.FUEL_INPUT) {
+                                if (furnaceSettings.get(dir.ordinal()) == 4) {
                                     if (this.getItem(FUEL).getCount() >= this.getItem(FUEL).getMaxStackSize()) {
                                         continue;
                                     }
-                                    for (int i = 0; i < other.size(); i++) {
-                                        if (resourceStack(other, i).isEmpty()) {
+                                    for (int i = 0; i < other.getSlots(); i++) {
+                                        if (other.getStackInSlot(i).isEmpty()) {
                                             continue;
                                         }
-                                        if (!isItemFuel(resourceStack(other, i), recipeType, level)) {
+                                        if (!isItemFuel(other.getStackInSlot(i), recipeType)) {
                                             continue;
                                         }
-                                        ItemStack stack = resourceExtract(other, i, resourceStack(other, i).getMaxStackSize(), true);
-                                        if (isItemFuel(stack, recipeType, level) && getItem(FUEL).isEmpty() || ItemStack.isSameItemSameComponents(getItem(FUEL), stack)) {
-                                            insertItemInternal(FUEL, resourceExtract(other, i, resourceStack(other, i).getMaxStackSize() - this.getItem(FUEL).getCount(), false), false);
+                                        ItemStack stack = other.extractItem(i, other.getStackInSlot(i).getMaxStackSize(), true);
+                                        if (isItemFuel(stack, recipeType) && getItem(FUEL).isEmpty() || ItemStack.isSameItemSameComponents(getItem(FUEL), stack)) {
+                                            insertItemInternal(FUEL, other.extractItem(i, other.getStackInSlot(i).getMaxStackSize() - this.getItem(FUEL).getCount(), false), false);
                                         }
                                     }
                                 }
                             }
-                            if (this.getAutoOutput()) {
-                                if (furnaceSettings.getSideSetting(dir) == FurnaceSettings.FUEL_INPUT) {
+                            if (this.getAutoOutput() == 1) {
+                                if (furnaceSettings.get(dir.ordinal()) == 4) {
                                     if (this.getItem(FUEL).isEmpty()) {
                                         continue;
                                     }
-                                    if (isItemFuel(this.getItem(FUEL), recipeType, level)) {
+                                    if (isItemFuel(this.getItem(FUEL), recipeType)) {
                                         continue;
                                     }
-                                    for (int i = 0; i < other.size(); i++) {
-                                        ItemStack stack = extractItemInternal(FUEL, resourceSlotSpace(other, i, this.getItem(FUEL)), true);
-                                        if (stack.isEmpty()) {
-                                            continue;
-                                        }
-                                        if (other.isValid(i, ItemResource.of(stack)) && (resourceStack(other, i).isEmpty() || (ItemStack.isSameItemSameComponents(resourceStack(other, i), stack) && resourceStack(other, i).getCount() + stack.getCount() <= resourceSlotLimit(other, i, stack)))) {
-                                            boolean check = resourceInsert(other, i, extractItemInternal(FUEL, stack.getCount(), true), true).isEmpty();
-                                            if (check) resourceInsert(other, i, extractItemInternal(FUEL, stack.getCount(), false), false);
+                                    for (int i = 0; i < other.getSlots(); i++) {
+                                        ItemStack stack = extractItemInternal(FUEL, other.getSlotLimit(i) - other.getStackInSlot(i).getCount(), true);
+                                        if (other.isItemValid(i, stack) && (other.getStackInSlot(i).isEmpty() || (ItemStack.isSameItemSameComponents(other.getStackInSlot(i), stack) && other.getStackInSlot(i).getCount() + stack.getCount() <= other.getSlotLimit(i)))) {
+                                            boolean check = other.insertItem(i, extractItemInternal(FUEL, stack.getCount(), true), true).isEmpty();
+                                            if (check) other.insertItem(i, extractItemInternal(FUEL, stack.getCount(), false), false);
                                         }
                                     }
                                 }
 
-                                if (furnaceSettings.getSideSetting(dir) == FurnaceSettings.OUTPUT || furnaceSettings.getSideSetting(dir) == FurnaceSettings.INPUT_OUTPUT) {
+                                if (furnaceSettings.get(dir.ordinal()) == 2 || furnaceSettings.get(dir.ordinal()) == 3) {
                                     if (this.getItem(OUTPUT).isEmpty()) {
                                         continue;
                                     }
-                                    for (int i = 0; i < other.size(); i++) {
-                                        ItemStack stack = extractItemInternal(OUTPUT, resourceSlotSpace(other, i, this.getItem(OUTPUT)), true);
-                                        if (stack.isEmpty()) {
-                                            continue;
-                                        }
-                                        if (other.isValid(i, ItemResource.of(stack)) && (resourceStack(other, i).isEmpty() || (ItemStack.isSameItemSameComponents(resourceStack(other, i), stack) && resourceStack(other, i).getCount() + stack.getCount() <= resourceSlotLimit(other, i, stack)))) {
-                                            boolean check = resourceInsert(other, i, extractItemInternal(OUTPUT, stack.getCount(), true), true).isEmpty();
-                                            if (check) resourceInsert(other, i, extractItemInternal(OUTPUT, stack.getCount(), false), false);
+                                    for (int i = 0; i < other.getSlots(); i++) {
+                                        ItemStack stack = extractItemInternal(OUTPUT, other.getSlotLimit(i) - other.getStackInSlot(i).getCount(), true);
+                                        if (other.isItemValid(i, stack) && (other.getStackInSlot(i).isEmpty() || (ItemStack.isSameItemSameComponents(other.getStackInSlot(i), stack) && other.getStackInSlot(i).getCount() + stack.getCount() <= other.getSlotLimit(i)))) {
+                                            boolean check = other.insertItem(i, extractItemInternal(OUTPUT, stack.getCount(), true), true).isEmpty();
+                                            if (check) other.insertItem(i, extractItemInternal(OUTPUT, stack.getCount(), false), false);
                                         }
                                     }
 
@@ -1418,39 +1331,39 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
 
     protected void autoIOGenerator() {
         for (Direction dir : Direction.values()) {
-            BlockEntity tile = level.getBlockEntity(worldPosition.relative(dir));
+            BlockEntity tile = level.getBlockEntity(worldPosition.offset(dir.getNormal()));
             if (tile == null) {
                 continue;
             }
-            if (furnaceSettings.getSideSetting(dir) == FurnaceSettings.FUEL_INPUT) {
+            if (furnaceSettings.get(dir.ordinal()) == 4) {
                 if (tile != null) {
-                    ResourceHandler<ItemResource> other = level.getCapability(Capabilities.Item.BLOCK, tile.getBlockPos(), dir.getOpposite());
+                    IItemHandler other = level.getCapability(Capabilities.ItemHandler.BLOCK, tile.getBlockPos(), dir.getOpposite());
 
                     if (other == null) {
                         continue;
                     }
                     if (other != null) {
-                        if (this.getAutoInput()) {
-                            if (furnaceSettings.getSideSetting(dir) == FurnaceSettings.FUEL_INPUT) {
+                        if (this.getAutoInput() != 0) {
+                            if (furnaceSettings.get(dir.ordinal()) == 4) {
                                 if (this.getItem(GENERATOR_FUEL).getCount() >= this.getItem(GENERATOR_FUEL).getMaxStackSize()) {
                                     continue;
                                 }
-                                for (int i = 0; i < other.size(); i++) {
-                                    if (resourceStack(other, i).isEmpty()) {
+                                for (int i = 0; i < other.getSlots(); i++) {
+                                    if (other.getStackInSlot(i).isEmpty()) {
                                         continue;
                                     }
-                                    if (resourceStack(other, i).getItem() == Items.BUCKET)
+                                    if (other.getStackInSlot(i).getItem() == Items.BUCKET)
                                     {
                                         continue;
                                     }
-                                    ItemStack stack = resourceExtract(other, i, resourceStack(other, i).getMaxStackSize(), true);
+                                    ItemStack stack = other.extractItem(i, other.getStackInSlot(i).getMaxStackSize(), true);
                                     if (stack.getItem() instanceof ItemHeater)
                                     {
                                         continue;
                                     }
                                     if (isItemGeneratorFuel(stack) && getItem(GENERATOR_FUEL).isEmpty() || ItemStack.isSameItemSameComponents(getItem(GENERATOR_FUEL), stack)) {
-                                        int count = resourceStack(other, i).getMaxStackSize() - this.getItem(GENERATOR_FUEL).getCount();
-                                        if (stack.getCraftingRemainder() != null)
+                                        int count = other.getStackInSlot(i).getMaxStackSize() - this.getItem(GENERATOR_FUEL).getCount();
+                                        if (stack.hasCraftingRemainingItem())
                                         {
                                             if (!getItem(GENERATOR_FUEL).isEmpty())
                                             {
@@ -1458,27 +1371,24 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                                             }
                                             count = 1;
                                         }
-                                        insertItemInternal(GENERATOR_FUEL, resourceExtract(other, i, count, false), false);
+                                        insertItemInternal(GENERATOR_FUEL, other.extractItem(i, count, false), false);
                                     }
                                 }
                             }
                         }
-                        if (this.getAutoOutput())
+                        if (this.getAutoOutput() != 0)
                         {
-                            if (furnaceSettings.getSideSetting(dir) == FurnaceSettings.FUEL_INPUT)
+                            if (furnaceSettings.get(dir.ordinal()) == 4)
                             {
                                 if (this.getItem(GENERATOR_FUEL).isEmpty()) {
                                     continue;
                                 }
                                 if (!isItemGeneratorFuel(getItem(GENERATOR_FUEL))) {
-                                    for (int i = 0; i < other.size(); i++) {
-                                        ItemStack stack = extractItemInternal(GENERATOR_FUEL, resourceSlotSpace(other, i, this.getItem(GENERATOR_FUEL)), true);
-                                        if (stack.isEmpty()) {
-                                            continue;
-                                        }
-                                        if (other.isValid(i, ItemResource.of(stack)) && (resourceStack(other, i).isEmpty() || (ItemStack.isSameItemSameComponents(resourceStack(other, i), stack) && resourceStack(other, i).getCount() + stack.getCount() <= resourceSlotLimit(other, i, stack)))) {
-                                            boolean check = resourceInsert(other, i, extractItemInternal(GENERATOR_FUEL, stack.getCount(), true), true).isEmpty();
-                                            if (check) resourceInsert(other, i, extractItemInternal(GENERATOR_FUEL, stack.getCount(), false), false);
+                                    for (int i = 0; i < other.getSlots(); i++) {
+                                        ItemStack stack = extractItemInternal(GENERATOR_FUEL, this.getItem(GENERATOR_FUEL).getMaxStackSize() - other.getStackInSlot(i).getCount(), true);
+                                        if (other.isItemValid(i, stack) && (other.getStackInSlot(i).isEmpty() || (ItemStack.isSameItemSameComponents(other.getStackInSlot(i), stack) && other.getStackInSlot(i).getCount() + stack.getCount() <= other.getSlotLimit(i)))) {
+                                            boolean check = other.insertItem(i, extractItemInternal(GENERATOR_FUEL, stack.getCount(), true), true).isEmpty();
+                                            if (check) other.insertItem(i, extractItemInternal(GENERATOR_FUEL, stack.getCount(), false), false);
                                         }
                                     }
                                 }
@@ -1492,21 +1402,21 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
 
     protected void autoFactoryIO() {
         for (Direction dir : Direction.values()) {
-            BlockEntity tile = level.getBlockEntity(worldPosition.relative(dir));
+            BlockEntity tile = level.getBlockEntity(worldPosition.offset(dir.getNormal()));
             if (tile == null) {
                 continue;
             }
-            if (furnaceSettings.getSideSetting(dir) == FurnaceSettings.INPUT || furnaceSettings.getSideSetting(dir) == FurnaceSettings.OUTPUT || furnaceSettings.getSideSetting(dir) == FurnaceSettings.INPUT_OUTPUT) {
+            if (furnaceSettings.get(dir.ordinal()) == 1 || furnaceSettings.get(dir.ordinal()) == 2 || furnaceSettings.get(dir.ordinal()) == 3) {
                 if (tile != null) {
-                    ResourceHandler<ItemResource> other = level.getCapability(Capabilities.Item.BLOCK, tile.getBlockPos(), dir.getOpposite());
+                    IItemHandler other = level.getCapability(Capabilities.ItemHandler.BLOCK, tile.getBlockPos(), dir.getOpposite());
 
                     if (other == null) {
                         continue;
                     }
                     if (other != null) {
-                        if (this.getAutoInput() || this.getAutoOutput()) {
-                            if (this.getAutoInput()) {
-                                if (furnaceSettings.getSideSetting(dir) == FurnaceSettings.INPUT || furnaceSettings.getSideSetting(dir) == FurnaceSettings.INPUT_OUTPUT) {
+                        if (this.getAutoInput() != 0 || this.getAutoOutput() != 0) {
+                            if (this.getAutoInput() == 1) {
+                                if (furnaceSettings.get(dir.ordinal()) == 1 || furnaceSettings.get(dir.ordinal()) == 3) {
                                     int start = getTier() == 0 ? 2 : getTier() == 1 ? 1 : 0;
                                     int size = getTier() == 0 ? 4 : getTier() == 1 ? 5 : 6;
 
@@ -1514,22 +1424,22 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                                         if (this.getItem(FACTORY_INPUT[j]).getCount() >= this.getItem(FACTORY_INPUT[j]).getMaxStackSize()) {
                                             continue;
                                         }
-                                        for (int i = 0; i < other.size(); i++) {
-                                            if (resourceStack(other, i).isEmpty()) {
+                                        for (int i = 0; i < other.getSlots(); i++) {
+                                            if (other.getStackInSlot(i).isEmpty()) {
                                                 continue;
                                             }
-                                            ItemStack stack = resourceExtract(other, i, resourceStack(other, i).getMaxStackSize(), true);
+                                            ItemStack stack = other.extractItem(i, other.getStackInSlot(i).getMaxStackSize(), true);
                                             if (hasRecipe(stack) && getItem(FACTORY_INPUT[j]).isEmpty() || ItemStack.isSameItemSameComponents(getItem(FACTORY_INPUT[j]), stack)) {
-                                                insertItemInternal(FACTORY_INPUT[j], resourceExtract(other, i, resourceStack(other, i).getMaxStackSize() - this.getItem(FACTORY_INPUT[j]).getCount(), false), false);
+                                                insertItemInternal(FACTORY_INPUT[j], other.extractItem(i, other.getStackInSlot(i).getMaxStackSize() - this.getItem(FACTORY_INPUT[j]).getCount(), false), false);
                                             }
                                         }
                                     }
 
                                 }
                             }
-                            if (this.getAutoOutput()) {
+                            if (this.getAutoOutput() == 1) {
 
-                                if (furnaceSettings.getSideSetting(dir) == FurnaceSettings.OUTPUT || furnaceSettings.getSideSetting(dir) == FurnaceSettings.INPUT_OUTPUT) {
+                                if (furnaceSettings.get(dir.ordinal()) == 2 || furnaceSettings.get(dir.ordinal()) == 3) {
                                     int start = getTier() == 0 ? 2 : getTier() == 1 ? 1 : 0;
                                     int size = getTier() == 0 ? 4 : getTier() == 1 ? 5 : 6;
                                     for (int j = start; j < size; j++) {
@@ -1537,14 +1447,11 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                                             continue;
                                         }
 
-                                        for (int i = 0; i < other.size(); i++) {
-                                            ItemStack stack = extractItemInternal(FACTORY_INPUT[j] + 6, resourceSlotSpace(other, i, this.getItem(FACTORY_INPUT[j] + 6)), true);
-                                            if (stack.isEmpty()) {
-                                                continue;
-                                            }
-                                            if (other.isValid(i, ItemResource.of(stack)) && (resourceStack(other, i).isEmpty() || (ItemStack.isSameItemSameComponents(resourceStack(other, i), stack) && resourceStack(other, i).getCount() + stack.getCount() <= resourceSlotLimit(other, i, stack)))) {
-                                                boolean check = resourceInsert(other, i, extractItemInternal(FACTORY_INPUT[j] + 6, stack.getCount(), true), true).isEmpty();
-                                                if (check) resourceInsert(other, i, extractItemInternal(FACTORY_INPUT[j] + 6, stack.getCount(), false), false);
+                                        for (int i = 0; i < other.getSlots(); i++) {
+                                            ItemStack stack = extractItemInternal(FACTORY_INPUT[j] + 6, other.getSlotLimit(i) - other.getStackInSlot(i).getCount(), true);
+                                            if (other.isItemValid(i, stack) && (other.getStackInSlot(i).isEmpty() || (ItemStack.isSameItemSameComponents(other.getStackInSlot(i), stack) && other.getStackInSlot(i).getCount() + stack.getCount() <= other.getSlotLimit(i)))) {
+                                                boolean check = other.insertItem(i, extractItemInternal(FACTORY_INPUT[j] + 6, stack.getCount(), true), true).isEmpty();
+                                                if (check) other.insertItem(i, extractItemInternal(FACTORY_INPUT[j] + 6, stack.getCount(), false), false);
                                             }
                                         }
                                     }
@@ -1597,7 +1504,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
 
     @Nonnull
     private ItemStack extractItemInternal(int slot, int amount, boolean simulate) {
-        if (amount <= 0)
+        if (amount == 0)
             return ItemStack.EMPTY;
 
         ItemStack existing = this.getItem(slot);
@@ -1625,117 +1532,117 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         }
     }
 
-    private boolean canAutoSplitWork()
-    {
-       return !(this instanceof BlockMillionFurnaceTile) && !(this instanceof BlockAllthemodiumFurnaceTile) && !(this instanceof BlockVibraniumFurnaceTile) && !(this instanceof BlockUnobtainiumFurnaceTile);
-    }
-
     //CLIENT SYNC
 
     public boolean isAutoSplit() {
-        return furnaceSettings.getAutoSplitSetting();
+        return furnaceSettings.autoSplit == 1;
     }
 
     public int getSettingBottom() {
-        return furnaceSettings.getSideSetting(Direction.DOWN);
+        return furnaceSettings.get(0);
     }
 
     public int getSettingTop() {
-        return furnaceSettings.getSideSetting(Direction.UP);
+        return furnaceSettings.get(1);
     }
 
     public int getSettingFront() {
-        Direction front = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
-        return furnaceSettings.getSideSetting(front);
+        int i = DirectionUtil.getId(this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING));
+        return furnaceSettings.get(i);
     }
 
     public int getSettingBack() {
-        Direction back = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
-        return furnaceSettings.getSideSetting(back);
+        int i = DirectionUtil.getId(this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite());
+        return furnaceSettings.get(i);
     }
 
     public int getSettingLeft() {
         Direction facing = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         if (facing == Direction.NORTH) {
-            return furnaceSettings.getSideSetting(Direction.EAST);
+            return furnaceSettings.get(DirectionUtil.getId(Direction.EAST));
         } else if (facing == Direction.WEST) {
-            return furnaceSettings.getSideSetting(Direction.NORTH);
+            return furnaceSettings.get(DirectionUtil.getId(Direction.NORTH));
         } else if (facing == Direction.SOUTH) {
-            return furnaceSettings.getSideSetting(Direction.WEST);
+            return furnaceSettings.get(DirectionUtil.getId(Direction.WEST));
         } else {
-            return furnaceSettings.getSideSetting(Direction.SOUTH);
+            return furnaceSettings.get(DirectionUtil.getId(Direction.SOUTH));
         }
     }
 
     public int getSettingRight() {
         Direction facing = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         if (facing == Direction.NORTH) {
-            return furnaceSettings.getSideSetting(Direction.WEST);
+            return furnaceSettings.get(DirectionUtil.getId(Direction.WEST));
         } else if (facing == Direction.WEST) {
-            return furnaceSettings.getSideSetting(Direction.SOUTH);
+            return furnaceSettings.get(DirectionUtil.getId(Direction.SOUTH));
         } else if (facing == Direction.SOUTH) {
-            return furnaceSettings.getSideSetting(Direction.EAST);
+            return furnaceSettings.get(DirectionUtil.getId(Direction.EAST));
         } else {
-            return furnaceSettings.getSideSetting(Direction.NORTH);
+            return furnaceSettings.get(DirectionUtil.getId(Direction.NORTH));
         }
     }
 
-    public Direction getFrontDirection() {
-        return this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+    public int getIndexFront() {
+        int i = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING).ordinal();
+        return i;
     }
 
-    public Direction getBackDirection() {
-        return this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
+    public int getIndexBack() {
+        int i = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite().ordinal();
+        return i;
     }
 
-    public Direction getLeftDirection() {
+    public int getIndexLeft() {
         Direction facing = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         if (facing == Direction.NORTH) {
-            return Direction.EAST;
+            return Direction.EAST.ordinal();
         } else if (facing == Direction.WEST) {
-            return Direction.NORTH;
+            return Direction.NORTH.ordinal();
         } else if (facing == Direction.SOUTH) {
-            return Direction.WEST;
+            return Direction.WEST.ordinal();
         } else {
-            return Direction.SOUTH;
+            return Direction.SOUTH.ordinal();
         }
     }
 
-    public Direction getRightDirection() {
+    public int getIndexRight() {
         Direction facing = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         if (facing == Direction.NORTH) {
-            return Direction.WEST;
+            return Direction.WEST.ordinal();
         } else if (facing == Direction.WEST) {
-            return Direction.SOUTH;
+            return Direction.SOUTH.ordinal();
         } else if (facing == Direction.SOUTH) {
-            return Direction.EAST;
+            return Direction.EAST.ordinal();
         } else {
-            return Direction.NORTH;
+            return Direction.NORTH.ordinal();
         }
     }
 
-    public boolean getAutoInput() {
-        return furnaceSettings.getAutoInputSetting();
+    public int getAutoInput() {
+        return furnaceSettings.get(6);
     }
 
-    public boolean getAutoOutput() {
-        return furnaceSettings.getAutoOutputSetting();
+    public int getAugmentGUI() {
+        return furnaceSettings.get(10);
     }
 
-    public boolean getAugmentGUI() {
-        return furnaceSettings.getShowAugmentGUISetting();
+    public int getAutoOutput() {
+        return furnaceSettings.get(7);
     }
 
     public int getRedstoneSetting() {
-        return furnaceSettings.getRedstoneSetting();
+        return furnaceSettings.get(8);
+    }
+
+    public int getRedstoneComSub() {
+        return furnaceSettings.get(9);
     }
 
 
-
     protected int getStateType() {
-        if (this.getItem(3).getItem() == ironfurnaces.init.Registration.SMOKING_AUGMENT.get()) {
+        if (this.getItem(3).getItem() == Registration.SMOKING_AUGMENT.get()) {
             return 1;
-        } else if (this.getItem(3).getItem() == ironfurnaces.init.Registration.BLASTING_AUGMENT.get()) {
+        } else if (this.getItem(3).getItem() == Registration.BLASTING_AUGMENT.get()) {
             return 2;
         } else {
             return 0;
@@ -1754,11 +1661,11 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         if (this instanceof BlockMillionFurnaceTile) {
             smeltItemMult(recipe, 64);
         } else if (this instanceof BlockAllthemodiumFurnaceTile) {
-            smeltItemMult(recipe, Math.min(64, Config.allthemodiumFurnaceSmeltMult.get()));
+            smeltItemMult(recipe, Config.allthemodiumFurnaceSmeltMult.get());
         } else if (this instanceof BlockVibraniumFurnaceTile) {
-            smeltItemMult(recipe, Math.min(64, Config.vibraniumFurnaceSmeltMult.get()));
+            smeltItemMult(recipe, Config.vibraniumFurnaceSmeltMult.get());
         } else if (this instanceof BlockUnobtainiumFurnaceTile) {
-            smeltItemMult(recipe, Math.min(64, Config.unobtainiumFurnaceSmeltMult.get()));
+            smeltItemMult(recipe, Config.unobtainiumFurnaceSmeltMult.get());
         } else {
             smeltItem(recipe);
         }
@@ -1768,18 +1675,18 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         if (this instanceof BlockMillionFurnaceTile) {
             smeltFactoryItemMult(recipe, slot, 64);
         } else if (this instanceof BlockAllthemodiumFurnaceTile) {
-            smeltFactoryItemMult(recipe, slot, Math.min(64, Config.allthemodiumFurnaceSmeltMult.get()));
+            smeltFactoryItemMult(recipe, slot, Config.allthemodiumFurnaceSmeltMult.get());
         } else if (this instanceof BlockVibraniumFurnaceTile) {
-            smeltFactoryItemMult(recipe, slot, Math.min(64, Config.vibraniumFurnaceSmeltMult.get()));
+            smeltFactoryItemMult(recipe, slot, Config.vibraniumFurnaceSmeltMult.get());
         } else if (this instanceof BlockUnobtainiumFurnaceTile) {
-            smeltFactoryItemMult(recipe, slot, Math.min(64, Config.unobtainiumFurnaceSmeltMult.get()));
+            smeltFactoryItemMult(recipe, slot, Config.unobtainiumFurnaceSmeltMult.get());
         } else {
             smeltFactoryItem(recipe, slot);
         }
     }
     protected boolean canSmelt(@Nullable RecipeHolder<?> recipe) {
         if (!this.getItem(0).isEmpty() && recipe != null) {
-            ItemStack recipeOutput = getAbstractCookingRecipeOutput(recipe, this.getItem(INPUT), this.level);
+            ItemStack recipeOutput = recipe.value().getResultItem(RegistryAccess.EMPTY);
             if (!recipeOutput.isEmpty()) {
                 ItemStack output = this.getItem(OUTPUT);
                 if (output.isEmpty()) return true;
@@ -1793,14 +1700,14 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     protected void smeltItem(@Nullable RecipeHolder<?> recipe) {
         if (recipe != null && this.canSmelt(recipe)) {
             ItemStack itemstack = this.getItem(INPUT);
-            ItemStack itemstack1 = getAbstractCookingRecipeOutput(recipe, itemstack, this.level);
+            ItemStack itemstack1 = recipe.value().getResultItem(RegistryAccess.EMPTY);
             ItemStack itemstack2 = this.getItem(OUTPUT);
             if (itemstack2.isEmpty()) {
                 this.setItem(OUTPUT, itemstack1.copy());
             } else if (itemstack2.getItem() == itemstack1.getItem()) {
                 itemstack2.grow(itemstack1.getCount());
             }
-            if (!this.level.isClientSide()) {
+            if (!this.level.isClientSide) {
                 this.setRecipeUsed(recipe);
             }
 
@@ -1814,7 +1721,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     protected boolean canFactorySmelt(@Nullable RecipeHolder<?> recipe, int slot) {
         int outputSlot = slot + 6;
         if (!this.getItem(slot).isEmpty() && recipe != null) {
-            ItemStack recipeOutput = getAbstractCookingRecipeOutput(recipe, this.getItem(slot), this.level);
+            ItemStack recipeOutput = recipe.value().getResultItem(RegistryAccess.EMPTY);
             if (!recipeOutput.isEmpty()) {
                 ItemStack output = this.getItem(outputSlot);
                 if (output.isEmpty()) return true;
@@ -1829,14 +1736,14 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         int outputSlot = slot + 6;
         if (recipe != null && this.canFactorySmelt(recipe, slot)) {
             ItemStack itemstack = this.getItem(slot);
-            ItemStack itemstack1 = getAbstractCookingRecipeOutput(recipe, itemstack, this.level);
+            ItemStack itemstack1 = recipe.value().getResultItem(RegistryAccess.EMPTY);
             ItemStack itemstack2 = this.getItem(outputSlot);
             if (itemstack2.isEmpty()) {
                 this.setItem(outputSlot, itemstack1.copy());
             } else if (itemstack2.getItem() == itemstack1.getItem()) {
                 itemstack2.grow(itemstack1.getCount());
             }
-            if (!this.level.isClientSide()) {
+            if (!this.level.isClientSide) {
                 this.setRecipeUsed(recipe);
             }
             itemstack.shrink(1);
@@ -1846,7 +1753,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     protected void smeltItemMult(@Nullable RecipeHolder<?> recipe, int div) {
         if (recipe != null && this.canSmelt(recipe)) {
             ItemStack itemstack = this.getItem(INPUT);
-            ItemStack itemstack1 = getAbstractCookingRecipeOutput(recipe, itemstack, this.level);
+            ItemStack itemstack1 = recipe.value().getResultItem(RegistryAccess.EMPTY);
             ItemStack itemstack2 = this.getItem(OUTPUT);
             int maxCanSmelt = (64 - itemstack2.getCount()) / itemstack1.getCount();
             int wantToSmeltCount = Math.min(Math.min(div, maxCanSmelt), itemstack.getCount());
@@ -1857,7 +1764,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
             } else if (itemstack2.getItem() == itemstack1.getItem()) {
                 itemstack2.grow(whenSmelted);
             }
-            if (!this.level.isClientSide()) {
+            if (!this.level.isClientSide) {
                 for (int i = 0; i < decrement; i++) {
                     this.setRecipeUsed(recipe);
                 }
@@ -1875,7 +1782,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         int outputSlot = slot + 6;
         if (recipe != null && this.canFactorySmelt(recipe, slot)) {
             ItemStack itemstack = this.getItem(slot);
-            ItemStack itemstack1 = getAbstractCookingRecipeOutput(recipe, itemstack, this.level);
+            ItemStack itemstack1 = recipe.value().getResultItem(RegistryAccess.EMPTY);
             ItemStack itemstack2 = this.getItem(outputSlot);
             int maxCanSmelt = (64 - itemstack2.getCount()) / itemstack1.getCount();
             int wantToSmeltCount = Math.min(Math.min(div, maxCanSmelt), itemstack.getCount());
@@ -1886,7 +1793,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
             } else if (itemstack2.getItem() == itemstack1.getItem()) {
                 itemstack2.grow(whenSmelted);
             }
-            if (!this.level.isClientSide()) {
+            if (!this.level.isClientSide) {
                 for (int i = 0; i < decrement; i++) {
                     this.setRecipeUsed(recipe);
                 }
@@ -1901,94 +1808,104 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
 
 
     @Override
-    public void loadAdditional(ValueInput input) {
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
 
-        owner = input.read("Owner", UUIDUtil.CODEC).orElse(null);
+        if (tag.get("Owner") != null)
+        {
+            owner = tag.getUUID("Owner");
+        }
+
+        tag.getBoolean("RainbowGen");
 
         for (int i = 0; i < factoryCookTime.length; i++) {
-            int[] tagArr = input.getIntArray("FactoryCookTime").orElse(new int[0]);
+            int[] tagArr = tag.getIntArray("FactoryCookTime");
             if (tagArr.length == factoryCookTime.length) {
                 factoryCookTime[i] = tagArr[i];
             }
         }
         for (int i = 0; i < factoryTotalCookTime.length; i++) {
-            int[] tagArr = input.getIntArray("FactoryTotalCookTime").orElse(new int[0]);
+            int[] tagArr = tag.getIntArray("FactoryTotalCookTime");
             if (tagArr.length == factoryTotalCookTime.length) {
                 factoryTotalCookTime[i] = tagArr[i];
             }
         }
         for (int i = 0; i < usedRF.length; i++) {
-            usedRF[i] = input.getDoubleOr("UsedRF" + i, usedRF[i]);
+            double tagRF = tag.getDouble("UsedRF" + i);
+            usedRF[i] = tagRF;
         }
 
-        generatorBurn = input.getDoubleOr("GeneratorBurn", generatorBurn);
-        generatorRecentRecipeRF = input.getIntOr("GeneratorRecent", generatorRecentRecipeRF);
-        gottenRF = input.getDoubleOr("GottenRF", gottenRF);
+        generatorBurn = tag.getDouble("GeneratorBurn");
+        generatorRecentRecipeRF = tag.getInt("GeneratorRecent");
+        gottenRF = tag.getDouble("GottenRF");
 
-        furnaceBurnTime = input.getIntOr("BurnTime", furnaceBurnTime);
-        cookTime = input.getIntOr("CookTime", cookTime);
-        totalCookTime = input.getIntOr("CookTimeTotal", totalCookTime);
-        currentAugment = input.getIntArray("Augment").orElse(currentAugment);
-        jovial = input.getIntOr("Jovial", jovial);
+        furnaceBurnTime = tag.getInt("BurnTime");
+        cookTime = tag.getInt("CookTime");
+        totalCookTime = tag.getInt("CookTimeTotal");
+        currentAugment = tag.getIntArray("Augment");
+        jovial = tag.getInt("Jovial");
         recipesUsed = this.getBurnTime(this.getItem(1), recipeType);
-        input.read("RecipesUsed", CompoundTag.CODEC).ifPresent(compoundtag -> {
-            for (String s : compoundtag.keySet()) {
-                compoundtag.getInt(s).ifPresent(v -> this.recipes.put(ResourceKey.create(Registries.RECIPE, Identifier.parse(s)), v));
-            }
-        });
-        furnaceSettings.read(input);
+        CompoundTag compoundtag = tag.getCompound("RecipesUsed");
+        Iterator var4 = compoundtag.getAllKeys().iterator();
 
-        setEnergy(input.getIntOr("Energy", getEnergy()));
+        while(var4.hasNext()) {
+            String s = (String)var4.next();
+            this.recipes.put(ResourceLocation.parse(s), compoundtag.getInt(s));
+        }
+        furnaceSettings.read(tag);
+
+        setEnergy(tag.getInt("Energy"));
         lastGameTickEnergyUpdated = 0;
 
-        super.loadAdditional(input);
+        super.loadAdditional(tag, provider);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        output.storeNullable("Owner", UUIDUtil.CODEC, owner);
-        output.putBoolean("RainbowGen", rainbowGenerating);
-        output.putIntArray("FactoryCookTime", factoryCookTime);
-        output.putIntArray("FactoryTotalCookTime", factoryTotalCookTime);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        if (owner != null)
+        {
+            tag.putUUID("Owner", owner);
+        }
+        tag.putBoolean("RainbowGen", rainbowGenerating);
+        tag.putIntArray("FactoryCookTime", factoryCookTime);
+        tag.putIntArray("FactoryTotalCookTime", factoryTotalCookTime);
         for (int i = 0; i < usedRF.length; i++) {
-            output.putDouble("UsedRF" + i, usedRF[i]);
+            tag.putDouble("UsedRF" + i, usedRF[i]);
         }
 
-        output.putDouble("GeneratorBurn", generatorBurn);
-        output.putInt("GeneratorRecent", generatorRecentRecipeRF);
-        output.putDouble("GottenRF", gottenRF);
+        tag.putDouble("GeneratorBurn", generatorBurn);
+        tag.putInt("GeneratorRecent", generatorRecentRecipeRF);
+        tag.putDouble("GottenRF", gottenRF);
 
-        output.putInt("BurnTime", furnaceBurnTime);
-        output.putInt("CookTime", cookTime);
-        output.putInt("CookTimeTotal", totalCookTime);
-        output.putIntArray("Augment", currentAugment);
-        output.putInt("Jovial", jovial);
-        furnaceSettings.write(output);
+        tag.putInt("BurnTime", furnaceBurnTime);
+        tag.putInt("CookTime", cookTime);
+        tag.putInt("CookTimeTotal", totalCookTime);
+        tag.putIntArray("Augment", currentAugment);
+        tag.putInt("Jovial", jovial);
+        furnaceSettings.write(tag);
 
-        output.putInt("Energy", getEnergy());
+
+        tag.putInt("Energy", getEnergy());
+
 
         CompoundTag compoundtag = new CompoundTag();
-        this.recipes.forEach((key, count) -> compoundtag.putInt(key.identifier().toString(), count));
-        output.store("RecipesUsed", CompoundTag.CODEC, compoundtag);
+        this.recipes.forEach((p_187449_, p_187450_) -> {
+            compoundtag.putInt(p_187449_.toString(), p_187450_);
+        });
+        tag.put("RecipesUsed", compoundtag);
+
 
         //tag.putString("SavedPlayer", savedPlayer.getStringUUID());
     }
 
 
-    public static int getBurnTime(ItemStack stack, RecipeType<?> recipeType, Level level) {
-        if (level == null) {
-            return 0;
-        }
-        return FuelTime.of(stack, level);
+    public static int getBurnTime(ItemStack stack, RecipeType recipeType) {
+        return EventHooks.getItemBurnTime(stack, stack.getBurnTime(recipeType), recipeType);
     }
 
-    public int getBurnTime(ItemStack stack, RecipeType<?> recipeType) {
-        return getBurnTime(stack, recipeType, this.level);
-    }
 
-    public static boolean isItemFuel(ItemStack stack, RecipeType<?> recipeType, Level level) {
-        return getBurnTime(stack, recipeType, level) > 0 || stack.getItem() instanceof ItemHeater;
+    public static boolean isItemFuel(ItemStack stack, RecipeType recipeType) {
+        return getBurnTime(stack, recipeType) > 0 || stack.getItem() instanceof ItemHeater;
     }
 
     public static boolean isItemAugment(ItemStack stack, int type) {
@@ -2008,30 +1925,30 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     @Override
     public int[] IgetSlotsForFace(Direction side) {
         if (isFurnace()) {
-            if (furnaceSettings.getSideSetting(side) == FurnaceSettings.NONE) {
+            if (furnaceSettings.get(DirectionUtil.getId(side)) == 0) {
                 return new int[]{};
-            } else if (furnaceSettings.getSideSetting(side) == FurnaceSettings.INPUT) {
-                return new int[]{INPUT, FUEL};
-            } else if (furnaceSettings.getSideSetting(side) == FurnaceSettings.OUTPUT) {
-                return new int[]{OUTPUT};
-            } else if (furnaceSettings.getSideSetting(side) == FurnaceSettings.INPUT_OUTPUT) {
-                return new int[]{INPUT, FUEL, OUTPUT};
-            } else if (furnaceSettings.getSideSetting(side) == FurnaceSettings.FUEL_INPUT) {
-                return new int[]{FUEL};
+            } else if (furnaceSettings.get(DirectionUtil.getId(side)) == 1) {
+                return new int[]{0, 1};
+            } else if (furnaceSettings.get(DirectionUtil.getId(side)) == 2) {
+                return new int[]{2};
+            } else if (furnaceSettings.get(DirectionUtil.getId(side)) == 3) {
+                return new int[]{0, 1, 2};
+            } else if (furnaceSettings.get(DirectionUtil.getId(side)) == 4) {
+                return new int[]{1};
             }
         } else if (isGenerator()) {
-            if (furnaceSettings.getSideSetting(side) == FurnaceSettings.FUEL_INPUT) {
-                return new int[]{GENERATOR_FUEL};
+            if (furnaceSettings.get(DirectionUtil.getId(side)) == 4) {
+                return new int[]{6};
             }
         } else if (isFactory()) {
-            if (furnaceSettings.getSideSetting(side) == FurnaceSettings.NONE) {
+            if (furnaceSettings.get(DirectionUtil.getId(side)) == 0) {
                 return new int[]{};
-            } else if (furnaceSettings.getSideSetting(side) == FurnaceSettings.INPUT) {
+            } else if (furnaceSettings.get(DirectionUtil.getId(side)) == 1) {
                 return FACTORY_INPUT;
-            } else if (furnaceSettings.getSideSetting(side) == FurnaceSettings.OUTPUT) {
-                return FACTORY_OUTPUT;
-            } else if (furnaceSettings.getSideSetting(side) == FurnaceSettings.INPUT_OUTPUT) {
-                return FACTORY_INPUTOUTPUT;
+            } else if (furnaceSettings.get(DirectionUtil.getId(side)) == 2) {
+                return new int[]{13, 14, 15, 16, 17, 18};
+            } else if (furnaceSettings.get(DirectionUtil.getId(side)) == 3) {
+                return new int[]{7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18};
             }
         }
 
@@ -2041,27 +1958,27 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     @Override
     public boolean IcanExtractItem(int index, ItemStack stack, Direction direction) {
         if (isFurnace()) {
-            if (furnaceSettings.getSideSetting(direction) == FurnaceSettings.NONE) {
+            if (furnaceSettings.get(DirectionUtil.getId(direction)) == 0) {
                 return false;
-            } else if (furnaceSettings.getSideSetting(direction) == FurnaceSettings.INPUT) {
+            } else if (furnaceSettings.get(DirectionUtil.getId(direction)) == 1) {
                 return false;
-            } else if (furnaceSettings.getSideSetting(direction) == FurnaceSettings.OUTPUT) {
-                return index == OUTPUT;
-            } else if (furnaceSettings.getSideSetting(direction) == FurnaceSettings.INPUT_OUTPUT) {
-                return index == OUTPUT;
-            } else if (furnaceSettings.getSideSetting(direction) == FurnaceSettings.FUEL_INPUT && stack.getItem() != Items.BUCKET) {
+            } else if (furnaceSettings.get(DirectionUtil.getId(direction)) == 2) {
+                return index == 2;
+            } else if (furnaceSettings.get(DirectionUtil.getId(direction)) == 3) {
+                return index == 2;
+            } else if (furnaceSettings.get(DirectionUtil.getId(direction)) == 4 && stack.getItem() != Items.BUCKET) {
                 return false;
-            } else if (furnaceSettings.getSideSetting(direction) == FurnaceSettings.FUEL_INPUT && stack.getItem() == Items.BUCKET) {
+            } else if (furnaceSettings.get(DirectionUtil.getId(direction)) == 4 && stack.getItem() == Items.BUCKET) {
                 return true;
             }
         } else if (isGenerator()) {
-            if (furnaceSettings.getSideSetting(direction) == FurnaceSettings.FUEL_INPUT && stack.getItem() == Items.BUCKET) {
+            if (furnaceSettings.get(DirectionUtil.getId(direction)) == 4 && stack.getItem() == Items.BUCKET) {
                 return true;
             }
         } else if (isFactory()) {
-            if (furnaceSettings.getSideSetting(direction) == FurnaceSettings.OUTPUT) {
+            if (furnaceSettings.get(DirectionUtil.getId(direction)) == 2) {
                 return index >= 13 && index <= 18;
-            } else if (furnaceSettings.getSideSetting(direction) == FurnaceSettings.INPUT_OUTPUT) {
+            } else if (furnaceSettings.get(DirectionUtil.getId(direction)) == 3) {
                 return index >= 13 && index <= 18;
             }
         }
@@ -2071,7 +1988,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     @Override
     public boolean IisItemValidForSlot(int index, ItemStack stack) {
         if (isFurnace()) {
-            if (index == OUTPUT || index == AUGMENT_RED || index == AUGMENT_GREEN || index == AUGMENT_BLUE) {
+            if (index == OUTPUT || index == 3 || index == 4 || index == 5) {
                 return false;
             }
             if (index == INPUT) {
@@ -2102,7 +2019,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                 }
             }
         } else if (isFactory()) {
-            if ((index >= 13 && index <= 18) || index == AUGMENT_RED || index == AUGMENT_GREEN || index == AUGMENT_BLUE) {
+            if ((index >= 13 && index <= 18) || index == 3 || index == 4 || index == 5) {
                 return false;
             }
             if (index >= 7 && index <= 12) {
@@ -2150,10 +2067,21 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     }
 
 
+    public int getXpNeededForLevel(int level)
+    {
+        int xp = 0;
+        for (int i = 0; i < level; i++)
+        {
+            xp += getXpNeededForNextLevel(i);
+        }
+        return xp + 1;
+    }
+
     @Override
     public void setRecipeUsed(@Nullable RecipeHolder<?> recipe) {
         if (recipe != null) {
-            this.recipes.addTo(recipe.id(), 1);
+            ResourceLocation resourcelocation = recipe.id();
+            this.recipes.addTo(resourcelocation, 1);
         }
     }
 
@@ -2165,7 +2093,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
 
 
     public void unlockRecipes(ServerPlayer player) {
-        List<RecipeHolder<?>> list = this.grantStoredRecipeExperience((ServerLevel) player.level(), player.position());
+        List<RecipeHolder<?>> list = this.grantStoredRecipeExperience(player.serverLevel(), player.position());
         player.awardRecipes(list);
 
         for (RecipeHolder<?> recipeholder : list) {
@@ -2180,10 +2108,10 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     public List<RecipeHolder<?>> grantStoredRecipeExperience(ServerLevel level, Vec3 worldPosition) {
         List<RecipeHolder<?>> list = new ArrayList<>();
 
-        for (Object2IntMap.Entry<ResourceKey<Recipe<?>>> entry : recipes.object2IntEntrySet()) {
-            level.recipeAccess().byKey(entry.getKey()).ifPresent((h) -> {
+        for (Object2IntMap.Entry<ResourceLocation> entry : recipes.object2IntEntrySet()) {
+            level.getRecipeManager().byKey(entry.getKey()).ifPresent((h) -> {
                 list.add(h);
-                splitAndSpawnExperience(level, worldPosition, entry.getIntValue(), ((AbstractCookingRecipe) h.value()).experience());
+                splitAndSpawnExperience(level, worldPosition, entry.getIntValue(), ((AbstractCookingRecipe) h.value()).getExperience());
             });
         }
 
@@ -2202,7 +2130,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     }
 
     @Override
-    public void fillStackedContents(StackedItemContents helper) {
+    public void fillStackedContents(StackedContents helper) {
         for (ItemStack itemstack : this.inventory) {
             helper.accountStack(itemstack);
         }
@@ -2222,11 +2150,11 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     public void placeConfig() {
 
         if (furnaceSettings != null) {
-            furnaceSettings.setSideSetting(Direction.DOWN, 2);
-            furnaceSettings.setSideSetting(Direction.UP, 1);
+            furnaceSettings.set(0, 2);
+            furnaceSettings.set(1, 1);
             for (Direction dir : Direction.values()) {
                 if (dir != Direction.DOWN && dir != Direction.UP) {
-                    furnaceSettings.setSideSetting(dir, 4);
+                    furnaceSettings.set(dir.ordinal(), 4);
                 }
             }
             level.markAndNotifyBlock(worldPosition, level.getChunkAt(worldPosition), level.getBlockState(worldPosition).getBlock().defaultBlockState(), level.getBlockState(worldPosition), 3, 3);
@@ -2244,64 +2172,6 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
 
     public boolean isFurnace() {
         return currentAugment[2] == 0;
-    }
-
-    private static boolean energyHandlerCanAccept(EnergyHandler handler) {
-        try (Transaction tx = Transaction.openRoot()) {
-            return handler.insert(1, tx) > 0;
-        }
-    }
-
-    private static ItemStack resourceStack(ResourceHandler<ItemResource> handler, int slot) {
-        ItemResource resource = handler.getResource(slot);
-        if (resource.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        return resource.toStack((int) Math.min(Integer.MAX_VALUE, handler.getAmountAsLong(slot)));
-    }
-
-    private static int resourceSlotLimit(ResourceHandler<ItemResource> handler, int slot, ItemStack aboutToInsert) {
-        ItemResource cur = handler.getResource(slot);
-        ItemResource ref = cur.isEmpty() ? ItemResource.of(aboutToInsert) : cur;
-        if (ref.isEmpty()) {
-            return 0;
-        }
-        return (int) Math.min(Integer.MAX_VALUE, handler.getCapacityAsLong(slot, ref));
-    }
-
-    private static int resourceSlotSpace(ResourceHandler<ItemResource> handler, int slot, ItemStack aboutToInsert) {
-        ItemStack cur = resourceStack(handler, slot);
-        return Math.max(0, resourceSlotLimit(handler, slot, aboutToInsert) - cur.getCount());
-    }
-
-    private static ItemStack resourceExtract(ResourceHandler<ItemResource> handler, int slot, int max, boolean simulate) {
-        ItemResource res = handler.getResource(slot);
-        if (res.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        try (Transaction tx = Transaction.openRoot()) {
-            int ext = handler.extract(slot, res, max, tx);
-            ItemStack result = res.toStack(ext);
-            if (!simulate) {
-                tx.commit();
-            }
-            return result;
-        }
-    }
-
-    private static ItemStack resourceInsert(ResourceHandler<ItemResource> handler, int slot, ItemStack stack, boolean simulate) {
-        if (stack.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        ItemResource res = ItemResource.of(stack);
-        try (Transaction tx = Transaction.openRoot()) {
-            int ins = handler.insert(slot, res, stack.getCount(), tx);
-            if (!simulate) {
-                tx.commit();
-            }
-            int left = stack.getCount() - ins;
-            return left > 0 ? stack.copyWithCount(left) : ItemStack.EMPTY;
-        }
     }
 
     public int getTier() {

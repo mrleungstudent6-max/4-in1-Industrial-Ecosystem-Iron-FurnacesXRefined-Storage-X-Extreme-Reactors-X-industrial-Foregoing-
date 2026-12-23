@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "brown",
-  "ingredient": "#refinedstorage:crafting_grids",
+  "dye": {
+    "tag": "c:dyes/brown"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:crafting_grids"
+  },
   "result": "refinedstorage:brown_crafting_grid"
 }

@@ -25,7 +25,6 @@ package com.buuz135.industrial.block.resourceproduction.tile;
 import com.buuz135.industrial.block.tile.IndustrialWorkingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.WaterCondensatorConfig;
 import com.buuz135.industrial.module.ModuleResourceProduction;
-import com.buuz135.industrial.utils.FluidUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
@@ -37,7 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import javax.annotation.Nonnull;
 
@@ -51,15 +50,11 @@ public class WaterCondensatorTile extends IndustrialWorkingTile<WaterCondensator
 
     public WaterCondensatorTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleResourceProduction.WATER_CONDENSATOR, WaterCondensatorConfig.powerPerOperation, blockPos, blockState);
-        this.addTank(water = (SidedFluidTankComponent<WaterCondensatorTile>) new SidedFluidTankComponent<WaterCondensatorTile>("water", WaterCondensatorConfig.maxWaterTankSize, 30 + 13, 20, 0) {
-            @Override
-            public boolean isValid(int index, FluidResource resource) {
-                return resource.getFluid() == Fluids.WATER;
-            }
-        }.
+        this.addTank(water = (SidedFluidTankComponent<WaterCondensatorTile>) new SidedFluidTankComponent<WaterCondensatorTile>("water", WaterCondensatorConfig.maxWaterTankSize, 30 + 13, 20, 0).
                 setColor(DyeColor.BLUE).
                 setComponentHarness(this).
-                setTankAction(FluidTankComponent.Action.DRAIN));
+                setTankAction(FluidTankComponent.Action.DRAIN).
+                setValidator(fluidStack -> fluidStack.getFluid().isSame(Fluids.WATER)));
         this.getMaxProgress = WaterCondensatorConfig.maxProgress;
         this.getPowerPerOperation = WaterCondensatorConfig.powerPerOperation;
     }
@@ -69,10 +64,10 @@ public class WaterCondensatorTile extends IndustrialWorkingTile<WaterCondensator
         int water = getWaterSources();
         if (water >= 2) {
             if (hasEnergy(getPowerPerOperation)) {
-                FluidUtils.insertForced(this.water, new FluidStack(Fluids.WATER, water * 100), false);
+                this.water.fillForced(new FluidStack(Fluids.WATER, water * 100), IFluidHandler.FluidAction.EXECUTE);
                 return new WorkAction(0.1f, getPowerPerOperation);
             } else {
-                FluidUtils.insertForced(this.water, new FluidStack(Fluids.WATER, water * 50), false);
+                this.water.fillForced(new FluidStack(Fluids.WATER, water * 50), IFluidHandler.FluidAction.EXECUTE);
                 return new WorkAction(0.5f, 0);
             }
         }

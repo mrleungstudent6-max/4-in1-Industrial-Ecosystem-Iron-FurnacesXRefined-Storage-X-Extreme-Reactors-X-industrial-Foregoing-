@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:turbine/basic/blade"
+        "recipe": "bigreactors:turbine/basic/blade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

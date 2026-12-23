@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "industrialforegoing:pink_slime_block"
+    {
+      "item": "industrialforegoing:pink_slime_block"
+    }
   ],
   "result": {
     "count": 9,

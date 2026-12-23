@@ -1,5 +1,11 @@
 package industrialnexus.extremereactors.entity;
 
+import industrialnexus.extremereactors.machine.Items;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.core.HolderLookup;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import industrialnexus.extremereactors.PartType;
 import industrialnexus.extremereactors.Reactant;
 import industrialnexus.extremereactors.machine.PortAccess;
@@ -13,16 +19,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** Brings fuel into a reactor in inlet mode and waste out of it in outlet mode. */
 public abstract class AccessPortEntity extends PartEntity {
@@ -63,25 +62,25 @@ public abstract class AccessPortEntity extends PartEntity {
     }
 
     public static class Solid extends AccessPortEntity {
-        private final ItemStacksResourceHandler items = new ItemStacksResourceHandler(2) {
+        private final Items items = new Items(2) {
             @Override
-            public boolean isValid(int index, ItemResource resource) {
-                return index == IN && Reactant.of(resource.getItem(), true) != null;
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return slot == IN && Reactant.of(stack.getItem(), true) != null;
             }
 
             @Override
-            protected void onContentsChanged(int index, net.minecraft.world.item.ItemStack previous) {
+            protected void onContentsChanged(int slot) {
                 save();
             }
         };
-        private @Nullable BlockCapabilityCache<ResourceHandler<ItemResource>, Direction> outside;
+        private @Nullable BlockCapabilityCache<IItemHandler, Direction> outside;
 
         public Solid(BlockPos pos, BlockState state) {
             super(pos, state);
         }
 
         @Override
-        public ItemStacksResourceHandler items() {
+        public Items items() {
             return items;
         }
 
@@ -91,47 +90,45 @@ public abstract class AccessPortEntity extends PartEntity {
         }
 
         @Override
-        public ResourceHandler<ItemResource> itemHandler() {
-            return net.neoforged.neoforge.transfer.RangedResourceHandler.of(new PortAccess<>(items, !isOutput(), isOutput()),
-                    isOutput() ? OUT : IN, isOutput() ? OUT + 1 : IN + 1);
+        public PortAccess.Slots itemHandler() {
+            return isOutput() ? new PortAccess.Slots(items, OUT, 1, OUT) : new PortAccess.Slots(items, IN, 1, OUT);
         }
 
         @Override
         public @Nullable Reactant fuel() {
-            return items.getAmountAsInt(IN) == 0 ? null : Reactant.of(items.getResource(IN).getItem(), true);
+            return items.count(IN) == 0 ? null : Reactant.of(items.getStackInSlot(IN).getItem(), true);
         }
 
         @Override
         public int takeFuel(int max) {
             Reactant fuel = fuel();
-            int each = fuel == null ? 0 : fuel.amountIn(items.getResource(IN).getItem());
-            int count = each == 0 ? 0 : Math.min(max / each, items.getAmountAsInt(IN));
+            int each = fuel == null ? 0 : fuel.amountIn(items.getStackInSlot(IN).getItem());
+            int count = each == 0 ? 0 : Math.min(max / each, items.count(IN));
             if (count > 0) {
-                int left = items.getAmountAsInt(IN) - count;
-                items.set(IN, left == 0 ? ItemResource.EMPTY : items.getResource(IN), left);
+                items.setCount(IN, items.count(IN) - count);
             }
             return count * each;
         }
 
         @Override
         public int give(Reactant reactant, int amount) {
-            ItemResource now = items.getResource(OUT);
-            Item item = now.isEmpty() ? BuiltInRegistries.ITEM.getValue(industrialnexus.extremereactors.ExtremeReactors.id(reactant.id + "_ingot")) : now.getItem();
+            ItemStack now = items.getStackInSlot(OUT);
+            Item item = now.isEmpty() ? BuiltInRegistries.ITEM.get(industrialnexus.extremereactors.ExtremeReactors.id(reactant.id + "_ingot")) : now.getItem();
             int each = reactant.amountIn(item);
             if (each == 0) {
                 return 0;
             }
-            int before = items.getAmountAsInt(OUT);
+            int before = items.count(OUT);
             int count = Math.min(amount / each, item.getDefaultMaxStackSize() - before);
             if (count > 0) {
-                items.set(OUT, ItemResource.of(item), before + count);
+                items.setStackInSlot(OUT, new ItemStack(item, before + count));
             }
             return Math.max(0, count) * each;
         }
 
         @Override
         public void assembled() {
-            outside = BlockCapabilityCache.create(Capabilities.Item.BLOCK, server(), worldPosition.relative(facing()), facing().getOpposite());
+            outside = BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, server(), worldPosition.relative(facing()), facing().getOpposite());
             showLinked(outside.getCapability() != null);
         }
 
@@ -146,23 +143,23 @@ public abstract class AccessPortEntity extends PartEntity {
             if (outside == null || machine().age() % 10 != 0) {
                 return;
             }
-            ResourceHandler<ItemResource> other = outside.getCapability();
+            IItemHandler other = outside.getCapability();
             showLinked(other != null);
-            if (other != null && isOutput() && items.getAmountAsInt(OUT) > 0) {
-                ResourceHandlerUtil.moveStacking(itemHandler(), other, r -> true, 64, null);
+            if (other != null && isOutput() && items.count(OUT) > 0) {
+                itemHandler().push(0, other);
             }
         }
 
         @Override
-        protected void saveAdditional(ValueOutput output) {
-            super.saveAdditional(output);
-            items.serialize(output.child("items"));
+        protected void saveAdditional(CompoundTag output, HolderLookup.Provider registries) {
+            super.saveAdditional(output, registries);
+            output.put("items", items.serializeNBT(registries));
         }
 
         @Override
-        protected void loadAdditional(ValueInput input) {
-            super.loadAdditional(input);
-            input.child("items").ifPresent(items::deserialize);
+        protected void loadAdditional(CompoundTag input, HolderLookup.Provider registries) {
+            super.loadAdditional(input, registries);
+            items.deserializeNBT(registries, input.getCompound("items"));
         }
     }
 
@@ -170,7 +167,7 @@ public abstract class AccessPortEntity extends PartEntity {
         private static final int CAPACITY = 8000;
         private final Tank fuelTank = tank(true);
         private final Tank wasteTank = tank(false);
-        private @Nullable BlockCapabilityCache<ResourceHandler<FluidResource>, Direction> outside;
+        private @Nullable BlockCapabilityCache<IFluidHandler, Direction> outside;
 
         public Liquid(BlockPos pos, BlockState state) {
             super(pos, state);
@@ -179,15 +176,15 @@ public abstract class AccessPortEntity extends PartEntity {
         private Tank tank(boolean fuel) {
             return new Tank(CAPACITY, fluid -> Reactant.of(fluid, true) != null || !fuel && Reactant.of(fluid, false) != null) {
                 @Override
-                protected void onContentsChanged(int index, net.neoforged.neoforge.fluids.FluidStack previous) {
+                protected void onContentsChanged() {
                     save();
                 }
             };
         }
 
         @Override
-        public ResourceHandler<FluidResource> fluidHandler() {
-            return new PortAccess<>(isOutput() ? wasteTank : fuelTank, !isOutput(), isOutput());
+        public IFluidHandler fluidHandler() {
+            return new PortAccess.Fluids(isOutput() ? wasteTank : fuelTank, !isOutput(), isOutput());
         }
 
         @Override
@@ -208,14 +205,14 @@ public abstract class AccessPortEntity extends PartEntity {
                 return 0;
             }
             int given = Math.min(amount, wasteTank.space());
-            Fluid fluid = BuiltInRegistries.FLUID.getValue(industrialnexus.extremereactors.ExtremeReactors.id(reactant.id));
+            Fluid fluid = BuiltInRegistries.FLUID.get(industrialnexus.extremereactors.ExtremeReactors.id(reactant.id));
             wasteTank.produce(fluid, given);
             return given;
         }
 
         @Override
         public void assembled() {
-            outside = BlockCapabilityCache.create(Capabilities.Fluid.BLOCK, server(), worldPosition.relative(facing()), facing().getOpposite());
+            outside = BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, server(), worldPosition.relative(facing()), facing().getOpposite());
             showLinked(outside.getCapability() != null);
         }
 
@@ -230,10 +227,10 @@ public abstract class AccessPortEntity extends PartEntity {
             if (outside == null || machine().age() % 10 != 0) {
                 return;
             }
-            ResourceHandler<FluidResource> other = outside.getCapability();
+            IFluidHandler other = outside.getCapability();
             showLinked(other != null);
             if (other != null && isOutput() && wasteTank.amount() > 0) {
-                ResourceHandlerUtil.move(wasteTank, other, r -> true, CAPACITY, null);
+                net.neoforged.neoforge.fluids.FluidUtil.tryFluidTransfer(other, wasteTank, CAPACITY, true);
             }
         }
 
@@ -245,17 +242,17 @@ public abstract class AccessPortEntity extends PartEntity {
         }
 
         @Override
-        protected void saveAdditional(ValueOutput output) {
-            super.saveAdditional(output);
-            fuelTank.serialize(output.child("fuel"));
-            wasteTank.serialize(output.child("waste"));
+        protected void saveAdditional(CompoundTag output, HolderLookup.Provider registries) {
+            super.saveAdditional(output, registries);
+            output.put("fuel", fuelTank.serializeNBT(registries));
+            output.put("waste", wasteTank.serializeNBT(registries));
         }
 
         @Override
-        protected void loadAdditional(ValueInput input) {
-            super.loadAdditional(input);
-            input.child("fuel").ifPresent(fuelTank::deserialize);
-            input.child("waste").ifPresent(wasteTank::deserialize);
+        protected void loadAdditional(CompoundTag input, HolderLookup.Provider registries) {
+            super.loadAdditional(input, registries);
+            fuelTank.deserializeNBT(registries, input.getCompound("fuel"));
+            wasteTank.deserializeNBT(registries, input.getCompound("waste"));
         }
     }
 

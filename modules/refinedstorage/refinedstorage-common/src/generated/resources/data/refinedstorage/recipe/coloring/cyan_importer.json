@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "cyan",
-  "ingredient": "#refinedstorage:importers",
+  "dye": {
+    "tag": "c:dyes/cyan"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:importers"
+  },
   "result": "refinedstorage:cyan_importer"
 }

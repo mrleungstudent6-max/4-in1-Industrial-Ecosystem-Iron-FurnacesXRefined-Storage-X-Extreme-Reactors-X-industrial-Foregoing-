@@ -1,6 +1,5 @@
 package com.refinedmods.refinedstorage.api.network.impl.node.relay;
 
-import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkId;
 import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.impl.node.AbstractNetworkNode;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -10,8 +9,7 @@ import com.refinedmods.refinedstorage.api.storage.AccessMode;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.UnaryOperator;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class RelayInputNetworkNode extends AbstractNetworkNode {
     private final long energyUsage;
@@ -102,12 +100,6 @@ public class RelayInputNetworkNode extends AbstractNetworkNode {
     public void setFilterNormalizer(final UnaryOperator<ResourceKey> normalizer) {
         if (outputNode != null) {
             outputNode.setFilterNormalizer(normalizer);
-        }
-    }
-
-    public void setId(final ExternalPatternSinkId id) {
-        if (outputNode != null) {
-            outputNode.setId(id);
         }
     }
 

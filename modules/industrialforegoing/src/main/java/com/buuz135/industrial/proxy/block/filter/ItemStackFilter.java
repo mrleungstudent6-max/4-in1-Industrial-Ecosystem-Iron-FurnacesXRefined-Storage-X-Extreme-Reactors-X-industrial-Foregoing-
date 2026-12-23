@@ -24,9 +24,7 @@ package com.buuz135.industrial.proxy.block.filter;
 
 import com.buuz135.industrial.item.MobImprisonmentToolItem;
 import com.buuz135.industrial.module.ModuleTool;
-import com.buuz135.industrial.utils.ItemStackUtils;
-
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
@@ -34,7 +32,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.fluids.FluidUtil;
 
 public class ItemStackFilter extends AbstractFilter<Entity> {
 
@@ -86,7 +84,7 @@ public class ItemStackFilter extends AbstractFilter<Entity> {
         }
         if (isEmpty) return false;
         for (GhostSlot stack : this.getFilter()) {
-            FluidStack original = FluidUtil.getFirstStackContained(stack.getStack());
+            FluidStack original = FluidUtil.getFluidContained(stack.getStack()).orElse(null);
             if (original != null && FluidStack.isSameFluidSameComponents(original, fluidStack)) return true;
         }
         return false;
@@ -98,20 +96,20 @@ public class ItemStackFilter extends AbstractFilter<Entity> {
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag compound = new CompoundTag();
         for (int i = 0; i < this.getFilter().length; i++) {
             if (!this.getFilter()[i].getStack().isEmpty())
-                compound.put(String.valueOf(i), ItemStackUtils.writeStack(provider, this.getFilter()[i].getStack()));
+                compound.put(String.valueOf(i), this.getFilter()[i].getStack().saveOptional(provider));
         }
         return compound;
     }
 
     @Override
-    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         for (int i = 0; i < this.getFilter().length; i++) {
             if (nbt.contains(String.valueOf(i))) {
-                this.getFilter()[i].setStack(ItemStackUtils.readStack(provider, nbt.getCompoundOrEmpty(String.valueOf(i))));
+                this.getFilter()[i].setStack(ItemStack.parseOptional(provider, nbt.getCompound(String.valueOf(i))));
             } else this.getFilter()[i].setStack(ItemStack.EMPTY);
         }
     }

@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "bigreactors:reinforced_turbineglass"
+    {
+      "item": "bigreactors:reinforced_turbineglass"
+    }
   ],
   "result": {
     "count": 1,

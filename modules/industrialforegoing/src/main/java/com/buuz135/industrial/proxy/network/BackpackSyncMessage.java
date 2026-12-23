@@ -24,7 +24,6 @@ package com.buuz135.industrial.proxy.network;
 
 import com.buuz135.industrial.worlddata.BackpackDataManager;
 import com.hrznstudio.titanium.network.Message;
-
 import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -43,11 +42,7 @@ public class BackpackSyncMessage extends Message {
     }
 
     @Override
-    protected void handleServerMessage(IPayloadContext context) {
-    }
-
-    @Override
-    public void handleClientMessage(IPayloadContext context) {
+    protected void handleMessage(IPayloadContext context) {
         context.enqueueWork(() -> {
             BackpackDataManager.BackpackItemHandler handler = new BackpackDataManager.BackpackItemHandler(null);
             handler.deserializeNBT(context.player().level().registryAccess(), backpack);

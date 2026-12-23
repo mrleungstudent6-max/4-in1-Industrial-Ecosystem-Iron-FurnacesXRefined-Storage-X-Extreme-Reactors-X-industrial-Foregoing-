@@ -11,32 +11,32 @@ import com.refinedmods.refinedstorage.common.api.grid.strategy.GridScrollingStra
 import com.refinedmods.refinedstorage.common.api.grid.view.AbstractGridResource;
 import com.refinedmods.refinedstorage.common.api.grid.view.GridResource;
 import com.refinedmods.refinedstorage.common.api.grid.view.GridResourceAttributeKey;
-import com.refinedmods.refinedstorage.common.api.grid.view.GridResourceType;
 import com.refinedmods.refinedstorage.common.api.support.resource.FluidOperationResult;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceRendering;
+import com.refinedmods.refinedstorage.common.api.support.resource.ResourceType;
 import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
+import com.refinedmods.refinedstorage.common.support.resource.ResourceTypes;
 import com.refinedmods.refinedstorage.common.support.tooltip.MouseClientTooltipComponent;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import javax.annotation.Nullable;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.jspecify.annotations.Nullable;
 
 public class FluidGridResource extends AbstractGridResource<FluidResource> {
     private static final ItemStack EMPTY_BUCKET = new ItemStack(Items.BUCKET);
 
     private final int id;
     private final ResourceRendering rendering;
-    private final FluidResource fluidResource;
 
     public FluidGridResource(final FluidResource resource,
                              final String name,
@@ -44,7 +44,6 @@ public class FluidGridResource extends AbstractGridResource<FluidResource> {
         super(resource, name, attributes);
         this.id = BuiltInRegistries.FLUID.getId(resource.fluid());
         this.rendering = RefinedStorageClientApi.INSTANCE.getResourceRendering(FluidResource.class);
-        this.fluidResource = resource;
     }
 
     @Override
@@ -64,14 +63,9 @@ public class FluidGridResource extends AbstractGridResource<FluidResource> {
             )).stream().toList();
     }
 
-    @Override
-    public GridResourceType getType() {
-        return Platform.INSTANCE.getFluidGridResourceType();
-    }
-
     @Nullable
     @Override
-    public ResourceAmount createAutocraftingRequest() {
+    public ResourceAmount getAutocraftingRequest() {
         return new ResourceAmount(resource, Platform.INSTANCE.getBucketAmount());
     }
 
@@ -109,8 +103,8 @@ public class FluidGridResource extends AbstractGridResource<FluidResource> {
     }
 
     @Override
-    public void render(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        Platform.INSTANCE.getFluidRenderer().render(graphics, x, y, resource);
+    public void render(final GuiGraphics graphics, final int x, final int y) {
+        Platform.INSTANCE.getFluidRenderer().render(graphics.pose(), x, y, resource);
     }
 
     @Override
@@ -124,6 +118,11 @@ public class FluidGridResource extends AbstractGridResource<FluidResource> {
     }
 
     @Override
+    public boolean belongsToResourceType(final ResourceType resourceType) {
+        return resourceType == ResourceTypes.FLUID;
+    }
+
+    @Override
     public List<Component> getTooltip() {
         return Platform.INSTANCE.getFluidRenderer().getTooltip(resource);
     }
@@ -131,17 +130,5 @@ public class FluidGridResource extends AbstractGridResource<FluidResource> {
     @Override
     public Optional<TooltipComponent> getTooltipImage() {
         return Optional.empty();
-    }
-
-    public FluidResource getFluidResource() {
-        return fluidResource;
-    }
-
-    @Override
-    public boolean is(final GridResource other) {
-        if (other instanceof FluidGridResource otherFluid) {
-            return this.fluidResource.equals(otherFluid.fluidResource);
-        }
-        return false;
     }
 }

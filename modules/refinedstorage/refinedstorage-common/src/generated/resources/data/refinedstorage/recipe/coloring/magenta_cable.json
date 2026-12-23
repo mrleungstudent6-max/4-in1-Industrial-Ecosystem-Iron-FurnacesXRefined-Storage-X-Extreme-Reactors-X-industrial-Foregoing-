@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "magenta",
-  "ingredient": "#refinedstorage:cables",
+  "dye": {
+    "tag": "c:dyes/magenta"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:cables"
+  },
   "result": "refinedstorage:magenta_cable"
 }

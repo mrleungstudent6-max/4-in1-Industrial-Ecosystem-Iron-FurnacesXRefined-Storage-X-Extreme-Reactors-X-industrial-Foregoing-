@@ -7,15 +7,12 @@
 
 package com.hrznstudio.titanium.reward.storage;
 
-
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import com.hrznstudio.titanium.reward.RewardManager;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,20 +20,11 @@ import java.util.List;
 import java.util.UUID;
 
 public class RewardWorldStorage extends SavedData {
+    public static final SavedData.Factory<RewardWorldStorage> FACTORY = new Factory<>(RewardWorldStorage::new, (compoundTag, prov) -> new RewardWorldStorage().load(compoundTag, prov), null);
     public static String NAME = "TitaniumReward";
-    public static final SavedDataType<RewardWorldStorage> TYPE = new SavedDataType<>(
-        Identifier.fromNamespaceAndPath("titanium", "rewards"),
-        RewardWorldStorage::new,
-        CompoundTag.CODEC.xmap(
-            tag -> new RewardWorldStorage().load(tag, registries()),
-            data -> data.save(new CompoundTag(), registries())));
     private HashMap<UUID, EnabledRewards> rewards;
-    private List<Identifier> freeRewards;
+    private List<ResourceLocation> freeRewards;
     private List<UUID> configuredPlayers;
-
-    private static HolderGetter.Provider registries() {
-        return ServerLifecycleHooks.getCurrentServer().registryAccess();
-    }
 
     private RewardWorldStorage() {
         this.rewards = new HashMap<>();
@@ -45,22 +33,22 @@ public class RewardWorldStorage extends SavedData {
     }
 
     public static RewardWorldStorage get(ServerLevel world) {
-        return world.getDataStorage().computeIfAbsent(TYPE);
+        return world.getDataStorage().computeIfAbsent(FACTORY, NAME);
     }
 
-    public void remove(UUID uuid, Identifier resourceLocation) {
+    public void remove(UUID uuid, ResourceLocation resourceLocation) {
         rewards.computeIfAbsent(uuid, uuid1 -> new EnabledRewards()).getEnabled().remove(resourceLocation);
     }
 
-    public void add(UUID uuid, Identifier resourceLocation, String option) {
+    public void add(UUID uuid, ResourceLocation resourceLocation, String option) {
         rewards.computeIfAbsent(uuid, uuid1 -> new EnabledRewards()).getEnabled().put(resourceLocation, option);
     }
 
-    public void addFree(Identifier resourceLocation) {
+    public void addFree(ResourceLocation resourceLocation) {
         freeRewards.add(resourceLocation);
     }
 
-    public List<Identifier> getFreeRewards() {
+    public List<ResourceLocation> getFreeRewards() {
         return freeRewards;
     }
 
@@ -69,27 +57,27 @@ public class RewardWorldStorage extends SavedData {
     }
 
 
-    public RewardWorldStorage load(CompoundTag nbt, HolderGetter.Provider provider) {
-        CompoundTag compoundNBT = nbt.getCompoundOrEmpty(NAME);
+    public RewardWorldStorage load(CompoundTag nbt, HolderLookup.Provider provider) {
+        CompoundTag compoundNBT = nbt.getCompound(NAME);
         rewards.clear();
-        compoundNBT.keySet().forEach(s -> {
+        compoundNBT.getAllKeys().forEach(s -> {
             EnabledRewards rewards = new EnabledRewards();
-            rewards.deserializeNBT(provider, compoundNBT.getCompoundOrEmpty(s));
+            rewards.deserializeNBT(provider, compoundNBT.getCompound(s));
             this.rewards.put(UUID.fromString(s), rewards);
         });
         freeRewards.clear();
-        CompoundTag free = nbt.getCompoundOrEmpty("FreeRewards");
-        free.keySet().forEach(s -> freeRewards.add(Identifier.parse(s)));
+        CompoundTag free = nbt.getCompound("FreeRewards");
+        free.getAllKeys().forEach(s -> freeRewards.add(ResourceLocation.parse(s)));
         configuredPlayers.clear();
-        CompoundTag configured = nbt.getCompoundOrEmpty("ConfiguredPlayers");
-        configured.keySet().forEach(s -> configuredPlayers.add(UUID.fromString(s)));
+        CompoundTag configured = nbt.getCompound("ConfiguredPlayers");
+        configured.getAllKeys().forEach(s -> configuredPlayers.add(UUID.fromString(s)));
         //CLEAN
-        HashMap<UUID, Identifier> toRemove = new HashMap<>();
+        HashMap<UUID, ResourceLocation> toRemove = new HashMap<>();
         RewardManager.get().getRewards().forEach((uuid, rewardGiver) -> {
             rewardGiver.getRewards().forEach(reward -> {
                 for (UUID configuredPlayer : rewards.keySet()) {
                     if (!reward.isPlayerValid(configuredPlayer)) {
-                        toRemove.put(configuredPlayer, reward.getIdentifier());
+                        toRemove.put(configuredPlayer, reward.getResourceLocation());
                     }
                 }
             });
@@ -98,7 +86,8 @@ public class RewardWorldStorage extends SavedData {
         return this;
     }
 
-    public CompoundTag save(CompoundTag compound, HolderGetter.Provider provider) {
+    @Override
+    public CompoundTag save(CompoundTag compound, HolderLookup.Provider provider) {
         CompoundTag compoundNBT = new CompoundTag();
         rewards.forEach((uuid, enabledRewards) -> compoundNBT.put(uuid.toString(), enabledRewards.serializeNBT(provider)));
         compound.put(NAME, compoundNBT);
@@ -111,7 +100,7 @@ public class RewardWorldStorage extends SavedData {
         return compound;
     }
 
-    public CompoundTag serializeSimple(HolderGetter.Provider provider) {
+    public CompoundTag serializeSimple(HolderLookup.Provider provider) {
         CompoundTag compoundNBT = new CompoundTag();
         rewards.forEach((uuid, enabledRewards) -> compoundNBT.put(uuid.toString(), enabledRewards.serializeNBT(provider)));
         return compoundNBT;

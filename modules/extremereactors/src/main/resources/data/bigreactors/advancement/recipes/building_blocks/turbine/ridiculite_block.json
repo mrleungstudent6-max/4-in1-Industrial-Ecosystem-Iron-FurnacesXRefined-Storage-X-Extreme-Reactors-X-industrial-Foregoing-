@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:turbine/ridiculite_block"
+        "recipe": "bigreactors:turbine/ridiculite_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,15 +1,19 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:mob_imprisonment_tool"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:mob_imprisonment_tool"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": "minecraft:ghast_tear",
-    "P": "#c:plastics"
+    "G": {
+      "item": "minecraft:ghast_tear"
+    },
+    "P": {
+      "tag": "c:plastics"
+    }
   },
   "pattern": [
     " P ",
@@ -17,6 +21,7 @@
     " P "
   ],
   "result": {
+    "count": 1,
     "id": "industrialforegoing:mob_imprisonment_tool"
   }
 }

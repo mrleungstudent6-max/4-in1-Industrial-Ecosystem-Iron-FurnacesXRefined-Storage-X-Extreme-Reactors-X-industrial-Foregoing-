@@ -1,5 +1,8 @@
 package industrialnexus.extremereactors.entity;
 
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import industrialnexus.extremereactors.PartType;
 import industrialnexus.extremereactors.machine.Fluidizer;
 import industrialnexus.extremereactors.machine.FluidUser;
@@ -11,15 +14,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** Connects the tanks of a reactor or turbine, or the output tank of a fluidizer, to the outside. */
 public class FluidPortEntity extends PartEntity {
     private static final int PER_TICK = 50_000;
-    private @Nullable BlockCapabilityCache<ResourceHandler<FluidResource>, Direction> outside;
+    private @Nullable BlockCapabilityCache<IFluidHandler, Direction> outside;
 
     public FluidPortEntity(BlockPos pos, BlockState state) {
         super(pos, state);
@@ -37,14 +37,14 @@ public class FluidPortEntity extends PartEntity {
     }
 
     @Override
-    public @Nullable ResourceHandler<FluidResource> fluidHandler() {
+    public @Nullable IFluidHandler fluidHandler() {
         Tank tank = tank();
-        return tank == null ? null : new PortAccess<>(tank, !gives(), gives());
+        return tank == null ? null : new PortAccess.Fluids(tank, !gives(), gives());
     }
 
     @Override
     public void assembled() {
-        outside = BlockCapabilityCache.create(Capabilities.Fluid.BLOCK, server(), worldPosition.relative(facing()), facing().getOpposite());
+        outside = BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, server(), worldPosition.relative(facing()), facing().getOpposite());
         showLinked(outside.getCapability() != null);
     }
 
@@ -59,7 +59,7 @@ public class FluidPortEntity extends PartEntity {
         if (outside == null) {
             return;
         }
-        ResourceHandler<FluidResource> other = outside.getCapability();
+        IFluidHandler other = outside.getCapability();
         if (machine().age() % 20 == 0) {
             showLinked(other != null);
         }
@@ -69,10 +69,21 @@ public class FluidPortEntity extends PartEntity {
         }
         if (gives()) {
             if (tank.amount() > 0) {
-                ResourceHandlerUtil.move(tank, other, r -> true, PER_TICK, null);
+                FluidUtil.tryFluidTransfer(other, tank, PER_TICK, true);
             }
         } else if (tank.space() > 0) {
-            ResourceHandlerUtil.move(other, tank, r -> tank.isValid(0, r), Math.min(PER_TICK, tank.space()), null);
+            // Asks for what is already in the tank first; the other side may hold several fluids.
+            int wanted = Math.min(PER_TICK, tank.space());
+            if (tank.amount() > 0) {
+                FluidUtil.tryFluidTransfer(tank, other, tank.getFluid().copyWithAmount(wanted), true);
+            } else {
+                for (int i = 0; i < other.getTanks() && tank.amount() == 0; i++) {
+                    FluidStack offer = other.getFluidInTank(i);
+                    if (!offer.isEmpty() && tank.isFluidValid(offer)) {
+                        FluidUtil.tryFluidTransfer(tank, other, offer.copyWithAmount(wanted), true);
+                    }
+                }
+            }
         }
     }
 

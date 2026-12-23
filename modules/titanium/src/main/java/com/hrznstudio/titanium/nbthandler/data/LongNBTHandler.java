@@ -9,7 +9,6 @@ package com.hrznstudio.titanium.nbthandler.data;
 
 import com.hrznstudio.titanium.api.INBTHandler;
 import com.hrznstudio.titanium.util.Unboxing;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 
 import javax.annotation.Nonnull;
@@ -37,7 +36,7 @@ public class LongNBTHandler implements INBTHandler<Long> {
      * @return true if the Object was successfully stored in the NBT
      */
     @Override
-    public boolean storeToNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull Long object) {
+    public boolean storeToNBT(net.minecraft.core.HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull Long object) {
         compound.putLong(name, object);
         return true;
     }
@@ -50,7 +49,7 @@ public class LongNBTHandler implements INBTHandler<Long> {
      * @return The object if it was successfully stored or null if it wasn't giving the next handlers a chance to store the value.
      */
     @Override
-    public Long readFromNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable Long current) {
-        return compound.contains(name) ? compound.getLongOr(name, 0L) : Unboxing.safelyUnbox(current);
+    public Long readFromNBT(net.minecraft.core.HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable Long current) {
+        return compound.contains(name) ? compound.getLong(name) : Unboxing.safelyUnbox(current);
     }
 }

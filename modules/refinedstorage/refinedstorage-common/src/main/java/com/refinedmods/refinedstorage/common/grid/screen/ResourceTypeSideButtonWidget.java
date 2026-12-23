@@ -1,6 +1,6 @@
 package com.refinedmods.refinedstorage.common.grid.screen;
 
-import com.refinedmods.refinedstorage.common.api.grid.view.GridResourceType;
+import com.refinedmods.refinedstorage.common.api.support.resource.ResourceType;
 import com.refinedmods.refinedstorage.common.grid.AbstractGridContainerMenu;
 import com.refinedmods.refinedstorage.common.support.widget.AbstractSideButtonWidget;
 
@@ -8,7 +8,7 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
@@ -18,7 +18,7 @@ class ResourceTypeSideButtonWidget extends AbstractSideButtonWidget {
     private static final MutableComponent EMPTY_WARNING = createTranslation("gui", "grid.resource_type.empty_warning");
     private static final List<MutableComponent> SUBTEXT_ALL =
         List.of(createTranslation("gui", "grid.resource_type.all").withStyle(ChatFormatting.GRAY));
-    private static final Identifier ALL = createIdentifier("widget/side_button/grid/resource_type/all");
+    private static final ResourceLocation ALL = createIdentifier("widget/side_button/resource_type/all");
 
     private final AbstractGridContainerMenu menu;
 
@@ -32,8 +32,8 @@ class ResourceTypeSideButtonWidget extends AbstractSideButtonWidget {
     }
 
     @Override
-    protected Identifier getSprite() {
-        final GridResourceType resourceType = menu.getResourceType();
+    protected ResourceLocation getSprite() {
+        final ResourceType resourceType = menu.getResourceType();
         if (resourceType == null) {
             return ALL;
         }
@@ -47,7 +47,7 @@ class ResourceTypeSideButtonWidget extends AbstractSideButtonWidget {
 
     @Override
     protected List<MutableComponent> getSubText() {
-        final GridResourceType resourceType = menu.getResourceType();
+        final ResourceType resourceType = menu.getResourceType();
         if (resourceType == null) {
             return SUBTEXT_ALL;
         }

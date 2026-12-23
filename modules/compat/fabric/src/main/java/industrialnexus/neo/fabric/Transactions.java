@@ -1,71 +1,48 @@
 package industrialnexus.neo.fabric;
 
-import industrialnexus.neo.neoforge.transfer.transaction.Transaction;
-import industrialnexus.neo.neoforge.transfer.transaction.TransactionContext;
-import industrialnexus.neo.neoforge.transfer.transaction.TransactionManager;
-import industrialnexus.neo.neoforge.transfer.transaction.TransactionTwin;
-import java.util.List;
+import com.google.common.collect.MapMaker;
+import java.util.Map;
+import java.util.function.Function;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 
-/** Pairs the transactions of the bundled mods with those of Fabric, so that both kinds of storage can take part in one move. */
+/** NeoForge tries a move first and then makes it; Fabric makes it and may take it back. */
 final class Transactions {
     private Transactions() {}
 
-    private record Twin(net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext fabric, boolean owned) implements TransactionTwin {
-        @Override
-        public void close(boolean aborted) {
-            if (!owned) return;
-            var transaction = (net.fabricmc.fabric.api.transfer.v1.transaction.Transaction) fabric;
-            if (aborted) transaction.abort();
-            else transaction.commit();
-        }
-
-        @Override
-        public boolean delayRootCommit(Runnable work) {
-            if (owned) return false;
-            fabric.addOuterCloseCallback(result -> work.run());
-            return true;
-        }
-    }
-
-    private static net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext fabric(Transaction transaction) { return transaction.twin instanceof Twin twin ? twin.fabric : null; }
+    interface Move { long run(long amount, Transaction transaction); }
 
     /** False while Fabric closes a transaction; nothing can be moved then. */
     static boolean ready() {
-        var state = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.getLifecycle();
-        return state == net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.Lifecycle.NONE || state == net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.Lifecycle.OPEN;
+        var state = Transaction.getLifecycle();
+        return state == Transaction.Lifecycle.NONE || state == Transaction.Lifecycle.OPEN;
     }
 
+    /** Moves whole units only: Fabric counts fluids in 1/81000 of a bucket. */
     @SuppressWarnings("deprecation")
-    static net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext toFabric(TransactionContext context) {
-        var parent = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.getCurrentUnsafe();
-        for (Transaction transaction : TransactionManager.getManagerForThread().openTransactions()) {
-            if (fabric(transaction) == null) {
-                parent = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openNested(parent);
-                transaction.twin = new Twin(parent, true);
+    static int move(int amount, int unit, boolean simulate, Move move) {
+        if (amount <= 0 || !ready()) return 0;
+        long moved;
+        try (Transaction transaction = Transaction.openNested(Transaction.getCurrentUnsafe())) {
+            moved = move.run((long) amount * unit, transaction);
+            if (moved % unit == 0) {
+                if (!simulate) transaction.commit();
+                return (int) (moved / unit);
             }
-            if (transaction == context) return fabric(transaction);
         }
-        throw new IllegalStateException("The transaction is not open");
+        long whole = moved - moved % unit;
+        if (whole == 0) return 0;
+        try (Transaction transaction = Transaction.openNested(Transaction.getCurrentUnsafe())) {
+            if (move.run(whole, transaction) != whole) return 0;
+            if (!simulate) transaction.commit();
+            return (int) (whole / unit);
+        }
     }
 
-    static Transaction toNeo(net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext context) {
-        TransactionManager manager = TransactionManager.getManagerForThread();
-        Transaction result = null;
-        for (int depth = 0; depth <= context.nestingDepth(); depth++) {
-            var fabric = context.getOpenTransaction(depth);
-            Transaction known = null;
-            List<Transaction> open = manager.openTransactions();
-            for (Transaction transaction : open) if (fabric(transaction) == fabric) known = transaction;
-            if (known == null) {
-                Transaction made = known = Transaction.open(open.isEmpty() ? null : open.getLast());
-                made.twin = new Twin(fabric, false);
-                fabric.addCloseCallback((closing, outcome) -> {
-                    if (outcome.wasCommitted()) made.commit();
-                    else made.close();
-                });
-            }
-            result = known;
-        }
-        return result;
+    /** One storage for each handler, so that everyone who looks it up during a transaction sees what the others did. */
+    static final class Shared<H, S> {
+        private final Map<H, S> known = new MapMaker().weakKeys().weakValues().makeMap();
+        private final Function<H, S> factory;
+        Shared(Function<H, S> factory) { this.factory = factory; }
+        S get(H handler) { return known.computeIfAbsent(handler, factory); }
     }
 }

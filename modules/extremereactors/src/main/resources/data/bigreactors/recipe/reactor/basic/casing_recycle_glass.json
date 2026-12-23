@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "bigreactors:basic_reactorglass"
+    {
+      "item": "bigreactors:basic_reactorglass"
+    }
   ],
   "result": {
     "count": 1,

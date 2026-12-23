@@ -2,7 +2,7 @@ package industrialnexus.neo.mixin;
 
 import industrialnexus.neo.neoforge.common.NeoForge;
 import industrialnexus.neo.neoforge.event.entity.player.ItemEntityPickupEvent;
-import net.minecraft.util.TriState;
+import industrialnexus.neo.neoforge.common.util.TriState;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;

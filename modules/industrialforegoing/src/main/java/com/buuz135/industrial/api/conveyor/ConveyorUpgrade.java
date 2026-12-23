@@ -26,7 +26,7 @@ import com.buuz135.industrial.api.IBlockContainer;
 import com.buuz135.industrial.api.conveyor.gui.IGuiComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -35,12 +35,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
-public abstract class ConveyorUpgrade {
+public abstract class ConveyorUpgrade implements INBTSerializable<CompoundTag> {
 
     private IBlockContainer container;
     private ConveyorUpgradeFactory factory;
@@ -52,11 +53,13 @@ public abstract class ConveyorUpgrade {
         this.side = side;
     }
 
-    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         return null;
     }
 
-    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
+    @Override
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
 
     }
 

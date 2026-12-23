@@ -4,7 +4,7 @@ import com.refinedmods.refinedstorage.api.storage.Actor;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.dispenser.DropItemDispenseBehavior;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -33,7 +33,7 @@ class ItemDropConstructorStrategy extends AbstractItemConstructorStrategy {
             getDispensePositionY(),
             getDispensePositionZ()
         );
-        DropItemDispenseBehavior.spawnItem(level, itemStack, 6, direction, position);
+        DefaultDispenseItemBehavior.spawnItem(level, itemStack, 6, direction, position);
         return true;
     }
 

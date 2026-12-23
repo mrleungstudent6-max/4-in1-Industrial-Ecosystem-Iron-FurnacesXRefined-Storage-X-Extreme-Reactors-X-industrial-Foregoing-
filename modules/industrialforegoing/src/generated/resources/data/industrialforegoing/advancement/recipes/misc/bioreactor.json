@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:bioreactor"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:bioreactor"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:bioreactor"
+        "recipe": "industrialforegoing:bioreactor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

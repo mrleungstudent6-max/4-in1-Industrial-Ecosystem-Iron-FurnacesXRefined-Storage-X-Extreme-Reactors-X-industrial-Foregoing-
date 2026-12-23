@@ -1,19 +1,31 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:animal_baby_separator"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:animal_baby_separator"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "minecraft:golden_carrot",
-    "C": "minecraft:wheat",
-    "D": "#c:dyes/purple",
-    "G": "#c:gears/gold",
-    "M": "#industrialforegoing:machine_frame/pity",
-    "P": "#c:plastics"
+    "A": {
+      "item": "minecraft:golden_carrot"
+    },
+    "C": {
+      "item": "minecraft:wheat"
+    },
+    "D": {
+      "tag": "c:dyes/purple"
+    },
+    "G": {
+      "tag": "c:gears/gold"
+    },
+    "M": {
+      "tag": "industrialforegoing:machine_frame/pity"
+    },
+    "P": {
+      "tag": "c:plastics"
+    }
   },
   "pattern": [
     "PAP",
@@ -21,6 +33,7 @@
     "DGD"
   ],
   "result": {
+    "count": 1,
     "id": "industrialforegoing:animal_baby_separator"
   }
 }

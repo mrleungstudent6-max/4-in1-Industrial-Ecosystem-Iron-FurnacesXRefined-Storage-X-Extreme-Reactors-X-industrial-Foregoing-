@@ -1,23 +1,17 @@
 package com.refinedmods.refinedstorage.common.support.widget;
 
-
-
-import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.Platform;
 
 import java.util.function.DoubleConsumer;
+import javax.annotation.Nullable;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class ScrollbarWidget extends AbstractWidget {
     private static final int SCROLLER_HEIGHT = 15;
@@ -58,7 +52,7 @@ public class ScrollbarWidget extends AbstractWidget {
         this.enabled = enabled;
     }
 
-    private Identifier getTexture() {
+    private ResourceLocation getTexture() {
         if (!enabled) {
             return type.disabledTexture;
         }
@@ -66,13 +60,11 @@ public class ScrollbarWidget extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(final GuiGraphicsExtractor graphics) {
-        final float partialTicks = graphics.partialTicks();
+    public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
         if (isAnimatingScroll()) {
             updateScrollingAnimation(partialTicks);
         }
         graphics.blitSprite(
-            TEXTURED,
             getTexture(),
             getX(),
             getY() + (int) ((float) offset / (float) maxOffset * (height - SCROLLER_HEIGHT)),
@@ -118,18 +110,15 @@ public class ScrollbarWidget extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
         if (!isActive()) {
             return false;
         }
-        final int button = event.button();
-        final double mouseX = event.x();
-        final double mouseY = event.y();
         final boolean inBounds = mouseX >= getX()
             && mouseY >= getY()
             && mouseX <= getX() + width
             && mouseY <= getY() + height;
-        if (button == InputConstants.MOUSE_BUTTON_LEFT && inBounds) {
+        if (button == 0 && inBounds) {
             updateOffset(mouseY);
             clicked = true;
             return true;
@@ -138,7 +127,7 @@ public class ScrollbarWidget extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseReleased(final MouseButtonEvent event) {
+    public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
         if (clicked) {
             clicked = false;
             return true;
@@ -149,7 +138,7 @@ public class ScrollbarWidget extends AbstractWidget {
     @Override
     public boolean mouseScrolled(final double x, final double y, final double scrollX, final double scrollY) {
         if (enabled) {
-            final int scrollDirection = Math.clamp(-(int) scrollY, -1, 1);
+            final int scrollDirection = Math.max(Math.min(-(int) scrollY, 1), -1);
             if (smoothScrolling) {
                 startScrollAnimation(scrollDirection);
             } else {
@@ -186,7 +175,7 @@ public class ScrollbarWidget extends AbstractWidget {
     }
 
     public void setOffset(final double offset) {
-        this.offset = Math.clamp(offset, 0, maxOffset);
+        this.offset = Math.min(Math.max(0, offset), maxOffset);
         if (listener != null) {
             listener.accept(this.offset);
         }
@@ -215,14 +204,14 @@ public class ScrollbarWidget extends AbstractWidget {
             7
         );
 
-        private final Identifier texture;
-        private final Identifier clickedTexture;
-        private final Identifier disabledTexture;
+        private final ResourceLocation texture;
+        private final ResourceLocation clickedTexture;
+        private final ResourceLocation disabledTexture;
         private final int width;
 
-        Type(final Identifier texture,
-             final Identifier clickedTexture,
-             final Identifier disabledTexture,
+        Type(final ResourceLocation texture,
+             final ResourceLocation clickedTexture,
+             final ResourceLocation disabledTexture,
              final int width) {
             this.texture = texture;
             this.clickedTexture = clickedTexture;

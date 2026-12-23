@@ -7,8 +7,6 @@
 
 package com.hrznstudio.titanium.api.filter;
 
-
-import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.DyeColor;
 
 public class FilterSlot<T extends Object> {
@@ -56,7 +54,7 @@ public class FilterSlot<T extends Object> {
     }
 
     public void setColor(DyeColor color) {
-        this.color = FireworkExplosion.DEFAULT_COLOR_TINTS.pick(color);
+        this.color = color.getFireworkColor();
     }
 
 }

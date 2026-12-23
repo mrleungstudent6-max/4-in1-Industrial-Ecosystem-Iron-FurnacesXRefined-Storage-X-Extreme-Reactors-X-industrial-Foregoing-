@@ -8,8 +8,7 @@ import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResour
 import com.refinedmods.refinedstorage.common.support.packet.c2s.C2SPackets;
 
 import java.util.UUID;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class AutocraftingRequest {
     private final UUID id;

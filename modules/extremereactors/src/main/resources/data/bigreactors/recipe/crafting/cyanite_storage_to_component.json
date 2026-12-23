@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "bigreactors:reactants",
   "ingredients": [
-    "bigreactors:cyanite_block"
+    {
+      "item": "bigreactors:cyanite_block"
+    }
   ],
   "result": {
     "count": 9,

@@ -12,6 +12,7 @@ import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.IItemStackQuery;
 import com.hrznstudio.titanium.api.client.AssetTypes;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.api.redstone.IRedstoneReader;
 import com.hrznstudio.titanium.api.redstone.IRedstoneState;
 import com.hrznstudio.titanium.block.BasicTileBlock;
@@ -32,7 +33,7 @@ import com.hrznstudio.titanium.util.FacingUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -90,7 +91,7 @@ public class TestTile extends PoweredTile<TestTile> implements IRedstoneReader {
         this.addTank(third = new FluidTankComponent<>("testTank", 8000, 130, 30));
         this.addButton(button = new ButtonComponent(-13, 1, 14, 14) {
             @Override
-            public List<IFactory<?>> getScreenAddons() {
+            public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
                 return Collections.singletonList(() -> new StateButtonAddon(button, new StateButtonInfo(0, AssetTypes.BUTTON_SIDENESS_DISABLED), new StateButtonInfo(1, AssetTypes.BUTTON_SIDENESS_ENABLED), new StateButtonInfo(2, AssetTypes.BUTTON_SIDENESS_PULL), new StateButtonInfo(3, AssetTypes.BUTTON_SIDENESS_PUSH)) {
                     @Override
                     public int getState() {
@@ -118,9 +119,7 @@ public class TestTile extends PoweredTile<TestTile> implements IRedstoneReader {
     public void serverTick(Level level, BlockPos pos, BlockState state, TestTile blockEntity) {
         super.serverTick(level, pos, state, blockEntity);
         if (Objects.requireNonNull(getLevel()).isRaining()) {
-            if (getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-                serverLevel.resetWeatherCycle();
-            }
+            getLevel().getLevelData().setRaining(false);
         }
     }
 
@@ -138,11 +137,11 @@ public class TestTile extends PoweredTile<TestTile> implements IRedstoneReader {
 
     @Override
     @ParametersAreNonnullByDefault
-    public InteractionResult onActivated(Player player, InteractionHand hand, Direction facing, double hitX, double hitY, double hitZ) {
-        InteractionResult result = super.onActivated(player, hand, facing, hitX, hitY, hitZ);
-        if (result == InteractionResult.SUCCESS) {
+    public ItemInteractionResult onActivated(Player player, InteractionHand hand, Direction facing, double hitX, double hitY, double hitZ) {
+        ItemInteractionResult result = super.onActivated(player, hand, facing, hitX, hitY, hitZ);
+        if (result == ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION) {
             openGui(player);
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
         return result;
     }

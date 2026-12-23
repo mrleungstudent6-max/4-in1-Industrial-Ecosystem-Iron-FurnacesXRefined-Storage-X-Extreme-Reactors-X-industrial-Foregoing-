@@ -9,8 +9,7 @@ import com.refinedmods.refinedstorage.api.storage.Actor;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class ExporterNetworkNode extends AbstractNetworkNode {
     private long energyUsage;
@@ -42,7 +41,8 @@ public class ExporterNetworkNode extends AbstractNetworkNode {
         schedulingMode.execute(tasks);
     }
 
-    public ExporterTransferStrategy.@Nullable Result getLastResult(final int filterIndex) {
+    @Nullable
+    public ExporterTransferStrategy.Result getLastResult(final int filterIndex) {
         return tasks.get(filterIndex).lastResult;
     }
 
@@ -71,9 +71,10 @@ public class ExporterNetworkNode extends AbstractNetworkNode {
 
     class ExporterTask implements SchedulingMode.ScheduledTask {
         private final ResourceKey filter;
-        private ExporterTransferStrategy.@Nullable Result lastResult;
+        @Nullable
+        private ExporterTransferStrategy.Result lastResult;
 
-        ExporterTask(final ResourceKey filter, final ExporterTransferStrategy.@Nullable Result lastResult) {
+        ExporterTask(final ResourceKey filter, @Nullable final ExporterTransferStrategy.Result lastResult) {
             this.filter = filter;
             this.lastResult = lastResult;
         }

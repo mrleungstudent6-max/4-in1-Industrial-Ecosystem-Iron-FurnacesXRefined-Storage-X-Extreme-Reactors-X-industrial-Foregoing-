@@ -1,7 +1,0 @@
-apply plugin: 'net.neoforged.moddev'
-neoForge { version = neo_version }
-processResources {
-    def props = [version: nexus_version, neo_version: neo_version, minecraft_version: minecraft_version]
-    inputs.properties props
-    filesMatching('META-INF/neoforge.mods.toml') { expand props }
-}

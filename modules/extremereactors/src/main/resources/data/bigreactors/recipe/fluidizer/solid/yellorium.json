@@ -1,7 +1,9 @@
 {
   "type": "bigreactors:fluidizersolid",
   "ingredient": {
-    "ingredient": "bigreactors:yellorium_ingot",
+    "ingredient": {
+      "item": "bigreactors:yellorium_ingot"
+    },
     "count": 1
   },
   "result": {

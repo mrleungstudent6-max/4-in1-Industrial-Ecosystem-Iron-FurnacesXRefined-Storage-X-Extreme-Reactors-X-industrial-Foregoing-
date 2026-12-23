@@ -8,7 +8,7 @@ import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.grid.GridScrollMode;
 import com.refinedmods.refinedstorage.common.api.security.PlatformPermission;
 import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResourceKey;
-import com.refinedmods.refinedstorage.common.api.support.slotreference.PlayerSlotReference;
+import com.refinedmods.refinedstorage.common.api.support.slotreference.SlotReference;
 import com.refinedmods.refinedstorage.common.autocrafting.preview.AutocraftingPreviewStyle;
 import com.refinedmods.refinedstorage.common.support.containermenu.PropertyType;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.apiguardian.api.API;
 
@@ -87,8 +87,8 @@ public final class C2SPackets {
         Platform.INSTANCE.sendPacketToServer(new SingleAmountChangePacket(amount));
     }
 
-    public static void sendUseSlotReferencedItem(final PlayerSlotReference playerSlotReference) {
-        Platform.INSTANCE.sendPacketToServer(new UseSlotReferencedItemPacket(playerSlotReference));
+    public static void sendUseSlotReferencedItem(final SlotReference slotReference) {
+        Platform.INSTANCE.sendPacketToServer(new UseSlotReferencedItemPacket(slotReference));
     }
 
     public static void sendSecurityCardPermission(final PlatformPermission permission, final boolean allowed) {
@@ -104,7 +104,7 @@ public final class C2SPackets {
     }
 
     public static void sendPatternGridAllowedAlternativesChange(final int slotIndex,
-                                                                final Set<Identifier> ids) {
+                                                                final Set<ResourceLocation> ids) {
         Platform.INSTANCE.sendPacketToServer(new PatternGridAllowedAlternativesChangePacket(slotIndex, ids));
     }
 
@@ -162,9 +162,5 @@ public final class C2SPackets {
 
     public static void sendAutocraftingMonitorCancelAll() {
         Platform.INSTANCE.sendPacketToServer(AutocraftingMonitorCancelAllPacket.INSTANCE);
-    }
-
-    public static void sendGridAutocraftingTasksSubscription(final Set<TaskId> taskIds) {
-        Platform.INSTANCE.sendPacketToServer(new GridAutocraftingTasksSubscriptionPacket(taskIds));
     }
 }

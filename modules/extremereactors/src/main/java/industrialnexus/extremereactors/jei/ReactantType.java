@@ -5,7 +5,6 @@ package industrialnexus.extremereactors.jei;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import industrialnexus.extremereactors.ExtremeReactors;
@@ -14,13 +13,12 @@ import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.subtypes.UidContext;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.TooltipFlag;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -57,8 +55,8 @@ final class ReactantType implements IIngredientType<Reactant>, IIngredientHelper
     }
 
     @Override
-    public Object getUid(Reactant reactant, UidContext context) {
-        return reactant;
+    public String getUniqueId(Reactant reactant, UidContext context) {
+        return reactant.id;
     }
 
     @Override
@@ -67,7 +65,7 @@ final class ReactantType implements IIngredientType<Reactant>, IIngredientHelper
     }
 
     @Override
-    public Identifier getIdentifier(Reactant reactant) {
+    public ResourceLocation getResourceLocation(Reactant reactant) {
         return ExtremeReactors.id("reactant_" + reactant.id);
     }
 
@@ -82,14 +80,14 @@ final class ReactantType implements IIngredientType<Reactant>, IIngredientHelper
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, Reactant reactant) {
-        var sprite = net.minecraft.client.Minecraft.getInstance().getAtlasManager()
-                .get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, ExtremeReactors.id("fluid/fluid.fuelcolumn.still")));
-        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, 0, 0, 16, 16, 0xff000000 | reactant.color);
+    public void render(GuiGraphics graphics, Reactant reactant) {
+        var sprite = net.minecraft.client.Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
+                .apply(ExtremeReactors.id("fluid/fluid.fuelcolumn.still"));
+        graphics.blit(0, 0, 0, 16, 16, sprite, (reactant.color >> 16 & 255) / 255f, (reactant.color >> 8 & 255) / 255f, (reactant.color & 255) / 255f, 1);
     }
 
     @Override
-    public List<Component> getTooltip(Reactant reactant, Item.TooltipContext context, @Nullable Player player, TooltipFlag flag) {
+    public List<Component> getTooltip(Reactant reactant, TooltipFlag flag) {
         return List.of(name(reactant));
     }
 }

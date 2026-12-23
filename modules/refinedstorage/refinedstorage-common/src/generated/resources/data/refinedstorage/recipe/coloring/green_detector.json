@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "green",
-  "ingredient": "#refinedstorage:detectors",
+  "dye": {
+    "tag": "c:dyes/green"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:detectors"
+  },
   "result": "refinedstorage:green_detector"
 }

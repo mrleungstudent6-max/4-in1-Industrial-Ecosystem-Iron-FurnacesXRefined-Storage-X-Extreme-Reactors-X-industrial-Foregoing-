@@ -7,47 +7,46 @@ Please report problems with this bundle here, not to them.
 
 | Project | Version | Source | Copyright | License |
 |---|---|---|---|---|
-| Refined Storage 2 | 3.2.1 (`fd249f18`) | https://github.com/refinedmods/refinedstorage2 | © 2020 - 2026 Refined Mods | [MIT](modules/refinedstorage/LICENSE.md) |
-| Iron Furnaces | 4.4.2 (`73d9a3fb`) | https://github.com/Qelifern/IronFurnacesNeoForge | © 2025 pizzaatime, XenoMustache, Astryxion | [Apache 2.0](modules/ironfurnaces/LICENSE.txt), [NOTICE](modules/ironfurnaces/NOTICE.txt) |
-| Industrial Foregoing | 3.7.5 (`2545fddb`) | https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing | © 2017 - 2021 Buuz135 | [MIT](modules/industrialforegoing/LICENSE) |
+| Refined Storage 2 | 2.0.10 (`0546c18`) | https://github.com/refinedmods/refinedstorage2 | © 2020 - 2026 Refined Mods | [MIT](modules/refinedstorage/LICENSE.md) |
+| Iron Furnaces | 4.3.2 (`41fde02`) | https://github.com/Qelifern/IronFurnacesNeoForge | © 2025 pizzaatime, XenoMustache, Astryxion | [Apache 2.0](modules/ironfurnaces/LICENSE.txt), [NOTICE](modules/ironfurnaces/NOTICE.txt) |
+| Industrial Foregoing | 3.6.40 (`3a9c0a5`) | https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing | © 2017 - 2021 Buuz135 | [MIT](modules/industrialforegoing/LICENSE) |
 | Extreme Reactors 2, **assets, data and game values only** | 2.4.27 (branch `1.21`) | https://github.com/ZeroNoRyouki/ExtremeReactors2 | © ZeroNoRyouki; based on Big Reactors © Erogenous Beef | MIT, as declared in its mod metadata; [license](modules/extremereactors/LICENSE.txt), [notice](modules/extremereactors/NOTICE.txt) |
-| Titanium, **modified** | 4.0.19 (`fd03829b`), ported to 26.4.1 | https://github.com/InnovativeOnlineIndustries/Titanium | © Horizon Studio (TheCodedOne, Buuz135) | [LGPL 3.0](modules/titanium/LICENSE.md), which adds to the [GPL 3.0](modules/titanium/COPYING.GPL-3.0.txt) |
-| NeoForge, **parts of it**, only in the Fabric and Forge versions | 26.4.1.5-beta | https://github.com/neoforged/NeoForge | © Forge Development LLC, NeoForged and contributors | [LGPL 2.1 only](modules/compat/neoforge/LICENSE-LGPL-2.1.txt), [notice](modules/compat/neoforge/NOTICE.md) |
-| Night Config, unmodified, only in the Fabric version | 3.9.0 | https://github.com/TheElectronWill/night-config | © TheElectronWill | LGPL 3.0 (same text as for Titanium) |
-| Cloth Config, unmodified, only in the Fabric version | 26.4.173 | https://github.com/shedaniel/cloth-config | © shedaniel | LGPL 3.0; its jar holds its own license, and Basic Math, which it needs |
-| Team Reborn Energy, unmodified, only in the Fabric version | 5.0.0 | https://github.com/TechReborn/Energy | © Team Reborn | MIT; its jar holds the license |
+| Titanium, **modified** | 4.0.57 (`f1f4dfe`), changed for Fabric and Forge | https://github.com/InnovativeOnlineIndustries/Titanium | © Horizon Studio (TheCodedOne, Buuz135) | [LGPL 3.0](modules/titanium/LICENSE.md), which adds to the [GPL 3.0](modules/titanium/COPYING.GPL-3.0.txt) |
+| NeoForge, **parts of it** | 21.1.268 | https://github.com/neoforged/NeoForge | © Forge Development LLC, NeoForged and contributors | [LGPL 2.1 only](modules/compat/neoforge/LICENSE-LGPL-2.1.txt), [notice](modules/compat/neoforge/NOTICE.md) |
+| Night Config, unmodified, in both versions | 3.8.3 (Fabric), 3.9.0 (Forge) | https://github.com/TheElectronWill/night-config | © TheElectronWill | LGPL 3.0 (same text as for Titanium) |
+| Cloth Config, unmodified, only in the Fabric version | 15.0.166 | https://github.com/shedaniel/cloth-config | © shedaniel | LGPL 3.0; its jar holds its own license, and Basic Math, which it needs |
+| Team Reborn Energy, unmodified, only in the Fabric version | 4.1.0 | https://github.com/TechReborn/Energy | © Team Reborn | MIT; its jar holds the license |
 | abego TreeLayout (inside Refined Storage 2) | | https://github.com/abego/treelayout | © 2011 abego Software GmbH | BSD 3-Clause, full text below |
 
 Each bundled mod jar contains its own license files as well.
 
 ## What was changed
 
-- **All of them (December 2026):** ported from Minecraft 26.1.2 to 26.4.1. Data files were converted to the new formats, and the code
-  follows the new versions of Minecraft and NeoForge. None of these ports is official.
 - **Titanium:** the library is a separate, replaceable jar inside this one. What was changed, which files, and how to replace it is
-  written in [CHANGES-26.4.1.md](modules/titanium/CHANGES-26.4.1.md). Its complete source is in `modules/titanium/`.
+  written in [CHANGES-1.21.1.md](modules/titanium/CHANGES-1.21.1.md). Its complete source is in `modules/titanium/`.
 
-- **The Fabric and Forge versions (December 2026):** all four are built from the same changed sources as the NeoForge version. While
+- **The Fabric and Forge versions (December 2026):** all four are built from the changed sources in `modules/`. While
   building, their references to `net.neoforged` are renamed to `industrialnexus.neo`, a layer in `modules/compat/` that does on Fabric and
   Forge what they expect of NeoForge. That layer is a separate, replaceable jar inside the combined one. Its directory `neoforge/`, and those files of
   `forge/` that say so, come from NeoForge and stay under the LGPL 2.1; the rest was written for this project. The build scripts in
   `fabric/` and `forge/` show every other replacement. The Fabric version of Refined Storage 2 also uses Refined Storage's own Fabric sources.
 
-- **Refined Storage 2:** the `silk_touch_upgrade` recipe asked for a book with Silk Touch level 0, so a real Silk Touch
-  book was refused. It now asks for level 1. The debug overlay for networks (`NetworkDebugRenderer`) was removed. No other changes besides the port. Its tests and build scripts are not included.
-- **Iron Furnaces:** removed the `@OnlyIn` annotations, which only caused a warning at startup. Every changed Java file says so.
-  JSON files cannot hold a comment: the loot tables of all blocks and three item tags were converted.
+- **Refined Storage 2:** its sources are unchanged. The Forge version leaves out the debug overlay for networks (`NetworkDebugRenderer`), which has
+  no counterpart there. Its tests and build scripts are not included.
+- **Iron Furnaces:** `IronFurnaces` names the classes of its events, and `ItemRainbowCoal` reads its damage from the stack. Nothing else was changed.
 - **Industrial Foregoing:**
   - `ExplosionHelper`, `ProcessExplosion` and `ShortPos2` are **not included**. Upstream marks them as adapted from
     Draconic Evolution and BrandonsCore, which are not under an open source license. `ProcessExplosion` was written
     from scratch to replace them, and `ExplosionTickHandler` was adjusted to it. The Infinity Nuke therefore digs a
     differently shaped crater than the original.
+  - Listeners name the classes of their events, client code was moved out of classes that a server loads, and the JEI pages take their
+    fluids through `JeiFluids`, which each loader has its own version of. Two mixins have another form on Forge.
   - `InfinityBackpackTile`: does nothing while it holds no backpack. A backpack block placed without its item, for
     example with `/setblock`, used to crash the server and then the world on every load.
   - `assets/cat.jpg` is not included. Nothing uses it and its origin is unknown.
 - **Extreme Reactors 2:** this is an **unofficial rewrite**, not a port of the original jar. ZeroNoRyouki did not write,
   approve or support it. Textures, models, translations, recipes, loot tables, tags, world generation data and formulas
-  come from the original and were converted to 26.4.1. All Java code is new. Everything the original takes from ZeroCore 2
+  come from the original and were adjusted. All Java code is new. Everything the original takes from ZeroCore 2
   was written from scratch.
 
 ## Not bundled

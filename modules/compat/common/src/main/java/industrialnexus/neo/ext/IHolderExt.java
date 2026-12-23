@@ -10,5 +10,7 @@ public interface IHolderExt<T> {
 
     default Holder<T> getDelegate() { return self(); }
 
+    default ResourceKey<T> getKey() { return self().unwrapKey().orElse(null); }
+
     default ResourceKey<T> key() { return self().unwrapKey().orElseThrow(); }
 }

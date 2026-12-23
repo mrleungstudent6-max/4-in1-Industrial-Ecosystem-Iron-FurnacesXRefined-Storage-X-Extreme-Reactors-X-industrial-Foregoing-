@@ -1,28 +1,23 @@
 package com.refinedmods.refinedstorage.common.api.storage;
 
-
-import net.minecraft.world.item.context.BlockPlaceContext;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 
-import java.util.function.Consumer;
+import java.util.List;
+import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apiguardian.api.API;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,14 +37,17 @@ public abstract class AbstractStorageContainerBlockItem extends BlockItem {
     }
 
     @Override
-    public void inventoryTick(final ItemStack stack, final ServerLevel level, final Entity entity,
-                              @Nullable final EquipmentSlot slot) {
-        super.inventoryTick(stack, level, entity, slot);
+    public void inventoryTick(final ItemStack stack,
+                              final Level level,
+                              final Entity entity,
+                              final int slotId,
+                              final boolean isSelected) {
+        super.inventoryTick(stack, level, entity, slotId, isSelected);
         helper.transferStorageIfNecessary(stack, level, entity, this::createStorage);
     }
 
     @Override
-    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(final Level level, final Player player, final InteractionHand hand) {
         final ItemStack stack = player.getItemInHand(hand);
         return helper.tryDisassembly(
             level,
@@ -61,15 +59,15 @@ public abstract class AbstractStorageContainerBlockItem extends BlockItem {
     }
 
     @Override
-    protected boolean placeBlock(final BlockPlaceContext context, final BlockState state) {
-        if (!super.placeBlock(context, state)) {
-            return false;
-        }
-        final Level level = context.getLevel();
+    protected boolean updateCustomBlockEntityTag(final BlockPos pos,
+                                                 final Level level,
+                                                 @Nullable final Player player,
+                                                 final ItemStack stack,
+                                                 final BlockState state) {
         if (!level.isClientSide()) {
-            updateBlockEntityTag(context.getClickedPos(), level, context.getItemInHand());
+            updateBlockEntityTag(pos, level, stack);
         }
-        return true;
+        return super.updateCustomBlockEntityTag(pos, level, player, stack, state);
     }
 
     private void updateBlockEntityTag(final BlockPos pos,
@@ -83,15 +81,13 @@ public abstract class AbstractStorageContainerBlockItem extends BlockItem {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public void appendHoverText(final ItemStack stack,
                                 final TooltipContext context,
-                                final TooltipDisplay display,
-                                final Consumer<Component> builder,
+                                final List<Component> tooltip,
                                 final TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, builder, flag);
+        super.appendHoverText(stack, context, tooltip, flag);
         final StorageRepository storageRepository = RefinedStorageApi.INSTANCE.getClientStorageRepository();
-        helper.appendToTooltip(stack, storageRepository, builder, flag, this::formatAmount, getCapacity());
+        helper.appendToTooltip(stack, storageRepository, tooltip, flag, this::formatAmount, getCapacity());
     }
 
     @Nullable

@@ -14,8 +14,8 @@
       "text": "$(6)マグネットモード$()が有効になっている場合近くのアイテムは拾えるときにプレイヤーのところにテレポートされます。$(br2)$(6)自動取得モード$()が有効になっている場合、バックパックに入れることのできるアイテムはプレイヤーが拾うと自動的にバックパックに入れられます。$(br2)各スロットは余分なものを$(6)無効$()にするかインベントリ内のいっぱいでないスタックを$(6)補充$()するように設定できます。"
     },
     {
-      "type": "industrialforegoing:dissolution",
-      "recipe": "industrialforegoing:dissolution_chamber/infinity_backpack"
+      "type": "patchouli:crafting",
+      "recipe": "industrialforegoing:infinity_backpack"
     }
   ]
 }

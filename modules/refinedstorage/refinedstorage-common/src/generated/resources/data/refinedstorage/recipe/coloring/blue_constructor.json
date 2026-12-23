@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "blue",
-  "ingredient": "#refinedstorage:constructors",
+  "dye": {
+    "tag": "c:dyes/blue"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:constructors"
+  },
   "result": "refinedstorage:blue_constructor"
 }

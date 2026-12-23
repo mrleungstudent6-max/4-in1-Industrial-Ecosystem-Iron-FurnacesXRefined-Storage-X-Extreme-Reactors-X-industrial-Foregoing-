@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:laser_drill_ore/raw_materials/tin"
+        "recipe": "industrialforegoing:laser_drill_ore/raw_materials/tin"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

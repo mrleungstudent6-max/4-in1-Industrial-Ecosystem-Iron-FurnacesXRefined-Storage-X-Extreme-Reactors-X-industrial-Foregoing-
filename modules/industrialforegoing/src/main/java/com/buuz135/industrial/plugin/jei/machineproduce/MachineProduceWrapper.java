@@ -22,8 +22,6 @@
 
 package com.buuz135.industrial.plugin.jei.machineproduce;
 
-import com.buuz135.industrial.utils.CraftingUtils;
-
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -39,13 +37,13 @@ public class MachineProduceWrapper {
 
     public MachineProduceWrapper(Block block, ItemStack... output) {
         this.block = block;
-        this.outputItem = Ingredient.of(java.util.Arrays.stream(output).map(ItemStack::getItem));
+        this.outputItem = Ingredient.of(output);
         this.outputFluid = FluidStack.EMPTY;
     }
 
     public MachineProduceWrapper(Block block, TagKey<Item> output) {
         this.block = block;
-        this.outputItem = CraftingUtils.ingredient(output);
+        this.outputItem = Ingredient.of(output);
         this.outputFluid = FluidStack.EMPTY;
     }
 

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:reactor/reinforced/fuelrod_alt_ingots_uranium"
+        "recipe": "bigreactors:reactor/reinforced/fuelrod_alt_ingots_uranium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

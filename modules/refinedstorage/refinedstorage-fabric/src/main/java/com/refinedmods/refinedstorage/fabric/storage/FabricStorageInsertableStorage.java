@@ -1,6 +1,7 @@
 package com.refinedmods.refinedstorage.fabric.storage;
 
 import com.refinedmods.refinedstorage.api.core.Action;
+import com.refinedmods.refinedstorage.api.core.NullableType;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.api.storage.Actor;
 import com.refinedmods.refinedstorage.api.storage.InsertableStorage;
@@ -15,15 +16,14 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import org.jspecify.annotations.Nullable;
 
 public class FabricStorageInsertableStorage<T> implements InsertableStorage {
-    private final BlockApiCache<Storage<T>, @Nullable Direction> cache;
-    private final Function<ResourceKey, @Nullable T> toPlatformMapper;
+    private final BlockApiCache<Storage<T>, Direction> cache;
+    private final Function<ResourceKey, @NullableType T> toPlatformMapper;
     private final Direction direction;
 
-    public FabricStorageInsertableStorage(final BlockApiLookup<Storage<T>, @Nullable Direction> lookup,
-                                          final Function<ResourceKey, @Nullable T> toPlatformMapper,
+    public FabricStorageInsertableStorage(final BlockApiLookup<Storage<T>, Direction> lookup,
+                                          final Function<ResourceKey, @NullableType T> toPlatformMapper,
                                           final ServerLevel serverLevel,
                                           final BlockPos pos,
                                           final Direction direction) {
@@ -54,11 +54,11 @@ public class FabricStorageInsertableStorage<T> implements InsertableStorage {
         if (platformResource == null) {
             return 0;
         }
-        return insert(platformResource, amount, action, storage);
+        return doInsert(platformResource, amount, action, storage);
     }
 
     @SuppressWarnings("deprecation")
-    private long insert(final T platformResource, final long amount, final Action action, final Storage<T> storage) {
+    private long doInsert(final T platformResource, final long amount, final Action action, final Storage<T> storage) {
         final TransactionContext potentialOpenTransactionFromEarlierInTheStack = Transaction.getCurrentUnsafe();
         try (Transaction tx = Transaction.openNested(potentialOpenTransactionFromEarlierInTheStack)) {
             final long inserted = storage.insert(platformResource, amount, tx);

@@ -9,6 +9,7 @@ package com.hrznstudio.titanium.component.energy;
 
 import com.google.common.collect.Lists;
 import com.hrznstudio.titanium.api.IFactory;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.api.client.IScreenAddonProvider;
 import com.hrznstudio.titanium.client.screen.addon.EnergyBarScreenAddon;
 import com.hrznstudio.titanium.component.IComponentHarness;
@@ -16,17 +17,15 @@ import com.hrznstudio.titanium.container.addon.IContainerAddon;
 import com.hrznstudio.titanium.container.addon.IContainerAddonProvider;
 import com.hrznstudio.titanium.container.addon.IntReferenceHolderAddon;
 import com.hrznstudio.titanium.container.referenceholder.FunctionReferenceHolder;
-import com.hrznstudio.titanium.nbthandler.INBTSerializable;
-import com.hrznstudio.titanium.util.ValueIOSerialization;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.energy.EnergyStorage;
 
 import javax.annotation.Nonnull;
 import java.util.List;
 
-public class EnergyStorageComponent<T extends IComponentHarness> extends SimpleEnergyHandler implements
-    IScreenAddonProvider, IContainerAddonProvider, INBTSerializable<CompoundTag> {
+public class EnergyStorageComponent<T extends IComponentHarness> extends EnergyStorage implements
+    IScreenAddonProvider, IContainerAddonProvider {
 
     private final int xPos;
     private final int yPos;
@@ -47,26 +46,37 @@ public class EnergyStorageComponent<T extends IComponentHarness> extends SimpleE
         this.yPos = yPos;
     }
 
-    public int getEnergyStored() {
-        return getAmountAsInt();
-    }
-
-    public void setEnergyStored(int energy) {
-        set(Math.min(Math.max(energy, 0), getCapacityAsInt()));
-    }
-
-    public int getMaxEnergyStored() {
-        return getCapacityAsInt();
+    @Override
+    public int receiveEnergy(int maxReceive, boolean simulate) {
+        int amount = super.receiveEnergy(maxReceive, simulate);
+        if (!simulate && amount > 0) {
+            this.update();
+        }
+        return amount;
     }
 
     @Override
-    protected void onEnergyChanged(int previousAmount) {
-        update();
+    public int extractEnergy(int maxExtract, boolean simulate) {
+        int amount = super.extractEnergy(maxExtract, simulate);
+        if (!simulate && amount > 0) {
+            this.update();
+        }
+        return amount;
+    }
+
+    public void setEnergyStored(int energy) {
+        if (energy > this.getMaxEnergyStored()) {
+            this.energy = this.getMaxEnergyStored();
+        } else {
+            this.energy = Math.max(energy, 0);
+        }
+        this.update();
     }
 
     @Override
     @Nonnull
-    public List<IFactory<?>> getScreenAddons() {
+    @OnlyIn(Dist.CLIENT)
+    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
         return Lists.newArrayList(
             () -> new EnergyBarScreenAddon(xPos, yPos, this)
         );
@@ -96,16 +106,6 @@ public class EnergyStorageComponent<T extends IComponentHarness> extends SimpleE
 
     public int getY() {
         return yPos;
-    }
-
-    @Override
-    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
-        return ValueIOSerialization.save(provider, this);
-    }
-
-    @Override
-    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
-        ValueIOSerialization.load(provider, nbt, this);
     }
 }
 

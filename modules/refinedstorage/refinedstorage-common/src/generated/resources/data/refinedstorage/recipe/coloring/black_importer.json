@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "black",
-  "ingredient": "#refinedstorage:importers",
+  "dye": {
+    "tag": "c:dyes/black"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:importers"
+  },
   "result": "refinedstorage:black_importer"
 }

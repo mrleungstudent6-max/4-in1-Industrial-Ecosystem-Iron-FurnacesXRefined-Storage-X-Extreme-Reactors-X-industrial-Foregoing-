@@ -3,8 +3,6 @@ package com.refinedmods.refinedstorage.api.network.impl.node.relay;
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSink;
-import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkDetails;
-import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkId;
 import com.refinedmods.refinedstorage.api.autocrafting.task.StepBehavior;
 import com.refinedmods.refinedstorage.api.autocrafting.task.Task;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
@@ -30,10 +28,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
-
-import org.jspecify.annotations.Nullable;
-
-import static java.util.Objects.requireNonNull;
+import javax.annotation.Nullable;
 
 class RelayOutputPatternProvider implements PatternProvider, PatternListener, TaskListener {
     private final RelayOutputNetworkNode outputNode;
@@ -45,8 +40,6 @@ class RelayOutputPatternProvider implements PatternProvider, PatternListener, Ta
     @Nullable
     private StorageNetworkComponent storageDelegate;
     private StepBehavior stepBehavior = StepBehavior.DEFAULT;
-    @Nullable
-    private ExternalPatternSinkId id;
 
     RelayOutputPatternProvider(final RelayOutputNetworkNode outputNode) {
         this.outputNode = outputNode;
@@ -148,11 +141,10 @@ class RelayOutputPatternProvider implements PatternProvider, PatternListener, Ta
     }
 
     void doWork() {
-        final Network network = outputNode.getNetwork();
-        if (network == null) {
+        if (outputNode.getNetwork() == null) {
             return;
         }
-        tasks.step(network, stepBehavior, this);
+        tasks.step(outputNode.getNetwork(), stepBehavior, this);
     }
 
     void setStepBehavior(final StepBehavior stepBehavior) {
@@ -180,15 +172,15 @@ class RelayOutputPatternProvider implements PatternProvider, PatternListener, Ta
     }
 
     @Override
-    public void receivedExternalIteration(final Pattern pattern, final ExternalPatternSinkId sinkId) {
+    public void receivedExternalIteration(final Pattern pattern) {
         if (delegate == null) {
             return;
         }
-        final PatternProvider provider = delegate.getProviderById(sinkId);
-        if (provider == null) {
+        final PatternProvider patternProvider = delegate.getProviderByPattern(pattern);
+        if (patternProvider == null) {
             return;
         }
-        provider.receivedExternalIteration();
+        patternProvider.receivedExternalIteration();
     }
 
     @Override
@@ -210,9 +202,9 @@ class RelayOutputPatternProvider implements PatternProvider, PatternListener, Ta
     }
 
     @Override
-    public ExternalPatternSink.Result insertAll(final Pattern pattern,
-                                                final Collection<ResourceAmount> resources,
-                                                final Action action) {
+    public ExternalPatternSink.Result accept(final Pattern pattern,
+                                             final Collection<ResourceAmount> resources,
+                                             final Action action) {
         if (delegate == null) {
             return ExternalPatternSink.Result.SKIPPED;
         }
@@ -220,34 +212,7 @@ class RelayOutputPatternProvider implements PatternProvider, PatternListener, Ta
         if (patternProvider == null) {
             return ExternalPatternSink.Result.SKIPPED;
         }
-        return patternProvider.insertAll(pattern, resources, action);
-    }
-
-    @Override
-    public ExternalPatternSinkId getId() {
-        return requireNonNull(id);
-    }
-
-    @Override
-    public ExternalPatternSinkId unwrapId(final Pattern pattern) {
-        if (delegate == null) {
-            return PatternProvider.super.unwrapId(pattern);
-        }
-        final PatternProvider provider = delegate.getProviderByPattern(pattern);
-        if (provider == null) {
-            return PatternProvider.super.unwrapId(pattern);
-        }
-        return provider.getId();
-    }
-
-    @Override
-    @Nullable
-    public ExternalPatternSinkDetails getDetails() {
-        return null;
-    }
-
-    public void setId(final ExternalPatternSinkId id) {
-        this.id = id;
+        return patternProvider.accept(pattern, resources, action);
     }
 
     void detachAll(final Network network) {

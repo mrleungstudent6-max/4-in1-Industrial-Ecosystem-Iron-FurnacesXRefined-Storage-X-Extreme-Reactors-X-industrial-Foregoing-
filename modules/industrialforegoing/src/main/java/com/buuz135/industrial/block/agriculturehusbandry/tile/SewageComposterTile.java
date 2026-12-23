@@ -26,7 +26,6 @@ import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.agriculturehusbandry.SewageComposterConfig;
 import com.buuz135.industrial.module.ModuleAgricultureHusbandry;
 import com.buuz135.industrial.module.ModuleCore;
-import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
@@ -36,8 +35,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import javax.annotation.Nonnull;
 
@@ -53,15 +52,11 @@ public class SewageComposterTile extends IndustrialProcessingTile<SewageComposte
 
     public SewageComposterTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleAgricultureHusbandry.SEWAGE_COMPOSTER, 57, 40, blockPos, blockState);
-        this.addTank(sewage = (SidedFluidTankComponent<SewageComposterTile>) new SidedFluidTankComponent<SewageComposterTile>("sewage", SewageComposterConfig.maxTankSize, 30, 20, 0) {
-            @Override
-            public boolean isValid(int index, FluidResource resource) {
-                return resource.getFluid() == ModuleCore.SEWAGE.getSourceFluid().get();
-            }
-        }.
+        this.addTank(sewage = (SidedFluidTankComponent<SewageComposterTile>) new SidedFluidTankComponent<SewageComposterTile>("sewage", SewageComposterConfig.maxTankSize, 30, 20, 0).
                 setColor(DyeColor.BROWN).
                 setTankAction(FluidTankComponent.Action.FILL).
-                setComponentHarness(this));
+                setComponentHarness(this).
+                setValidator(fluidStack -> fluidStack.getFluid().isSame(ModuleCore.SEWAGE.getSourceFluid().get())));
         this.addInventory(fertilizerOutput = (SidedInventoryComponent<SewageComposterTile>) new SidedInventoryComponent<SewageComposterTile>("fertilizer", 90, 22, 12, 1).
                 setColor(DyeColor.ORANGE).
                 setInputFilter((stack, integer) -> false).
@@ -73,19 +68,14 @@ public class SewageComposterTile extends IndustrialProcessingTile<SewageComposte
 
     @Override
     public boolean canIncrease() {
-        return sewage.getFluidAmount() >= 1000 && ItemStackUtils.insertForced(fertilizerOutput, new ItemStack(ModuleCore.FERTILIZER.get()), true).isEmpty();
+        return sewage.getFluidAmount() >= 1000 && ItemHandlerHelper.insertItem(fertilizerOutput, new ItemStack(ModuleCore.FERTILIZER.get()), true).isEmpty();
     }
 
     @Override
     public Runnable onFinish() {
         return () -> {
-            if (!canIncrease()) return;
-            try (var transaction = Transaction.openRoot()) {
-                if (!ItemStackUtils.insertForced(fertilizerOutput, new ItemStack(ModuleCore.FERTILIZER.get()), transaction).isEmpty())
-                    return;
-                if (sewage.extractForced(sewage.getResource(0), 1000, transaction) != 1000) return;
-                transaction.commit();
-            }
+            sewage.drainForced(1000, IFluidHandler.FluidAction.EXECUTE);
+            ItemHandlerHelper.insertItem(fertilizerOutput, new ItemStack(ModuleCore.FERTILIZER.get()), false);
         };
     }
 

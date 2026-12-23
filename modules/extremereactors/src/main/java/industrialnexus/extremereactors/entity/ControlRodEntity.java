@@ -1,12 +1,11 @@
 package industrialnexus.extremereactors.entity;
 
+import net.minecraft.core.HolderLookup;
 import industrialnexus.extremereactors.machine.Reactor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 /** Slows down the fuel rods behind it. On the client it also draws their contents. */
@@ -65,21 +64,21 @@ public class ControlRodEntity extends PartEntity {
 
     /** The space the fuel rods take up, for drawing. */
     public AABB column() {
-        int length = shown.getIntOr("length", 0);
+        int length = shown.getInt("length");
         return new AABB(worldPosition).minmax(new AABB(worldPosition.relative(facing().getOpposite(), length)));
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(CompoundTag output, HolderLookup.Provider registries) {
+        super.saveAdditional(output, registries);
         output.putString("name", name);
         output.putInt("insertion", insertion);
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        name = input.getStringOr("name", "");
-        insertion = Math.clamp(input.getIntOr("insertion", 0), 0, 100);
+    protected void loadAdditional(CompoundTag input, HolderLookup.Provider registries) {
+        super.loadAdditional(input, registries);
+        name = input.getString("name");
+        insertion = Math.clamp(input.getInt("insertion"), 0, 100);
     }
 }

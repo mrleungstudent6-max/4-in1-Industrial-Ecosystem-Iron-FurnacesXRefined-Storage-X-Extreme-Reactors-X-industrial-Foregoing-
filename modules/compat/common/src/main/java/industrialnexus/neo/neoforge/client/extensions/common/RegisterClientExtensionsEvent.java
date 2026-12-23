@@ -2,20 +2,15 @@ package industrialnexus.neo.neoforge.client.extensions.common;
 
 import industrialnexus.neo.bus.api.Event;
 import industrialnexus.neo.fml.event.IModBusEvent;
-import net.minecraft.world.level.material.Fluid;
-
+import industrialnexus.neo.neoforge.fluids.FluidType;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.world.item.Item;
 
 public final class RegisterClientExtensionsEvent extends Event implements IModBusEvent {
-    public static final Map<Fluid, IClientFluidExtensions> FLUIDS = new HashMap<>();
+    public static final Map<FluidType, IClientFluidTypeExtensions> FLUIDS = new HashMap<>();
+    public static final Map<Item, IClientItemExtensions> ITEMS = new HashMap<>();
 
-    public void registerFluid(IClientFluidExtensions extensions, Fluid... fluids) {
-        for (Fluid fluid : fluids) FLUIDS.put(fluid, extensions);
-    }
-
-    @SafeVarargs
-    public final void registerFluid(IClientFluidExtensions extensions, net.minecraft.core.Holder<Fluid>... fluids) {
-        for (var fluid : fluids) FLUIDS.put(fluid.value(), extensions);
-    }
+    public void registerFluidType(IClientFluidTypeExtensions extensions, FluidType... types) { for (FluidType type : types) FLUIDS.put(type, extensions); }
+    public void registerItem(IClientItemExtensions extensions, Item... items) { for (Item item : items) ITEMS.put(item, extensions); }
 }

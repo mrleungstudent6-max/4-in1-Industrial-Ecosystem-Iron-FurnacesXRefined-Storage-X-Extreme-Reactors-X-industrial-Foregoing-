@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "pink",
-  "ingredient": "#refinedstorage:cables",
+  "dye": {
+    "tag": "c:dyes/pink"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:cables"
+  },
   "result": "refinedstorage:pink_cable"
 }

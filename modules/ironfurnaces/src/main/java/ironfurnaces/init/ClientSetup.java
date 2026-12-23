@@ -14,53 +14,34 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.init;
 
-import ironfurnaces.IronFurnaces;
 import ironfurnaces.gui.BlockWirelessEnergyHeaterScreen;
 import ironfurnaces.gui.furnaces.*;
 import ironfurnaces.gui.furnaces.other.BlockAllthemodiumFurnaceScreen;
 import ironfurnaces.gui.furnaces.other.BlockUnobtainiumFurnaceScreen;
 import ironfurnaces.gui.furnaces.other.BlockVibraniumFurnaceScreen;
-import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.MenuAccess;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.MenuType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
-import net.neoforged.neoforge.registries.DeferredHolder;
-
-import java.util.function.Supplier;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 public class ClientSetup {
 
-    private static final DependentDeferredRegister.MenuScreen SCREENS = DependentDeferredRegister.createMenuScreens(IronFurnaces.MOD_ID);
-
-    @SuppressWarnings("unchecked")
-    private static <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void register(Supplier<MenuType<M>> menu, MenuScreens.ScreenConstructor<M, S> screen) {
-        SCREENS.registerScreen((DeferredHolder<MenuType<?>, MenuType<M>>) (Object) menu, screen);
-    }
-
-    public static void init(final IEventBus bus) {
-            register(Registration.IRON_FURNACE_CONTAINER, BlockIronFurnaceScreen::new);
-            register(Registration.GOLD_FURNACE_CONTAINER, BlockGoldFurnaceScreen::new);
-            register(Registration.DIAMOND_FURNACE_CONTAINER, BlockDiamondFurnaceScreen::new);
-            register(Registration.EMERALD_FURNACE_CONTAINER, BlockEmeraldFurnaceScreen::new);
-            register(Registration.OBSIDIAN_FURNACE_CONTAINER, BlockObsidianFurnaceScreen::new);
-            register(Registration.CRYSTAL_FURNACE_CONTAINER, BlockCrystalFurnaceScreen::new);
-            register(Registration.NETHERITE_FURNACE_CONTAINER, BlockNetheriteFurnaceScreen::new);
-            register(Registration.COPPER_FURNACE_CONTAINER, BlockCopperFurnaceScreen::new);
-            register(Registration.SILVER_FURNACE_CONTAINER, BlockSilverFurnaceScreen::new);
-            register(Registration.MILLION_FURNACE_CONTAINER, BlockMillionFurnaceScreen::new);
-            register(Registration.HEATER_CONTAINER, BlockWirelessEnergyHeaterScreen::new);
+    public static void init(final RegisterMenuScreensEvent event) {
+            event.register(Registration.IRON_FURNACE_CONTAINER.get(), BlockIronFurnaceScreen::new);
+            event.register(Registration.GOLD_FURNACE_CONTAINER.get(), BlockGoldFurnaceScreen::new);
+            event.register(Registration.DIAMOND_FURNACE_CONTAINER.get(), BlockDiamondFurnaceScreen::new);
+            event.register(Registration.EMERALD_FURNACE_CONTAINER.get(), BlockEmeraldFurnaceScreen::new);
+            event.register(Registration.OBSIDIAN_FURNACE_CONTAINER.get(), BlockObsidianFurnaceScreen::new);
+            event.register(Registration.CRYSTAL_FURNACE_CONTAINER.get(), BlockCrystalFurnaceScreen::new);
+            event.register(Registration.NETHERITE_FURNACE_CONTAINER.get(), BlockNetheriteFurnaceScreen::new);
+            event.register(Registration.COPPER_FURNACE_CONTAINER.get(), BlockCopperFurnaceScreen::new);
+            event.register(Registration.SILVER_FURNACE_CONTAINER.get(), BlockSilverFurnaceScreen::new);
+            event.register(Registration.MILLION_FURNACE_CONTAINER.get(), BlockMillionFurnaceScreen::new);
+            event.register(Registration.HEATER_CONTAINER.get(), BlockWirelessEnergyHeaterScreen::new);
 
 
-            register(Registration.ALLTHEMODIUM_FURNACE_CONTAINER, BlockAllthemodiumFurnaceScreen::new);
-            register(Registration.VIBRANIUM_FURNACE_CONTAINER, BlockVibraniumFurnaceScreen::new);
-            register(Registration.UNOBTAINIUM_FURNACE_CONTAINER, BlockUnobtainiumFurnaceScreen::new);
-            SCREENS.register(bus);
+            event.register(Registration.ALLTHEMODIUM_FURNACE_CONTAINER.get(), BlockAllthemodiumFurnaceScreen::new);
+            event.register(Registration.VIBRANIUM_FURNACE_CONTAINER.get(), BlockVibraniumFurnaceScreen::new);
+            event.register(Registration.UNOBTAINIUM_FURNACE_CONTAINER.get(), BlockUnobtainiumFurnaceScreen::new);
 
 
 

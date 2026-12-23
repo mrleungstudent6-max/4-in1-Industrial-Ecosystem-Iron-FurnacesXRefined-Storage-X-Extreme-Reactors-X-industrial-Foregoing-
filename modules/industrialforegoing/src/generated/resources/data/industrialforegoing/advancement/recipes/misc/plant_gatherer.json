@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:plant_gatherer"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:plant_gatherer"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:plant_gatherer"
+        "recipe": "industrialforegoing:plant_gatherer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

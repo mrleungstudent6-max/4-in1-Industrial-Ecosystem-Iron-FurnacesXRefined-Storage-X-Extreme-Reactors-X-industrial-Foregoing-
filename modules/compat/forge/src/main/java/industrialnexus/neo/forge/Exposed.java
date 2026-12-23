@@ -3,24 +3,20 @@ package industrialnexus.neo.forge;
 import industrialnexus.neo.neoforge.capabilities.BlockCapability;
 import industrialnexus.neo.neoforge.capabilities.Capabilities;
 import industrialnexus.neo.neoforge.capabilities.ItemCapability;
-import industrialnexus.neo.neoforge.transfer.ResourceHandler;
-import industrialnexus.neo.neoforge.transfer.access.ItemAccess;
-import industrialnexus.neo.neoforge.transfer.energy.EnergyHandler;
-import industrialnexus.neo.neoforge.transfer.fluid.FluidResource;
-import industrialnexus.neo.neoforge.transfer.item.ItemResource;
-import industrialnexus.neo.neoforge.transfer.transaction.Transaction;
+import industrialnexus.neo.neoforge.energy.EnergyStorage;
+import industrialnexus.neo.neoforge.items.wrapper.EmptyItemHandler;
+import industrialnexus.neo.neoforge.fluids.capability.templates.EmptyFluidHandler;
+import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.function.ToIntFunction;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
@@ -31,38 +27,31 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import net.minecraftforge.items.IItemHandler;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /** The storages of the bundled mods, for other mods. */
 final class Exposed {
-    private static final Identifier ID = Identifier.fromNamespaceAndPath("industrialnexus", "storage");
+    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("industrialnexus", "storage");
+    private static final EnergyStorage NO_ENERGY = new EnergyStorage(0);
 
     private Exposed() {}
 
     static void init() {
-        AttachCapabilitiesEvent.BlockEntities.BUS.addListener(event -> {
+        MinecraftForge.EVENT_BUS.addGenericListener(BlockEntity.class, (AttachCapabilitiesEvent<BlockEntity> event) -> {
             BlockEntity entity = event.getObject();
             var block = entity.getBlockState().getBlock();
-            if (!Capabilities.Item.BLOCK.isProvidedFor(block) && !Capabilities.Fluid.BLOCK.isProvidedFor(block) && !Capabilities.Energy.BLOCK.isProvidedFor(block)) return;
+            if (!Capabilities.ItemHandler.BLOCK.isProvidedFor(block) && !Capabilities.FluidHandler.BLOCK.isProvidedFor(block) && !Capabilities.EnergyStorage.BLOCK.isProvidedFor(block)) return;
             Blocks storage = new Blocks(entity);
             event.addCapability(ID, storage);
             event.addListener(storage::invalidate);
         });
-        AttachCapabilitiesEvent.ItemStacks.BUS.addListener(event -> {
-            ItemStack stack = event.getObject();
-            var item = stack.getItem();
-            if (Capabilities.Item.ITEM.providedItems().contains(item) || Capabilities.Fluid.ITEM.providedItems().contains(item) || Capabilities.Energy.ITEM.providedItems().contains(item)) event.addCapability(ID, new Stacks(stack));
+        MinecraftForge.EVENT_BUS.addGenericListener(ItemStack.class, (AttachCapabilitiesEvent<ItemStack> event) -> {
+            var item = event.getObject().getItem();
+            // Forge knows buckets itself.
+            if (item.getClass() == net.minecraft.world.item.BucketItem.class) return;
+            if (Capabilities.ItemHandler.ITEM.providedItems().contains(item) || Capabilities.FluidHandler.ITEM.providedItems().contains(item) || Capabilities.EnergyStorage.ITEM.providedItems().contains(item)) event.addCapability(ID, new Stacks(event.getObject()));
         });
-    }
-
-    /** Forge asks outside of transactions, but another mod may do so while one of ours is asking it. */
-    private static int attempt(boolean simulate, ToIntFunction<Transaction> work) {
-        if (Transaction.getLifecycle() == Transaction.Lifecycle.CLOSING) return 0;
-        try (Transaction transaction = Transaction.open(Transaction.getCurrentOpenedTransaction())) {
-            int moved = work.applyAsInt(transaction);
-            if (!simulate && moved > 0) transaction.commit();
-            return moved;
-        }
     }
 
     private static final class Blocks implements ICapabilityProvider {
@@ -77,214 +66,134 @@ final class Exposed {
         }
 
         @Override
-        public <T> LazyOptional<T> getCapability(Capability<T> wanted, @Nullable Direction side) {
-            if (wanted == ForgeCapabilities.ITEM_HANDLER) return give(wanted, Capabilities.Item.BLOCK, side, Items::new);
-            if (wanted == ForgeCapabilities.FLUID_HANDLER) return give(wanted, Capabilities.Fluid.BLOCK, side, Fluids::new);
-            if (wanted == ForgeCapabilities.ENERGY) return give(wanted, Capabilities.Energy.BLOCK, side, h -> new Energy(h, () -> {}));
+        public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> wanted, @Nullable Direction side) {
+            if (wanted == ForgeCapabilities.ITEM_HANDLER) return give(wanted, Capabilities.ItemHandler.BLOCK, side, EmptyItemHandler.INSTANCE, Items::new);
+            if (wanted == ForgeCapabilities.FLUID_HANDLER) return give(wanted, Capabilities.FluidHandler.BLOCK, side, EmptyFluidHandler.INSTANCE, Fluids::new);
+            if (wanted == ForgeCapabilities.ENERGY) return give(wanted, Capabilities.EnergyStorage.BLOCK, side, NO_ENERGY, Energy::new);
             return LazyOptional.empty();
         }
 
         /** What is behind a side may change, so it is looked up again for every use. */
-        private <T, H> LazyOptional<T> give(Capability<T> wanted, BlockCapability<H, @Nullable Direction> capability, @Nullable Direction side, Function<Supplier<@Nullable H>, Object> view) {
+        private <T, H> LazyOptional<T> give(Capability<T> wanted, BlockCapability<H, @Nullable Direction> capability, @Nullable Direction side, H none, Function<Supplier<H>, Object> view) {
             if (find(capability, side) == null) return LazyOptional.empty();
-            return given.computeIfAbsent(java.util.Arrays.asList(wanted, side), k -> LazyOptional.of(() -> view.apply(() -> find(capability, side)))).cast();
+            return given.computeIfAbsent(Arrays.asList(wanted, side), k -> LazyOptional.of(() -> view.apply(() -> {
+                H now = find(capability, side);
+                return now == null ? none : now;
+            }))).cast();
         }
 
         private void invalidate() {
-            var old = java.util.List.copyOf(given.values());
+            var old = List.copyOf(given.values());
             given.clear();
             old.forEach(LazyOptional::invalidate);
         }
     }
 
-    private static final class Stacks implements ICapabilityProvider {
-        private final ItemStack stack;
-
-        private Stacks(ItemStack stack) { this.stack = stack; }
-
+    private record Stacks(ItemStack stack) implements ICapabilityProvider {
         @Override
-        public <T> LazyOptional<T> getCapability(Capability<T> wanted, @Nullable Direction side) {
-            if (stack.getCount() != 1) return LazyOptional.empty();
-            if (wanted == ForgeCapabilities.ITEM_HANDLER) return give(Capabilities.Item.ITEM, (handler, access) -> new Items(() -> handler) {
-                @Override
-                protected void changed() { write(access); }
-            });
-            if (wanted == ForgeCapabilities.FLUID_HANDLER_ITEM || wanted == ForgeCapabilities.FLUID_HANDLER) return give(Capabilities.Fluid.ITEM, (handler, access) -> new FluidItem(() -> handler, access));
-            if (wanted == ForgeCapabilities.ENERGY) return give(Capabilities.Energy.ITEM, (handler, access) -> new Energy(() -> handler, () -> write(access)));
+        public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> wanted, @Nullable Direction side) {
+            if (wanted == ForgeCapabilities.ITEM_HANDLER) return give(Capabilities.ItemHandler.ITEM, h -> new Items(() -> h));
+            if (wanted == ForgeCapabilities.FLUID_HANDLER_ITEM || wanted == ForgeCapabilities.FLUID_HANDLER) return give(Capabilities.FluidHandler.ITEM, FluidItem::new);
+            if (wanted == ForgeCapabilities.ENERGY) return give(Capabilities.EnergyStorage.ITEM, h -> new Energy(() -> h));
             return LazyOptional.empty();
         }
 
-        private <T, H> LazyOptional<T> give(ItemCapability<H, ItemAccess> capability, java.util.function.BiFunction<H, ItemAccess, Object> view) {
+        private <T, H> LazyOptional<T> give(ItemCapability<H, Void> capability, Function<H, Object> view) {
             if (!capability.providedItems().contains(stack.getItem())) return LazyOptional.empty();
-            ItemAccess access = ItemAccess.forStack(stack.copy());
-            H handler = capability.getCapability(stack, access);
-            return handler == null ? LazyOptional.empty() : LazyOptional.of(() -> view.apply(handler, access)).cast();
-        }
-
-        /** Forge expects that the stack itself changes. */
-        @SuppressWarnings({"unchecked", "rawtypes"})
-        private void write(ItemAccess access) {
-            if (!access.getResource().is(stack.getItem())) return;
-            ItemStack changed = access.getResource().toStack(1);
-            Set<DataComponentType<?>> types = new HashSet<>(stack.getComponents().keySet());
-            types.addAll(changed.getComponents().keySet());
-            for (DataComponentType type : types) stack.set(type, changed.get(type));
+            H handler = capability.getCapability(stack, null);
+            return handler == null ? LazyOptional.empty() : LazyOptional.of(() -> view.apply(handler)).cast();
         }
     }
 
-    private static class Items implements IItemHandler {
-        private final Supplier<@Nullable ResourceHandler<ItemResource>> handler;
-
-        private Items(Supplier<@Nullable ResourceHandler<ItemResource>> handler) { this.handler = handler; }
-
-        protected void changed() {}
-
-        private boolean has(@Nullable ResourceHandler<ItemResource> h, int slot) { return h != null && slot >= 0 && slot < h.size(); }
+    private record Items(Supplier<industrialnexus.neo.neoforge.items.IItemHandler> handler) implements IItemHandler {
+        @Override
+        public int getSlots() { return handler.get().getSlots(); }
 
         @Override
-        public int getSlots() {
-            var h = handler.get();
-            return h == null ? 0 : h.size();
-        }
+        public ItemStack getStackInSlot(int slot) { return handler.get().getStackInSlot(slot); }
 
         @Override
-        public ItemStack getStackInSlot(int slot) {
-            var h = handler.get();
-            return !has(h, slot) || h.getResource(slot).isEmpty() ? ItemStack.EMPTY : h.getResource(slot).toStack(h.getAmountAsInt(slot));
-        }
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { return handler.get().insertItem(slot, stack, simulate); }
 
         @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            var h = handler.get();
-            if (stack.isEmpty() || !has(h, slot)) return stack;
-            int moved = attempt(simulate, t -> h.insert(slot, ItemResource.of(stack), stack.getCount(), t));
-            if (moved > 0 && !simulate) changed();
-            return moved <= 0 ? stack : moved >= stack.getCount() ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - moved);
-        }
+        public ItemStack extractItem(int slot, int amount, boolean simulate) { return handler.get().extractItem(slot, amount, simulate); }
 
         @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            var h = handler.get();
-            if (amount <= 0 || !has(h, slot)) return ItemStack.EMPTY;
-            ItemResource resource = h.getResource(slot);
-            if (resource.isEmpty()) return ItemStack.EMPTY;
-            int moved = attempt(simulate, t -> h.extract(slot, resource, Math.min(amount, resource.getMaxStackSize()), t));
-            if (moved > 0 && !simulate) changed();
-            return moved <= 0 ? ItemStack.EMPTY : resource.toStack(moved);
-        }
+        public int getSlotLimit(int slot) { return handler.get().getSlotLimit(slot); }
 
         @Override
-        public int getSlotLimit(int slot) {
-            var h = handler.get();
-            return has(h, slot) ? h.getCapacityAsInt(slot, h.getResource(slot)) : 0;
-        }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            var h = handler.get();
-            return has(h, slot) && !stack.isEmpty() && h.isValid(slot, ItemResource.of(stack));
-        }
+        public boolean isItemValid(int slot, ItemStack stack) { return handler.get().isItemValid(slot, stack); }
     }
 
     private static class Fluids implements IFluidHandler {
-        private final Supplier<@Nullable ResourceHandler<FluidResource>> handler;
+        private final Supplier<industrialnexus.neo.neoforge.fluids.capability.IFluidHandler> handler;
 
-        private Fluids(Supplier<@Nullable ResourceHandler<FluidResource>> handler) { this.handler = handler; }
-
-        @Override
-        public int getTanks() {
-            var h = handler.get();
-            return h == null ? 0 : h.size();
-        }
+        private Fluids(Supplier<industrialnexus.neo.neoforge.fluids.capability.IFluidHandler> handler) { this.handler = handler; }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            var h = handler.get();
-            return h == null || tank >= h.size() ? FluidStack.EMPTY : Kind.toForge(h.getResource(tank), h.getAmountAsInt(tank));
-        }
+        public int getTanks() { return handler.get().getTanks(); }
 
         @Override
-        public int getTankCapacity(int tank) {
-            var h = handler.get();
-            return h == null || tank >= h.size() ? 0 : h.getCapacityAsInt(tank, h.getResource(tank));
-        }
+        public FluidStack getFluidInTank(int tank) { return Kind.toForge(handler.get().getFluidInTank(tank)); }
+
+        @Override
+        public int getTankCapacity(int tank) { return handler.get().getTankCapacity(tank); }
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
-            var h = handler.get();
-            FluidResource fluid = Kind.toNeo(stack);
-            return h != null && tank < h.size() && !fluid.isEmpty() && h.isValid(tank, fluid);
+            var fluid = Kind.toNeo(stack);
+            return !fluid.isEmpty() && handler.get().isFluidValid(tank, fluid);
         }
 
         @Override
         public int fill(FluidStack stack, FluidAction action) {
-            var h = handler.get();
-            FluidResource fluid = Kind.toNeo(stack);
-            return h == null || fluid.isEmpty() ? 0 : attempt(action.simulate(), t -> h.insert(fluid, stack.getAmount(), t));
+            var fluid = Kind.toNeo(stack);
+            return fluid.isEmpty() ? 0 : handler.get().fill(fluid, Kind.toNeo(action));
         }
 
         @Override
-        public FluidStack drain(FluidStack stack, FluidAction action) { return drain(Kind.toNeo(stack), stack.getAmount(), action); }
+        public FluidStack drain(FluidStack stack, FluidAction action) {
+            var fluid = Kind.toNeo(stack);
+            return fluid.isEmpty() ? FluidStack.EMPTY : Kind.toForge(handler.get().drain(fluid, Kind.toNeo(action)));
+        }
 
+        /** Tried first: a fluid that cannot cross must not be lost. */
         @Override
         public FluidStack drain(int amount, FluidAction action) {
-            var h = handler.get();
-            if (h != null) for (int i = 0; i < h.size(); i++) {
-                FluidStack drained = drain(h.getResource(i), amount, action);
-                if (!drained.isEmpty()) return drained;
-            }
-            return FluidStack.EMPTY;
-        }
-
-        private FluidStack drain(FluidResource fluid, int amount, FluidAction action) {
-            var h = handler.get();
-            return h == null || !Kind.isPlain(fluid) || amount <= 0 ? FluidStack.EMPTY : Kind.toForge(fluid, attempt(action.simulate(), t -> h.extract(fluid, amount, t)));
+            FluidStack found = Kind.toForge(handler.get().drain(amount, Kind.toNeo(FluidAction.SIMULATE)));
+            return found.isEmpty() || action.simulate() ? found : drain(found, action);
         }
     }
 
     private static final class FluidItem extends Fluids implements IFluidHandlerItem {
-        private final ItemAccess access;
+        private final industrialnexus.neo.neoforge.fluids.capability.IFluidHandlerItem handler;
 
-        private FluidItem(Supplier<@Nullable ResourceHandler<FluidResource>> handler, ItemAccess access) {
-            super(handler);
-            this.access = access;
+        private FluidItem(industrialnexus.neo.neoforge.fluids.capability.IFluidHandlerItem handler) {
+            super(() -> handler);
+            this.handler = handler;
         }
 
         @Override
-        public ItemStack getContainer() { return access.getAmount() <= 0 ? ItemStack.EMPTY : access.getResource().toStack(access.getAmount()); }
+        public ItemStack getContainer() { return handler.getContainer(); }
     }
 
-    private record Energy(Supplier<@Nullable EnergyHandler> handler, Runnable changed) implements IEnergyStorage {
-        private int move(boolean simulate, java.util.function.ToIntBiFunction<EnergyHandler, Transaction> work) {
-            var h = handler.get();
-            int moved = h == null ? 0 : attempt(simulate, t -> work.applyAsInt(h, t));
-            if (moved > 0 && !simulate) changed.run();
-            return moved;
-        }
+    private record Energy(Supplier<industrialnexus.neo.neoforge.energy.IEnergyStorage> storage) implements IEnergyStorage {
+        @Override
+        public int receiveEnergy(int amount, boolean simulate) { return storage.get().receiveEnergy(amount, simulate); }
 
         @Override
-        public int receiveEnergy(int amount, boolean simulate) { return amount <= 0 ? 0 : move(simulate, (h, t) -> h.insert(amount, t)); }
+        public int extractEnergy(int amount, boolean simulate) { return storage.get().extractEnergy(amount, simulate); }
 
         @Override
-        public int extractEnergy(int amount, boolean simulate) { return amount <= 0 ? 0 : move(simulate, (h, t) -> h.extract(amount, t)); }
+        public int getEnergyStored() { return storage.get().getEnergyStored(); }
 
         @Override
-        public int getEnergyStored() {
-            var h = handler.get();
-            return h == null ? 0 : h.getAmountAsInt();
-        }
+        public int getMaxEnergyStored() { return storage.get().getMaxEnergyStored(); }
 
         @Override
-        public int getMaxEnergyStored() {
-            var h = handler.get();
-            return h == null ? 0 : h.getCapacityAsInt();
-        }
-
-        /** Ours do not say this beforehand, so it is tried. A full storage can still receive later. */
-        @Override
-        public boolean canExtract() { return getEnergyStored() == 0 || extractEnergy(1, true) > 0; }
+        public boolean canExtract() { return storage.get().canExtract(); }
 
         @Override
-        public boolean canReceive() { return getEnergyStored() >= getMaxEnergyStored() || receiveEnergy(1, true) > 0; }
+        public boolean canReceive() { return storage.get().canReceive(); }
     }
 }

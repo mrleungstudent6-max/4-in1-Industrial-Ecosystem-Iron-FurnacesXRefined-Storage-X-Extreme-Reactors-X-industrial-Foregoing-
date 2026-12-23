@@ -2,8 +2,7 @@ package com.refinedmods.refinedstorage.query.lexer;
 
 import java.util.Set;
 import java.util.TreeSet;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class LexerTokenMappings {
     public static final LexerTokenMappings DEFAULT_MAPPINGS = new LexerTokenMappings()

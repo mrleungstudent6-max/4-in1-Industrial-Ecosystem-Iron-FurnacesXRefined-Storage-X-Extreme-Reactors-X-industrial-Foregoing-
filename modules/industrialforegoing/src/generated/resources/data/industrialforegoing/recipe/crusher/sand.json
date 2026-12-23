@@ -9,6 +9,10 @@
     }
   ],
   "type": "industrialforegoing:crusher",
-  "input": "#c:sands",
-  "output": "#c:silicon"
+  "input": {
+    "tag": "c:sands"
+  },
+  "output": {
+    "tag": "c:silicon"
+  }
 }

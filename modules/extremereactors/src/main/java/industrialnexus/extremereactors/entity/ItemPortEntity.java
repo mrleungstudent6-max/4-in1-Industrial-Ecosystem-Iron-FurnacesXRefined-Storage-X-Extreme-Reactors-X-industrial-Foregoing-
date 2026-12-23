@@ -1,5 +1,9 @@
 package industrialnexus.extremereactors.entity;
 
+import industrialnexus.extremereactors.machine.Items;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.neoforged.neoforge.items.IItemHandler;
 import industrialnexus.extremereactors.Content;
 import industrialnexus.extremereactors.Kind;
 import industrialnexus.extremereactors.PartType;
@@ -10,30 +14,24 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** The item injectors of the reprocessor and fluidizer, and the output of the reprocessor. */
 public class ItemPortEntity extends PartEntity {
-    private final ItemStacksResourceHandler items = new ItemStacksResourceHandler(1) {
+    private final Items items = new Items(1) {
         @Override
-        public boolean isValid(int index, ItemResource resource) {
-            return type() != PartType.OUTPUT_PORT && accepts(resource.toStack());
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return type() != PartType.OUTPUT_PORT && accepts(stack);
         }
 
         @Override
-        protected void onContentsChanged(int index, ItemStack previous) {
+        protected void onContentsChanged(int slot) {
             save();
         }
     };
-    private @Nullable BlockCapabilityCache<ResourceHandler<ItemResource>, Direction> outside;
+    private @Nullable BlockCapabilityCache<IItemHandler, Direction> outside;
 
     public ItemPortEntity(BlockPos pos, BlockState state) {
         super(pos, state);
@@ -52,12 +50,11 @@ public class ItemPortEntity extends PartEntity {
     }
 
     public ItemStack stack() {
-        return items.getResource(0).toStack(items.getAmountAsInt(0));
+        return items.getStackInSlot(0);
     }
 
     public void shrink(int count) {
-        int left = items.getAmountAsInt(0) - count;
-        items.set(0, left <= 0 ? ItemResource.EMPTY : items.getResource(0), Math.max(0, left));
+        items.setCount(0, items.count(0) - count);
     }
 
     public boolean fits(ItemStack stack) {
@@ -66,23 +63,22 @@ public class ItemPortEntity extends PartEntity {
     }
 
     public void add(ItemStack stack) {
-        items.set(0, ItemResource.of(stack), items.getAmountAsInt(0) + stack.getCount());
+        items.setStackInSlot(0, stack.copyWithCount(items.count(0) + stack.getCount()));
     }
 
     @Override
-    public ItemStacksResourceHandler items() {
+    public Items items() {
         return items;
     }
 
     @Override
-    public ResourceHandler<ItemResource> itemHandler() {
-        boolean output = type() == PartType.OUTPUT_PORT;
-        return new PortAccess<>(items, !output, output);
+    public PortAccess.Slots itemHandler() {
+        return new PortAccess.Slots(items, 0, 1, type() == PartType.OUTPUT_PORT ? 0 : 1);
     }
 
     @Override
     public void assembled() {
-        outside = BlockCapabilityCache.create(Capabilities.Item.BLOCK, server(), worldPosition.relative(facing()), facing().getOpposite());
+        outside = BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, server(), worldPosition.relative(facing()), facing().getOpposite());
         showLinked(outside.getCapability() != null);
     }
 
@@ -95,10 +91,10 @@ public class ItemPortEntity extends PartEntity {
     @Override
     public void serverTick() {
         if (outside != null && machine().age() % 10 == 0) {
-            ResourceHandler<ItemResource> other = outside.getCapability();
+            IItemHandler other = outside.getCapability();
             showLinked(other != null);
-            if (other != null && type() == PartType.OUTPUT_PORT && items.getAmountAsInt(0) > 0) {
-                ResourceHandlerUtil.moveStacking(itemHandler(), other, r -> true, 64, null);
+            if (other != null && type() == PartType.OUTPUT_PORT && items.count(0) > 0) {
+                itemHandler().push(0, other);
             }
         }
     }
@@ -114,14 +110,14 @@ public class ItemPortEntity extends PartEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        items.serialize(output.child("items"));
+    protected void saveAdditional(CompoundTag output, HolderLookup.Provider registries) {
+        super.saveAdditional(output, registries);
+        output.put("items", items.serializeNBT(registries));
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        input.child("items").ifPresent(items::deserialize);
+    protected void loadAdditional(CompoundTag input, HolderLookup.Provider registries) {
+        super.loadAdditional(input, registries);
+        items.deserializeNBT(registries, input.getCompound("items"));
     }
 }

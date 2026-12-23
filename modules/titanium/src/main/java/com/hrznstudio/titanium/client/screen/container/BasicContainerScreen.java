@@ -7,28 +7,24 @@
 
 package com.hrznstudio.titanium.client.screen.container;
 
-
-
-import com.hrznstudio.titanium.api.client.ScreenMouse;
-import net.minecraft.network.chat.TextColor;
 import com.hrznstudio.titanium.api.client.AssetTypes;
+import com.hrznstudio.titanium.api.client.IAsset;
 import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.client.screen.IScreenAddonConsumer;
 import com.hrznstudio.titanium.client.screen.addon.AssetScreenAddon;
 import com.hrznstudio.titanium.client.screen.addon.WidgetScreenAddon;
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
 import com.hrznstudio.titanium.container.BasicAddonContainer;
-import com.hrznstudio.titanium.util.AssetUtil;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -48,23 +44,25 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
     private boolean isMouseDragging;
 
     public BasicContainerScreen(T container, Inventory inventory, Component title) {
-        super(container, inventory, title,
-            IAssetProvider.getAsset(IAssetProvider.DEFAULT_PROVIDER, AssetTypes.BACKGROUND).getArea().width,
-            IAssetProvider.getAsset(IAssetProvider.DEFAULT_PROVIDER, AssetTypes.BACKGROUND).getArea().height);
+        super(container, inventory, title);
         this.container = container;
         this.title = title;
         this.assetProvider = IAssetProvider.DEFAULT_PROVIDER;
+        IAsset background = IAssetProvider.getAsset(assetProvider, AssetTypes.BACKGROUND);
+        this.imageWidth = background.getArea().width;
+        this.imageHeight = background.getArea().height;
         this.isMouseDragging = false;
         this.addons = new ArrayList<>();
     }
 
     public BasicContainerScreen(T container, Inventory inventory, Component title, IAssetProvider provider) {
-        super(container, inventory, title,
-            IAssetProvider.getAsset(provider, AssetTypes.BACKGROUND).getArea().width,
-            IAssetProvider.getAsset(provider, AssetTypes.BACKGROUND).getArea().height);
+        super(container, inventory, title);
         this.container = container;
         this.title = title;
         this.assetProvider = provider;
+        IAsset background = IAssetProvider.getAsset(assetProvider, AssetTypes.BACKGROUND);
+        this.imageWidth = background.getArea().width;
+        this.imageHeight = background.getArea().height;
         this.addons = new ArrayList<>();
     }
 
@@ -75,19 +73,17 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
         this.getAddons().forEach(screenAddon -> screenAddon.init(this.leftPos, this.topPos));
     }
 
+    // drawGuiContainerBackgroundLayer
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        final int mouseX = guiGraphics.mouseX();
-        final int mouseY = guiGraphics.mouseY();
-        final float partialTicks = guiGraphics.partialTicks();
-        super.extractBackground(guiGraphics);
+    protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
         // Width
         xCenter = (width - imageWidth) / 2;
         // Height
         yCenter = (height - imageHeight) / 2;
         //BG RENDERING
-        AssetUtil.blit(guiGraphics, IAssetProvider.getAsset(assetProvider, AssetTypes.BACKGROUND).getIdentifier(), xCenter, yCenter, 0, 0, imageWidth, imageHeight);
-        guiGraphics.text(this.font, title.getString(), (int) getTitleX(xCenter), (int) getTitleY(yCenter), getTitleColor(), false);
+        guiGraphics.setColor(1, 1, 1, 1);
+        guiGraphics.blit(IAssetProvider.getAsset(assetProvider, AssetTypes.BACKGROUND).getResourceLocation(), xCenter, yCenter, 0, 0, imageWidth, imageHeight);
+        guiGraphics.drawString(this.font, title.getString(), (int) getTitleX(xCenter), (int) getTitleY(yCenter), getTitleColor(), false);
         addons.stream().filter(IScreenAddon::isBackground).forEach(iGuiAddon -> {
             iGuiAddon.drawBackgroundLayer(guiGraphics, this, assetProvider, xCenter, yCenter, mouseX, mouseY, partialTicks);
         });
@@ -96,55 +92,57 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
         });
     }
 
+    // drawGuiContainerForegroundLayer
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
-        final int mouseX = guiGraphics.mouseX();
-        final int mouseY = guiGraphics.mouseY();
+    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         addons.forEach(iGuiAddon -> {
             if (iGuiAddon instanceof AssetScreenAddon assetGuiAddon) {
                 if (!assetGuiAddon.isBackground()) {
-                    iGuiAddon.drawForegroundLayer(guiGraphics, this, assetProvider, xCenter, yCenter, mouseX, mouseY, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+                    iGuiAddon.drawForegroundLayer(guiGraphics, this, assetProvider, xCenter, yCenter, mouseX, mouseY, minecraft.getTimer().getGameTimeDeltaPartialTick(false));
                 }
             } else {
-                iGuiAddon.drawForegroundLayer(guiGraphics, this, assetProvider, xCenter, yCenter, mouseX, mouseY, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+                iGuiAddon.drawForegroundLayer(guiGraphics, this, assetProvider, xCenter, yCenter, mouseX, mouseY, minecraft.getTimer().getGameTimeDeltaPartialTick(false));
             }
         });
         // renderHoveredToolTip
+        renderTooltip(guiGraphics, mouseX - xCenter, mouseY - yCenter);
         for (IScreenAddon iScreenAddon : addons) {
-            if (iScreenAddon.isMouseOver(mouseX, mouseY) && !iScreenAddon.getTooltipLines().isEmpty()) {
-                guiGraphics.setComponentTooltipForNextFrame(this.font, iScreenAddon.getTooltipLines(), mouseX, mouseY);
+            if (((GuiEventListener) iScreenAddon).isMouseOver(mouseX - xCenter, mouseY - yCenter) && !iScreenAddon.getTooltipLines().isEmpty()) {
+                // renderTooltip
+                guiGraphics.renderComponentTooltip(this.font, iScreenAddon.getTooltipLines(), mouseX - xCenter, mouseY - yCenter);
             }
         }
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (this.children() != null) {
             for (GuiEventListener listener : this.children()) {
                 if (listener instanceof WidgetScreenAddon addon) {
                     AbstractWidget widget = addon.getWidget();
-                    if (widget.keyPressed(event)) {
+                    if (widget.keyPressed(keyCode, scanCode, modifiers)) {
                         return true;
                     }
                     if (widget.isFocused()) {
-                        if (event.key() == InputConstants.KEY_E) {
+                        if (scanCode == 18) {
                             return true;
                         }
                     }
                 }
             }
         }
-        return super.keyPressed(event);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     private void checkForMouseDrag(int mouseX, int mouseY) {
-        if (ScreenMouse.isLeftPressed()) {//Main Window
+        int pressedButton = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        if (pressedButton == GLFW.GLFW_PRESS) {//Main Window
             if (!this.isMouseDragging) {
                 this.isMouseDragging = true;
             } else {
                 for (IScreenAddon iScreenAddon : this.addons) {
-                    if (iScreenAddon.isMouseOver(mouseX, mouseY)) {
-                        iScreenAddon.mouseDragged(mouseX - this.xCenter, mouseY - this.yCenter, 0, dragX, dragY);
+                    if (((GuiEventListener) iScreenAddon).isMouseOver(mouseX - this.xCenter, mouseY - this.yCenter)) {
+                        ((GuiEventListener) iScreenAddon).mouseDragged(mouseX - this.xCenter, mouseY - this.yCenter, pressedButton, dragX, dragY);
                     }
                 }
             }
@@ -178,7 +176,7 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
     public List<? extends GuiEventListener> children() {
         if (super.children() != null) {
             List<GuiEventListener> collect = super.children().stream().map(guiEventListener -> (GuiEventListener) guiEventListener).collect(Collectors.toList());
-            collect.addAll(getAddons());
+            getAddons().forEach(addon -> collect.add((GuiEventListener) addon));
             return collect;
         }
         return new ArrayList<>();
@@ -205,7 +203,7 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
         if (container instanceof BasicAddonContainer addonContainer) {
             return addonContainer.getTitleColorFromProvider();
         }
-        return TextColor.DARK_GRAY.getValue();
+        return ChatFormatting.DARK_GRAY.getColor();
     }
 
     public float getTitleX(float xCenter) {

@@ -10,8 +10,7 @@ import com.refinedmods.refinedstorage.query.parser.node.UnaryOpNode;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class Parser {
     private final List<Token> tokens;

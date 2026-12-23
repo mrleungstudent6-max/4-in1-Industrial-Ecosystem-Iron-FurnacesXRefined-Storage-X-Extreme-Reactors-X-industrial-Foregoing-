@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:animal_baby_separator"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:animal_baby_separator"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:animal_baby_separator"
+        "recipe": "industrialforegoing:animal_baby_separator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "bigreactors:reactants",
   "ingredients": [
-    "bigreactors:yellorium_block"
+    {
+      "item": "bigreactors:yellorium_block"
+    }
   ],
   "result": {
     "count": 9,

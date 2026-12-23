@@ -26,7 +26,6 @@ import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.core.DissolutionChamberConfig;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.recipe.DissolutionChamberRecipe;
-import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.component.bundle.LockableInventoryBundle;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
@@ -42,12 +41,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
+import java.util.Arrays;
+import java.util.Optional;
 
 public class DissolutionChamberTile extends IndustrialProcessingTile<DissolutionChamberTile> {
 
@@ -63,7 +64,6 @@ public class DissolutionChamberTile extends IndustrialProcessingTile<Dissolution
     @Save
     private SidedFluidTankComponent<DissolutionChamberTile> outputFluid;
     private DissolutionChamberRecipe currentRecipe;
-    private boolean processingRecipe;
 
     public DissolutionChamberTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleCore.DISSOLUTION_CHAMBER, 102, 41, blockPos, blockState);
@@ -72,7 +72,7 @@ public class DissolutionChamberTile extends IndustrialProcessingTile<Dissolution
                 setColor(DyeColor.LIGHT_BLUE).
                 setSlotPosition(integer -> getSlotPos(integer)).
                 setSlotLimit(1).
-                setOutputFilter((stack, integer) -> processingRecipe).
+                setOutputFilter((stack, integer) -> false).
                 setComponentHarness(this).
                 setInputFilter(((stack, integer) -> !canIncrease())).
                 setOnSlotChanged((stack, integer) -> checkForRecipe()), 100, 64, false));
@@ -85,7 +85,7 @@ public class DissolutionChamberTile extends IndustrialProcessingTile<Dissolution
         this.addInventory(this.output = (SidedInventoryComponent<DissolutionChamberTile>) new SidedInventoryComponent<DissolutionChamberTile>("output", 129, 22, 3, 2).
                 setColor(DyeColor.ORANGE).
                 setRange(1, 3).
-                setInputFilter((stack, integer) -> processingRecipe).
+                setInputFilter((stack, integer) -> false).
                 setComponentHarness(this));
         this.addTank(this.outputFluid = (SidedFluidTankComponent<DissolutionChamberTile>) new SidedFluidTankComponent<DissolutionChamberTile>("output_fluid", DissolutionChamberConfig.maxOutputTankSize, 149, 20, 3).
                 setColor(DyeColor.MAGENTA).
@@ -118,55 +118,29 @@ public class DissolutionChamberTile extends IndustrialProcessingTile<Dissolution
 
     @Override
     public boolean canIncrease() {
-        if (currentRecipe == null) return false;
-        var result = currentRecipe.getItemOutput();
-        var resource = ItemResource.of(result);
-        int remaining = result.getCount();
-        for (int i = 0; i < output.getSlots() && remaining > 0; i++) {
-            var stored = output.getResource(i);
-            if (stored.isEmpty() || stored.equals(resource)) {
-                int capacity = Math.min(output.getSlotLimit(i), result.getMaxStackSize());
-                remaining -= Math.max(0, capacity - output.getAmountAsInt(i));
-            }
-        }
-        var fluid = currentRecipe.getFluidOutput();
-        return remaining <= 0 && (fluid.isEmpty() ||
-                (outputFluid.getResource(0).isEmpty() || outputFluid.getResource(0).equals(FluidResource.of(fluid)))
-                        && outputFluid.getCapacity() - outputFluid.getFluidAmount() >= fluid.getAmount());
+        return currentRecipe != null && ItemHandlerHelper.insertItem(output, currentRecipe.output.orElse(ItemStack.EMPTY).copy(), true).isEmpty() && (currentRecipe.outputFluid.isEmpty() || outputFluid.fillForced(currentRecipe.outputFluid.orElse(FluidStack.EMPTY).copy(), IFluidHandler.FluidAction.SIMULATE) == currentRecipe.outputFluid.orElse(FluidStack.EMPTY).getAmount());
     }
 
     @Override
     public Runnable onFinish() {
         return () -> {
-            DissolutionChamberRecipe recipe = currentRecipe;
-            if (recipe == null || !recipe.matches(input.getInventory(), inputFluid) || !canIncrease()) return;
-
-            ItemStack outputStack = recipe.getItemOutput();
-            if (!outputStack.isEmpty()) {
-                outputStack.getItem().onCraftedPostProcess(outputStack, this.getLevel());
-            }
-            var fluid = recipe.getFluidOutput();
-            try (var transaction = Transaction.openRoot()) {
-                processingRecipe = true;
-                try {
-                    int fluidAmount = recipe.inputFluid.amount();
-                    if (inputFluid.extractForced(inputFluid.getResource(0), fluidAmount, transaction) != fluidAmount)
-                        return;
+            if (currentRecipe != null) {
+                DissolutionChamberRecipe dissolutionChamberRecipe = currentRecipe;
+                // check the tank fluid is in ingredient
+                boolean flag = dissolutionChamberRecipe.inputFluid.test(inputFluid.getFluid());
+                if (flag) {
+                    inputFluid.drainForced(inputFluid.getFluid().copyWithAmount(dissolutionChamberRecipe.inputFluid.amount()), IFluidHandler.FluidAction.EXECUTE);
                     for (int i = 0; i < input.getInventory().getSlots(); i++) {
-                        var resource = input.getInventory().getResource(i);
-                        if (!resource.isEmpty() && input.getInventory().extract(i, resource, 1, transaction) != 1)
-                            return;
+                        input.getInventory().getStackInSlot(i).shrink(1);
                     }
-                    if (!fluid.isEmpty() && outputFluid.insertForced(FluidResource.of(fluid), fluid.getAmount(), transaction) != fluid.getAmount())
-                        return;
-                    if (!outputStack.isEmpty() && output.insert(ItemResource.of(outputStack), outputStack.getCount(), transaction) != outputStack.getCount())
-                        return;
-                } finally {
-                    processingRecipe = false;
+                    if (dissolutionChamberRecipe.outputFluid.isPresent() && !dissolutionChamberRecipe.outputFluid.get().isEmpty())
+                        outputFluid.fillForced(dissolutionChamberRecipe.outputFluid.get().copy(), IFluidHandler.FluidAction.EXECUTE);
+                    ItemStack outputStack = dissolutionChamberRecipe.output.get().copy();
+                    outputStack.getItem().onCraftedBy(outputStack, this.level, null);
+                    ItemHandlerHelper.insertItem(output, outputStack, false);
+                    checkForRecipe();
                 }
-                transaction.commit();
             }
-            checkForRecipe();
         };
     }
 
@@ -217,11 +191,11 @@ public class DissolutionChamberTile extends IndustrialProcessingTile<Dissolution
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("DC_locked")) {
-            input.setLocked(tag.getBooleanOr("DC_locked", false));
+            input.setLocked(tag.getBoolean("DC_locked"));
         }
         if (tag.contains("DC_filter")) {
-            for (String psFilter : tag.getCompoundOrEmpty("DC_filter").keySet()) {
-                input.getFilter()[Integer.parseInt(psFilter)] = ItemStackUtils.readStack(this.level.registryAccess(), tag.getCompoundOrEmpty("DC_filter").getCompoundOrEmpty(psFilter));
+            for (String psFilter : tag.getCompound("DC_filter").getAllKeys()) {
+                input.getFilter()[Integer.parseInt(psFilter)] = ItemStack.parseOptional(this.level.registryAccess(), tag.getCompound("DC_filter").getCompound(psFilter));
             }
         }
         super.loadSettings(player, tag);
@@ -232,7 +206,7 @@ public class DissolutionChamberTile extends IndustrialProcessingTile<Dissolution
         tag.putBoolean("DC_locked", input.isLocked());
         CompoundTag filterTag = new CompoundTag();
         for (int i = 0; i < input.getFilter().length; i++) {
-            filterTag.put(i + "", ItemStackUtils.writeStack(this.level.registryAccess(), input.getFilter()[i]));
+            filterTag.put(i + "", input.getFilter()[i].saveOptional(this.level.registryAccess()));
         }
         tag.put("DC_filter", filterTag);
         super.saveSettings(player, tag);

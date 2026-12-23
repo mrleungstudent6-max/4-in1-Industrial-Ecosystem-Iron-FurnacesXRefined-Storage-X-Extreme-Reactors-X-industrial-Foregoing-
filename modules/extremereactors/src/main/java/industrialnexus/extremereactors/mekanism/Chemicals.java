@@ -4,15 +4,13 @@ import industrialnexus.extremereactors.machine.Tank;
 import mekanism.api.chemical.ChemicalResource;
 import mekanism.api.recipes.RotaryRecipe;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
@@ -25,7 +23,7 @@ import java.util.Optional;
  */
 record Chemicals(MekanismPortEntity port) implements ResourceHandler<ChemicalResource> {
     static final BlockCapability<ResourceHandler<ChemicalResource>, @Nullable Direction> CAPABILITY =
-            BlockCapability.createSided(Identifier.fromNamespaceAndPath("mekanism", "chemical_handler"), ResourceHandler.asClass());
+            BlockCapability.createSided(ResourceLocation.fromNamespaceAndPath("mekanism", "chemical_handler"), ResourceHandler.asClass());
 
     /** So much fluid makes so much of the chemical; smaller amounts cannot be converted. */
     private record Conversion(int fluid, ChemicalResource chemical, int amount) {

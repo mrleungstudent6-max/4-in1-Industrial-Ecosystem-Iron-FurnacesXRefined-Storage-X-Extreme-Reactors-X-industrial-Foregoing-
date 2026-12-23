@@ -1,8 +1,7 @@
 {
   "variants": {
     "": {
-      "type": "refinedstorage:cable",
-      "color": "gray"
+      "model": "refinedstorage:block/cable/gray"
     }
   }
 }

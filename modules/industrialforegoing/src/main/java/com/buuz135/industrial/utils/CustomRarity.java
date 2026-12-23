@@ -1,7 +1,6 @@
 package com.buuz135.industrial.utils;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.fml.common.asm.enumextension.EnumProxy;
@@ -22,9 +21,4 @@ public class CustomRarity {
     public static final EnumProxy<Rarity> SUPREME = new EnumProxy<>(
             Rarity.class, -1, "industrialforegoing:supreme", (UnaryOperator<Style>) style -> style.applyFormat(ChatFormatting.GOLD)
     );
-
-    /** The rarity already gives the name its colour. */
-    public static Component name(Component name, Rarity rarity) {
-        return name;
-    }
 }

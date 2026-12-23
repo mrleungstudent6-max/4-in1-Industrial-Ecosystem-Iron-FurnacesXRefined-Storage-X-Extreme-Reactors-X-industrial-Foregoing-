@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "light_gray",
-  "ingredient": "#refinedstorage:security_managers",
+  "dye": {
+    "tag": "c:dyes/light_gray"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:security_managers"
+  },
   "result": "refinedstorage:light_gray_security_manager"
 }

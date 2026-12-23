@@ -1,7 +1,5 @@
 package com.buuz135.industrial.plugin.emi.recipe;
 
-
-import net.minecraft.world.item.component.FireworkExplosion;
 import com.buuz135.industrial.api.recipe.ore.OreFluidEntryRaw;
 import com.buuz135.industrial.fluid.OreTitaniumFluidType;
 import com.buuz135.industrial.plugin.emi.IFEmiPlugin;
@@ -14,7 +12,7 @@ import dev.emi.emi.api.neoforge.NeoForgeEmiStack;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.tuple.Pair;
@@ -26,7 +24,7 @@ public class OreWasherEmiRecipe extends CustomEmiRecipe {
     private final OreFluidEntryRaw recipe;
 
     public OreWasherEmiRecipe(OreFluidEntryRaw recipe) {
-        super(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "washing_" + Identifier.parse(OreTitaniumFluidType.getFluidTag(recipe.getOutput())).getPath()), IFEmiPlugin.ORE_WASHER_EMI_CATEGORY,
+        super(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "washing_" + ResourceLocation.parse(OreTitaniumFluidType.getFluidTag(recipe.getOutput())).getPath()), IFEmiPlugin.ORE_WASHER_EMI_CATEGORY,
                 combineIng(fromInput(recipe.getInput()), fromInput(EmiIngredient.of(recipe.getOre()))),
                 fromOutput(NeoForgeEmiStack.of(recipe.getOutput())));
         this.recipe = recipe;
@@ -52,7 +50,7 @@ public class OreWasherEmiRecipe extends CustomEmiRecipe {
         widgets.addFillingArrow(26, 19, 2000);
 
         widgets.addDrawable(0, 0, 0, 0, (draw, mouseX, mouseY, delta) -> {
-            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 3, 8, 0, 0, 1, integer -> Pair.of(18 * (integer % 1), 18 * (integer / 1)), integer -> ItemStack.EMPTY, true, integer -> new Color(FireworkExplosion.DEFAULT_COLOR_TINTS.pick(DyeColor.BLUE)), integer -> true, 1);
+            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 3, 8, 0, 0, 1, integer -> Pair.of(18 * (integer % 1), 18 * (integer / 1)), integer -> ItemStack.EMPTY, true, integer -> new Color(DyeColor.BLUE.getFireworkColor()), integer -> true, 1);
         });
     }
 }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:reactor/basic/redstoneport"
+        "recipe": "bigreactors:reactor/basic/redstoneport"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

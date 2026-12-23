@@ -2,7 +2,7 @@ def game = file('game/build')
 
 subprojects {
     apply plugin: 'java-library'
-    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
     tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '5000', '-Xlint:-removal', '-Xlint:-deprecation', '-proc:none'] }
     tasks.withType(AbstractArchiveTask).configureEach {
         preserveFileTimestamps = false
@@ -23,7 +23,7 @@ subprojects {
     // Without this file Forge does not load the data and the assets of a mod.
     processResources {
         inputs.file "$rootDir/build.gradle"
-        def pack = groovy.json.JsonOutput.toJson([pack: [description: "$name resources".toString(), min_format: 129, max_format: 129]])
+        def pack = groovy.json.JsonOutput.toJson([pack: [description: "$name resources".toString(), pack_format: 34, supported_formats: [34, 48]]])
         doLast { new File(destinationDir, 'pack.mcmeta').text = pack }
     }
 }

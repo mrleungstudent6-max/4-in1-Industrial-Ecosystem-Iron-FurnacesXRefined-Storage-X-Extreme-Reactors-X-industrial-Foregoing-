@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:fluid_laser_base"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:fluid_laser_base"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:fluid_laser_base"
+        "recipe": "industrialforegoing:fluid_laser_base"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

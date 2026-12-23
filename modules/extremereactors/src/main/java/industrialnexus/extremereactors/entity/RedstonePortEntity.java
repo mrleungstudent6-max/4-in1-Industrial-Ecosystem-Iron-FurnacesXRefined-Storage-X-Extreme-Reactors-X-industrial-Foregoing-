@@ -1,5 +1,6 @@
 package industrialnexus.extremereactors.entity;
 
+import net.minecraft.core.HolderLookup;
 import industrialnexus.extremereactors.Config;
 import industrialnexus.extremereactors.block.DeviceBlock;
 import industrialnexus.extremereactors.machine.MachineManager;
@@ -9,14 +10,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** Controls a machine by redstone, or gives a signal that depends on the machine. */
 public class RedstonePortEntity extends PartEntity {
     private @Nullable Sensor sensor;
-    private Sensor.@Nullable Behavior behavior;
+    private @Nullable Sensor.Behavior behavior;
     private int value1;
     private int value2;
     private int lastSignal = -1;
@@ -192,8 +191,8 @@ public class RedstonePortEntity extends PartEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(CompoundTag output, HolderLookup.Provider registries) {
+        super.saveAdditional(output, registries);
         output.putString("sensor", sensor == null ? "" : sensor.name());
         output.putString("behavior", behavior == null ? "" : behavior.name());
         output.putInt("value1", value1);
@@ -201,13 +200,13 @@ public class RedstonePortEntity extends PartEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        String name = input.getStringOr("sensor", "");
+    protected void loadAdditional(CompoundTag input, HolderLookup.Provider registries) {
+        super.loadAdditional(input, registries);
+        String name = input.getString("sensor");
         sensor = Sensor.of(part.kind()).stream().filter(s -> s.name().equals(name)).findFirst().orElse(null);
-        String mode = input.getStringOr("behavior", "");
+        String mode = input.getString("behavior");
         behavior = sensor == null ? null : sensor.behaviors.stream().filter(b -> b.name().equals(mode)).findFirst().orElse(sensor.behaviors.getFirst());
-        value1 = input.getIntOr("value1", 0);
-        value2 = input.getIntOr("value2", 0);
+        value1 = input.getInt("value1");
+        value2 = input.getInt("value2");
     }
 }

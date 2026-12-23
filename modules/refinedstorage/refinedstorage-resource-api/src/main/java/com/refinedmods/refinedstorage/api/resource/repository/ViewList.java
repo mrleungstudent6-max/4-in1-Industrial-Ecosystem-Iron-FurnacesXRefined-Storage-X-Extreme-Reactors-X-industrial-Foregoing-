@@ -11,8 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 class ViewList<T> {
     private final List<T> list = new ArrayList<>();

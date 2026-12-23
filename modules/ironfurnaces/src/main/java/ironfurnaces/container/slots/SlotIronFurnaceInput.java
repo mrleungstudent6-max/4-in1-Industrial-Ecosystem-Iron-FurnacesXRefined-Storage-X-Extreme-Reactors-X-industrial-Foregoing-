@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.container.slots;
 
 import ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase;
@@ -26,7 +25,7 @@ public class SlotIronFurnaceInput extends Slot {
     private BlockIronFurnaceTileBase te;
 
     public SlotIronFurnaceInput(BlockIronFurnaceTileBase te, int slotIndex, int xPosition, int yPosition) {
-        super(te, slotIndex, xPosition, yPosition, Section.INPUT);
+        super(te, slotIndex, xPosition, yPosition);
         this.te = te;
     }
     @Override
@@ -36,6 +35,6 @@ public class SlotIronFurnaceInput extends Slot {
 
     @Override
     public boolean isActive() {
-        return !te.getAugmentGUI() && te.isFurnace();
+        return te.getAugmentGUI() == 0 && te.isFurnace();
     }
 }

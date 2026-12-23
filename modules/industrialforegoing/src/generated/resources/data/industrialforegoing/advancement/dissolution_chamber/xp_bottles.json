@@ -1,15 +1,15 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "minecraft:experience_bottle"
+      "type": "neoforge:item_exists",
+      "item": "minecraft:experience_bottle"
     }
   ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:dissolution_chamber/xp_bottles"
+        "recipe": "industrialforegoing:dissolution_chamber/xp_bottles"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

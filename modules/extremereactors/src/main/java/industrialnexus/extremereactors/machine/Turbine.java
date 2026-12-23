@@ -1,5 +1,6 @@
 package industrialnexus.extremereactors.machine;
 
+import industrialnexus.extremereactors.Nbt;
 import industrialnexus.extremereactors.Config;
 import industrialnexus.extremereactors.Content;
 import industrialnexus.extremereactors.GameData;
@@ -15,9 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -376,23 +375,23 @@ public class Turbine extends Machine implements FluidUser {
     }
 
     @Override
-    protected void save(ValueOutput output) {
+    protected void save(CompoundTag output) {
         output.putFloat("rotorEnergy", rotorEnergy);
         output.putBoolean("engaged", engaged);
         output.putInt("vent", vent.ordinal());
         output.putInt("flow", flow);
         output.putLong("energy", energy.amount());
-        vapor.serialize(output.child("vapor"));
-        coolant.serialize(output.child("coolant"));
+        output.put("vapor", vapor.serializeNBT(level.registryAccess()));
+        output.put("coolant", coolant.serializeNBT(level.registryAccess()));
     }
 
     @Override
-    protected void load(ValueInput input) {
-        rotorEnergy = Math.max(0, input.getFloatOr("rotorEnergy", 0));
-        engaged = input.getBooleanOr("engaged", true);
-        vent = Vent.values()[Math.clamp(input.getIntOr("vent", 0), 0, 2)];
-        setFlow(input.getIntOr("flow", tier.maxFlow));
-        energy.set(input.getLongOr("energy", 0));
+    protected void load(CompoundTag input) {
+        rotorEnergy = Math.max(0, input.getFloat("rotorEnergy"));
+        engaged = Nbt.getBoolean(input, "engaged", true);
+        vent = Vent.values()[Math.clamp(input.getInt("vent"), 0, 2)];
+        setFlow(Nbt.getInt(input, "flow", tier.maxFlow));
+        energy.set(input.getLong("energy"));
         loadTank(input, "vapor", vapor);
         loadTank(input, "coolant", coolant);
     }

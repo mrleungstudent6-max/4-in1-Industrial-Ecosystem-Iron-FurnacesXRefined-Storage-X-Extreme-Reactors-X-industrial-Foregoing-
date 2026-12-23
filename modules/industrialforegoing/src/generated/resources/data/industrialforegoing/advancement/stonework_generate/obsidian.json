@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:stonework_generate/obsidian"
+        "recipe": "industrialforegoing:stonework_generate/obsidian"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

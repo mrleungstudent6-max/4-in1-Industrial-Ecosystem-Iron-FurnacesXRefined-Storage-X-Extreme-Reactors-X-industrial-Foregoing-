@@ -36,7 +36,7 @@ public class ProcessExplosion {
     private static final double CENTER_POWER = 2400;
     private static final double CENTER_DAMAGE = 1000;
     /** Neighbors are told in {@link #settle}, once the whole crater is open. */
-    private static final int REMOVE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
+    private static final int REMOVE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
     /** Read by the nuke entity, which removes itself when the blast is over. */
     public boolean isDead = false;
@@ -92,7 +92,7 @@ public class ProcessExplosion {
 
     private void blast() {
         LOGGER.info("Infinity Nuke placed by '{}' goes off at {} in {} with radius {}", owner, origin.toShortString(),
-                level.dimension().identifier(), radius);
+                level.dimension().location(), radius);
         for (int x = -radius; x <= radius; x++) {
             for (int z = -radius; z <= radius; z++) {
                 int distanceSquared = x * x + z * z;
@@ -105,7 +105,7 @@ public class ProcessExplosion {
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(origin).inflate(radius))) {
             double strength = 1 - entity.position().distanceTo(center) / Math.max(radius, 1);
             if (strength > 0) {
-                entity.hurtServer(level, level.damageSources().explosion(null, null), (float) (CENTER_DAMAGE * strength));
+                entity.hurt(level.damageSources().explosion(null, null), (float) (CENTER_DAMAGE * strength));
             }
         }
     }
@@ -114,8 +114,8 @@ public class ProcessExplosion {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(origin.getX() + column.x(), origin.getY(), origin.getZ() + column.z());
         if (!level.hasChunkAt(pos)) return;
         int half = Mth.floor(Math.sqrt((double) radius * radius - column.distanceSquared()));
-        int bottom = Math.max(origin.getY() - half, level.getMinY());
-        int top = Math.min(origin.getY() + half, level.getMaxY());
+        int bottom = Math.max(origin.getY() - half, level.getMinBuildHeight());
+        int top = Math.min(origin.getY() + half, level.getMaxBuildHeight() - 1);
         for (int y = top; y >= bottom; y--) {
             pos.setY(y);
             int dy = y - origin.getY();

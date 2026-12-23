@@ -34,18 +34,18 @@ import com.buuz135.industrial.module.ModuleTransportStorage;
 import com.buuz135.industrial.proxy.block.filter.IFilter;
 import com.buuz135.industrial.proxy.block.filter.ItemStackFilter;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.buuz135.industrial.utils.ItemStackUtils;
 import com.buuz135.industrial.utils.Reference;
 import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -54,8 +54,9 @@ import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.EntityCapability;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.IFluidTank;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -87,16 +88,23 @@ public class ConveyorInsertionUpgrade extends ConveyorUpgrade {
 
     @Override
     public void handleEntity(Entity entity) {
-        if (getWorld().isClientSide())
+        if (getWorld().isClientSide)
             return;
         if (entity instanceof ItemEntity) {
-            getHandlerCapability(Capabilities.Item.BLOCK, Capabilities.Item.ENTITY_AUTOMATION).ifPresent(handler -> {
+            getHandlerCapability(Capabilities.ItemHandler.BLOCK, Capabilities.ItemHandler.ENTITY_AUTOMATION).ifPresent(handler -> {
                 if (getWorkingBox().bounds().move(getPos()).inflate(0.01).intersects(entity.getBoundingBox())) {
                     if (whitelist != filter.matches((ItemEntity) entity)) return;
-                    ItemEntity item = (ItemEntity) entity;
-                    var remaining = ItemUtil.insertItemReturnRemaining(handler, item.getItem(), false, null);
-                    if (remaining.isEmpty()) item.discard();
-                    else item.setItem(remaining);
+                    ItemStack stack = ((ItemEntity) entity).getItem();
+                    for (int i = 0; i < handler.getSlots(); i++) {
+                        stack = handler.insertItem(i, stack, false);
+                        if (stack.isEmpty()) {
+                            ((ItemEntity) entity).setItem(ItemStack.EMPTY);
+                            entity.remove(Entity.RemovalReason.KILLED);
+                            break;
+                        } else {
+                            ((ItemEntity) entity).setItem(stack);
+                        }
+                    }
                 }
             });
 
@@ -105,13 +113,14 @@ public class ConveyorInsertionUpgrade extends ConveyorUpgrade {
 
     @Override
     public void update() {
-        if (getWorld().isClientSide())
+        if (getWorld().isClientSide)
             return;
         if (getWorld().getGameTime() % 2 == 0 && getContainer() instanceof ConveyorTile) {
-            var tank = ((ConveyorTile) getContainer()).getTank();
-            getHandlerCapability(Capabilities.Fluid.BLOCK, Capabilities.Fluid.ENTITY).ifPresent(fluidHandler -> {
-                if (ResourceHandlerUtil.move(tank, fluidHandler, fluid -> whitelist == filter.matches(fluid.toStack(50)), 50, null) > 0) {
-                    getContainer().requestFluidSync();
+            IFluidTank tank = ((ConveyorTile) getContainer()).getTank();
+            getHandlerCapability(Capabilities.FluidHandler.BLOCK, Capabilities.FluidHandler.ENTITY).ifPresent(fluidHandler -> {
+                if (!tank.drain(50, IFluidHandler.FluidAction.SIMULATE).isEmpty() && fluidHandler.fill(tank.drain(50, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.SIMULATE) > 0 && whitelist == filter.matches(tank.drain(50, IFluidHandler.FluidAction.SIMULATE))) {
+                    FluidStack drain = tank.drain(fluidHandler.fill(tank.drain(50, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+                    if (!drain.isEmpty() && drain.getAmount() > 0) getContainer().requestFluidSync();
                 }
             });
         }
@@ -131,7 +140,7 @@ public class ConveyorInsertionUpgrade extends ConveyorUpgrade {
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag compound = super.serializeNBT(provider) == null ? new CompoundTag() : super.serializeNBT(provider);
         compound.put("Filter", filter.serializeNBT(provider));
         compound.putBoolean("Whitelist", whitelist);
@@ -140,11 +149,11 @@ public class ConveyorInsertionUpgrade extends ConveyorUpgrade {
     }
 
     @Override
-    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         super.deserializeNBT(provider, nbt);
-        if (nbt.contains("Filter")) filter.deserializeNBT(provider, nbt.getCompoundOrEmpty("Filter"));
-        whitelist = nbt.getBooleanOr("Whitelist", false);
-        fullArea = nbt.getBooleanOr("FullArea", false);
+        if (nbt.contains("Filter")) filter.deserializeNBT(provider, nbt.getCompound("Filter"));
+        whitelist = nbt.getBoolean("Whitelist");
+        fullArea = nbt.getBoolean("FullArea");
     }
 
     @Override
@@ -186,7 +195,7 @@ public class ConveyorInsertionUpgrade extends ConveyorUpgrade {
     public void handleButtonInteraction(int buttonId, CompoundTag compound) {
         super.handleButtonInteraction(buttonId, compound);
         if (buttonId >= 0 && buttonId < filter.getFilter().length) {
-            this.filter.setFilter(buttonId, ItemStackUtils.readStack(getWorld().registryAccess(), compound));
+            this.filter.setFilter(buttonId, ItemStack.parseOptional(getWorld().registryAccess(), compound));
             this.getContainer().requestSync();
         }
         if (buttonId == 16) {
@@ -208,7 +217,7 @@ public class ConveyorInsertionUpgrade extends ConveyorUpgrade {
                 return ConveyorInsertionUpgrade.this.filter;
             }
         });
-        Identifier res = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
+        ResourceLocation res = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
         componentList.add(new TexturedStateButtonGuiComponent(16, 133, 20, 18, 18,
                 new StateButtonInfo(0, res, 1, 214, new String[]{"whitelist"}),
                 new StateButtonInfo(1, res, 20, 214, new String[]{"blacklist"})) {
@@ -240,14 +249,14 @@ public class ConveyorInsertionUpgrade extends ConveyorUpgrade {
 
         @Override
         @Nonnull
-        public Identifier getModel(Direction upgradeSide, Direction conveyorFacing) {
-            return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/conveyor_upgrade_inserter_" + upgradeSide.getSerializedName().toLowerCase(Locale.ROOT));
+        public ResourceLocation getModel(Direction upgradeSide, Direction conveyorFacing) {
+            return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/conveyor_upgrade_inserter_" + upgradeSide.getSerializedName().toLowerCase(Locale.ROOT));
         }
 
         @Nonnull
         @Override
-        public Identifier getItemModel() {
-            return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "conveyor_insertion_upgrade");
+        public ResourceLocation getItemModel() {
+            return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "conveyor_insertion_upgrade");
         }
 
         @Override

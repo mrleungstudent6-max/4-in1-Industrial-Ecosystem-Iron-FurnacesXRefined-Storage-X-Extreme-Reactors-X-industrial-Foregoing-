@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:reactor/reinforced/controller_ingots_uranium"
+        "recipe": "bigreactors:reactor/reinforced/controller_ingots_uranium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

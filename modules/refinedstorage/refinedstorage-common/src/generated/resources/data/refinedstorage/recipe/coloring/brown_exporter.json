@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "brown",
-  "ingredient": "#refinedstorage:exporters",
+  "dye": {
+    "tag": "c:dyes/brown"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:exporters"
+  },
   "result": "refinedstorage:brown_exporter"
 }

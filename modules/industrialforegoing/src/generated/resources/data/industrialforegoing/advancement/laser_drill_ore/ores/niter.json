@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:laser_drill_ore/ores/niter"
+        "recipe": "industrialforegoing:laser_drill_ore/ores/niter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

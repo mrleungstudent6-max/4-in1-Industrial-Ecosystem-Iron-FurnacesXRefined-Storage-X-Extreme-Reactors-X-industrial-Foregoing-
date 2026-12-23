@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "bigreactors:reactants",
   "ingredients": [
-    "bigreactors:blutonium_block"
+    {
+      "item": "bigreactors:blutonium_block"
+    }
   ],
   "result": {
     "count": 9,

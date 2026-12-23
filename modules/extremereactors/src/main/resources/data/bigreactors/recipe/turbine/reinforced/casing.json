@@ -11,9 +11,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "#c:storage_blocks/iron",
-    "G": "#c:ingots/cyanite",
-    "I": "#c:ingots/steel"
+    "C": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "G": {
+      "tag": "c:ingots/cyanite"
+    },
+    "I": {
+      "tag": "c:ingots/steel"
+    }
   },
   "pattern": [
     "IGI",

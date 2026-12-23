@@ -1,37 +1,36 @@
 package industrialnexus.neo.neoforge.attachment;
 
-import industrialnexus.neo.neoforge.common.util.ValueIOSerializable;
-import net.minecraft.world.entity.Entity;
-
+import com.mojang.serialization.Codec;
+import industrialnexus.neo.neoforge.common.util.INBTSerializable;
 import java.util.function.Supplier;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import org.jetbrains.annotations.Nullable;
 
-/** Extra data of an entity that is saved with it. */
-public final class AttachmentType<T extends ValueIOSerializable> {
-    private final Supplier<T> factory;
-    private final boolean copyOnDeath;
+/** Something that a bundled mod keeps on an entity. It is gone when a player dies. */
+public final class AttachmentType<T> {
+    public final Supplier<T> initial;
+    /** How it is saved. Without this it is either saved by itself or not at all. */
+    public final @Nullable Codec<T> codec;
+    /** How the players who see the entity get it, or null if they do not. */
+    public final @Nullable StreamCodec<? super RegistryFriendlyByteBuf, T> sync;
 
-    private AttachmentType(Supplier<T> factory, boolean copyOnDeath) {
-        this.factory = factory;
-        this.copyOnDeath = copyOnDeath;
+    private AttachmentType(Supplier<T> initial, @Nullable Codec<T> codec, @Nullable StreamCodec<? super RegistryFriendlyByteBuf, T> sync) {
+        this.initial = initial;
+        this.codec = codec;
+        this.sync = sync;
     }
 
-    public static <T extends ValueIOSerializable> Builder<T> serializable(Supplier<T> factory) { return new Builder<>(factory); }
+    public static <S extends Tag, T extends INBTSerializable<S>> Builder<T> serializable(Supplier<T> initial) { return new Builder<>(initial, null, null); }
 
-    public T create() { return factory.get(); }
+    public static <T> Builder<T> builder(Supplier<T> initial) { return new Builder<>(initial, null, null); }
 
-    public boolean copyOnDeath() { return copyOnDeath; }
+    public record Builder<T>(Supplier<T> initial, @Nullable Codec<T> codec, @Nullable StreamCodec<? super RegistryFriendlyByteBuf, T> sync) {
+        public Builder<T> serialize(Codec<T> codec) { return new Builder<>(initial, codec, sync); }
 
-    public static final class Builder<T extends ValueIOSerializable> {
-        private final Supplier<T> factory;
-        private boolean copyOnDeath;
+        public Builder<T> sync(StreamCodec<? super RegistryFriendlyByteBuf, T> sync) { return new Builder<>(initial, codec, sync); }
 
-        private Builder(Supplier<T> factory) { this.factory = factory; }
-
-        public Builder<T> copyOnDeath() {
-            copyOnDeath = true;
-            return this;
-        }
-
-        public AttachmentType<T> build() { return new AttachmentType<>(factory, copyOnDeath); }
+        public AttachmentType<T> build() { return new AttachmentType<>(initial, codec, sync); }
     }
 }

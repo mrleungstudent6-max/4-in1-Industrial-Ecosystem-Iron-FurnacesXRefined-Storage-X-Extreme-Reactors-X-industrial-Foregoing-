@@ -1,9 +1,11 @@
 package com.refinedmods.refinedstorage.common.support.amount;
 
 import java.util.Optional;
+import javax.annotation.Nullable;
 
 import net.minecraft.util.Mth;
-import org.jspecify.annotations.Nullable;
+
+import static java.util.Objects.requireNonNullElse;
 
 public class IntegerAmountOperations implements AmountOperations<Integer> {
     public static final AmountOperations<Integer> INSTANCE = new IntegerAmountOperations();
@@ -39,11 +41,17 @@ public class IntegerAmountOperations implements AmountOperations<Integer> {
                                 final int delta,
                                 @Nullable final Integer minAmount,
                                 @Nullable final Integer maxAmount) {
-        final int correctedMinAmount = minAmount == null ? Integer.MIN_VALUE : minAmount;
-        final int correctedMaxAmount = maxAmount == null ? Integer.MAX_VALUE : maxAmount;
         if (current == null) {
-            return Math.max(correctedMinAmount, Math.min(delta, correctedMaxAmount));
+            return Mth.clamp(
+                delta,
+                requireNonNullElse(minAmount, Integer.MIN_VALUE),
+                requireNonNullElse(maxAmount, Integer.MAX_VALUE)
+            );
         }
-        return Math.max(correctedMinAmount, Math.min(current + delta, correctedMaxAmount));
+        return Mth.clamp(
+            current + delta,
+            requireNonNullElse(minAmount, Integer.MIN_VALUE),
+            requireNonNullElse(maxAmount, Integer.MAX_VALUE)
+        );
     }
 }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:fluid_extractor/oak"
+        "recipe": "industrialforegoing:fluid_extractor/oak"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

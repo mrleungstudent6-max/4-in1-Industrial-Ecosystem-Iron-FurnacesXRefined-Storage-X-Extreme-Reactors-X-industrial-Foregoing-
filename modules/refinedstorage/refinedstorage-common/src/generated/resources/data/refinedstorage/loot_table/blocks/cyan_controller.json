@@ -1,11 +1,11 @@
 {
   "type": "minecraft:block",
-  "modifier": [
+  "functions": [
     {
-      "type": "refinedstorage:energy"
+      "function": "refinedstorage:energy"
     },
     {
-      "type": "minecraft:copy_components",
+      "function": "minecraft:copy_components",
       "include": [
         "minecraft:custom_name"
       ],
@@ -14,16 +14,19 @@
   ],
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
       "entries": [
         {
           "type": "minecraft:item",
           "name": "refinedstorage:cyan_controller"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "random_sequence": "refinedstorage:blocks/cyan_controller"

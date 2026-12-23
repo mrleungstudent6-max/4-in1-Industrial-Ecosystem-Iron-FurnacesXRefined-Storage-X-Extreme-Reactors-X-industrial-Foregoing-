@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:potion_brewer"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:potion_brewer"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:potion_brewer"
+        "recipe": "industrialforegoing:potion_brewer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

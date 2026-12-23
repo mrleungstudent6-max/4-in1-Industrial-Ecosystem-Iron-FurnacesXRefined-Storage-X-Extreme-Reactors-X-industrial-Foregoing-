@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "pink",
-  "ingredient": "#refinedstorage:detectors",
+  "dye": {
+    "tag": "c:dyes/pink"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:detectors"
+  },
   "result": "refinedstorage:pink_detector"
 }

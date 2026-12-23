@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Astryxion
+ * Copyright 2025 pizzaatime and XenoMustache
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.container.slots;
 
 import ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase;
@@ -27,7 +26,7 @@ public class SlotIronFurnaceFuel extends Slot {
     BlockIronFurnaceTileBase te;
 
     public SlotIronFurnaceFuel(BlockIronFurnaceTileBase te, int index, int x, int y) {
-        super(te, index, x, y, Section.FUEL);
+        super(te, index, x, y);
         this.te = te;
     }
 
@@ -36,7 +35,7 @@ public class SlotIronFurnaceFuel extends Slot {
      */
     @Override
     public boolean mayPlace(ItemStack stack) {
-        return BlockIronFurnaceTileBase.isItemFuel(stack, RecipeType.SMELTING, this.te.getLevel()) || isBucket(stack);
+        return BlockIronFurnaceTileBase.isItemFuel(stack, RecipeType.SMELTING) || isBucket(stack);
     }
 
     @Override
@@ -50,6 +49,6 @@ public class SlotIronFurnaceFuel extends Slot {
 
     @Override
     public boolean isActive() {
-        return !te.getAugmentGUI() && te.isFurnace();
+        return te.getAugmentGUI() == 0 && te.isFurnace();
     }
 }

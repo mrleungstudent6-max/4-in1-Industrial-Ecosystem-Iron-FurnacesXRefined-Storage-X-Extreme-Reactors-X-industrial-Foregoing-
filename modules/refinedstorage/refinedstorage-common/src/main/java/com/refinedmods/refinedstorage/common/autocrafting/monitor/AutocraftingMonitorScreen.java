@@ -1,7 +1,5 @@
 package com.refinedmods.refinedstorage.common.autocrafting.monitor;
 
-
-import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
@@ -14,23 +12,21 @@ import com.refinedmods.refinedstorage.common.support.widget.ScrollbarWidget;
 
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.support.Sprites.ERROR;
 import static com.refinedmods.refinedstorage.common.support.Sprites.ICON_SIZE;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
+import static com.refinedmods.refinedstorage.common.util.MathUtil.darkenARGB;
 
 public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocraftingMonitorContainerMenu>
     implements AutocraftingMonitorListener {
@@ -49,9 +45,9 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     private static final int ROW_HEIGHT = 30;
     private static final int ROW_WIDTH = 221;
 
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/autocrafting_monitor.png");
-    private static final Identifier ROW = createIdentifier("autocrafting_monitor/row");
-    private static final Identifier TASKS = createIdentifier("autocrafting_monitor/tasks");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/autocrafting_monitor.png");
+    private static final ResourceLocation ROW = createIdentifier("autocrafting_monitor/row");
+    private static final ResourceLocation TASKS = createIdentifier("autocrafting_monitor/tasks");
 
     private static final MutableComponent CANCEL = createTranslation("gui", "autocrafting_monitor.cancel");
     private static final MutableComponent CANCEL_ALL = createTranslation("gui", "autocrafting_monitor.cancel_all");
@@ -77,7 +73,9 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     public AutocraftingMonitorScreen(final AbstractAutocraftingMonitorContainerMenu menu,
                                      final Inventory playerInventory,
                                      final Component title) {
-        super(menu, playerInventory, title, 254, 231);
+        super(menu, playerInventory, title);
+        this.imageWidth = 254;
+        this.imageHeight = 231;
     }
 
     @Override
@@ -134,7 +132,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
                 final AutocraftingTaskButton taskButton = taskButtons.get(i);
                 final int y = getTaskButtonY(i) - scrollOffset;
                 taskButton.setY(y);
-                taskButton.setVisible(isTaskButtonVisible(y));
+                taskButton.visible = isTaskButtonVisible(y);
             }
         });
         updateTaskButtonsScrollbar();
@@ -148,7 +146,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
                 menu::setCurrentTaskId,
                 menu
             );
-            button.setVisible(isTaskButtonVisible(buttonY));
+            button.visible = isTaskButtonVisible(buttonY);
             taskButtons.add(addWidget(button));
         }
     }
@@ -166,26 +164,20 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics) {
-        final int mouseX = graphics.mouseX();
-        final int mouseY = graphics.mouseY();
-        final float partialTicks = graphics.partialTicks();
-        super.extractContents(graphics);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        super.render(graphics, mouseX, mouseY, partialTicks);
         if (taskItemsScrollbar != null) {
-            taskItemsScrollbar.extractRenderState(graphics);
+            taskItemsScrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
         if (taskButtonsScrollbar != null) {
-            taskButtonsScrollbar.extractRenderState(graphics);
+            taskButtonsScrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics) {
-        final int mouseX = graphics.mouseX();
-        final int mouseY = graphics.mouseY();
-        final float partialTicks = graphics.partialTicks();
-        super.extractBackground(graphics);
-        graphics.blitSprite(TEXTURED, TASKS, leftPos - TASKS_WIDTH + 4, topPos, TASKS_WIDTH, TASKS_HEIGHT);
+    protected void renderBg(final GuiGraphics graphics, final float delta, final int mouseX, final int mouseY) {
+        super.renderBg(graphics, delta, mouseX, mouseY);
+        graphics.blitSprite(TASKS, leftPos - TASKS_WIDTH + 4, topPos, TASKS_WIDTH, TASKS_HEIGHT);
         final List<TaskStatus.Item> items = getMenu().getCurrentItems();
         if (items.isEmpty() || taskItemsScrollbar == null || !getMenu().isActive()) {
             return;
@@ -212,12 +204,12 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
             tasksInnerY + TASKS_INNER_HEIGHT
         );
         for (final AutocraftingTaskButton taskButton : taskButtons) {
-            taskButton.extractRenderState(graphics);
+            taskButton.render(graphics, mouseX, mouseY, delta);
         }
         graphics.disableScissor();
     }
 
-    private void renderRow(final GuiGraphicsExtractor graphics,
+    private void renderRow(final GuiGraphics graphics,
                            final int x,
                            final int y,
                            final int i,
@@ -227,7 +219,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         if (y <= topPos + 20 - ROW_HEIGHT || y > topPos + 20 + ITEMS_AREA_HEIGHT) {
             return;
         }
-        graphics.blitSprite(TEXTURED, ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
+        graphics.blitSprite(ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
         for (int column = i * COLUMNS; column < Math.min(i * COLUMNS + COLUMNS, items.size()); ++column) {
             final TaskStatus.Item item = items.get(column);
             final int xx = x + (column % COLUMNS) * 74;
@@ -252,25 +244,13 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         return ITEM_COLOR;
     }
 
-    private void renderItem(final GuiGraphicsExtractor graphics,
+    private void renderItem(final GuiGraphics graphics,
                             final int x,
                             final int y,
                             final TaskStatus.Item item,
                             final double mouseX,
                             final double mouseY) {
         final boolean hovering = isHovering(x - leftPos, y - topPos, 73, 29, mouseX, mouseY);
-        renderItem(graphics, x, y, item, hovering);
-        if (isHovering(x - leftPos, y - topPos, 73, 29, mouseX, mouseY)
-            && isHoveringOverItems(mouseX, mouseY)) {
-            setDeferredTooltip(List.of(new AutocraftingMonitorItemTooltip(item)));
-        }
-    }
-
-    public static void renderItem(final GuiGraphicsExtractor graphics,
-                                  final int x,
-                                  final int y,
-                                  final TaskStatus.Item item,
-                                  final boolean hovering) {
         final int color = getItemColor(item, hovering);
         if (color != ITEM_COLOR) {
             graphics.fill(x, y, x + 73, y + 29, color);
@@ -284,6 +264,10 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         );
         int yy = y + 7;
         rendering.render(item.resource(), graphics, xx, yy);
+        if (isHovering(x - leftPos, y - topPos, 73, 29, mouseX, mouseY)
+            && isHoveringOverItems(mouseX, mouseY)) {
+            setDeferredTooltip(List.of(new AutocraftingMonitorItemTooltip(item)));
+        }
         if (!SmallText.isSmall()) {
             yy -= 2;
         }
@@ -291,9 +275,8 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         renderItemText(graphics, item, rendering, xx, yy);
     }
 
-    private static void renderItemErrorIcon(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    private static void renderItemErrorIcon(final GuiGraphics graphics, final int x, final int y) {
         graphics.blitSprite(
-            TEXTURED,
             ERROR,
             x + 73 - ICON_SIZE - 3,
             y + 29 - ICON_SIZE - 3,
@@ -302,11 +285,11 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         );
     }
 
-    private static void renderItemText(final GuiGraphicsExtractor graphics,
-                                       final TaskStatus.Item item,
-                                       final ResourceRendering rendering,
-                                       final int x,
-                                       final int y) {
+    private void renderItemText(final GuiGraphics graphics,
+                                final TaskStatus.Item item,
+                                final ResourceRendering rendering,
+                                final int x,
+                                final int y) {
         int yy = y;
         if (item.extracting() > 0) {
             renderItemText(graphics, "extracting", rendering, x, yy, item.extracting());
@@ -329,34 +312,35 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         }
     }
 
-    private static void renderItemText(final GuiGraphicsExtractor graphics,
-                                       final String type,
-                                       final ResourceRendering rendering,
-                                       final int x,
-                                       final int y,
-                                       final long amount) {
+    private void renderItemText(final GuiGraphics graphics,
+                                final String type,
+                                final ResourceRendering rendering,
+                                final int x,
+                                final int y,
+                                final long amount) {
         SmallText.render(
             graphics,
-            Minecraft.getInstance().font,
+            font,
             createTranslation("gui", "autocrafting_monitor." + type, rendering.formatAmount(amount, true))
                 .getVisualOrderText(),
             x,
             y,
-            0xFF404040,
+            0x404040,
             false,
             SmallText.DEFAULT_SCALE
         );
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-        if (taskItemsScrollbar != null && taskItemsScrollbar.mouseClicked(event, doubleClick)) {
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int clickedButton) {
+        if (taskItemsScrollbar != null
+            && taskItemsScrollbar.mouseClicked(mouseX, mouseY, clickedButton)) {
             return true;
         }
-        if (taskButtonsScrollbar != null && taskButtonsScrollbar.mouseClicked(event, doubleClick)) {
+        if (taskButtonsScrollbar != null && taskButtonsScrollbar.mouseClicked(mouseX, mouseY, clickedButton)) {
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, clickedButton);
     }
 
     @Override
@@ -371,14 +355,14 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     }
 
     @Override
-    public boolean mouseReleased(final MouseButtonEvent event) {
-        if (taskItemsScrollbar != null && taskItemsScrollbar.mouseReleased(event)) {
+    public boolean mouseReleased(final double mx, final double my, final int button) {
+        if (taskItemsScrollbar != null && taskItemsScrollbar.mouseReleased(mx, my, button)) {
             return true;
         }
-        if (taskButtonsScrollbar != null && taskButtonsScrollbar.mouseReleased(event)) {
+        if (taskButtonsScrollbar != null && taskButtonsScrollbar.mouseReleased(mx, my, button)) {
             return true;
         }
-        return super.mouseReleased(event);
+        return super.mouseReleased(mx, my, button);
     }
 
     @Override
@@ -412,12 +396,12 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     }
 
     @Override
-    public void extractLabels(final GuiGraphicsExtractor graphics) {
-        graphics.text(font, title, titleLabelX, titleLabelY, -12566464, false);
+    public void renderLabels(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+        graphics.drawString(font, title, titleLabelX, titleLabelY, 4210752, false);
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 
@@ -434,7 +418,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         for (final AutocraftingTaskButton taskButton : taskButtons) {
             taskButton.active = taskStatus == null
                 || !taskButton.getTaskId().equals(taskStatus.info().id());
-            taskButton.setVisible(getMenu().isActive());
+            taskButton.visible = getMenu().isActive();
         }
     }
 
@@ -476,7 +460,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
             menu::setCurrentTaskId,
             menu
         );
-        button.setVisible(isTaskButtonVisible(buttonY));
+        button.visible = isTaskButtonVisible(buttonY);
         taskButtons.add(addWidget(button));
     }
 
@@ -490,20 +474,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         for (int i = 0; i < taskButtons.size(); i++) {
             final AutocraftingTaskButton button = taskButtons.get(i);
             button.setY(getTaskButtonY(i));
-            button.setVisible(isTaskButtonVisible(button.getY()));
+            button.visible = isTaskButtonVisible(button.getY());
         }
-    }
-
-    public static int darkenARGB(final int argb, final double percentage) {
-        final int alpha = (argb >> 24) & 0xFF;
-        int red = (argb >> 16) & 0xFF;
-        int green = (argb >> 8) & 0xFF;
-        int blue = argb & 0xFF;
-
-        red = (int) Math.max(0, red * (1 - percentage));
-        green = (int) Math.max(0, green * (1 - percentage));
-        blue = (int) Math.max(0, blue * (1 - percentage));
-
-        return (alpha << 24) | (red << 16) | (green << 8) | blue;
     }
 }

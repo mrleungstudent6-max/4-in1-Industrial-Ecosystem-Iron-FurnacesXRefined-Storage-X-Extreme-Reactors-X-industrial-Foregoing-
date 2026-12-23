@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "gray",
-  "ingredient": "#refinedstorage:destructors",
+  "dye": {
+    "tag": "c:dyes/gray"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:destructors"
+  },
   "result": "refinedstorage:destructor"
 }

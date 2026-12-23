@@ -21,6 +21,8 @@ public class PayloadRegistrar {
         return this;
     }
 
+    public <T extends CustomPacketPayload> PayloadRegistrar playBidirectional(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> both) { return playBidirectional(type, codec, both, both); }
+
     public <T extends CustomPacketPayload> PayloadRegistrar playBidirectional(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> server, IPayloadHandler<T> client) {
         Services.PLATFORM.registerPayload(type, codec, server, client);
         return this;

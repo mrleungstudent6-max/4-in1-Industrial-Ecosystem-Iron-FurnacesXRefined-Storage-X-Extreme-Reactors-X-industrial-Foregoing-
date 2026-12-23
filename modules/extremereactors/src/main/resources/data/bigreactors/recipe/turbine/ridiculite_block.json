@@ -3,8 +3,12 @@
   "category": "building",
   "group": "bigreactors:coil",
   "key": {
-    "I": "bigreactors:ridiculite_ingot",
-    "S": "minecraft:nether_star"
+    "I": {
+      "item": "bigreactors:ridiculite_ingot"
+    },
+    "S": {
+      "item": "minecraft:nether_star"
+    }
   },
   "pattern": [
     "III",

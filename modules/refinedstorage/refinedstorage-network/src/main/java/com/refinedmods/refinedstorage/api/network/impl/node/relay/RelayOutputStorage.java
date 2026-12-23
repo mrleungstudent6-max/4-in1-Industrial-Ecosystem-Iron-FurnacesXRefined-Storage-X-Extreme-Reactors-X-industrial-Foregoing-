@@ -20,8 +20,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.UnaryOperator;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 class RelayOutputStorage implements CompositeAwareChild, RootStorageListener, PriorityProvider {
     private final Set<ParentComposite> parentComposites = new HashSet<>();

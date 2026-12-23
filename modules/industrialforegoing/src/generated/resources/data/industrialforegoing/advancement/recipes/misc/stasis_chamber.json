@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:stasis_chamber"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:stasis_chamber"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:stasis_chamber"
+        "recipe": "industrialforegoing:stasis_chamber"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

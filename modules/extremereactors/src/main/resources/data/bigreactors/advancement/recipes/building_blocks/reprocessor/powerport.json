@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:reprocessor/powerport"
+        "recipe": "bigreactors:reprocessor/powerport"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

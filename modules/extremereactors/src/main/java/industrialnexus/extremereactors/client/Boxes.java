@@ -1,37 +1,34 @@
 package industrialnexus.extremereactors.client;
 
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.MultiBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /** Draws boxes covered with a block texture that repeats every block. */
 final class Boxes {
     private Boxes() {
     }
 
-    static TextureAtlasSprite sprite(Identifier id) {
-        return Minecraft.getInstance().getAtlasManager().get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, id));
+    static TextureAtlasSprite sprite(ResourceLocation id) {
+        return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(id);
     }
 
-    static void submit(PoseStack pose, SubmitNodeCollector collector, TextureAtlasSprite sprite, int argb, int light, boolean solid,
+    static void draw(PoseStack pose, MultiBufferSource buffers, TextureAtlasSprite sprite, int argb, int light, boolean solid,
                        float x0, float y0, float z0, float x1, float y1, float z1) {
         if (x1 <= x0 || y1 <= y0 || z1 <= z0) {
             return;
         }
-        var type = solid ? RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS) : RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS);
-        collector.submitCustomGeometry(pose, type, (at, buffer) -> {
-            for (Direction side : Direction.values()) {
-                face(at, buffer, sprite, argb, light, side, new float[]{x0, y0, z0}, new float[]{x1, y1, z1});
-            }
-        });
+        VertexConsumer buffer = buffers.getBuffer(solid ? RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS) : RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
+        for (Direction side : Direction.values()) {
+            face(pose.last(), buffer, sprite, argb, light, side, new float[]{x0, y0, z0}, new float[]{x1, y1, z1});
+        }
     }
 
     private static void face(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int argb, int light, Direction side,

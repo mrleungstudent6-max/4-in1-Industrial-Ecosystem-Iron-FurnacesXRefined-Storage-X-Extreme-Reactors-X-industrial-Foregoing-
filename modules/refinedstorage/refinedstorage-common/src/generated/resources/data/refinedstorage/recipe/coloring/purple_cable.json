@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "purple",
-  "ingredient": "#refinedstorage:cables",
+  "dye": {
+    "tag": "c:dyes/purple"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:cables"
+  },
   "result": "refinedstorage:purple_cable"
 }

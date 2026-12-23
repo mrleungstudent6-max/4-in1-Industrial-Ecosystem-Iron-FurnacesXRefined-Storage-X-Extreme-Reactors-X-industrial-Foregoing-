@@ -3,55 +3,50 @@ package com.refinedmods.refinedstorage.common.support.energy;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
 import com.refinedmods.refinedstorage.api.network.impl.energy.AbstractListeningEnergyStorage;
-import com.refinedmods.refinedstorage.common.api.support.energy.EnergyItemContext;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
 public class ItemBlockEnergyStorage extends AbstractListeningEnergyStorage {
     private static final String TAG_STORED = "stored";
 
+    private final ItemStack stack;
     private final BlockEntityType<?> blockEntityType;
-    private final EnergyItemContext context;
 
-    public ItemBlockEnergyStorage(final EnergyStorage delegate,
+    public ItemBlockEnergyStorage(final EnergyStorage energyStorage,
                                   final ItemStack stack,
-                                  final BlockEntityType<?> blockEntityType,
-                                  final EnergyItemContext context) {
-        super(delegate);
+                                  final BlockEntityType<?> blockEntityType) {
+        super(energyStorage);
+        this.stack = stack;
         this.blockEntityType = blockEntityType;
-        this.context = context;
-        updateStored(stack, delegate);
+        final CustomData customData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (customData != null) {
+            readFromTag(energyStorage, customData.copyTag());
+        }
     }
 
-    private static void updateStored(final ItemStack stack, final EnergyStorage delegate) {
-        final TypedEntityData<BlockEntityType<?>> blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
-        if (blockEntityData != null) {
-            blockEntityData.copyTagWithoutId().getLong(TAG_STORED)
-                .ifPresent(stored -> delegate.receive(stored, Action.EXECUTE));
-        }
+    public ItemStack getStack() {
+        return stack;
     }
 
     @Override
     protected void onStoredChanged(final long stored) {
-        final ItemStack copiedStack = context.copyStack();
-        final TypedEntityData<BlockEntityType<?>> blockEntityData = copiedStack.get(DataComponents.BLOCK_ENTITY_DATA);
-        final CompoundTag tag = blockEntityData == null ? new CompoundTag() : blockEntityData.copyTagWithoutId();
+        final CustomData customData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        final CompoundTag tag = customData == null ? new CompoundTag() : customData.copyTag();
+        writeToTag(tag, stored);
+        BlockItem.setBlockEntityData(stack, blockEntityType, tag);
+    }
+
+    public static void writeToTag(final CompoundTag tag, final long stored) {
         tag.putLong(TAG_STORED, stored);
-        copiedStack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(blockEntityType, tag));
-        context.setStack(copiedStack);
     }
 
-    public static void store(final ValueOutput output, final long stored) {
-        output.putLong(TAG_STORED, stored);
-    }
-
-    public static void read(final EnergyStorage energyStorage, final ValueInput input) {
-        input.getLong(TAG_STORED).ifPresent(stored -> energyStorage.receive(stored, Action.EXECUTE));
+    public static void readFromTag(final EnergyStorage energyStorage, final CompoundTag tag) {
+        final long stored = tag.getLong(TAG_STORED);
+        energyStorage.receive(stored, Action.EXECUTE);
     }
 }

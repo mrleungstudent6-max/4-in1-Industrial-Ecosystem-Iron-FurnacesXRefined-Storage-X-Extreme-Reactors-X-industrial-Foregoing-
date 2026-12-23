@@ -1,47 +1,54 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) Forge Development LLC and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.event.entity.living;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import industrialnexus.neo.bus.api.Event;
+import industrialnexus.neo.bus.api.ICancellableEvent;
+import industrialnexus.neo.neoforge.common.CommonHooks;
 import industrialnexus.neo.neoforge.common.NeoForge;
 import industrialnexus.neo.neoforge.event.entity.EntityEvent;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Base class of the events specific to LivingEntities.
- * 
- * @see LivingEvent.LivingJumpEvent
- * @see LivingEvent.LivingVisibilityEvent
+ * LivingEvent is fired whenever an event involving a {@link LivingEntity} occurs.<br>
+ * If a method utilizes this {@link Event} as its parameter, the method will
+ * receive every child event of this class.<br>
+ * <br>
+ * All children of this event are fired on the {@link NeoForge#EVENT_BUS}.<br>
  **/
 public abstract class LivingEvent extends EntityEvent {
+    private final LivingEntity livingEntity;
+
     public LivingEvent(LivingEntity entity) {
         super(entity);
+        livingEntity = entity;
     }
 
     @Override
     public LivingEntity getEntity() {
-        return (LivingEntity) this.entity;
+        return livingEntity;
     }
 
     /**
-     * LivingJumpEvent is fired when a LivingEntity jumps.
-     * <p>
-     * This event is fired whenever a LivingEntity jumps in
+     * LivingJumpEvent is fired when an Entity jumps.<br>
+     * This event is fired whenever an Entity jumps in
      * {@code LivingEntity#jumpFromGround()}, {@code MagmaCube#jumpFromGround()},
      * {@code Slime#jumpFromGround()}, {@code Camel#executeRidersJump()},
-     * and {@code AbstractHorse#executeRidersJump()}.
-     * <p>
-     * This event is fired via the {@link CommonHooks#onLivingJump(LivingEntity)}.
-     * <p>
-     * <ul><li>{@link #getEntity} contains the entity that caused this event to occur.</li></ul>
-     * <p>
-     * This event is not {@linkplain industrialnexus.neo.bus.api.ICancellableEvent cancellable}, and is fired on the
-     * {@linkplain NeoForge#EVENT_BUS game event bus}.
+     * and {@code AbstractHorse#executeRidersJump()}.<br>
+     * <br>
+     * This event is fired via the {@link CommonHooks#onLivingJump(LivingEntity)}.<br>
+     * <br>
+     * This event is not {@link ICancellableEvent}.<br>
+     * <br>
+     * This event does not have a result. {@link HasResult}<br>
+     * <br>
+     * This event is fired on the {@link NeoForge#EVENT_BUS}.
      **/
     public static class LivingJumpEvent extends LivingEvent {
         public LivingJumpEvent(LivingEntity e) {
@@ -49,18 +56,6 @@ public abstract class LivingEvent extends EntityEvent {
         }
     }
 
-    /**
-     * LivingVisibilityEvent is fired when an LivingEntity's visibility is queried.
-     * <p>
-     * This event is fired whenever {@code LivingEntity#getVisibilityPercent()} is called.
-     * <p>
-     * This event is fired via the {@link CommonHooks#getEntityVisibilityMultiplier(LivingEntity, Entity, double)}.
-     * <p>
-     * <ul><li>{@link #getEntity} contains the entity that caused this event to occur.</li></ul>
-     * <p>
-     * This event is not {@linkplain industrialnexus.neo.bus.api.ICancellableEvent cancellable}, and is fired on the
-     * {@linkplain NeoForge#EVENT_BUS game event bus}.
-     **/
     public static class LivingVisibilityEvent extends LivingEvent {
         private double visibilityModifier;
         @Nullable

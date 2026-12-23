@@ -3,8 +3,12 @@
   "category": "building",
   "group": "bigreactors:coil",
   "key": {
-    "I": "bigreactors:insanite_ingot",
-    "S": "bigreactors:inanite_block"
+    "I": {
+      "item": "bigreactors:insanite_ingot"
+    },
+    "S": {
+      "item": "bigreactors:inanite_block"
+    }
   },
   "pattern": [
     "III",

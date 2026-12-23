@@ -1,10 +1,13 @@
 package com.refinedmods.refinedstorage.common.content;
 
-import java.util.function.Supplier;
+import com.refinedmods.refinedstorage.common.storage.portablegrid.PortableGridLootItemFunction;
+import com.refinedmods.refinedstorage.common.storage.storageblock.StorageBlockLootItemFunction;
+import com.refinedmods.refinedstorage.common.support.energy.EnergyLootItemFunction;
 
-import com.mojang.serialization.MapCodec;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
-import org.jspecify.annotations.Nullable;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
+
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 
 import static java.util.Objects.requireNonNull;
 
@@ -12,36 +15,36 @@ public final class LootFunctions {
     public static final LootFunctions INSTANCE = new LootFunctions();
 
     @Nullable
-    private Supplier<MapCodec<? extends LootItemFunction>> storageBlock;
+    private Supplier<LootItemFunctionType<StorageBlockLootItemFunction>> storageBlock;
     @Nullable
-    private Supplier<MapCodec<? extends LootItemFunction>> energy;
+    private Supplier<LootItemFunctionType<EnergyLootItemFunction>> energy;
     @Nullable
-    private Supplier<MapCodec<? extends LootItemFunction>> portableGrid;
+    private Supplier<LootItemFunctionType<PortableGridLootItemFunction>> portableGrid;
 
     private LootFunctions() {
     }
 
-    public MapCodec<? extends LootItemFunction> getStorageBlock() {
+    public LootItemFunctionType<StorageBlockLootItemFunction> getStorageBlock() {
         return requireNonNull(storageBlock).get();
     }
 
-    public void setStorageBlock(final Supplier<MapCodec<? extends LootItemFunction>> supplier) {
+    public void setStorageBlock(final Supplier<LootItemFunctionType<StorageBlockLootItemFunction>> supplier) {
         this.storageBlock = supplier;
     }
 
-    public MapCodec<? extends LootItemFunction> getEnergy() {
+    public LootItemFunctionType<EnergyLootItemFunction> getEnergy() {
         return requireNonNull(energy).get();
     }
 
-    public void setEnergy(final Supplier<MapCodec<? extends LootItemFunction>> supplier) {
+    public void setEnergy(final Supplier<LootItemFunctionType<EnergyLootItemFunction>> supplier) {
         this.energy = supplier;
     }
 
-    public MapCodec<? extends LootItemFunction> getPortableGrid() {
+    public LootItemFunctionType<PortableGridLootItemFunction> getPortableGrid() {
         return requireNonNull(portableGrid).get();
     }
 
-    public void setPortableGrid(final Supplier<MapCodec<? extends LootItemFunction>> supplier) {
+    public void setPortableGrid(final Supplier<LootItemFunctionType<PortableGridLootItemFunction>> supplier) {
         this.portableGrid = supplier;
     }
 }

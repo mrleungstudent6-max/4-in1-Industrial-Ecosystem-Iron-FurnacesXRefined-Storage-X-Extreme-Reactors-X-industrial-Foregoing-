@@ -2,8 +2,12 @@ package industrialnexus.extremereactors.entity;
 
 
 
+import industrialnexus.extremereactors.machine.Items;
+import net.minecraft.core.HolderLookup;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.core.HolderGetter;
 import industrialnexus.extremereactors.Content;
 import industrialnexus.extremereactors.Part;
 import industrialnexus.extremereactors.PartType;
@@ -28,14 +32,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** The block entity of a device in the hull. Subclasses add what the different devices do. */
 public class PartEntity extends BlockEntity implements MenuProvider {
@@ -121,20 +118,20 @@ public class PartEntity extends BlockEntity implements MenuProvider {
         }
     }
 
-    public @Nullable EnergyHandler energyHandler() {
+    public @Nullable IEnergyStorage energyHandler() {
         return null;
     }
 
-    public @Nullable ResourceHandler<FluidResource> fluidHandler() {
+    public @Nullable IFluidHandler fluidHandler() {
         return null;
     }
 
-    public @Nullable ResourceHandler<ItemResource> itemHandler() {
+    public @Nullable IItemHandler itemHandler() {
         return null;
     }
 
     /** The items inside this part, which drop when it is broken and can be shown in its menu. */
-    public @Nullable ItemStacksResourceHandler items() {
+    public @Nullable Items items() {
         return null;
     }
 
@@ -164,12 +161,11 @@ public class PartEntity extends BlockEntity implements MenuProvider {
         }
     }
 
-    @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        super.preRemoveSideEffects(pos, state);
+    /** The block was broken or replaced. */
+    public void blockRemoved(BlockPos pos) {
         if (level instanceof ServerLevel server) {
             MachineManager.get(server).removed(this);
-            ItemStacksResourceHandler items = items();
+            Items items = items();
             if (items != null) {
                 items.copyToList().forEach(stack -> Containers.dropItemStack(server, pos.getX(), pos.getY(), pos.getZ(), stack));
             }
@@ -179,22 +175,22 @@ public class PartEntity extends BlockEntity implements MenuProvider {
     // --- saving and drawing ---
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(CompoundTag output, HolderLookup.Provider registries) {
+        super.saveAdditional(output, registries);
         CompoundTag data = machine != null && machine.master() == this ? machine.contents() : contents;
         if (data != null) {
-            output.store("machine", CompoundTag.CODEC, data);
+            output.put("machine", data);
         }
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        input.read("shown", CompoundTag.CODEC).ifPresent(tag -> {
-            shown = tag;
+    protected void loadAdditional(CompoundTag input, HolderLookup.Provider registries) {
+        super.loadAdditional(input, registries);
+        if (input.contains("shown")) {
+            shown = input.getCompound("shown");
             shownChanged();
-        });
-        contents = input.read("machine", CompoundTag.CODEC).orElse(null);
+        }
+        contents = input.contains("machine") ? input.getCompound("machine") : null;
     }
 
     /** Sends what the client needs for drawing, if it changed. */
@@ -213,7 +209,7 @@ public class PartEntity extends BlockEntity implements MenuProvider {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.put("shown", shown.copy());
         return tag;
@@ -260,7 +256,7 @@ public class PartEntity extends BlockEntity implements MenuProvider {
     }
 
     @Override
-    public void writeClientSideData(ServerPlayer player, AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+    public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
         buffer.writeBlockPos(worldPosition);
     }
 }

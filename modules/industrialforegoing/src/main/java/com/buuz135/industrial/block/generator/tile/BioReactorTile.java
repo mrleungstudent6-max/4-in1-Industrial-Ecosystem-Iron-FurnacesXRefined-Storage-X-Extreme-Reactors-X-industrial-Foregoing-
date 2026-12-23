@@ -27,9 +27,9 @@ import com.buuz135.industrial.config.machine.generator.BioReactorConfig;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.module.ModuleGenerator;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.api.IFactory;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.client.screen.addon.ProgressBarScreenAddon;
 import com.hrznstudio.titanium.component.bundle.LockableInventoryBundle;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
@@ -49,9 +49,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import javax.annotation.Nonnull;
 import java.util.Arrays;
@@ -78,15 +80,11 @@ public class BioReactorTile extends IndustrialWorkingTile<BioReactorTile> {
     @SuppressWarnings("unchecked")
     public BioReactorTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleGenerator.BIOREACTOR, BioReactorConfig.powerPerOperation, blockPos, blockState);
-        addTank(water = (SidedFluidTankComponent<BioReactorTile>) new SidedFluidTankComponent<BioReactorTile>("water", BioReactorConfig.maxWaterTankStorage, 45, 20, 0) {
-                    @Override
-                    public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid().equals(Fluids.WATER);
-                    }
-                }.
+        addTank(water = (SidedFluidTankComponent<BioReactorTile>) new SidedFluidTankComponent<BioReactorTile>("water", BioReactorConfig.maxWaterTankStorage, 45, 20, 0).
                 setColor(DyeColor.CYAN).
                 setComponentHarness(this).
-                        setTankAction(FluidTankComponent.Action.FILL)
+                setTankAction(FluidTankComponent.Action.FILL).
+                setValidator(fluidStack -> fluidStack.getFluid().equals(Fluids.WATER))
         );
         addBundle(input = new LockableInventoryBundle<>(this, new SidedInventoryComponent<BioReactorTile>("input", 69, 22, 9, 1).
                 setColor(DyeColor.BLUE).
@@ -95,19 +93,16 @@ public class BioReactorTile extends IndustrialWorkingTile<BioReactorTile> {
                 setOutputFilter((stack, integer) -> false).
                 setComponentHarness(this)
                 , 136, 84, false));
-        addTank(biofuel = (SidedFluidTankComponent<BioReactorTile>) new SidedFluidTankComponent<BioReactorTile>("biofuel", BioReactorConfig.maxBioFuelTankStorage, 74 + 18 * 3, 20, 2) {
-                    @Override
-                    public boolean isValid(int index, FluidResource resource) {
-                        return resource.getFluid() == ModuleCore.BIOFUEL.getSourceFluid().get();
-                    }
-                }.
+        addTank(biofuel = (SidedFluidTankComponent<BioReactorTile>) new SidedFluidTankComponent<BioReactorTile>("biofuel", BioReactorConfig.maxBioFuelTankStorage, 74 + 18 * 3, 20, 2).
                 setColor(DyeColor.PURPLE).
                 setComponentHarness(this).
-                        setTankAction(FluidTankComponent.Action.DRAIN)
+                setTankAction(FluidTankComponent.Action.DRAIN).
+                setValidator(fluidStack -> fluidStack.getFluid().isSame(ModuleCore.BIOFUEL.getSourceFluid().get()))
         );
         addProgressBar(bar = new ProgressBarComponent<BioReactorTile>(96 + 18 * 3, 20, BioReactorConfig.maxProgress) {
                     @Override
-                    public List<IFactory<?>> getScreenAddons() {
+                    @OnlyIn(Dist.CLIENT)
+                    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
                         return Collections.singletonList(() -> new ProgressBarScreenAddon<BioReactorTile>(bar.getPosX(), bar.getPosY(), this) {
                             @Override
                             public List<Component> getTooltipLines() {
@@ -133,17 +128,10 @@ public class BioReactorTile extends IndustrialWorkingTile<BioReactorTile> {
             if (efficiency <= 0) return new WorkAction(1, 0);
             int fluidAmount = ((efficiency - 1) * 40 + 93) * efficiency + 2;
             if (water.getFluidAmount() >= fluidAmount && biofuel.getCapacity() - biofuel.getFluidAmount() >= fluidAmount) {
-                try (var transaction = Transaction.openRoot()) {
-                    if (water.extractForced(water.getResource(0), fluidAmount, transaction) != fluidAmount)
-                        return new WorkAction(1, 0);
-                    if (biofuel.insertForced(FluidResource.of(ModuleCore.BIOFUEL.getSourceFluid().get()), fluidAmount, transaction) != fluidAmount)
-                        return new WorkAction(1, 0);
-                    for (int i = 0; i < input.getInventory().getSlots(); i++) {
-                        if (!input.getInventory().getResource(i).isEmpty() && ItemStackUtils.extractForced(input.getInventory(), i, 1, transaction).isEmpty()) {
-                            return new WorkAction(1, 0);
-                        }
-                    }
-                    transaction.commit();
+                water.drainForced(fluidAmount, IFluidHandler.FluidAction.EXECUTE);
+                biofuel.fillForced(new FluidStack(ModuleCore.BIOFUEL.getSourceFluid().get(), fluidAmount), IFluidHandler.FluidAction.EXECUTE);
+                for (int i = 0; i < input.getInventory().getSlots(); i++) {
+                    input.getInventory().getStackInSlot(i).shrink(1);
                 }
                 return new WorkAction(1, getPowerPerOperation);
             }
@@ -194,11 +182,11 @@ public class BioReactorTile extends IndustrialWorkingTile<BioReactorTile> {
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("BR_locked")) {
-            input.setLocked(tag.getBooleanOr("BR_locked", false));
+            input.setLocked(tag.getBoolean("BR_locked"));
         }
         if (tag.contains("BR_filter")) {
-            for (String psFilter : tag.getCompoundOrEmpty("BR_filter").keySet()) {
-                input.getFilter()[Integer.parseInt(psFilter)] = ItemStackUtils.readStack(this.level.registryAccess(), tag.getCompoundOrEmpty("BR_filter").getCompoundOrEmpty(psFilter));
+            for (String psFilter : tag.getCompound("BR_filter").getAllKeys()) {
+                input.getFilter()[Integer.parseInt(psFilter)] = ItemStack.parseOptional(this.level.registryAccess(), tag.getCompound("BR_filter").getCompound(psFilter));
             }
         }
         super.loadSettings(player, tag);
@@ -209,7 +197,7 @@ public class BioReactorTile extends IndustrialWorkingTile<BioReactorTile> {
         tag.putBoolean("BR_locked", input.isLocked());
         CompoundTag filterTag = new CompoundTag();
         for (int i = 0; i < input.getFilter().length; i++) {
-            filterTag.put(i + "", ItemStackUtils.writeStack(this.level.registryAccess(), input.getFilter()[i]));
+            filterTag.put(i + "", input.getFilter()[i].saveOptional(this.level.registryAccess()));
         }
         tag.put("BR_filter", filterTag);
         super.saveSettings(player, tag);

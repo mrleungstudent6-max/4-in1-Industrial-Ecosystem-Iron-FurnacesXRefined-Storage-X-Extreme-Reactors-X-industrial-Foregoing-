@@ -13,8 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.redstone.Orientation;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,11 +32,11 @@ public abstract class ServerLevelMixin implements CapabilityHooks.Listening {
         return nexus$listeners;
     }
 
-    @Inject(method = "updateNeighborsAt(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/redstone/Orientation;)V", at = @At("HEAD"))
-    private void nexus$notify(BlockPos pos, Block source, @Nullable Orientation orientation, CallbackInfo info) { nexus$post(pos, EnumSet.allOf(Direction.class)); }
+    @Inject(method = "updateNeighborsAt(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;)V", at = @At("HEAD"))
+    private void nexus$notify(BlockPos pos, Block source, CallbackInfo info) { nexus$post(pos, EnumSet.allOf(Direction.class)); }
 
     @Inject(method = "updateNeighborsAtExceptFromFacing", at = @At("HEAD"))
-    private void nexus$notifyExcept(BlockPos pos, Block source, Direction skipped, @Nullable Orientation orientation, CallbackInfo info) { nexus$post(pos, EnumSet.complementOf(EnumSet.of(skipped))); }
+    private void nexus$notifyExcept(BlockPos pos, Block source, Direction skipped, CallbackInfo info) { nexus$post(pos, EnumSet.complementOf(EnumSet.of(skipped))); }
 
     @Unique
     private void nexus$post(BlockPos pos, EnumSet<Direction> sides) {

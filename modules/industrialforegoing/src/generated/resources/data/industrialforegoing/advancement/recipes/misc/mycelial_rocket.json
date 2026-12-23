@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:mycelial_rocket"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:mycelial_rocket"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:mycelial_rocket"
+        "recipe": "industrialforegoing:mycelial_rocket"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

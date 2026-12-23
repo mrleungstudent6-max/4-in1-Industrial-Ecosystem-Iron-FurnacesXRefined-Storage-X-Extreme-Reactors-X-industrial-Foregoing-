@@ -18,7 +18,6 @@ import com.refinedmods.refinedstorage.common.content.ExtendedMenuTypeFactory;
 import com.refinedmods.refinedstorage.common.content.Items;
 import com.refinedmods.refinedstorage.common.content.MenuTypeFactory;
 import com.refinedmods.refinedstorage.common.content.RegistryCallback;
-import com.refinedmods.refinedstorage.common.controller.ControllerBlockItem;
 import com.refinedmods.refinedstorage.common.grid.WirelessGridItem;
 import com.refinedmods.refinedstorage.common.iface.InterfaceBlockEntity;
 import com.refinedmods.refinedstorage.common.security.FallbackSecurityCardItem;
@@ -41,7 +40,6 @@ import com.refinedmods.refinedstorage.common.support.packet.c2s.AutocraftingRequ
 import com.refinedmods.refinedstorage.common.support.packet.c2s.CraftingGridClearPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.CraftingGridRecipeTransferPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.FilterSlotChangePacket;
-import com.refinedmods.refinedstorage.common.support.packet.c2s.GridAutocraftingTasksSubscriptionPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.GridExtractPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.GridInsertPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.GridScrollPacket;
@@ -59,6 +57,7 @@ import com.refinedmods.refinedstorage.common.support.packet.c2s.ResourceSlotChan
 import com.refinedmods.refinedstorage.common.support.packet.c2s.SecurityCardBoundPlayerPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.SecurityCardPermissionPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.SecurityCardResetPermissionPacket;
+import com.refinedmods.refinedstorage.common.support.packet.c2s.SetTenthAnniversaryCapePacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.SingleAmountChangePacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.StorageInfoRequestPacket;
 import com.refinedmods.refinedstorage.common.support.packet.c2s.UseSlotReferencedItemPacket;
@@ -78,9 +77,6 @@ import com.refinedmods.refinedstorage.common.support.packet.s2c.AutocraftingTree
 import com.refinedmods.refinedstorage.common.support.packet.s2c.EnergyInfoPacket;
 import com.refinedmods.refinedstorage.common.support.packet.s2c.ExportingIndicatorUpdatePacket;
 import com.refinedmods.refinedstorage.common.support.packet.s2c.GridActivePacket;
-import com.refinedmods.refinedstorage.common.support.packet.s2c.GridAutocraftingTaskAddedPacket;
-import com.refinedmods.refinedstorage.common.support.packet.s2c.GridAutocraftingTaskRemovedPacket;
-import com.refinedmods.refinedstorage.common.support.packet.s2c.GridAutocraftingTasksUpdatePacket;
 import com.refinedmods.refinedstorage.common.support.packet.s2c.GridClearPacket;
 import com.refinedmods.refinedstorage.common.support.packet.s2c.GridUpdatePacket;
 import com.refinedmods.refinedstorage.common.support.packet.s2c.MessagePacket;
@@ -96,7 +92,7 @@ import com.refinedmods.refinedstorage.common.util.ServerListener;
 import com.refinedmods.refinedstorage.fabric.api.RefinedStorageFabricApi;
 import com.refinedmods.refinedstorage.fabric.api.RefinedStorageFabricApiProxy;
 import com.refinedmods.refinedstorage.fabric.api.RefinedStoragePlugin;
-import com.refinedmods.refinedstorage.fabric.autocrafting.StorageExternalPatternSinkStrategyFactoryImpl;
+import com.refinedmods.refinedstorage.fabric.autocrafting.FabricStorageExternalPatternSinkStrategyFactoryImpl;
 import com.refinedmods.refinedstorage.fabric.constructordestructor.FabricConstructorBlockEntity;
 import com.refinedmods.refinedstorage.fabric.constructordestructor.FabricDestructorBlockEntity;
 import com.refinedmods.refinedstorage.fabric.exporter.FabricExporterBlockEntity;
@@ -105,8 +101,8 @@ import com.refinedmods.refinedstorage.fabric.grid.strategy.FluidGridExtractionSt
 import com.refinedmods.refinedstorage.fabric.grid.strategy.FluidGridInsertionStrategy;
 import com.refinedmods.refinedstorage.fabric.grid.strategy.ItemGridExtractionStrategy;
 import com.refinedmods.refinedstorage.fabric.grid.strategy.ItemGridScrollingStrategy;
-import com.refinedmods.refinedstorage.fabric.grid.view.FabricFluidGridResourceType;
-import com.refinedmods.refinedstorage.fabric.grid.view.FabricItemGridResourceType;
+import com.refinedmods.refinedstorage.fabric.grid.view.FabricFluidGridResourceRepositoryMapper;
+import com.refinedmods.refinedstorage.fabric.grid.view.FabricItemGridResourceRepositoryMapper;
 import com.refinedmods.refinedstorage.fabric.importer.FabricImporterBlockEntity;
 import com.refinedmods.refinedstorage.fabric.importer.FabricStorageImporterTransferStrategyFactory;
 import com.refinedmods.refinedstorage.fabric.networking.FabricCableBlockEntity;
@@ -116,13 +112,13 @@ import com.refinedmods.refinedstorage.fabric.storage.diskinterface.FabricDiskInt
 import com.refinedmods.refinedstorage.fabric.storage.externalstorage.FabricExternalStorageBlockEntity;
 import com.refinedmods.refinedstorage.fabric.storage.externalstorage.FabricStorageExternalStorageProviderFactory;
 import com.refinedmods.refinedstorage.fabric.storage.portablegrid.FabricPortableGridBlockEntity;
-import com.refinedmods.refinedstorage.fabric.support.energy.ContainerItemContextEnergyItemContext;
 import com.refinedmods.refinedstorage.fabric.support.energy.EnergyStorageAdapter;
 import com.refinedmods.refinedstorage.fabric.support.resource.ResourceContainerFluidStorageAdapter;
 import com.refinedmods.refinedstorage.fabric.support.resource.VariantUtil;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -134,14 +130,12 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -153,7 +147,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -165,7 +158,6 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -209,9 +201,9 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
         PlatformProxy.loadPlatform(new PlatformImpl());
         initializePlatformApi();
         ((RefinedStorageFabricApiProxy) RefinedStorageFabricApi.INSTANCE).setDelegate(
-            new RefinedStorageFabricApiImpl()
+            new RefinedStorageFabricApiImpl(RefinedStorageApi.INSTANCE)
         );
-        registerGridResourceTypes();
+        registerGridResourceRepositoryMappers();
         registerAdditionalGridInsertionStrategyFactories();
         registerGridExtractionStrategyFactories();
         registerGridScrollingStrategyFactories();
@@ -222,7 +214,6 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
         registerContent();
         registerPackets();
         registerPacketHandlers();
-        registerRecipeSync();
         registerSounds(new DirectRegistryCallback<>(BuiltInRegistries.SOUND_EVENT));
         registerRecipeSerializers(new DirectRegistryCallback<>(BuiltInRegistries.RECIPE_SERIALIZER));
         registerCapabilities();
@@ -238,11 +229,15 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
         LOGGER.debug("Refined Storage has loaded.");
     }
 
-    private void registerGridResourceTypes() {
-        RefinedStorageApi.INSTANCE.getGridResourceTypeRegistry()
-            .register(createIdentifier("item"), FabricItemGridResourceType.INSTANCE);
-        RefinedStorageApi.INSTANCE.getGridResourceTypeRegistry()
-            .register(createIdentifier("fluid"), FabricFluidGridResourceType.INSTANCE);
+    private void registerGridResourceRepositoryMappers() {
+        RefinedStorageApi.INSTANCE.addGridResourceRepositoryMapper(
+            ItemResource.class,
+            new FabricItemGridResourceRepositoryMapper()
+        );
+        RefinedStorageApi.INSTANCE.addGridResourceRepositoryMapper(
+            FluidResource.class,
+            new FabricFluidGridResourceRepositoryMapper()
+        );
     }
 
     private void registerAdditionalGridInsertionStrategyFactories() {
@@ -325,16 +320,14 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
 
     private void registerExternalPatternSinkStrategyFactories() {
         RefinedStorageFabricApi.INSTANCE.addStorageExternalPatternSinkStrategyFactory(
-            ItemResource.class,
-            new StorageExternalPatternSinkStrategyFactoryImpl<>(
+            new FabricStorageExternalPatternSinkStrategyFactoryImpl<>(
                 ItemStorage.SIDED,
                 resource -> resource instanceof ItemResource itemResource
                     ? toItemVariant(itemResource) : null
             )
         );
         RefinedStorageFabricApi.INSTANCE.addStorageExternalPatternSinkStrategyFactory(
-            FluidResource.class,
-            new StorageExternalPatternSinkStrategyFactoryImpl<>(
+            new FabricStorageExternalPatternSinkStrategyFactoryImpl<>(
                 FluidStorage.SIDED,
                 resource -> resource instanceof FluidResource fluidResource
                     ? toFluidVariant(fluidResource) : null
@@ -352,10 +345,11 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
         registerBlockEntities(
             new DirectRegistryCallback<>(BuiltInRegistries.BLOCK_ENTITY_TYPE),
             new BlockEntityTypeFactory() {
+                @SuppressWarnings("DataFlowIssue") // data type can be null
                 @Override
                 public <T extends BlockEntity> BlockEntityType<T> create(final BlockEntityProvider<T> factory,
                                                                          final Block... allowedBlocks) {
-                    return FabricBlockEntityTypeBuilder.create(factory::create, allowedBlocks).build();
+                    return new BlockEntityType<>(factory::create, new HashSet<>(Arrays.asList(allowedBlocks)), null);
                 }
             },
             BLOCK_ENTITY_PROVIDERS
@@ -370,7 +364,7 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
             public <T extends AbstractContainerMenu, D> MenuType<T> create(final MenuSupplier<T, D> supplier,
                                                                            final StreamCodec<RegistryFriendlyByteBuf, D>
                                                                                streamCodec) {
-                return new ExtendedMenuType<>(supplier::create, streamCodec);
+                return new ExtendedScreenHandlerType<>(supplier::create, streamCodec);
             }
         });
         registerLootFunctions(new DirectRegistryCallback<>(BuiltInRegistries.LOOT_FUNCTION_TYPE));
@@ -507,217 +501,204 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
     }
 
     private void registerServerToClientPackets() {
-        PayloadTypeRegistry.clientboundPlay().register(EnergyInfoPacket.PACKET_TYPE, EnergyInfoPacket.STREAM_CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(EnergyInfoPacket.PACKET_TYPE, EnergyInfoPacket.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(
             WirelessTransmitterDataPacket.PACKET_TYPE,
             WirelessTransmitterDataPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(GridActivePacket.PACKET_TYPE, GridActivePacket.STREAM_CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(GridActivePacket.PACKET_TYPE, GridActivePacket.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(
             AutocrafterManagerActivePacket.PACKET_TYPE,
             AutocrafterManagerActivePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(GridClearPacket.PACKET_TYPE, GridClearPacket.STREAM_CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(GridUpdatePacket.PACKET_TYPE, GridUpdatePacket.STREAM_CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(GridClearPacket.PACKET_TYPE, GridClearPacket.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(GridUpdatePacket.PACKET_TYPE, GridUpdatePacket.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(
             NetworkTransmitterStatusPacket.PACKET_TYPE,
             NetworkTransmitterStatusPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             MessagePacket.PACKET_TYPE,
             MessagePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             ResourceSlotUpdatePacket.PACKET_TYPE,
             ResourceSlotUpdatePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             StorageInfoResponsePacket.PACKET_TYPE,
             StorageInfoResponsePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             PatternGridAllowedAlternativesUpdatePacket.PACKET_TYPE,
             PatternGridAllowedAlternativesUpdatePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocrafterNameUpdatePacket.PACKET_TYPE,
             AutocrafterNameUpdatePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocrafterLockedUpdatePacket.PACKET_TYPE,
             AutocrafterLockedUpdatePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingPreviewResponsePacket.PACKET_TYPE,
             AutocraftingPreviewResponsePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingTreePreviewResponsePacket.PACKET_TYPE,
             AutocraftingTreePreviewResponsePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingPreviewCancelResponsePacket.PACKET_TYPE,
             AutocraftingPreviewCancelResponsePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingPreviewMaxAmountResponsePacket.PACKET_TYPE,
             AutocraftingPreviewMaxAmountResponsePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingResponsePacket.PACKET_TYPE,
             AutocraftingResponsePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingMonitorTaskAddedPacket.PACKET_TYPE,
             AutocraftingMonitorTaskAddedPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingMonitorTaskRemovedPacket.PACKET_TYPE,
             AutocraftingMonitorTaskRemovedPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingMonitorTaskStatusChangedPacket.PACKET_TYPE,
             AutocraftingMonitorTaskStatusChangedPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingMonitorActivePacket.PACKET_TYPE,
             AutocraftingMonitorActivePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingTaskCompletedPacket.PACKET_TYPE,
             AutocraftingTaskCompletedPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             ExportingIndicatorUpdatePacket.PACKET_TYPE,
             ExportingIndicatorUpdatePacket.STREAM_CODEC
-        );
-        PayloadTypeRegistry.clientboundPlay().register(
-            GridAutocraftingTaskAddedPacket.PACKET_TYPE,
-            GridAutocraftingTaskAddedPacket.STREAM_CODEC
-        );
-        PayloadTypeRegistry.clientboundPlay().register(
-            GridAutocraftingTaskRemovedPacket.PACKET_TYPE,
-            GridAutocraftingTaskRemovedPacket.STREAM_CODEC
-        );
-        PayloadTypeRegistry.clientboundPlay().register(
-            GridAutocraftingTasksUpdatePacket.PACKET_TYPE,
-            GridAutocraftingTasksUpdatePacket.STREAM_CODEC
         );
     }
 
     private void registerClientToServerPackets() {
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             CraftingGridClearPacket.PACKET_TYPE,
             CraftingGridClearPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridClearPacket.PACKET_TYPE,
             PatternGridClearPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridCreatePatternPacket.PACKET_TYPE,
             PatternGridCreatePatternPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             CraftingGridRecipeTransferPacket.PACKET_TYPE,
             CraftingGridRecipeTransferPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(GridExtractPacket.PACKET_TYPE, GridExtractPacket.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(GridInsertPacket.PACKET_TYPE, GridInsertPacket.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(GridScrollPacket.PACKET_TYPE, GridScrollPacket.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay()
-            .register(PropertyChangePacket.PACKET_TYPE, PropertyChangePacket.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(GridExtractPacket.PACKET_TYPE, GridExtractPacket.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(GridInsertPacket.PACKET_TYPE, GridInsertPacket.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(GridScrollPacket.PACKET_TYPE, GridScrollPacket.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(PropertyChangePacket.PACKET_TYPE, PropertyChangePacket.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(
             ResourceFilterSlotChangePacket.PACKET_TYPE,
             ResourceFilterSlotChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             ResourceSlotAmountChangePacket.PACKET_TYPE,
             ResourceSlotAmountChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             ResourceSlotChangePacket.PACKET_TYPE,
             ResourceSlotChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             FilterSlotChangePacket.PACKET_TYPE,
             FilterSlotChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             SecurityCardBoundPlayerPacket.PACKET_TYPE,
             SecurityCardBoundPlayerPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             SecurityCardPermissionPacket.PACKET_TYPE,
             SecurityCardPermissionPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             SecurityCardResetPermissionPacket.PACKET_TYPE,
             SecurityCardResetPermissionPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             SingleAmountChangePacket.PACKET_TYPE,
             SingleAmountChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             StorageInfoRequestPacket.PACKET_TYPE,
             StorageInfoRequestPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             UseSlotReferencedItemPacket.PACKET_TYPE,
             UseSlotReferencedItemPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridAllowedAlternativesChangePacket.PACKET_TYPE,
             PatternGridAllowedAlternativesChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridCraftingRecipeTransferPacket.PACKET_TYPE,
             PatternGridCraftingRecipeTransferPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridProcessingRecipeTransferPacket.PACKET_TYPE,
             PatternGridProcessingRecipeTransferPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridStonecutterRecipeTransferPacket.PACKET_TYPE,
             PatternGridStonecutterRecipeTransferPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridSmithingTableRecipeTransferPacket.PACKET_TYPE,
             PatternGridSmithingTableRecipeTransferPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocrafterNameChangePacket.PACKET_TYPE,
             AutocrafterNameChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocraftingPreviewRequestPacket.PACKET_TYPE,
             AutocraftingPreviewRequestPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocraftingPreviewCancelRequestPacket.PACKET_TYPE,
             AutocraftingPreviewCancelRequestPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocraftingPreviewMaxAmountRequestPacket.PACKET_TYPE,
             AutocraftingPreviewMaxAmountRequestPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocraftingRequestPacket.PACKET_TYPE,
             AutocraftingRequestPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocraftingMonitorCancelPacket.PACKET_TYPE,
             AutocraftingMonitorCancelPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocraftingMonitorCancelAllPacket.PACKET_TYPE,
             AutocraftingMonitorCancelAllPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
-            GridAutocraftingTasksSubscriptionPacket.PACKET_TYPE,
-            GridAutocraftingTasksSubscriptionPacket.STREAM_CODEC
+        PayloadTypeRegistry.playC2S().register(
+            SetTenthAnniversaryCapePacket.PACKET_TYPE,
+            SetTenthAnniversaryCapePacket.STREAM_CODEC
         );
     }
 
@@ -843,8 +824,8 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
             wrapHandler((packet, ctx) -> AutocraftingMonitorCancelAllPacket.handle(ctx))
         );
         ServerPlayNetworking.registerGlobalReceiver(
-            GridAutocraftingTasksSubscriptionPacket.PACKET_TYPE,
-            wrapHandler(GridAutocraftingTasksSubscriptionPacket::handle)
+            SetTenthAnniversaryCapePacket.PACKET_TYPE,
+            wrapHandler(SetTenthAnniversaryCapePacket::handle)
         );
     }
 
@@ -852,20 +833,6 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
         final PacketHandler<T> handler
     ) {
         return (packet, ctx) -> handler.handle(packet, ctx::player);
-    }
-
-    private void registerRecipeSync() {
-        for (final var entry : BuiltInRegistries.RECIPE_SERIALIZER.entrySet()) {
-            final ResourceKey<RecipeSerializer<?>> resourceKey = entry.getKey();
-            if (resourceKey.identifier().getNamespace().equals("minecraft")) {
-                final RecipeSerializer<?> serializer = entry.getValue();
-                try {
-                    RecipeSynchronization.synchronizeRecipeSerializer(serializer);
-                } catch (RuntimeException e) {
-                    LOGGER.warn("Failed to synchronize recipe serializer {}", resourceKey, e);
-                }
-            }
-        }
     }
 
     private void registerCapabilities() {
@@ -916,7 +883,7 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
             BlockEntities.INSTANCE.getPatternGrid()
         );
         ItemStorage.SIDED.registerForBlockEntity((blockEntity, context) -> {
-            final ContainerStorage storage = ContainerStorage.of(blockEntity.getDiskInventory(), context);
+            final InventoryStorage storage = InventoryStorage.of(blockEntity.getDiskInventory(), context);
             final List<Storage<ItemVariant>> parts = new ArrayList<>();
             for (int i = 0; i < AbstractDiskInterfaceBlockEntity.AMOUNT_OF_DISKS; ++i) {
                 final var slot = storage.getSlot(i);
@@ -948,7 +915,7 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
         ItemStorage.SIDED.registerForBlockEntities((blockEntity, context) -> {
             if (test.test(blockEntity)) {
                 final T casted = caster.apply(blockEntity);
-                return ContainerStorage.of(containerSupplier.apply(casted), context);
+                return InventoryStorage.of(containerSupplier.apply(casted), context);
             }
             return null;
         }, type);
@@ -967,17 +934,26 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
 
     private void registerEnergyItemProviders() {
         EnergyStorage.ITEM.registerForItems(
-            (stack, context) -> new EnergyStorageAdapter(WirelessGridItem.createEnergyStorage(stack,
-                new ContainerItemContextEnergyItemContext(context))), Items.INSTANCE.getWirelessGrid());
+            (stack, context) ->
+                new EnergyStorageAdapter(Items.INSTANCE.getWirelessGrid().createEnergyStorage(stack), context),
+            Items.INSTANCE.getWirelessGrid()
+        );
         Items.INSTANCE.getControllers().forEach(controller -> EnergyStorage.ITEM.registerForItems(
-            (stack, context) -> new EnergyStorageAdapter(ControllerBlockItem.createEnergyStorage(
-                stack, new ContainerItemContextEnergyItemContext(context))), controller.get()));
-        EnergyStorage.ITEM.registerForItems((stack, context) -> new EnergyStorageAdapter(
-                PortableGridBlockItem.createEnergyStorage(stack, new ContainerItemContextEnergyItemContext(context))),
-            Items.INSTANCE.getPortableGrid());
-        EnergyStorage.ITEM.registerForItems((stack, context) -> new EnergyStorageAdapter(
-            WirelessAutocraftingMonitorItem.createEnergyStorage(stack,
-                new ContainerItemContextEnergyItemContext(context))), Items.INSTANCE.getWirelessAutocraftingMonitor());
+            (stack, context) ->
+                new EnergyStorageAdapter(controller.get().createEnergyStorage(stack), context),
+            controller.get()
+        ));
+        EnergyStorage.ITEM.registerForItems(
+            (stack, context)
+                -> new EnergyStorageAdapter(PortableGridBlockItem.createEnergyStorage(stack), context),
+            Items.INSTANCE.getPortableGrid()
+        );
+        EnergyStorage.ITEM.registerForItems(
+            (stack, context) ->
+                new EnergyStorageAdapter(Items.INSTANCE.getWirelessAutocraftingMonitor().createEnergyStorage(stack),
+                    context),
+            Items.INSTANCE.getWirelessAutocraftingMonitor()
+        );
     }
 
     private void registerTickHandler() {

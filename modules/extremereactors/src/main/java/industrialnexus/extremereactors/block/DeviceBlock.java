@@ -1,5 +1,7 @@
 package industrialnexus.extremereactors.block;
 
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.minecraft.world.ItemInteractionResult;
 import industrialnexus.extremereactors.Content;
 import industrialnexus.extremereactors.Part;
 import industrialnexus.extremereactors.PartType;
@@ -23,12 +25,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.fluid.FluidUtil;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 
@@ -113,10 +112,6 @@ public class DeviceBlock extends PartBlock implements EntityBlock {
                     && level.getBlockEntity(pos) instanceof RedstonePortEntity port && port.givesSignal() ? 15 : 0;
         }
 
-        @Override
-        protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
-            return true;
-        }
     }
 
     @Override
@@ -141,21 +136,27 @@ public class DeviceBlock extends PartBlock implements EntityBlock {
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean moved) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moved) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof PartEntity entity) {
             entity.neighborChanged();
         }
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
-        if (part.type() == PartType.REDSTONE_PORT) {
-            level.updateNeighborsAt(pos, this);
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
+        if (!now.is(this)) {
+            if (level.getBlockEntity(pos) instanceof PartEntity entity) {
+                entity.blockRemoved(pos);
+            }
+            if (part.type() == PartType.REDSTONE_PORT) {
+                level.updateNeighborsAt(pos, this);
+            }
         }
+        super.onRemove(state, level, pos, now, moved);
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
         if (stack.is(Content.WRENCHES)) {
             if (player.isSecondaryUseActive()) {
@@ -163,22 +164,22 @@ public class DeviceBlock extends PartBlock implements EntityBlock {
                     Block.dropResources(state, server, pos, level.getBlockEntity(pos), player, stack);
                     level.removeBlock(pos, false);
                 }
-                return InteractionResult.SUCCESS;
+                return ItemInteractionResult.SUCCESS;
             }
             if (state.hasProperty(OUTPUT)) {
                 if (!level.isClientSide() && level.getBlockEntity(pos) instanceof PartEntity entity) {
                     entity.setOutput(!state.getValue(OUTPUT));
                 }
-                return InteractionResult.SUCCESS;
+                return ItemInteractionResult.SUCCESS;
             }
         }
         // Buckets and tanks work directly on the ports.
         if (state.getValue(ASSEMBLED) && !level.isClientSide()
-                && ItemAccess.forPlayerInteraction(player, hand).getCapability(Capabilities.Fluid.ITEM) != null) {
-            var tank = level.getCapability(Capabilities.Fluid.BLOCK, pos, state.getValue(FACING));
+                && stack.getCapability(Capabilities.FluidHandler.ITEM) != null) {
+            var tank = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, state.getValue(FACING));
             if (tank != null) {
-                FluidUtil.interactWithFluidHandler(player, hand, pos, tank, null);
-                return InteractionResult.SUCCESS_SERVER;
+                FluidUtil.interactWithFluidHandler(player, hand, tank);
+                return ItemInteractionResult.SUCCESS;
             }
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);

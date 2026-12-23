@@ -1,19 +1,22 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:pink_slime"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:pink_slime"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    "minecraft:glass_pane"
+    {
+      "item": "minecraft:glass_pane"
+    }
   ],
   "inputFluid": {
     "amount": 300,
-    "ingredient": "industrialforegoing:pink_slime"
+    "fluid": "industrialforegoing:pink_slime"
   },
   "output": {
+    "count": 1,
     "id": "industrialforegoing:pink_slime"
   },
   "outputFluid": {

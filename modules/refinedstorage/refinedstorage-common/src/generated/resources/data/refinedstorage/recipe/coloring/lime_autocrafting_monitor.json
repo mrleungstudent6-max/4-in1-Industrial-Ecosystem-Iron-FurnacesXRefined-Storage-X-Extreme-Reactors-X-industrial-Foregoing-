@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "lime",
-  "ingredient": "#refinedstorage:autocrafting_monitors",
+  "dye": {
+    "tag": "c:dyes/lime"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:autocrafting_monitors"
+  },
   "result": "refinedstorage:lime_autocrafting_monitor"
 }

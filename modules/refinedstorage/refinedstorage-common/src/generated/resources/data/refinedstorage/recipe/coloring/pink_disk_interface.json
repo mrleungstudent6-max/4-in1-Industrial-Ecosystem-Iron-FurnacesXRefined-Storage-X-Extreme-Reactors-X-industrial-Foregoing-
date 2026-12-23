@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "pink",
-  "ingredient": "#refinedstorage:disk_interfaces",
+  "dye": {
+    "tag": "c:dyes/pink"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:disk_interfaces"
+  },
   "result": "refinedstorage:pink_disk_interface"
 }

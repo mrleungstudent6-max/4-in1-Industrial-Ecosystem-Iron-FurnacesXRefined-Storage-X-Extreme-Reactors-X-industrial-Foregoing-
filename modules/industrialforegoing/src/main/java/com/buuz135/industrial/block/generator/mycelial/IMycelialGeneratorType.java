@@ -23,14 +23,15 @@
 package com.buuz135.industrial.block.generator.mycelial;
 
 import com.buuz135.industrial.plugin.jei.generator.MycelialGeneratorRecipe;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -53,9 +54,9 @@ public interface IMycelialGeneratorType {
 
     List<Predicate<FluidStack>> getTankInputPredicates();
 
-    boolean canStart(ValueIOSerializable[] inputs);
+    boolean canStart(INBTSerializable<CompoundTag>[] inputs);
 
-    Pair<Integer, Integer> getTimeAndPowerGeneration(ValueIOSerializable[] inputs);
+    Pair<Integer, Integer> getTimeAndPowerGeneration(INBTSerializable<CompoundTag>[] inputs);
 
     DyeColor[] getInputColors();
 
@@ -65,7 +66,7 @@ public interface IMycelialGeneratorType {
 
     List<MycelialGeneratorRecipe> getRecipes(RegistryAccess registryAccess);
 
-    TitaniumShapedRecipeBuilder addIngredients(TitaniumShapedRecipeBuilder recipeBuilder);
+    ShapedRecipeBuilder addIngredients(ShapedRecipeBuilder recipeBuilder);
 
     default void onTick(Level world, BlockPos pos) {
 

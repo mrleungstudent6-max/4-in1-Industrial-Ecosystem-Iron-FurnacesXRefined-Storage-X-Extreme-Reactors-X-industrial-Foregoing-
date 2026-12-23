@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "lime",
-  "ingredient": "#refinedstorage:wireless_transmitters",
+  "dye": {
+    "tag": "c:dyes/lime"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:wireless_transmitters"
+  },
   "result": "refinedstorage:lime_wireless_transmitter"
 }

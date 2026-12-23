@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "lime",
-  "ingredient": "#refinedstorage:external_storages",
+  "dye": {
+    "tag": "c:dyes/lime"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:external_storages"
+  },
   "result": "refinedstorage:lime_external_storage"
 }

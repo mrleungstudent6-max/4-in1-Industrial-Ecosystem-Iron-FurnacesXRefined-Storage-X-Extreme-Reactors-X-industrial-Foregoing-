@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "cyan",
-  "ingredient": "#refinedstorage:cables",
+  "dye": {
+    "tag": "c:dyes/cyan"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:cables"
+  },
   "result": "refinedstorage:cyan_cable"
 }

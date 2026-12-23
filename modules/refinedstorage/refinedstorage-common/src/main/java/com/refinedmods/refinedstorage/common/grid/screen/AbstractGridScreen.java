@@ -1,12 +1,5 @@
 package com.refinedmods.refinedstorage.common.grid.screen;
 
-
-
-
-import com.refinedmods.refinedstorage.common.support.RefinedStorageSlotWidget;
-import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.gui.GuiPipeline;
-import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.network.node.grid.GridExtractMode;
 import com.refinedmods.refinedstorage.api.network.node.grid.GridInsertMode;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -18,21 +11,17 @@ import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import com.refinedmods.refinedstorage.common.api.grid.GridScrollMode;
 import com.refinedmods.refinedstorage.common.api.grid.view.GridResource;
-import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResourceKey;
+import com.refinedmods.refinedstorage.common.cape.TenthAnniversaryScreen;
 import com.refinedmods.refinedstorage.common.grid.AbstractGridContainerMenu;
 import com.refinedmods.refinedstorage.common.grid.AutocraftableResourceHint;
 import com.refinedmods.refinedstorage.common.grid.NoopGridSynchronizer;
-import com.refinedmods.refinedstorage.common.grid.screen.autocrafting.AutocraftableClientTooltipComponent;
-import com.refinedmods.refinedstorage.common.grid.screen.autocrafting.AutocraftingTaskStatusClientTooltipComponent;
 import com.refinedmods.refinedstorage.common.grid.view.ItemGridResource;
-import com.refinedmods.refinedstorage.common.grid.view.pin.Pin;
 import com.refinedmods.refinedstorage.common.support.ResourceSlotRendering;
 import com.refinedmods.refinedstorage.common.support.containermenu.DisabledSlot;
 import com.refinedmods.refinedstorage.common.support.containermenu.PropertyTypes;
 import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
 import com.refinedmods.refinedstorage.common.support.stretching.AbstractStretchingScreen;
-import com.refinedmods.refinedstorage.common.support.tooltip.HelpClientTooltipComponent;
 import com.refinedmods.refinedstorage.common.support.tooltip.SmallTextClientTooltipComponent;
 import com.refinedmods.refinedstorage.common.support.widget.AutoSelectedSideButtonWidget;
 import com.refinedmods.refinedstorage.common.support.widget.History;
@@ -43,41 +32,42 @@ import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 import com.refinedmods.refinedstorage.query.lexer.SyntaxHighlighter;
 import com.refinedmods.refinedstorage.query.lexer.SyntaxHighlighterColors;
 
+import java.time.LocalDate;
+import java.time.Month;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
+import javax.annotation.Nullable;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTextTooltip;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.apiguardian.api.API;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslationKey;
-import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> extends AbstractStretchingScreen<T> {
     protected static final int CLEAR_BUTTON_SIZE = 7;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractGridScreen.class);
 
-    private static final Identifier ROW_SPRITE = createIdentifier("grid/row");
-    private static final Identifier PIN_SPRITE = createIdentifier("grid/pin");
+    private static final ResourceLocation ROW_SPRITE = createIdentifier("grid/row");
+    private static final ResourceLocation TENTH_ANNIVERSARY_RIBBON = createIdentifier("grid/tenth_anniversary_ribbon");
     private static final int MODIFIED_JUST_NOW_MAX_SECONDS = 10;
     private static final int COLUMNS = 9;
     private static final int DISABLED_SLOT_COLOR = 0xFF5B5B5B;
@@ -89,8 +79,10 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
         .append(createTranslation("gui", "grid.search_help.tag_search").withStyle(ChatFormatting.GRAY))
         .append("\n")
         .append(createTranslation("gui", "grid.search_help.tooltip_search").withStyle(ChatFormatting.GRAY));
-    private static final Component PIN_HELP = createTranslation("gui", "grid.pin_help");
-    private static final double DRAG_THRESHOLD = 0.35;
+    private static final Component TENTH_ANNIVERSARY_RIBBON_TITLE =
+        createTranslation("gui", "grid.tenth_anniversary_ribbon");
+    private static final Component CLICK_TO_LEARN_MORE =
+        createTranslation("gui", "grid.tenth_anniversary_ribbon.click_to_learn_more");
 
     protected final int bottomHeight;
 
@@ -103,29 +95,45 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     private int totalRows;
     private int currentGridSlotIndex;
 
-    private int pinRows;
-    private int currentPinSlotIndex;
-    private int ticks;
+    private final boolean tenthAnniversaryRibbonVisible = shouldDisplayTenthAnniversaryRibbon();
+    private final Inventory playerInventory;
 
-    @Nullable
-    private GridResource draggedPin;
-    private int draggedPinInsertionIndex = -1;
+    private final TextMarquee scrollingCraftText = createCraftTextMarquee();
+    private final TextMarquee craftText = createCraftTextMarquee();
 
     protected AbstractGridScreen(final T menu,
                                  final Inventory playerInventory,
                                  final Component title,
-                                 final int bottomHeight,
-                                 final int width,
-                                 final int height) {
-        super(menu, playerInventory, new TextMarquee(title, 70), width, height);
+                                 final int bottomHeight) {
+        super(menu, playerInventory, shouldDisplayTenthAnniversaryRibbon() ? new TextMarquee(
+            TENTH_ANNIVERSARY_RIBBON_TITLE,
+            60,
+            16777045,
+            true,
+            TextMarquee.Style.NORMAL
+        ) : new TextMarquee(title, 70));
+        if (shouldDisplayTenthAnniversaryRibbon()) {
+            this.titleLabelY -= 1;
+        }
         this.bottomHeight = bottomHeight;
+        this.playerInventory = playerInventory;
+    }
+
+    protected static boolean shouldDisplayTenthAnniversaryRibbon() {
+        final LocalDate now = LocalDate.now();
+        if (now.getYear() != 2026) {
+            return false;
+        }
+        if (now.getMonth() != Month.MARCH) {
+            return false;
+        }
+        final int day = now.getDayOfMonth();
+        return day >= 20 && day <= 22;
     }
 
     @Override
     protected void init(final int rows) {
         LOGGER.debug("Initializing grid screen - this shouldn't happen too much!");
-
-        this.pinRows = calculatePinRows(rows);
 
         if (searchField == null) {
             searchField = new GridSearchBoxWidget(
@@ -182,11 +190,9 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     protected void containerTick() {
         super.containerTick();
         trySynchronizeToGrid();
-        trySubscribeToAutocraftingTasks();
         if (resourceTypeSideButtonWidget != null) {
             resourceTypeSideButtonWidget.setWarningVisible(getMenu().isResourceTypeWarningVisible());
         }
-        ticks++;
     }
 
     private void trySynchronizeToGrid() {
@@ -200,22 +206,9 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
         searchField.setValue(text);
     }
 
-    private void trySubscribeToAutocraftingTasks() {
-        menu.trySubscribeToAutocraftingTasks(getCurrentPinnedResource());
-    }
-
     private void updateScrollbar() {
         this.totalRows = (int) Math.ceil((float) getMenu().getRepository().getViewList().size() / (float) COLUMNS);
         updateScrollbar(totalRows);
-    }
-
-    private boolean isOverPinArea(final int mouseX, final int mouseY) {
-        final int relativeMouseX = mouseX - leftPos;
-        final int relativeMouseY = mouseY - topPos;
-        return relativeMouseX >= 7
-            && relativeMouseX <= 168
-            && relativeMouseY >= TOP_HEIGHT
-            && relativeMouseY <= TOP_HEIGHT + (pinRows * ROW_SIZE);
     }
 
     private boolean isOverStorageArea(final int mouseX, final int mouseY) {
@@ -227,8 +220,10 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     @Override
-    protected void renderStretchingBackground(final GuiGraphicsExtractor graphics, final int x, final int y,
-                                              final int rows) {
+    protected void renderStretchingBackground(final GuiGraphics graphics, final int x, final int y, final int rows) {
+        if (tenthAnniversaryRibbonVisible) {
+            graphics.blitSprite(TENTH_ANNIVERSARY_RIBBON, x - 3, y - 15, 82, 15);
+        }
         for (int row = 0; row < rows; ++row) {
             int textureY = 37;
             if (row == 0) {
@@ -236,8 +231,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
             } else if (row == rows - 1) {
                 textureY = 55;
             }
-            graphics.blit(TEXTURED, getTexture(), x, y + (ROW_SIZE * row), 0, textureY, imageWidth, ROW_SIZE,
-                256, 256);
+            graphics.blit(getTexture(), x, y + (ROW_SIZE * row), 0, textureY, imageWidth, ROW_SIZE);
         }
     }
 
@@ -251,88 +245,15 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
         return 73;
     }
 
-    private int calculatePinRows(final int visibleRows) {
-        if (!getMenu().hasPins()) {
-            return draggedPin != null ? 1 : 0;
-        }
-        final int wanted = calculateWantedPinRows();
-        final int rowsAvailableForPins = visibleRows - 1;
-        return Math.min(wanted, rowsAvailableForPins);
-    }
-
-    private int calculateWantedPinRows() {
-        int pins = getMenu().getPins().size() + 1;
-        if (draggedPinInsertionIndex >= 0) {
-            pins++;
-        }
-        return (int) Math.ceil(pins / (float) COLUMNS);
-    }
-
     @Override
-    protected int getTopOffset() {
-        return pinRows * ROW_SIZE;
-    }
-
-    @Override
-    protected int modifyVisibleRows(final int rows) {
-        return rows - pinRows;
-    }
-
-    @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics) {
-        final int mouseX = graphics.mouseX();
-        final int mouseY = graphics.mouseY();
-        final float partialTicks = graphics.partialTicks();
-        super.extractBackground(graphics);
-        renderPinRows(graphics, mouseX, mouseY, partialTicks);
-    }
-
-    private void renderPinRows(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                               final float partialTicks) {
-        final int x = (width - imageWidth) / 2;
-        final int y = (height - imageHeight) / 2;
-        currentPinSlotIndex = -1;
-        for (int row = 0; row < pinRows; ++row) {
-            renderPinRow(graphics, mouseX, mouseY, x, y, row, partialTicks);
-        }
-    }
-
-    private void renderPinRow(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final int x,
-                              final int y, final int row, final float partialTicks) {
-        final int rowX = x + 7;
-        final int rowY = y + TOP_HEIGHT + (row * ROW_SIZE);
-        graphics.blitSprite(TEXTURED, ROW_SPRITE, rowX, rowY, 162, ROW_SIZE);
-        for (int column = 0; column < COLUMNS; ++column) {
-            renderPinCell(graphics, mouseX, mouseY, row, rowX, column, rowY, partialTicks);
-        }
-    }
-
-    private void renderPinCell(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final int row,
-                               final int rowX, final int column, final int rowY, final float partialTicks) {
-        final int slotX = rowX + 1 + (column * ROW_SIZE);
-        final int slotY = rowY + 1;
-        final int idx = (row * COLUMNS) + column;
-        final boolean hovering = mouseX >= slotX
-            && mouseY >= slotY
-            && mouseX <= slotX + 16
-            && mouseY <= slotY + 16;
-        if (hovering) {
-            ClientPlatformUtil.renderSlotHighlightBack(graphics, slotX, slotY);
-        }
-        renderPinnedResource(graphics, idx, slotX, slotY, hovering, partialTicks);
-        if (hovering) {
-            ClientPlatformUtil.renderSlotHighlightFront(graphics, slotX, slotY);
-        }
-    }
-
-    @Override
-    protected void renderRows(final GuiGraphicsExtractor graphics,
+    protected void renderRows(final GuiGraphics graphics,
                               final int x,
                               final int y,
                               final int topHeight,
                               final int rows,
                               final int mouseX,
-                              final int mouseY) {
+                              final int mouseY,
+                              final float partialTicks) {
         currentGridSlotIndex = -1;
         for (int row = 0; row < Math.max(totalRows, rows); ++row) {
             final int rowX = x + 7;
@@ -342,36 +263,41 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
             if (isOutOfFrame) {
                 continue;
             }
-            renderRow(graphics, mouseX, mouseY, rowX, rowY, row);
+            renderRow(graphics, mouseX, mouseY, rowX, rowY, row, partialTicks);
+        }
+        if (currentGridSlotIndex == -1) {
+            scrollingCraftText.resetState();
         }
     }
 
-    private void renderRow(final GuiGraphicsExtractor graphics,
+    private void renderRow(final GuiGraphics graphics,
                            final int mouseX,
                            final int mouseY,
                            final int rowX,
                            final int rowY,
-                           final int row) {
-        graphics.blitSprite(TEXTURED, ROW_SPRITE, rowX, rowY, 162, ROW_SIZE);
+                           final int row,
+                           final float partialTicks) {
+        graphics.blitSprite(ROW_SPRITE, rowX, rowY, 162, ROW_SIZE);
         for (int column = 0; column < COLUMNS; ++column) {
-            renderCell(graphics, mouseX, mouseY, rowX, rowY, (row * COLUMNS) + column, column);
+            renderCell(graphics, mouseX, mouseY, rowX, rowY, (row * COLUMNS) + column, column, partialTicks);
         }
     }
 
-    private void renderCell(final GuiGraphicsExtractor graphics,
+    private void renderCell(final GuiGraphics graphics,
                             final int mouseX,
                             final int mouseY,
                             final int rowX,
                             final int rowY,
                             final int idx,
-                            final int column) {
+                            final int column,
+                            final float partialTicks) {
         final ResourceRepository<GridResource> repository = getMenu().getRepository();
         final int slotX = rowX + 1 + (column * ROW_SIZE);
         final int slotY = rowY + 1;
         if (!getMenu().isActive()) {
             renderDisabledSlot(graphics, slotX, slotY);
         } else {
-            renderSlot(graphics, mouseX, mouseY, idx, repository, slotX, slotY);
+            renderSlot(graphics, mouseX, mouseY, idx, repository, slotX, slotY, partialTicks);
         }
     }
 
@@ -386,124 +312,38 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     @Override
-    protected void extractSlot(final GuiGraphicsExtractor graphics, final RefinedStorageSlotWidget slotWidget) {
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(leftPos, topPos);
-        tryRenderAutocraftableResourceHintBackground(graphics, slotWidget.slot());
-        graphics.pose().popMatrix();
-        super.extractSlot(graphics, slotWidget);
+    protected void renderSlot(final GuiGraphics guiGraphics, final Slot slot) {
+        tryRenderAutocraftableResourceHintBackground(guiGraphics, slot);
+        super.renderSlot(guiGraphics, slot);
     }
 
-    private void renderSlot(final GuiGraphicsExtractor graphics,
+    private void renderSlot(final GuiGraphics graphics,
                             final int mouseX,
                             final int mouseY,
                             final int idx,
                             final ResourceRepository<GridResource> repository,
                             final int slotX,
-                            final int slotY) {
+                            final int slotY,
+                            final float partialTicks) {
         final boolean hovering = mouseX >= slotX
             && mouseY >= slotY
             && mouseX <= slotX + 16
             && mouseY <= slotY + 16;
         final boolean interact = hovering && isOverStorageArea(mouseX, mouseY);
-        if (interact) {
-            ClientPlatformUtil.renderSlotHighlightBack(graphics, slotX, slotY);
-        }
+        GridResource resource = null;
         if (idx < repository.getViewList().size()) {
-            renderGridResource(graphics, idx, repository, slotX, slotY, interact);
+            resource = repository.getViewList().get(idx);
+            renderResourceWithAmount(graphics, slotX, slotY, resource, partialTicks, interact);
         }
         if (interact) {
-            ClientPlatformUtil.renderSlotHighlightFront(graphics, slotX, slotY);
+            AbstractContainerScreen.renderSlotHighlight(graphics, slotX, slotY, 0);
+            if (resource != null) {
+                currentGridSlotIndex = idx;
+            }
         }
     }
 
-    private void renderGridResourceBackground(final GuiGraphicsExtractor graphics,
-                                              final int slotX,
-                                              final int slotY,
-                                              final GridResource resource) {
-        if (resource.isAutocraftable(getMenu().getRepository())) {
-            renderSlotBackground(graphics, slotX, slotY, false, AutocraftableResourceHint.AUTOCRAFTABLE.getColor());
-        } else if (resource.getAmount(getMenu().getRepository()) == 0) {
-            renderSlotBackground(graphics, slotX, slotY, false, 0x66FF0000);
-        }
-    }
-
-    private void renderGridResource(final GuiGraphicsExtractor graphics, final int idx,
-                                    final ResourceRepository<GridResource> repository,
-                                    final int slotX, final int slotY, final boolean interact) {
-        final GridResource resource = repository.getViewList().get(idx);
-        renderGridResourceBackground(graphics, slotX, slotY, resource);
-        renderResourceWithAmount(graphics, slotX, slotY, resource);
-        if (interact) {
-            currentGridSlotIndex = idx;
-        }
-    }
-
-    private void renderPinnedResource(final GuiGraphicsExtractor graphics, final int idx, final int slotX,
-                                      final int slotY, final boolean hovering, final float partialTicks) {
-        if (idx == draggedPinInsertionIndex && draggedPin != null) {
-            renderSlotBackground(graphics, slotX, slotY, false, 0x80FAC0C2);
-            renderDraggedPinInsertHint(graphics, slotX, slotY);
-            return;
-        }
-        final int normalizedIdx = draggedPinInsertionIndex >= 0 && idx > draggedPinInsertionIndex
-            ? idx - 1
-            : idx;
-        final int totalPins = getMenu().getPins().size();
-        if (normalizedIdx == totalPins) {
-            renderSlotBackground(graphics, slotX, slotY, false, 0x80FAC0C2);
-            renderPinIcon(graphics, slotX, slotY, hovering, partialTicks);
-            return;
-        }
-        if (normalizedIdx >= totalPins) {
-            renderSlotBackground(graphics, slotX, slotY, false, 0x80FAC0C2);
-            return;
-        }
-        final Pin pin = getMenu().getPins().get(normalizedIdx);
-        renderPinBackground(graphics, slotX, slotY, partialTicks, pin);
-        renderResourceWithAmount(graphics, slotX, slotY, pin.gridResource());
-        if (hovering) {
-            currentPinSlotIndex = normalizedIdx;
-        }
-    }
-
-    private void renderPinBackground(final GuiGraphicsExtractor graphics, final int slotX, final int slotY,
-                                     final float partialTicks, final Pin pin) {
-        final ResourceKey autocraftingResource = pin.gridResource().getAutocraftingResource();
-        final boolean autocraftingPin = !pin.manual();
-        final boolean tasksRunning = autocraftingResource instanceof PlatformResourceKey resourceKey
-            && getMenu().isAutocrafting(resourceKey);
-        if (autocraftingPin || tasksRunning) {
-            final int baseColorArgb = AutocraftableResourceHint.AUTOCRAFTABLE.getColor();
-            final int modifiedColorArgb = tasksRunning
-                ? ((int) ((0.375F + 0.125F * (float) Math.sin((ticks + partialTicks) * 0.3F)) * 255F) << 24)
-                  | (baseColorArgb & 0xFFFFFF)
-                : baseColorArgb;
-            renderSlotBackground(graphics, slotX, slotY, false, modifiedColorArgb);
-        } else {
-            renderSlotBackground(graphics, slotX, slotY, false, 0x80FAC0C2);
-        }
-    }
-
-    private void renderDraggedPinInsertHint(final GuiGraphicsExtractor graphics, final int slotX, final int slotY) {
-        if (draggedPin == null) {
-            return;
-        }
-        draggedPin.render(graphics, slotX, slotY);
-        graphics.fill(slotX, slotY, slotX + 16, slotY + 16, 0x80555555);
-    }
-
-    private void renderPinIcon(final GuiGraphicsExtractor graphics, final int slotX, final int slotY,
-                               final boolean hovering, final float partialTicks) {
-        final float time = ticks + partialTicks;
-        final float alpha = 0.4F + 0.1F * (float) Math.sin(time * 0.2F);
-        graphics.blitSprite(TEXTURED, PIN_SPRITE, slotX, slotY, 16, 16, alpha);
-        if (hovering) {
-            setDeferredTooltip(List.of(HelpClientTooltipComponent.createAlwaysDisplayed(PIN_HELP)));
-        }
-    }
-
-    private void tryRenderAutocraftableResourceHintBackground(final GuiGraphicsExtractor graphics, final Slot slot) {
+    private void tryRenderAutocraftableResourceHintBackground(final GuiGraphics graphics, final Slot slot) {
         if (!slot.isHighlightable() || !slot.isActive()) {
             return;
         }
@@ -513,15 +353,48 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
         }
     }
 
-    private void renderResourceWithAmount(final GuiGraphicsExtractor graphics,
+    /**
+     * @deprecated Only kept for compatibility with the Step Crafter addon, which injects into this pre-2.0.10
+     *     signature. Not called by Refined Storage.
+     *     Must be declared before the overload below, as mixins without a descriptor target the first match.
+     */
+    @Deprecated
+    @SuppressWarnings("unused")
+    private void renderResourceWithAmount(final GuiGraphics graphics,
                                           final int slotX,
                                           final int slotY,
                                           final GridResource resource) {
-        resource.render(graphics, slotX, slotY);
-        renderAmount(graphics, slotX, slotY, resource);
+        renderResourceWithAmount(graphics, slotX, slotY, resource, 0, false);
     }
 
-    public static void renderSlotBackground(final GuiGraphicsExtractor graphics,
+    private void renderResourceWithAmount(final GuiGraphics graphics,
+                                          final int slotX,
+                                          final int slotY,
+                                          final GridResource resource,
+                                          final float partialTicks,
+                                          final boolean hovering) {
+        if (resource.isAutocraftable(getMenu().getRepository())) {
+            renderSlotBackground(
+                graphics,
+                slotX,
+                slotY,
+                false,
+                AutocraftableResourceHint.AUTOCRAFTABLE.getColor()
+            );
+        } else if (resource.getAmount(getMenu().getRepository()) == 0) {
+            renderSlotBackground(
+                graphics,
+                slotX,
+                slotY,
+                false,
+                0x66FF0000
+            );
+        }
+        resource.render(graphics, slotX, slotY);
+        renderAmount(graphics, slotX, slotY, resource, partialTicks, hovering);
+    }
+
+    public static void renderSlotBackground(final GuiGraphics graphics,
                                             final int slotX,
                                             final int slotY,
                                             final boolean large,
@@ -536,27 +409,65 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
         );
     }
 
-    private void renderAmount(final GuiGraphicsExtractor graphics,
+    /**
+     * @deprecated Only kept for compatibility with the Step Crafter addon, which shadows this pre-2.0.10
+     *     signature. Not called by Refined Storage.
+     */
+    @Deprecated
+    @SuppressWarnings("unused")
+    private void renderAmount(final GuiGraphics graphics,
                               final int slotX,
                               final int slotY,
                               final GridResource resource) {
+        renderAmount(graphics, slotX, slotY, resource, 0, false);
+    }
+
+    private void renderAmount(final GuiGraphics graphics,
+                              final int slotX,
+                              final int slotY,
+                              final GridResource resource,
+                              final float partialTicks,
+                              final boolean hovering) {
         final long amount = resource.getAmount(getMenu().getRepository());
-        final String text = getAmountText(resource, amount);
-        final int color = getAmountColor(resource, amount);
-        final boolean large = minecraft.isEnforceUnicode() || Platform.INSTANCE.getConfig().getGrid().isLargeFont();
+        if (amount == 0 && resource.isAutocraftable(getMenu().getRepository())) {
+            final TextMarquee text = hovering ? scrollingCraftText : craftText;
+            text.updateStateAndRender(graphics, slotX, slotY, font, hovering, partialTicks);
+            return;
+        }
+        final int color = getAmountColor(amount);
+        final boolean large = (minecraft != null && minecraft.isEnforceUnicode())
+            || Platform.INSTANCE.getConfig().getGrid().isLargeFont();
+        final String text = resource.getDisplayedAmount(getMenu().getRepository());
         ResourceSlotRendering.renderAmount(graphics, slotX, slotY, text, color, large);
     }
 
+    /**
+     * @deprecated Only kept for compatibility with the Step Crafter addon, which redirects the isAutocraftable
+     *     call in here. Not called by Refined Storage.
+     *     Must be declared before the overload below, as mixins without a descriptor target the first match.
+     */
+    @Deprecated
+    @SuppressWarnings("unused")
     private int getAmountColor(final GridResource resource, final long amount) {
         if (amount == 0) {
             if (resource.isAutocraftable(getMenu().getRepository())) {
-                return 0xFFFFFFFF;
+                return 0xFFFFFF;
             }
-            return 0xFFFF5555;
+            return 0xFF5555;
         }
-        return 0xFFFFFFFF;
+        return 0xFFFFFF;
     }
 
+    private static int getAmountColor(final long amount) {
+        return amount == 0 ? 0xFFFF5555 : 0xFFFFFFFF;
+    }
+
+    /**
+     * @deprecated Only kept for compatibility with the Step Crafter addon, which injects into this method.
+     *     Not called by Refined Storage.
+     */
+    @Deprecated
+    @SuppressWarnings("unused")
     private String getAmountText(final GridResource resource, final long amount) {
         if (amount == 0 && resource.isAutocraftable(getMenu().getRepository())) {
             return I18n.get(createTranslationKey("gui", "grid.craft"));
@@ -564,29 +475,28 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
         return resource.getDisplayedAmount(getMenu().getRepository());
     }
 
-    private void renderDisabledSlot(final GuiGraphicsExtractor graphics, final int slotX, final int slotY) {
-        graphics.fill(slotX, slotY, slotX + 16, slotY + 16, DISABLED_SLOT_COLOR);
+    private void renderDisabledSlot(final GuiGraphics graphics, final int slotX, final int slotY) {
+        graphics.fill(RenderType.guiOverlay(), slotX, slotY, slotX + 16, slotY + 16, DISABLED_SLOT_COLOR);
     }
 
     @Override
-    protected void extractTooltip(final GuiGraphicsExtractor graphics) {
-        final int x = graphics.mouseX();
-        final int y = graphics.mouseY();
+    protected void renderTooltip(final GuiGraphics graphics, final int x, final int y) {
         if (isOverStorageArea(x, y)) {
             renderOverStorageAreaTooltip(graphics, x, y);
-            return;
-        }
-        if (isOverPinArea(x, y) && renderOverPinAreaTooltip(graphics, x, y)) {
             return;
         }
         if (getMenu().getCarried().isEmpty() && tryRenderAutocraftableResourceHintTooltip(graphics, x, y)) {
             return;
         }
-        super.extractTooltip(graphics);
+        if (isOverTenthAnniversaryRibbon(x, y)) {
+            Platform.INSTANCE.renderTooltip(graphics,
+                List.of(new ClientTextTooltip(CLICK_TO_LEARN_MORE.getVisualOrderText())), x, y);
+            return;
+        }
+        super.renderTooltip(graphics, x, y);
     }
 
-    private boolean tryRenderAutocraftableResourceHintTooltip(final GuiGraphicsExtractor graphics, final int x,
-                                                              final int y) {
+    private boolean tryRenderAutocraftableResourceHintTooltip(final GuiGraphics graphics, final int x, final int y) {
         if (hoveredSlot == null || !hoveredSlot.hasItem()) {
             return false;
         }
@@ -595,7 +505,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
             return false;
         }
         final ItemStack stack = hoveredSlot.getItem();
-        final List<Component> lines = getTooltipFromItem(minecraft, stack);
+        final List<Component> lines = getTooltipFromContainerItem(stack);
         final List<ClientTooltipComponent> processedLines = Platform.INSTANCE.processTooltipComponents(
             stack,
             graphics,
@@ -604,14 +514,14 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
             lines
         );
         processedLines.add(AutocraftableClientTooltipComponent.autocraftable(hint));
-        graphics.tooltip(font, processedLines, x, y, DefaultTooltipPositioner.INSTANCE, null, 0);
+        Platform.INSTANCE.renderTooltip(graphics, processedLines, x, y);
         return true;
     }
 
-    private void renderOverStorageAreaTooltip(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    private void renderOverStorageAreaTooltip(final GuiGraphics graphics, final int x, final int y) {
         final GridResource gridResource = getCurrentGridResource();
         if (gridResource != null) {
-            renderGridResourceTooltip(graphics, x, y, gridResource);
+            renderHoveredResourceTooltip(graphics, x, y, gridResource);
             return;
         }
         final ItemStack carried = getMenu().getCarried();
@@ -620,32 +530,13 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
         }
         final List<ClientTooltipComponent> hints = RefinedStorageClientApi.INSTANCE.getGridInsertionHints()
             .getHints(carried);
-        graphics.tooltip(font, hints, x, y, DefaultTooltipPositioner.INSTANCE, null, 0);
+        Platform.INSTANCE.renderTooltip(graphics, hints, x, y);
     }
 
-    private boolean renderOverPinAreaTooltip(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        final Pin pin = getCurrentPinnedResource();
-        if (pin == null) {
-            return false;
-        }
-        final PlatformResourceKey resource = pin.gridResource().getAutocraftingResource();
-        if (resource == null) {
-            return false;
-        }
-        final Collection<TaskStatus> statuses = getMenu().getAutocraftingTaskStatuses(resource);
-        if (!statuses.isEmpty()) {
-            graphics.tooltip(font, List.of(new AutocraftingTaskStatusClientTooltipComponent(statuses,
-                getMenu().getAutocraftingTaskItems(resource))), x, y, DefaultTooltipPositioner.INSTANCE, null, 0);
-        } else {
-            renderGridResourceTooltip(graphics, x, y, pin.gridResource());
-        }
-        return true;
-    }
-
-    private void renderGridResourceTooltip(final GuiGraphicsExtractor graphics,
-                                           final int mouseX,
-                                           final int mouseY,
-                                           final GridResource resource) {
+    private void renderHoveredResourceTooltip(final GuiGraphics graphics,
+                                              final int mouseX,
+                                              final int mouseY,
+                                              final GridResource resource) {
         final ItemStack stackContext = resource instanceof ItemGridResource itemResource
             ? itemResource.getItemStack()
             : ItemStack.EMPTY;
@@ -669,10 +560,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
         if (amount > 0) {
             processedLines.addAll(resource.getExtractionHints(getMenu().getCarried(), getMenu().getRepository()));
         }
-        if (!getMenu().hasPin(resource)) {
-            processedLines.add(PinClientTooltipComponent.INSTANCE);
-        }
-        graphics.tooltip(font, processedLines, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, null, 0);
+        Platform.INSTANCE.renderTooltip(graphics, processedLines, mouseX, mouseY);
     }
 
     private void addDetailedTooltip(final GridResource resource, final List<ClientTooltipComponent> lines) {
@@ -726,130 +614,50 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
         return viewList.get(currentGridSlotIndex);
     }
 
-    @Nullable
-    public Pin getCurrentPinnedResource() {
-        if (currentPinSlotIndex < 0) {
-            return null;
-        }
-        final List<Pin> pins = menu.getPins();
-        if (currentPinSlotIndex >= pins.size()) {
-            return null;
-        }
-        return pins.get(currentPinSlotIndex);
-    }
-
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics) {
-        final int mouseX = graphics.mouseX();
-        final int mouseY = graphics.mouseY();
-        super.extractContents(graphics);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        super.render(graphics, mouseX, mouseY, partialTicks);
         if (searchField != null) {
-            searchField.extractRenderState(graphics);
+            searchField.render(graphics, 0, 0, 0);
         }
-        renderDraggedPinnedResource(graphics, mouseX, mouseY);
-    }
-
-    private void renderDraggedPinnedResource(final GuiGraphicsExtractor graphics,
-                                             final int mouseX,
-                                             final int mouseY) {
-        if (draggedPin == null) {
-            return;
-        }
-        draggedPin.render(graphics, mouseX - 8, mouseY - 8);
     }
 
     @Override
-    public boolean mouseDragged(final MouseButtonEvent e, final double dx, final double dy) {
-        final boolean canDrag = Math.abs(dx) > DRAG_THRESHOLD || Math.abs(dy) > DRAG_THRESHOLD;
-        final boolean nothingOnCursor = getMenu().getCarried().isEmpty() && draggedPin == null;
-        if (e.button() == InputConstants.MOUSE_BUTTON_LEFT && nothingOnCursor && canDrag && startDraggingPinnedResource()) {
-            return true;
-        } else if (draggedPin != null) {
-            if (!isOverPinArea((int) e.x(), (int) e.y()) || getMenu().hasPin(draggedPin)) {
-                draggedPinInsertionIndex = -1;
-                return true;
-            }
-            final int relativeMouseX = (int) e.x() - leftPos - 7;
-            final int relativeMouseY = (int) e.y() - topPos - 17;
-            final int column = relativeMouseX / ROW_SIZE;
-            final int row = relativeMouseY / ROW_SIZE;
-            final int insertIndex = row * COLUMNS + column;
-            draggedPinInsertionIndex = Math.clamp(insertIndex, 0, getMenu().getPins().size());
-        }
-        return super.mouseDragged(e, dx, dy);
-    }
-
-    private boolean startDraggingPinnedResource() {
-        final GridResource inGrid = getCurrentGridResource();
-        if (inGrid != null) {
-            draggedPin = inGrid;
-            final boolean willPinRowAppear = !getMenu().hasPins();
-            if (willPinRowAppear) {
-                onPinsUpdated();
-            }
-            return true;
-        } else if (currentPinSlotIndex >= 0) {
-            draggedPin = getMenu().removePin(currentPinSlotIndex).gridResource();
-            onPinsUpdated();
-            return true;
-        }
-        return false;
-    }
-
-    @Override
-    public boolean mouseReleased(final MouseButtonEvent e) {
-        if (draggedPin != null) {
-            if (draggedPinInsertionIndex >= 0) {
-                getMenu().addPin(draggedPinInsertionIndex, draggedPin);
-            }
-            clearDraggedPin();
-            onPinsUpdated();
-            return true;
-        }
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int clickedButton) {
         final ItemStack carriedStack = getMenu().getCarried();
         final GridResource resource = getCurrentGridResource();
-        if (mouseReleased(e, resource, carriedStack)) {
+        if (isOverTenthAnniversaryRibbon(mouseX, mouseY)) {
+            Minecraft.getInstance().setScreen(new TenthAnniversaryScreen(playerInventory, this));
             return true;
         }
-        final Pin currentPin = getCurrentPinnedResource();
-        final GridResource currentPinResource = currentPin != null ? currentPin.gridResource() : null;
-        if (mouseReleased(e, currentPinResource, carriedStack)) {
-            return true;
-        }
-        return super.mouseReleased(e);
+        return mouseClicked(mouseX, mouseY, clickedButton, resource, carriedStack);
     }
 
-    private boolean mouseReleased(final MouseButtonEvent e, @Nullable final GridResource resource,
-                                  final ItemStack carriedStack) {
+    private boolean mouseClicked(final double mouseX, final double mouseY, final int clickedButton,
+                                 @Nullable final GridResource resource, final ItemStack carriedStack) {
         if (canExtract(resource, carriedStack)) {
-            mouseClickedInGrid(e.button(), resource);
+            mouseClickedInGrid(clickedButton, resource);
             return true;
         }
-        if (canInsert((int) e.x(), (int) e.y(), e.button(), carriedStack)) {
-            mouseClickedInGrid(e.button());
+        if (canInsert((int) mouseX, (int) mouseY, clickedButton, carriedStack)) {
+            mouseClickedInGrid(clickedButton);
             return true;
         }
-        return resource != null
-            && resource.isAutocraftable(getMenu().getRepository())
-            && tryStartAutocrafting(resource);
-    }
-
-    private void clearDraggedPin() {
-        draggedPin = null;
-        draggedPinInsertionIndex = -1;
-    }
-
-    protected void onPinsUpdated() {
-        this.pinRows = calculatePinRows(getVisibleRows());
-        updateScrollbar();
-    }
-
-    @Override
-    public boolean mouseClicked(final MouseButtonEvent e, final boolean doubleClick) {
-        if (searchField != null && searchField.mouseClicked(e, doubleClick)) {
+        if (resource != null && resource.isAutocraftable(getMenu().getRepository()) && tryStartAutocrafting(resource)) {
             return true;
         }
-        return super.mouseClicked(e, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, clickedButton);
+    }
+
+    private boolean isOverTenthAnniversaryRibbon(final double mouseX, final double mouseY) {
+        return tenthAnniversaryRibbonVisible && isHovering(
+            titleLabelX,
+            titleLabelY,
+            titleMarquee.getEffectiveWidth(font),
+            font.lineHeight,
+            mouseX,
+            mouseY
+        );
     }
 
     private boolean canExtract(@Nullable final GridResource resource, final ItemStack carriedStack) {
@@ -862,13 +670,13 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
                               final int mouseY,
                               final int clickedButton,
                               final ItemStack carriedStack) {
-        final boolean inBounds = isOverStorageArea(mouseX, mouseY) || isOverPinArea(mouseX, mouseY);
-        return inBounds && !carriedStack.isEmpty() && (clickedButton == InputConstants.MOUSE_BUTTON_LEFT
-            || clickedButton == InputConstants.MOUSE_BUTTON_RIGHT);
+        return isOverStorageArea(mouseX, mouseY)
+            && !carriedStack.isEmpty()
+            && (clickedButton == 0 || clickedButton == 1);
     }
 
     private boolean tryStartAutocrafting(final GridResource resource) {
-        final ResourceAmount request = resource.createAutocraftingRequest();
+        final ResourceAmount request = resource.getAutocraftingRequest();
         if (request == null) {
             return false;
         }
@@ -877,10 +685,10 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     private void mouseClickedInGrid(final int clickedButton) {
-        final GridInsertMode mode = clickedButton == InputConstants.MOUSE_BUTTON_RIGHT
+        final GridInsertMode mode = clickedButton == 1
             ? GridInsertMode.SINGLE_RESOURCE
             : GridInsertMode.ENTIRE_RESOURCE;
-        final boolean tryAlternatives = clickedButton == InputConstants.MOUSE_BUTTON_RIGHT;
+        final boolean tryAlternatives = clickedButton == 1;
         getMenu().onInsert(mode, tryAlternatives);
     }
 
@@ -893,14 +701,14 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     private static GridExtractMode getExtractMode(final int clickedButton) {
-        if (clickedButton == InputConstants.MOUSE_BUTTON_RIGHT) {
+        if (clickedButton == 1) {
             return GridExtractMode.HALF_RESOURCE;
         }
         return GridExtractMode.ENTIRE_RESOURCE;
     }
 
-    private boolean shouldExtractToCursor() {
-        return !minecraft.hasShiftDown();
+    private static boolean shouldExtractToCursor() {
+        return !Screen.hasShiftDown();
     }
 
     @Override
@@ -943,8 +751,8 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     @Nullable
-    private GridScrollMode getScrollModeWhenScrollingOnInventoryArea(final boolean up) {
-        if (minecraft.hasShiftDown()) {
+    private static GridScrollMode getScrollModeWhenScrollingOnInventoryArea(final boolean up) {
+        if (Screen.hasShiftDown()) {
             return up ? GridScrollMode.INVENTORY_TO_GRID : GridScrollMode.GRID_TO_INVENTORY;
         }
         return null;
@@ -952,7 +760,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
 
     @Nullable
     private GridScrollMode getScrollModeWhenScrollingOnGridArea(final boolean up) {
-        final boolean shift = minecraft.hasShiftDown();
+        final boolean shift = hasShiftDown();
         final boolean ctrlOrCmd = ClientPlatformUtil.isCommandOrControlDown();
         if (shift && ctrlOrCmd) {
             return null;
@@ -979,28 +787,44 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     @Override
-    public boolean charTyped(final CharacterEvent event) {
-        return (searchField != null && searchField.charTyped(event)) || super.charTyped(event);
+    public boolean charTyped(final char unknown1, final int unknown2) {
+        return (searchField != null && searchField.charTyped(unknown1, unknown2))
+            || super.charTyped(unknown1, unknown2);
     }
 
     @Override
-    public boolean keyPressed(final KeyEvent event) {
+    public boolean keyPressed(final int key, final int scanCode, final int modifiers) {
         // First check if we have to prevent sorting.
         // Order matters. In auto-selected mode, the search field will swallow the SHIFT key.
-        if (minecraft.hasShiftDown() && Platform.INSTANCE.getConfig().getGrid().isPreventSortingWhileShiftIsDown()) {
+        if (Screen.hasShiftDown() && Platform.INSTANCE.getConfig().getGrid().isPreventSortingWhileShiftIsDown()) {
             getMenu().getRepository().setPreventSorting(true);
         }
-        if (searchField != null && searchField.keyPressed(event)) {
+
+        if (searchField != null && searchField.keyPressed(key, scanCode, modifiers)) {
             return true;
         }
-        return super.keyPressed(event);
+
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     @Override
-    public boolean keyReleased(final KeyEvent event) {
+    public boolean keyReleased(final int key, final int scanCode, final int modifiers) {
         if (getMenu().getRepository().setPreventSorting(false)) {
             getMenu().getRepository().sort();
         }
-        return super.keyReleased(event);
+
+        return super.keyReleased(key, scanCode, modifiers);
+    }
+
+    private static TextMarquee createCraftTextMarquee() {
+        return new TextMarquee(
+            createTranslation("gui", "grid.craft"),
+            16,
+            0xFFFFFFFF,
+            true,
+            (Minecraft.getInstance().isEnforceUnicode() || Platform.INSTANCE.getConfig().getGrid().isLargeFont())
+                ? TextMarquee.Style.NORMAL_SLOT
+                : TextMarquee.Style.SMALL_SLOT
+        );
     }
 }

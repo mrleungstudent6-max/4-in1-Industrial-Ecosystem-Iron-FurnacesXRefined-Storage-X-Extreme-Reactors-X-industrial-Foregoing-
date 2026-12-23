@@ -7,60 +7,31 @@
 
 package com.hrznstudio.titanium.container.addon;
 
-
-import net.minecraft.world.inventory.Slot;
 import com.hrznstudio.titanium.component.inventory.InventoryComponent;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
 import org.apache.commons.lang3.tuple.Pair;
 
-public class UpdatableSlotItemHandler extends ResourceHandlerSlot {
+public class UpdatableSlotItemHandler extends SlotItemHandler {
 
     private boolean enabled;
-    private final ItemStacksResourceHandler itemHandler;
 
-    public UpdatableSlotItemHandler(ItemStacksResourceHandler itemHandler, int index, int xPosition, int yPosition) {
-        super(itemHandler, itemHandler::set, index, xPosition, yPosition, Slot.Section.CONTAINER);
-        this.itemHandler = itemHandler;
+    public UpdatableSlotItemHandler(IItemHandler itemHandler, int index, int xPosition, int yPosition) {
+        super(itemHandler, index, xPosition, yPosition);
         this.enabled = true;
     }
 
     public void update() {
-        if (itemHandler instanceof InventoryComponent<?> inventory) {
-            Pair<Integer, Integer> pos = inventory.getSlotPosition().apply(this.getSlotIndex());
-            this.x = inventory.getXPos() + pos.getLeft();
-            this.y = inventory.getYPos() + pos.getRight();
-            this.enabled = inventory.getSlotVisiblePredicate().test(this.getSlotIndex());
+        if (this.getItemHandler() instanceof InventoryComponent) {
+            Pair<Integer, Integer> pos = ((InventoryComponent<?>) this.getItemHandler()).getSlotPosition().apply(this.getSlotIndex());
+            this.x = ((InventoryComponent<?>) this.getItemHandler()).getXPos() + pos.getLeft();
+            this.y = ((InventoryComponent<?>) this.getItemHandler()).getYPos() + pos.getRight();
+            this.enabled = ((InventoryComponent<?>) this.getItemHandler()).getSlotVisiblePredicate().test(this.getSlotIndex());
         }
     }
 
     @Override
     public boolean isActive() {
         return enabled;
-    }
-
-    @Override
-    public boolean mayPickup(Player player) {
-        var resource = this.itemHandler.getResource(this.getSlotIndex());
-        if (resource.isEmpty()) {
-            return false;
-        }
-        if (itemHandler instanceof InventoryComponent<?> inventory) {
-            return inventory.getExtractGUIPredicate().test(resource.toStack(), this.getSlotIndex());
-        }
-        return true;
-    }
-
-    @Override
-    public boolean mayPlace(ItemStack stack) {
-        if (!super.mayPlace(stack)) {
-            return false;
-        }
-        if (itemHandler instanceof InventoryComponent<?> inventory) {
-            return inventory.getInsertGUIPredicate().test(stack, this.getSlotIndex());
-        }
-        return true;
     }
 }

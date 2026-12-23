@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:hydroponic_bed"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:hydroponic_bed"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:hydroponic_bed"
+        "recipe": "industrialforegoing:hydroponic_bed"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

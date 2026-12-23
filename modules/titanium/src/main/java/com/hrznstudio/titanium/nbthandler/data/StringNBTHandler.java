@@ -8,7 +8,6 @@
 package com.hrznstudio.titanium.nbthandler.data;
 
 import com.hrznstudio.titanium.api.INBTHandler;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 
 import javax.annotation.Nonnull;
@@ -21,13 +20,13 @@ public class StringNBTHandler implements INBTHandler<String> {
     }
 
     @Override
-    public boolean storeToNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull String object) {
+    public boolean storeToNBT(net.minecraft.core.HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull String object) {
         compound.putString(name, object);
         return true;
     }
 
     @Override
-    public String readFromNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable String current) {
-        return compound.contains(name) ? compound.getStringOr(name, "") : current;
+    public String readFromNBT(net.minecraft.core.HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable String current) {
+        return compound.contains(name) ? compound.getString(name) : current;
     }
 }

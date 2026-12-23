@@ -9,10 +9,10 @@ import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
 
 import java.util.HashMap;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 import com.google.common.util.concurrent.RateLimiter;
 import net.minecraft.server.level.ServerPlayer;
-import org.jspecify.annotations.Nullable;
 
 class PendingGridUpdates {
     private static final int MAX_UPDATES_PER_SECOND_PER_RESOURCE_TYPE = 4;

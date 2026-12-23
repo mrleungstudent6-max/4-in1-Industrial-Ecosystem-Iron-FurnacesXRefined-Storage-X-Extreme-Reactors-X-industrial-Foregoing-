@@ -2,10 +2,11 @@ package com.refinedmods.refinedstorage.common.security;
 
 import com.refinedmods.refinedstorage.api.network.security.SecurityPolicy;
 import com.refinedmods.refinedstorage.common.api.security.PlatformPermission;
-import com.refinedmods.refinedstorage.common.api.support.slotreference.PlayerSlotReference;
+import com.refinedmods.refinedstorage.common.api.support.slotreference.SlotReference;
 import com.refinedmods.refinedstorage.common.content.ContentNames;
 
 import java.util.Set;
+import javax.annotation.Nullable;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -13,27 +14,26 @@ import net.minecraft.network.codec.StreamEncoder;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import org.jspecify.annotations.Nullable;
 
 class FallbackSecurityCardExtendedMenuProvider extends AbstractSecurityCardExtendedMenuProvider<SecurityCardData> {
     @Nullable
     private final Component name;
-    private final PlayerSlotReference playerSlotReference;
+    private final SlotReference slotReference;
 
     FallbackSecurityCardExtendedMenuProvider(
         @Nullable final Component name,
-        final PlayerSlotReference playerSlotReference,
+        final SlotReference slotReference,
         final SecurityPolicy securityPolicy,
         final Set<PlatformPermission> dirtyPermissions
     ) {
         super(securityPolicy, dirtyPermissions);
         this.name = name;
-        this.playerSlotReference = playerSlotReference;
+        this.slotReference = slotReference;
     }
 
     @Override
     public SecurityCardData getMenuData() {
-        return new SecurityCardData(playerSlotReference, getDataPermissions());
+        return new SecurityCardData(slotReference, getDataPermissions());
     }
 
     @Override
@@ -49,6 +49,6 @@ class FallbackSecurityCardExtendedMenuProvider extends AbstractSecurityCardExten
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(final int syncId, final Inventory inventory, final Player player) {
-        return new FallbackSecurityCardContainerMenu(syncId, inventory, playerSlotReference);
+        return new FallbackSecurityCardContainerMenu(syncId, inventory, slotReference);
     }
 }

@@ -4,9 +4,11 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 import java.util.Optional;
+import javax.annotation.Nullable;
 
 import net.minecraft.util.Mth;
-import org.jspecify.annotations.Nullable;
+
+import static java.util.Objects.requireNonNullElse;
 
 public class DoubleAmountOperations implements AmountOperations<Double> {
     public static final AmountOperations<Double> INSTANCE = new DoubleAmountOperations();
@@ -51,11 +53,17 @@ public class DoubleAmountOperations implements AmountOperations<Double> {
                                final int delta,
                                @Nullable final Double minAmount,
                                @Nullable final Double maxAmount) {
-        final double correctedMinAmount = minAmount == null ? Double.MIN_VALUE : minAmount;
-        final double correctedMaxAmount = maxAmount == null ? Double.MAX_VALUE : maxAmount;
         if (current == null) {
-            return Math.max(correctedMinAmount, Math.min(delta, correctedMaxAmount));
+            return Mth.clamp(
+                delta,
+                requireNonNullElse(minAmount, Double.MIN_VALUE),
+                requireNonNullElse(maxAmount, Double.MAX_VALUE)
+            );
         }
-        return Math.max(correctedMinAmount, Math.min(current + delta, correctedMaxAmount));
+        return Mth.clamp(
+            current + delta,
+            requireNonNullElse(minAmount, Double.MIN_VALUE),
+            requireNonNullElse(maxAmount, Double.MAX_VALUE)
+        );
     }
 }

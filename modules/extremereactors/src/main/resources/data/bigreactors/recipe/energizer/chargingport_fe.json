@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "1": "minecraft:lapis_block",
-    "2": "#c:ingots/iron",
-    "3": "#c:storage_blocks/redstone",
-    "C": "bigreactors:energizercasing"
+    "1": {
+      "item": "minecraft:lapis_block"
+    },
+    "2": {
+      "tag": "c:ingots/iron"
+    },
+    "3": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "C": {
+      "item": "bigreactors:energizercasing"
+    }
   },
   "pattern": [
     "C2C",

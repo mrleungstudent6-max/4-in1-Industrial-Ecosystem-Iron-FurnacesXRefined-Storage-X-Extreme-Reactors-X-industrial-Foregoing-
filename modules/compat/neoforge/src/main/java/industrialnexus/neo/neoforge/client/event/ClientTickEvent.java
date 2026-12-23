@@ -1,9 +1,9 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) NeoForged and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.client.event;
 
 import industrialnexus.neo.bus.api.Event;
@@ -12,8 +12,6 @@ import industrialnexus.neo.bus.api.Event;
  * Base class of the two client tick events.
  * <p>
  * For the event that fires once per frame (instead of per tick), see {@link RenderFrameEvent}.
- * <p>
- * Note that tick events will only start being emitted once the first {@link ClientResourceLoadFinishedEvent resource reload has completed}.
  * 
  * @see ClientTickEvent.Pre
  * @see ClientTickEvent.Post

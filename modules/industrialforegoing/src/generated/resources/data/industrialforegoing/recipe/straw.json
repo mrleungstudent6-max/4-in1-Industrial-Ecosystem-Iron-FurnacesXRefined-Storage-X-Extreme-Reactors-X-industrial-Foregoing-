@@ -1,14 +1,16 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:straw"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:straw"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "#c:plastics"
+    "P": {
+      "tag": "c:plastics"
+    }
   },
   "pattern": [
     "PP ",
@@ -16,6 +18,7 @@
     " P "
   ],
   "result": {
+    "count": 1,
     "id": "industrialforegoing:straw"
   }
 }

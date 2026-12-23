@@ -1,8 +1,7 @@
 {
   "variants": {
     "": {
-      "type": "refinedstorage:disk_interface",
-      "color": "cyan"
+      "model": "refinedstorage:block/disk_interface/cyan"
     }
   }
 }

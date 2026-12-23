@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.container.slots;
 
 import ironfurnaces.items.augments.ItemAugment;
@@ -28,7 +27,7 @@ public class SlotIronFurnaceAugmentGreen extends Slot {
     private BlockIronFurnaceTileBase te;
 
     public SlotIronFurnaceAugmentGreen(BlockIronFurnaceTileBase te, int slotIndex, int xPosition, int yPosition) {
-        super(te, slotIndex, xPosition, yPosition, Section.CONTAINER);
+        super(te, slotIndex, xPosition, yPosition);
         this.te = te;
     }
 
@@ -49,7 +48,7 @@ public class SlotIronFurnaceAugmentGreen extends Slot {
 
     @Override
     public boolean isActive() {
-        return te.getAugmentGUI();
+        return te.getAugmentGUI() == 1;
     }
 
 }

@@ -2,8 +2,6 @@ package com.refinedmods.refinedstorage.api.network.impl.node.relay;
 
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
-import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkDetails;
-import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkId;
 import com.refinedmods.refinedstorage.api.autocrafting.task.StepBehavior;
 import com.refinedmods.refinedstorage.api.autocrafting.task.Task;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
@@ -32,8 +30,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.function.UnaryOperator;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class RelayOutputNetworkNode extends AbstractNetworkNode
     implements EnergyProvider, SecurityDecisionProvider, StorageProvider, PatternProvider {
@@ -211,23 +208,8 @@ public class RelayOutputNetworkNode extends AbstractNetworkNode
     }
 
     @Override
-    public Result insertAll(final Pattern pattern, final Collection<ResourceAmount> resources, final Action action) {
-        return patternProvider.insertAll(pattern, resources, action);
-    }
-
-    @Override
-    public ExternalPatternSinkId getId() {
-        return patternProvider.getId();
-    }
-
-    @Override
-    @Nullable
-    public ExternalPatternSinkDetails getDetails() {
-        return patternProvider.getDetails();
-    }
-
-    public void setId(final ExternalPatternSinkId id) {
-        patternProvider.setId(id);
+    public Result accept(final Pattern pattern, final Collection<ResourceAmount> resources, final Action action) {
+        return patternProvider.accept(pattern, resources, action);
     }
 
     @Override

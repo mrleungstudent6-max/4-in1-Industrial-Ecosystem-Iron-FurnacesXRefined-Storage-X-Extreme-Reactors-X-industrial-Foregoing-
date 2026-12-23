@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:laser_drill_ore/raw_materials/pyrite"
+        "recipe": "industrialforegoing:laser_drill_ore/raw_materials/pyrite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

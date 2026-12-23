@@ -1,68 +1,62 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) Forge Development LLC and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.event;
 
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.server.ReloadableServerResources;
 import industrialnexus.neo.bus.api.Event;
-import org.jetbrains.annotations.ApiStatus;
 
-/// Fired when tags are updated on either server or client. This event can be used to refresh data that depends on tags.
-///
-/// Listeners intending to use this event to update static data guarded by [#shouldUpdateStaticData()] should listen to
-/// the root event. Listeners interested in the side-specific notification or the side-specific context should listen to
-/// the [TagsUpdatedEvent.ServerDataLoad] and [TagsUpdatedEvent.ClientPacketReceived] subclasses instead.
-public sealed class TagsUpdatedEvent extends Event {
-    private final RegistryAccess registries;
+/**
+ * Fired when tags are updated on either server or client. This event can be used to refresh data that depends on tags.
+ */
+public class TagsUpdatedEvent extends Event {
+    private final RegistryAccess registryAccess;
+    private final UpdateCause updateCause;
+    private final boolean integratedServer;
 
-    protected TagsUpdatedEvent(RegistryAccess registries) {
-        this.registries = registries;
+    public TagsUpdatedEvent(RegistryAccess registryAccess, boolean fromClientPacket, boolean isIntegratedServerConnection) {
+        this.registryAccess = registryAccess;
+        this.updateCause = fromClientPacket ? UpdateCause.CLIENT_PACKET_RECEIVED : UpdateCause.SERVER_DATA_LOAD;
+        this.integratedServer = isIntegratedServerConnection;
     }
 
-    /// {@return the registries that have had their tags rebound}
-    public RegistryAccess getRegistries() {
-        return registries;
+    /**
+     * @return The dynamic registries that have had their tags rebound.
+     */
+    public RegistryAccess getRegistryAccess() {
+        return registryAccess;
     }
 
-    /// Whether static data (which in single player is shared between server and client thread) should be updated as a
-    /// result of this event. Effectively this means that in single player only the server-side updates this data.
+    /**
+     * @return the cause for this tag update
+     */
+    public UpdateCause getUpdateCause() {
+        return updateCause;
+    }
+
+    /**
+     * Whether static data (which in single player is shared between server and client thread) should be updated as a
+     * result of this event. Effectively this means that in single player only the server-side updates this data.
+     */
     public boolean shouldUpdateStaticData() {
-        return true;
+        return updateCause == UpdateCause.SERVER_DATA_LOAD || !integratedServer;
     }
 
-    /// Fired when tags are updated following a server datapack (re)load
-    public static final class ServerDataLoad extends TagsUpdatedEvent {
-        private final ReloadableServerResources serverResources;
-
-        @ApiStatus.Internal
-        public ServerDataLoad(ReloadableServerResources serverResources, RegistryAccess registries) {
-            super(registries);
-            this.serverResources = serverResources;
-        }
-
-        /// {@return the server resources which triggered this tag update}
-        public ReloadableServerResources getServerResources() {
-            return serverResources;
-        }
-    }
-
-    /// Fired when tags are updated by the client receiving tag data from the server
-    public static final class ClientPacketReceived extends TagsUpdatedEvent {
-        private final boolean integratedServer;
-
-        @ApiStatus.Internal
-        public ClientPacketReceived(RegistryAccess registries, boolean isIntegratedServerConnection) {
-            super(registries);
-            this.integratedServer = isIntegratedServerConnection;
-        }
-
-        @Override
-        public boolean shouldUpdateStaticData() {
-            return !integratedServer;
-        }
+    /**
+     * Represents the cause for a tag update.
+     */
+    public enum UpdateCause {
+        /**
+         * The tag update is caused by the server loading datapack data. Note that in single player this still happens
+         * on the client thread.
+         */
+        SERVER_DATA_LOAD,
+        /**
+         * The tag update is caused by the client receiving the tag data from the server.
+         */
+        CLIENT_PACKET_RECEIVED
     }
 }

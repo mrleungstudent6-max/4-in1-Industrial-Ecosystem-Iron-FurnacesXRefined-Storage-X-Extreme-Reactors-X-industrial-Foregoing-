@@ -1,17 +1,25 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:mycelial_pink"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:mycelial_pink"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "#c:dyes/pink",
-    "C": "minecraft:pink_wool",
-    "M": "#industrialforegoing:machine_frame/simple",
-    "R": "minecraft:redstone"
+    "B": {
+      "tag": "c:dyes/pink"
+    },
+    "C": {
+      "item": "minecraft:pink_wool"
+    },
+    "M": {
+      "tag": "industrialforegoing:machine_frame/simple"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
   },
   "pattern": [
     "BBB",
@@ -19,6 +27,7 @@
     "RMR"
   ],
   "result": {
+    "count": 1,
     "id": "industrialforegoing:mycelial_pink"
   }
 }

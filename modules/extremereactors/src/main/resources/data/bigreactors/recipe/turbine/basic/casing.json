@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "#c:storage_blocks/redstone",
-    "G": "#c:ingots/cyanite",
-    "I": "#c:ingots/iron"
+    "C": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "G": {
+      "tag": "c:ingots/cyanite"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
   },
   "pattern": [
     "IGI",

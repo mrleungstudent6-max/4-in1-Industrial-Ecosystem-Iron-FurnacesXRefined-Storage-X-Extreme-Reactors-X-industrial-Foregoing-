@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "purple",
-  "ingredient": "#refinedstorage:relays",
+  "dye": {
+    "tag": "c:dyes/purple"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:relays"
+  },
   "result": "refinedstorage:purple_relay"
 }

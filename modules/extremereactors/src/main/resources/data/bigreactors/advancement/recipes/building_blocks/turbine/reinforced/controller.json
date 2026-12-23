@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:turbine/reinforced/controller"
+        "recipe": "bigreactors:turbine/reinforced/controller"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -7,12 +7,11 @@
 
 package com.hrznstudio.titanium.block.tile;
 
-
-import net.minecraft.network.chat.TextColor;
+import net.minecraft.ChatFormatting;
 
 public interface IScreenInfoProvider {
     default int getTitleColor() {
-        return 0xFF000000 | TextColor.DARK_GRAY.getValue();
+        return ChatFormatting.DARK_GRAY.getColor();
     }
 
     default float getTitleXPos(float titleWidth, float screenWidth, float screenHeight, float guiWidth, float guiHeight) {

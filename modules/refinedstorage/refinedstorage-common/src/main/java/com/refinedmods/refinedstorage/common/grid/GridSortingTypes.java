@@ -6,13 +6,17 @@ import com.refinedmods.refinedstorage.common.api.grid.view.GridResource;
 
 import java.util.Comparator;
 import java.util.function.Function;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public enum GridSortingTypes {
     QUANTITY(trp -> view -> Comparator.comparingLong(value -> value.getAmount(view))),
     NAME(trp -> view -> Comparator.comparing(GridResource::getSortName)),
-    ID(trp -> view -> Comparator.comparingInt(GridResource::getRegistryId)),
+    ID(trp -> view -> (a, b) -> {
+        if (a instanceof GridResource aa && b instanceof GridResource bb) {
+            return Integer.compare(aa.getRegistryId(), bb.getRegistryId());
+        }
+        return 0;
+    }),
     LAST_MODIFIED(trp -> view -> (a, b) -> {
         final long lastModifiedA = extractTime(trp.getTrackedResource(a));
         final long lastModifiedB = extractTime(trp.getTrackedResource(b));

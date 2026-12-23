@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:fluidizer/solidmixing/verderium9_2"
+        "recipe": "bigreactors:fluidizer/solidmixing/verderium9_2"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

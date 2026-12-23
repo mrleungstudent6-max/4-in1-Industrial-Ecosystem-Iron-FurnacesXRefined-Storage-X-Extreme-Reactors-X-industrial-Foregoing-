@@ -1,14 +1,12 @@
 package com.refinedmods.refinedstorage.api.network.impl.node.grid;
 
-import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatusProvider;
 import com.refinedmods.refinedstorage.api.network.Network;
-import com.refinedmods.refinedstorage.api.network.autocrafting.AutocraftingNetworkComponent;
 import com.refinedmods.refinedstorage.api.network.impl.node.AbstractNetworkNode;
 import com.refinedmods.refinedstorage.api.network.node.grid.GridWatcher;
 import com.refinedmods.refinedstorage.api.network.storage.StorageNetworkComponent;
 import com.refinedmods.refinedstorage.api.storage.Actor;
 
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class GridNetworkNode extends AbstractNetworkNode {
     private final long energyUsage;
@@ -24,11 +22,12 @@ public class GridNetworkNode extends AbstractNetworkNode {
     }
 
     public void addWatcher(final GridWatcher watcher, final Class<? extends Actor> actorType) {
-        watchers.addWatcher(watcher, actorType, getStorage(), getAutocrafting());
+        watchers.addWatcher(watcher, actorType,
+            network != null ? network.getComponent(StorageNetworkComponent.class) : null);
     }
 
     public void removeWatcher(final GridWatcher watcher) {
-        watchers.removeWatcher(watcher, getStorage(), getAutocrafting());
+        watchers.removeWatcher(watcher, network != null ? network.getComponent(StorageNetworkComponent.class) : null);
     }
 
     @Override
@@ -40,21 +39,11 @@ public class GridNetworkNode extends AbstractNetworkNode {
     @Override
     public void setNetwork(@Nullable final Network network) {
         if (this.network != null) {
-            watchers.detachAll(this.network.getComponent(StorageNetworkComponent.class), getAutocrafting());
+            watchers.detachAll(this.network.getComponent(StorageNetworkComponent.class));
         }
         super.setNetwork(network);
         if (this.network != null) {
-            watchers.attachAll(this.network.getComponent(StorageNetworkComponent.class), getAutocrafting());
+            watchers.attachAll(this.network.getComponent(StorageNetworkComponent.class));
         }
-    }
-
-    @Nullable
-    private StorageNetworkComponent getStorage() {
-        return network == null ? null : network.getComponent(StorageNetworkComponent.class);
-    }
-
-    @Nullable
-    private TaskStatusProvider getAutocrafting() {
-        return network == null ? null : network.getComponent(AutocraftingNetworkComponent.class);
     }
 }

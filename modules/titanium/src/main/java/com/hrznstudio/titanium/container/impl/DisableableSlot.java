@@ -7,8 +7,6 @@
 
 package com.hrznstudio.titanium.container.impl;
 
-
-import net.minecraft.world.entity.player.Inventory;
 import com.hrznstudio.titanium.container.IDisableableContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
@@ -25,7 +23,7 @@ public class DisableableSlot extends Slot {
     }
 
     public DisableableSlot(Container inventoryIn, int index, int xPosition, int yPosition, BooleanSupplier isDisabled) {
-        super(inventoryIn, index, xPosition, yPosition, inventoryIn instanceof Inventory ? index < 9 ? Section.HOTBAR : Section.INVENTORY : Section.CONTAINER);
+        super(inventoryIn, index, xPosition, yPosition);
         this.isDisabled = isDisabled;
     }
 

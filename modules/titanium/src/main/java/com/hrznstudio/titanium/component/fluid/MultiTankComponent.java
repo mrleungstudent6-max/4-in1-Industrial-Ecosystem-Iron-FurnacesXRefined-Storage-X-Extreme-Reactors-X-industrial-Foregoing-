@@ -8,6 +8,7 @@
 package com.hrznstudio.titanium.component.fluid;
 
 import com.hrznstudio.titanium.api.IFactory;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.api.client.IScreenAddonProvider;
 import com.hrznstudio.titanium.component.IComponentHandler;
 import com.hrznstudio.titanium.component.IComponentHarness;
@@ -16,9 +17,10 @@ import com.hrznstudio.titanium.component.sideness.IFacingComponent;
 import com.hrznstudio.titanium.container.addon.IContainerAddon;
 import com.hrznstudio.titanium.container.addon.IContainerAddonProvider;
 import com.hrznstudio.titanium.util.FacingUtil;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -99,8 +101,9 @@ public class MultiTankComponent<T extends IComponentHarness> implements IScreenA
     }
 
     @Override
-    public List<IFactory<?>> getScreenAddons() {
-        List<IFactory<?>> addons = new ArrayList<>();
+    @OnlyIn(Dist.CLIENT)
+    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+        List<IFactory<? extends IScreenAddon>> addons = new ArrayList<>();
         for (FluidTankComponent<T> tank : tanks) {
             addons.addAll(tank.getScreenAddons());
         }
@@ -116,7 +119,7 @@ public class MultiTankComponent<T extends IComponentHarness> implements IScreenA
         return addons;
     }
 
-    public static class MultiTankCapabilityHandler<T extends IComponentHarness> implements ResourceHandler<FluidResource> {
+    public static class MultiTankCapabilityHandler<T extends IComponentHarness> implements IFluidHandler {
 
         private final List<FluidTankComponent<T>> tanks;
 
@@ -129,38 +132,56 @@ public class MultiTankComponent<T extends IComponentHarness> implements IScreenA
         }
 
         @Override
-        public int size() {
+        public int getTanks() {
             return tanks.size();
         }
 
+        @Nonnull
         @Override
-        public FluidResource getResource(int tank) {
-            return tanks.get(tank).getResource(0);
+        public FluidStack getFluidInTank(int tank) {
+            return tanks.get(tank).getFluid();
         }
 
         @Override
-        public long getAmountAsLong(int tank) {
-            return tanks.get(tank).getAmountAsLong(0);
+        public int getTankCapacity(int tank) {
+            return tanks.get(tank).getTankCapacity(tank);
         }
 
         @Override
-        public long getCapacityAsLong(int tank, FluidResource resource) {
-            return tanks.get(tank).getCapacityAsLong(0, resource);
+        public boolean isFluidValid(int tank, @Nonnull FluidStack stack) {
+            return tanks.get(tank).isFluidValid(stack);
         }
 
         @Override
-        public boolean isValid(int tank, FluidResource resource) {
-            return tanks.get(tank).isValid(0, resource);
+        public int fill(FluidStack resource, FluidAction action) {
+            for (FluidTankComponent<T> tank : tanks) {
+                if (tank.fill(resource, FluidAction.SIMULATE) != 0) {
+                    return tank.fill(resource, action);
+                }
+            }
+            return 0;
         }
 
+        @Nonnull
         @Override
-        public int insert(int tank, FluidResource resource, int amount, TransactionContext transaction) {
-            return tanks.get(tank).insert(0, resource, amount, transaction);
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            for (FluidTankComponent<T> tank : tanks) {
+                if (!tank.drain(resource, FluidAction.SIMULATE).isEmpty()) {
+                    return tank.drain(resource, action);
+                }
+            }
+            return FluidStack.EMPTY;
         }
 
+        @Nonnull
         @Override
-        public int extract(int tank, FluidResource resource, int amount, TransactionContext transaction) {
-            return tanks.get(tank).extract(0, resource, amount, transaction);
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            for (FluidTankComponent<T> tank : tanks) {
+                if (!tank.drain(maxDrain, FluidAction.SIMULATE).isEmpty()) {
+                    return tank.drain(maxDrain, action);
+                }
+            }
+            return FluidStack.EMPTY;
         }
     }
 }

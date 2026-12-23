@@ -1,18 +1,28 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:hydroponic_simulation_processor"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:hydroponic_simulation_processor"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "minecraft:comparator",
-    "D": "minecraft:observer",
-    "G": "#c:gears/diamond",
-    "P": "#c:plastics",
-    "R": "minecraft:repeater"
+    "C": {
+      "item": "minecraft:comparator"
+    },
+    "D": {
+      "item": "minecraft:observer"
+    },
+    "G": {
+      "tag": "c:gears/diamond"
+    },
+    "P": {
+      "tag": "c:plastics"
+    },
+    "R": {
+      "item": "minecraft:repeater"
+    }
   },
   "pattern": [
     "PCP",
@@ -20,6 +30,10 @@
     "PGP"
   ],
   "result": {
+    "components": {
+      "industrialforegoing:hydroponic_simulation_processor": {}
+    },
+    "count": 1,
     "id": "industrialforegoing:hydroponic_simulation_processor"
   }
 }

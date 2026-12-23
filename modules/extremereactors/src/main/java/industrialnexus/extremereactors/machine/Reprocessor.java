@@ -14,9 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** Turns waste and a fluid into something useful. Always 3 by 7 by 3 blocks. */
 public class Reprocessor extends Machine {
@@ -95,7 +93,7 @@ public class Reprocessor extends Machine {
             }
             making = null;
         } else {
-            ItemStack result = recipe.result().create();
+            ItemStack result = recipe.result().copy();
             making = result;
             if (output.fits(result) && energy.consume(ReprocessorRecipe.ENERGY) && ++progress >= ReprocessorRecipe.TICKS) {
                 progress = 0;
@@ -152,14 +150,14 @@ public class Reprocessor extends Machine {
     }
 
     @Override
-    protected void save(ValueOutput output) {
+    protected void save(CompoundTag output) {
         output.putLong("energy", energy.amount());
         output.putInt("progress", progress);
     }
 
     @Override
-    protected void load(ValueInput input) {
-        energy.set(input.getLongOr("energy", 0));
-        progress = input.getIntOr("progress", 0);
+    protected void load(CompoundTag input) {
+        energy.set(input.getLong("energy"));
+        progress = input.getInt("progress");
     }
 }

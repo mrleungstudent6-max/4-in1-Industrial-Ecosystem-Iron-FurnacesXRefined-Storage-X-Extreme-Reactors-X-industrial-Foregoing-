@@ -22,22 +22,20 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
-import com.buuz135.industrial.gui.component.EditBoxFilter;
+import com.buuz135.industrial.gui.component.NumberBoxScreenAddon;
 import com.buuz135.industrial.block.tile.IndustrialMachineTile;
 import com.buuz135.industrial.config.machine.resourceproduction.FluidLaserBaseConfig;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.module.ModuleResourceProduction;
 import com.buuz135.industrial.recipe.LaserDrillFluidRecipe;
 import com.buuz135.industrial.recipe.LaserDrillRarity;
-import com.buuz135.industrial.recipe.data.EntityData;
-import com.buuz135.industrial.utils.FluidUtils;
 import com.hrznstudio.titanium.Titanium;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.augment.AugmentTypes;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.client.screen.addon.ProgressBarScreenAddon;
 import com.hrznstudio.titanium.client.screen.addon.TextScreenAddon;
-import com.hrznstudio.titanium.client.screen.addon.WidgetScreenAddon;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
 import com.hrznstudio.titanium.component.fluid.SidedFluidTankComponent;
@@ -50,12 +48,12 @@ import com.hrznstudio.titanium.network.messages.ButtonClickNetworkMessage;
 import com.hrznstudio.titanium.util.RecipeUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
@@ -65,11 +63,16 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile> implements ILaserBase<FluidLaserBaseTile> {
 
@@ -88,7 +91,8 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
         this.miningDepth = this.getBlockPos().getY();
         this.addProgressBar(work = new ProgressBarComponent<FluidLaserBaseTile>(74, 24 + 18, 0, FluidLaserBaseConfig.maxProgress) {
                     @Override
-                    public List<IFactory<?>> getScreenAddons() {
+                    @OnlyIn(Dist.CLIENT)
+                    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
                         return Collections.singletonList(() -> new ProgressBarScreenAddon<FluidLaserBaseTile>(work.getPosX(), work.getPosY(), this) {
                             @Override
                             public List<Component> getTooltipLines() {
@@ -123,6 +127,7 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public void initClient() {
         super.initClient();
         this.addGuiAddonFactory(() -> new TextScreenAddon("", 70, 84 + 3, false) {
@@ -131,14 +136,20 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
                 return ChatFormatting.DARK_GRAY + Component.translatable("text.industrialforegoing.depth").getString();
             }
         });
-        ClientScreen.addDepthInput(this);
+        this.addGuiAddonFactory(() -> {
+            return new NumberBoxScreenAddon(102, 85, true, () -> miningDepth, value -> {
+                CompoundTag compoundTag = new CompoundTag();
+                compoundTag.putInt("MiningLevel", value);
+                Titanium.NETWORK.sendToServer(new ButtonClickNetworkMessage(new TileEntityLocatorInstance(this.getBlockPos()), 5487, compoundTag));
+            });
+        });
     }
 
     @Override
     public void handleButtonMessage(int id, Player playerEntity, CompoundTag compound) {
         super.handleButtonMessage(id, playerEntity, compound);
         if (id == 5487) {
-            this.miningDepth = compound.getIntOr("MiningLevel", 0);
+            this.miningDepth = compound.getInt("MiningLevel");
             syncObject(this.miningDepth);
         }
     }
@@ -168,9 +179,6 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
                 continue;
             }
 
-            var result = FluidUtils.ingredientStacks(recipe.output)[0];
-            if (FluidUtils.insertForced(output, result, true) != result.getAmount()) continue;
-
             if (recipe.entityData.isPresent()) {
                 var entityData = recipe.entityData.get();
 
@@ -178,19 +186,19 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
 
                 for (var candidate : entities) {
                     if (!entityData.getData().isEmpty()) {
-                        CompoundTag data = EntityData.save(candidate);
+                        CompoundTag data = new CompoundTag();
+                        candidate.saveWithoutId(data);
                         if (!NbtUtils.compareNbt(recipe.entityData.get().getData(), data, true)) {
                             continue;
                         }
                     }
 
-                    if (FluidUtils.insertForced(output, result, false) == result.getAmount()) {
-                        candidate.hurt(candidate.damageSources().generic(), 5);
-                    }
+                    candidate.hurt(candidate.damageSources().generic(), 5);
+                    output.fillForced(recipe.output.getFluids()[0].copy(), IFluidHandler.FluidAction.EXECUTE);
                     return;
                 }
             } else {
-                FluidUtils.insertForced(output, result, false);
+                output.fillForced(recipe.output.getFluids()[0].copy(), IFluidHandler.FluidAction.EXECUTE);
                 return;
             }
         }
@@ -228,39 +236,8 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("FL_miningDepth")) {
-            this.miningDepth = tag.getIntOr("FL_miningDepth", 0);
+            this.miningDepth = tag.getInt("FL_miningDepth");
         }
         super.loadSettings(player, tag);
-    }
-
-    private static class ClientScreen {
-        private static void addDepthInput(FluidLaserBaseTile tile) {
-            tile.addGuiAddonFactory(() -> {
-                var edit = new EditBox(Minecraft.getInstance().font, 80, 26, 40, 12, Component.literal(tile.miningDepth + "")) {
-                    @Override
-                    public String getValue() {
-                        return tile.miningDepth + "";
-                    }
-                };
-                edit.setValue(tile.miningDepth + "");
-                java.util.function.Predicate<String> valid = string -> {
-                    if (string.isEmpty()) return true;
-                    try {
-                        Integer.decode(string);
-                        return true;
-                    } catch (NumberFormatException e) {
-                        return false;
-                    }
-                };
-                edit.setResponder(EditBoxFilter.of(edit, valid, string -> {
-                    if (!string.isEmpty()) {
-                        CompoundTag compoundTag = new CompoundTag();
-                        compoundTag.putInt("MiningLevel", Integer.decode(string));
-                        Titanium.NETWORK.sendToServer(new ButtonClickNetworkMessage(new TileEntityLocatorInstance(tile.getBlockPos()), 5487, compoundTag));
-                    }
-                }));
-                return new WidgetScreenAddon(102, 85, edit);
-            });
-        }
     }
 }

@@ -1,34 +1,32 @@
 package industrialnexus.extremereactors.entity;
 
+import industrialnexus.extremereactors.machine.PortAccess;
+import industrialnexus.extremereactors.machine.Items;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.items.IItemHandler;
 import industrialnexus.extremereactors.machine.EnergyStore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /** Charges an item and moves it to the second slot when it is full. */
 public class ChargingPortEntity extends PartEntity {
-    private final ItemStacksResourceHandler items = new ItemStacksResourceHandler(2) {
+    private final Items items = new Items(2) {
         @Override
-        public boolean isValid(int index, ItemResource resource) {
-            return index == 0 && ItemAccess.forStack(resource.toStack()).getCapability(Capabilities.Energy.ITEM) != null;
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return slot == 0 && stack.getCapability(Capabilities.EnergyStorage.ITEM) != null;
         }
 
         @Override
-        protected int getCapacity(int index, ItemResource resource) {
+        public int getSlotLimit(int slot) {
             return 1;
         }
 
         @Override
-        protected void onContentsChanged(int index, ItemStack previous) {
+        protected void onContentsChanged(int slot) {
             save();
         }
     };
@@ -40,53 +38,36 @@ public class ChargingPortEntity extends PartEntity {
     @Override
     public void serverTick() {
         EnergyStore energy = machine().energy();
-        if (energy == null || items.getAmountAsInt(0) == 0) {
+        if (energy == null || items.count(0) == 0) {
             return;
         }
-        EnergyHandler target = ItemAccess.forHandlerIndexStrict(items, 0).getCapability(Capabilities.Energy.ITEM);
+        IEnergyStorage target = items.getStackInSlot(0).getCapability(Capabilities.EnergyStorage.ITEM);
         if (target != null && energy.amount() > 0) {
-            int amount = (int) Math.min(machine().chargeRate(), energy.amount());
-            EnergyHandler source = energy.access(0, amount);
-            try (Transaction transaction = Transaction.openRoot()) {
-                int accepted = target.insert(amount, transaction);
-                if (accepted > 0 && source.extract(accepted, transaction) == accepted) {
-                    transaction.commit();
-                }
-            }
+            energy.push(target, machine().chargeRate());
+            save();
         }
-        if (target == null || target.getAmountAsLong() >= target.getCapacityAsLong()) {
+        if (target == null || target.getEnergyStored() >= target.getMaxEnergyStored()) {
             eject();
         }
     }
 
     private void eject() {
-        if (items.getAmountAsInt(1) == 0 && items.getAmountAsInt(0) > 0) {
-            ItemResource item = items.getResource(0);
-            items.set(0, ItemResource.EMPTY, 0);
-            items.set(1, item, 1);
-        }
-    }
-
-    /** Pipes may only take what is ready. */
-    private final class Outside extends net.neoforged.neoforge.transfer.DelegatingResourceHandler<ItemResource> {
-        private Outside() {
-            super(items);
-        }
-
-        @Override
-        public int extract(int index, ItemResource resource, int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
-            return index == 1 ? super.extract(index, resource, amount, transaction) : 0;
+        if (items.count(1) == 0 && items.count(0) > 0) {
+            ItemStack item = items.getStackInSlot(0);
+            items.setStackInSlot(0, ItemStack.EMPTY);
+            items.setStackInSlot(1, item);
         }
     }
 
     @Override
-    public ItemStacksResourceHandler items() {
+    public Items items() {
         return items;
     }
 
     @Override
-    public ResourceHandler<ItemResource> itemHandler() {
-        return new Outside();
+    public IItemHandler itemHandler() {
+        // Pipes may only take what is ready.
+        return new PortAccess.Slots(items, 0, 2, 1);
     }
 
     @Override
@@ -107,14 +88,14 @@ public class ChargingPortEntity extends PartEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        items.serialize(output.child("items"));
+    protected void saveAdditional(CompoundTag output, HolderLookup.Provider registries) {
+        super.saveAdditional(output, registries);
+        output.put("items", items.serializeNBT(registries));
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        input.child("items").ifPresent(items::deserialize);
+    protected void loadAdditional(CompoundTag input, HolderLookup.Provider registries) {
+        super.loadAdditional(input, registries);
+        items.deserializeNBT(registries, input.getCompound("items"));
     }
 }

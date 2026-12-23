@@ -12,12 +12,12 @@ import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.locale.Language;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 
@@ -37,7 +37,7 @@ class ProcessingMatrixInputClientTooltipComponent implements ClientTooltipCompon
     private int currentCycle = 0;
 
     ProcessingMatrixInputClientTooltipComponent(final PlatformResourceKey resource,
-                                                final Set<Identifier> allowedAlternativeIds) {
+                                                final Set<ResourceLocation> allowedAlternativeIds) {
         this.allowedAlternatives = resource.getTags()
             .stream()
             .filter(tag -> allowedAlternativeIds.contains(tag.key().location()))
@@ -52,8 +52,7 @@ class ProcessingMatrixInputClientTooltipComponent implements ClientTooltipCompon
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
+    public void renderImage(final Font font, final int x, final int y, final GuiGraphics graphics) {
         final long now = System.currentTimeMillis();
         if (cycleStart == 0) {
             cycleStart = now;
@@ -63,7 +62,7 @@ class ProcessingMatrixInputClientTooltipComponent implements ClientTooltipCompon
             cycleStart = now;
         }
 
-        graphics.text(font, ALLOWED_ALTERNATIVES, x, y, 0xFFFFFFFF);
+        graphics.drawString(font, ALLOWED_ALTERNATIVES, x, y, 0x00FFFFFF);
 
         for (int i = 0; i < allowedAlternatives.size(); i++) {
             final ResourceTag alternative = allowedAlternatives.get(i);
@@ -74,18 +73,18 @@ class ProcessingMatrixInputClientTooltipComponent implements ClientTooltipCompon
                 resource.getClass()
             );
             rendering.render(resource, graphics, x, y + 9 + PADDING + i * 18);
-            graphics.text(
+            graphics.drawString(
                 font,
                 names.get(i),
                 x + 18 + PADDING,
                 y + 9 + PADDING + i * 18 + (18 / 2) - (9 / 2),
-                0xFFAAAAAA
+                11184810
             );
         }
     }
 
     @Override
-    public int getHeight(final Font font) {
+    public int getHeight() {
         return height;
     }
 
@@ -96,7 +95,7 @@ class ProcessingMatrixInputClientTooltipComponent implements ClientTooltipCompon
 
     private static Component getName(final ResourceTag alternative) {
         final String translationKey = IdentifierUtil.getTagTranslationKey(alternative.key());
-        final boolean hasTranslation = Language.getInstance().has(translationKey);
+        final boolean hasTranslation = I18n.exists(translationKey);
         return hasTranslation
             ? Component.translatable(translationKey)
             : Component.literal(alternative.key().location().toString());

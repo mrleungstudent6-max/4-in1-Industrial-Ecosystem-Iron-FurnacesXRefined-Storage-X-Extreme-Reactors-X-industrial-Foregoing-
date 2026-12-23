@@ -1,6 +1,6 @@
 # Code from NeoForge
 
-The files in this directory were copied from NeoForge 26.4.1.5-beta (https://github.com/neoforged/NeoForge),
+The files in this directory were copied from NeoForge 21.1.268 for Minecraft 1.21.1 (https://github.com/neoforged/NeoForge),
 Copyright (c) NeoForged and contributors, licensed under the GNU Lesser General Public License, version 2.1 only
 (see LICENSE-LGPL-2.1.txt).
 

@@ -7,11 +7,9 @@ import com.refinedmods.refinedstorage.api.resource.list.MutableResourceListImpl;
 import com.refinedmods.refinedstorage.api.resource.list.ResourceList;
 import com.refinedmods.refinedstorage.api.storage.Actor;
 
-import java.util.Deque;
 import java.util.List;
 import java.util.Map;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public record TaskSnapshot(
     TaskId id,
@@ -61,10 +59,10 @@ public record TaskSnapshot(
         long iterationsToSendToSink,
         long iterationsReceived,
         boolean interceptedAnythingSinceLastStep,
-        ExternalPatternSink.@Nullable Result lastSinkResult,
         @Nullable
-        ExternalPatternSinkDetails lastSinkDetails,
-        Deque<ExternalPatternSinkId> pendingSinkIds
+        ExternalPatternSink.Result lastSinkResult,
+        @Nullable
+        ExternalPatternSinkKey lastSinkResultKey
     ) {
         MutableResourceList copyExpectedOutputs() {
             final MutableResourceList copy = MutableResourceListImpl.create();

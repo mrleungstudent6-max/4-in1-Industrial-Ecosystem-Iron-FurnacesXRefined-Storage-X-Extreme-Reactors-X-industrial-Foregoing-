@@ -5,23 +5,34 @@ import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceRendering;
 import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 public final class ResourceSlotRendering {
     private ResourceSlotRendering() {
     }
 
-    public static void render(final GuiGraphicsExtractor graphics, final ResourceSlot slot) {
+    public static void render(final GuiGraphics graphics,
+                              final ResourceSlot slot,
+                              final int leftPos,
+                              final int topPos) {
         final ResourceKey resource = slot.getResource();
         if (resource == null) {
             return;
         }
-        render(graphics, slot.x, slot.y, resource, slot.getAmount(), slot.shouldRenderAmount());
+        render(
+            graphics,
+            leftPos + slot.x,
+            topPos + slot.y,
+            resource,
+            slot.getAmount(),
+            slot.shouldRenderAmount()
+        );
     }
 
-    private static void render(final GuiGraphicsExtractor graphics,
+    private static void render(final GuiGraphics graphics,
                                final int x,
                                final int y,
                                final ResourceKey resource,
@@ -34,7 +45,7 @@ public final class ResourceSlotRendering {
         }
     }
 
-    public static void renderAmount(final GuiGraphicsExtractor graphics,
+    public static void renderAmount(final GuiGraphics graphics,
                                     final int x,
                                     final int y,
                                     final long amount,
@@ -46,25 +57,26 @@ public final class ResourceSlotRendering {
             x,
             y,
             formattedAmount,
-            0xFFFFFFFF,
+            0xFFFFFF,
             large
         );
     }
 
-    public static void renderAmount(final GuiGraphicsExtractor graphics,
+    public static void renderAmount(final GuiGraphics graphics,
                                     final int x,
                                     final int y,
                                     final String text,
                                     final int color,
                                     final boolean large) {
         final Font font = Minecraft.getInstance().font;
-        graphics.pose().pushMatrix();
+        final PoseStack poseStack = graphics.pose();
+        poseStack.pushPose();
         // Large amounts overlap with the slot lines (see Minecraft behavior)
-        graphics.pose().translate(x + (large ? 1F : 0F), y + (large ? 1F : 0F));
+        poseStack.translate(x + (large ? 1D : 0D), y + (large ? 1D : 0D), 300);
         if (!large) {
-            graphics.pose().scale(0.5F, 0.5F);
+            poseStack.scale(0.5F, 0.5F, 1);
         }
-        graphics.text(font, text, (large ? 16 : 30) - font.width(text), large ? 8 : 22, color, true);
-        graphics.pose().popMatrix();
+        graphics.drawString(font, text, (large ? 16 : 30) - font.width(text), large ? 8 : 22, color, true);
+        poseStack.popPose();
     }
 }

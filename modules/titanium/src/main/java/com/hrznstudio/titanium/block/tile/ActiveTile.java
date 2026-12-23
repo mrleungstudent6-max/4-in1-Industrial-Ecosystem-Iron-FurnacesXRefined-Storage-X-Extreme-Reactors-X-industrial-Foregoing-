@@ -7,11 +7,8 @@
 
 package com.hrznstudio.titanium.block.tile;
 
-
-
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.neoforged.neoforge.fluids.FluidInstance;
 import com.hrznstudio.titanium.api.IFactory;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.api.client.IScreenAddonProvider;
 import com.hrznstudio.titanium.api.filter.IFilter;
 import com.hrznstudio.titanium.block.BasicTileBlock;
@@ -37,15 +34,17 @@ import com.hrznstudio.titanium.network.IButtonHandler;
 import com.hrznstudio.titanium.network.locator.LocatorFactory;
 import com.hrznstudio.titanium.network.locator.instance.TileEntityLocatorInstance;
 import com.hrznstudio.titanium.util.FacingUtil;
-import com.hrznstudio.titanium.util.ItemStackSerialization;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -54,18 +53,18 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MilkBucketItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.fluid.FluidUtil;
-import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -76,7 +75,7 @@ import java.util.Optional;
 
 public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> implements IScreenAddonProvider,
     ITickableBlockEntity<T>, MenuProvider, IButtonHandler, IFacingComponentHarness, IContainerAddonProvider,
-    IHasAssetProvider {
+    IHasAssetProvider, Clearable {
 
     private MultiInventoryComponent<T> multiInventoryComponent;
     private MultiProgressBarHandler<T> multiProgressBarHandler;
@@ -84,7 +83,7 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
     private MultiButtonComponent multiButtonComponent;
     private MultiFilterComponent multiFilterComponent;
 
-    private List<IFactory<?>> guiAddons;
+    private List<IFactory<? extends IScreenAddon>> guiAddons;
 
     private List<IFactory<? extends IContainerAddon>> containerAddons;
 
@@ -99,11 +98,11 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
 
     @Override
     @ParametersAreNonnullByDefault
-    public InteractionResult onActivated(Player player, InteractionHand hand, Direction facing, double hitX, double hitY, double hitZ) {
-        if (multiTankComponent != null && FluidUtil.interactWithFluidHandler(player, hand, worldPosition, multiTankComponent.getCapabilityForSide(null).orElse(new MultiTankComponent.MultiTankCapabilityHandler(new ArrayList<>())), null)) {
-            return InteractionResult.SUCCESS;
+    public ItemInteractionResult onActivated(Player player, InteractionHand hand, Direction facing, double hitX, double hitY, double hitZ) {
+        if (multiTankComponent != null && FluidUtil.interactWithFluidHandler(player, hand, multiTankComponent.getCapabilityForSide(null).orElse(new MultiTankComponent.MultiTankCapabilityHandler(new ArrayList<>())))) {
+            return ItemInteractionResult.SUCCESS;
         }
-        return InteractionResult.FAIL;
+        return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
@@ -113,13 +112,9 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
 
     public void openGui(Player player) {
         if (player instanceof ServerPlayer sp) {
-            sp.openMenu(this);
+            sp.openMenu(this, buffer ->
+                LocatorFactory.writePacketBuffer(buffer, new TileEntityLocatorInstance(this.worldPosition)));
         }
-    }
-
-    @Override
-    public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
-        LocatorFactory.writePacketBuffer(buffer, new TileEntityLocatorInstance(this.worldPosition));
     }
 
     @Nullable
@@ -132,15 +127,26 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
     @Override
     @Nonnull
     public Component getDisplayName() {
-        return Component.translatable(getBasicTileBlock().asItem().getDescriptionId()).withStyle(ChatFormatting.DARK_GRAY);
+        return Component.translatable(getBasicTileBlock().getDescriptionId()).setStyle(Style.EMPTY.withColor(ChatFormatting.DARK_GRAY));
     }
 
     /*
-                Capability Handling
-             */
+            Capability Handling
+         */
     public void addInventory(InventoryComponent<T> handler) {
         if (multiInventoryComponent == null) multiInventoryComponent = new MultiInventoryComponent<>();
         multiInventoryComponent.add(handler.setComponentHarness(this.getSelf()));
+    }
+
+    @Override
+    public void clearContent() {
+        if (multiInventoryComponent != null) {
+            for (var inventoryHandler: multiInventoryComponent.getInventoryHandlers()) {
+                for (int i = 0; i < inventoryHandler.getSlots(); i++) {
+                    inventoryHandler.setStackInSlot(i, ItemStack.EMPTY);
+                }
+            }
+        }
     }
 
     public void addProgressBar(ProgressBarComponent<T> progressBarComponent) {
@@ -177,6 +183,7 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public void initClient() {
         super.initClient();
         this.bundles.stream().forEach(iComponentBundle -> iComponentBundle.getScreenAddons().forEach(this::addGuiAddonFactory));
@@ -191,7 +198,8 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
         Client
      */
 
-    public void addGuiAddonFactory(IFactory<?> factory) {
+    @OnlyIn(Dist.CLIENT)
+    public void addGuiAddonFactory(IFactory<? extends IScreenAddon> factory) {
         this.guiAddons.add(factory);
     }
 
@@ -201,8 +209,8 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
 
 
     @Override
-    public List<IFactory<?>> getScreenAddons() {
-        List<IFactory<?>> addons = new ArrayList<>(guiAddons);
+    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+        List<IFactory<? extends IScreenAddon>> addons = new ArrayList<>(guiAddons);
         if (multiInventoryComponent != null) addons.addAll(multiInventoryComponent.getScreenAddons());
         if (multiProgressBarHandler != null) addons.addAll(multiProgressBarHandler.getScreenAddons());
         if (multiTankComponent != null) addons.addAll(multiTankComponent.getScreenAddons());
@@ -282,49 +290,53 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
     public void handleButtonMessage(int id, Player playerEntity, CompoundTag compound) {
         if (id == -3) {
             if (!compound.contains("Invalid") && compound.contains("Fill") && !playerEntity.containerMenu.getCarried().isEmpty()) {
-                boolean fill = compound.getBooleanOr("Fill", false);
-                String name = compound.getStringOr("Name", "");
+                boolean fill = compound.getBoolean("Fill");
+                String name = compound.getString("Name");
                 if (multiTankComponent != null) {
                     for (FluidTankComponent<T> fluidTankComponent : multiTankComponent.getTanks()) {
-                        if (fluidTankComponent.getName().equalsIgnoreCase(name)) {
-                            ItemStack carriedStack = playerEntity.containerMenu.getCarried();
-                            var itemAccess = ItemAccess.forPlayerCursor(playerEntity, playerEntity.containerMenu).oneByOne();
-                            Optional.ofNullable(itemAccess.getCapability(Capabilities.Fluid.ITEM)).ifPresent(itemHandler -> {
-                                Item carriedItem = carriedStack.getItem();
-                                boolean isBucket = carriedItem instanceof BucketItem || carriedItem == Items.MILK_BUCKET;
-                                int amount = isBucket ? FluidInstance.BUCKET_VOLUME : Integer.MAX_VALUE;
-                                ResourceHandler<FluidResource> from = fill ? itemHandler : fluidTankComponent;
-                                ResourceHandler<FluidResource> to = fill ? fluidTankComponent : itemHandler;
-                                ResourceHandlerUtil.move(from, to, resource -> true, amount, null);
+                        if (fluidTankComponent.getName().equalsIgnoreCase(name))
+                            Optional.ofNullable(playerEntity.containerMenu.getCarried().getCapability(Capabilities.FluidHandler.ITEM)).ifPresent(iFluidHandlerItem -> {
+                                Item carriedItem = playerEntity.containerMenu.getCarried().getItem();
+                                boolean isBucket = carriedItem instanceof BucketItem || carriedItem instanceof MilkBucketItem;
+
+                                if (fill) {
+                                    int amount = isBucket ? FluidType.BUCKET_VOLUME : Integer.MAX_VALUE;
+                                    amount = fluidTankComponent.fill(iFluidHandlerItem.drain(amount, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.EXECUTE);
+                                    iFluidHandlerItem.drain(amount, IFluidHandler.FluidAction.EXECUTE);
+                                } else {
+                                    int amount = isBucket ? FluidType.BUCKET_VOLUME : Integer.MAX_VALUE;
+                                    amount = iFluidHandlerItem.fill(fluidTankComponent.drain(amount, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.EXECUTE);
+                                    fluidTankComponent.drain(amount, IFluidHandler.FluidAction.EXECUTE);
+                                }
+                                playerEntity.containerMenu.setCarried(iFluidHandlerItem.getContainer().copy());
                                 if (playerEntity instanceof ServerPlayer) {
                                     playerEntity.containerMenu.broadcastChanges();
                                 }
                             });
-                        }
                     }
                 }
             }
         }
         if (id == -2) {
-            String name = compound.getStringOr("Name", "");
+            String name = compound.getString("Name");
             if (multiFilterComponent != null) {
                 for (IFilter<?> filter : multiFilterComponent.getFilters()) {
                     if (filter.getName().equals(name)) {
-                        int slot = compound.getIntOr("Slot", 0);
-                        ItemStack stack = ItemStackSerialization.load(level.registryAccess(), compound.getCompoundOrEmpty("Filter"));
+                        int slot = compound.getInt("Slot");
+                        ItemStack stack = ItemStack.parseOptional(level.registryAccess(), compound.getCompound("Filter"));
                         if(stack == ItemStack.EMPTY || filter.acceptsAsFilter(stack)) {
                             filter.setFilter(slot, stack);
                         }
-                        markComponentDirty();
+                        markForUpdate();
                         break;
                     }
                 }
             }
         }
         if (id == -1) {
-            String name = compound.getStringOr("Name", "");
-            FacingUtil.Sideness facing = FacingUtil.Sideness.valueOf(compound.getStringOr("Facing", ""));
-            int faceMode = compound.getIntOr("Next", 0);
+            String name = compound.getString("Name");
+            FacingUtil.Sideness facing = FacingUtil.Sideness.valueOf(compound.getString("Facing"));
+            int faceMode = compound.getInt("Next");
             if (multiInventoryComponent != null && multiInventoryComponent.handleFacingChange(name, facing, faceMode)) {
                 invalidateCapabilities();
                 markForUpdate();
@@ -371,11 +383,11 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
         return multiTankComponent;
     }
 
-    public ResourceHandler<FluidResource> getFluidHandler(@Nullable Direction direction) {
+    public IFluidHandler getFluidHandler(@Nullable Direction direction) {
         return multiTankComponent == null ? null : multiTankComponent.getCapabilityForSide(FacingUtil.getFacingRelative(getFacingDirection(), direction)).orElse(null);
     }
 
-    public ResourceHandler<ItemResource> getItemHandler(@Nullable Direction direction) {
+    public IItemHandler getItemHandler(@Nullable Direction direction) {
         return multiInventoryComponent == null ? null : multiInventoryComponent.getCapabilityForSide(FacingUtil.getFacingRelative(getFacingDirection(), direction)).orElse(null);
     }
 
@@ -384,8 +396,8 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
     }
 
     @Override
-    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
-        super.loadAdditional(input);
+    public void loadAdditional(CompoundTag compound, HolderLookup.Provider provider) {
+        super.loadAdditional(compound, provider);
         if (multiInventoryComponent != null) multiInventoryComponent.rebuildCapability(FacingUtil.Sideness.values());
         if (multiTankComponent != null) multiTankComponent.rebuildCapability(FacingUtil.Sideness.values());
     }

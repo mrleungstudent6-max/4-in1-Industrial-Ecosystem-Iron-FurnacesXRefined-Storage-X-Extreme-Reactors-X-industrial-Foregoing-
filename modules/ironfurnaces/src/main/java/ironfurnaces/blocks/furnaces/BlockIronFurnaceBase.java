@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Astryxion
+ * Copyright 2025 pizzaatime and XenoMustache
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,10 +14,8 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.blocks.furnaces;
 
-import ironfurnaces.util.PosMenuProvider;
 import ironfurnaces.Config;
 import ironfurnaces.init.Registration;
 import ironfurnaces.items.ItemFurnaceCopy;
@@ -29,7 +27,6 @@ import ironfurnaces.items.augments.ItemAugmentRed;
 import ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase;
 import ironfurnaces.tileentity.furnaces.BlockMillionFurnaceTile;
 import ironfurnaces.util.DirectionUtil;
-import ironfurnaces.util.FurnaceSettings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -51,7 +48,6 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -60,9 +56,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -105,7 +103,7 @@ public abstract class BlockIronFurnaceBase extends Block implements EntityBlock 
             if (entity instanceof Player)
             {
                 Player player = (Player)entity;
-                player.getData(ironfurnaces.init.Registration.PLAYER_FURNACES_LIST.get()).furnacesList.add(pos);
+                player.getData(Registration.PLAYER_FURNACES_LIST.get()).furnacesList.add(pos);
                 if (te instanceof BlockMillionFurnaceTile)
                 {
                     te.owner = player.getUUID();
@@ -118,7 +116,7 @@ public abstract class BlockIronFurnaceBase extends Block implements EntityBlock 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult p_225533_6_) {
         ItemStack stack = player.getMainHandItem().copy();
-        if (world.isClientSide()) {
+        if (world.isClientSide) {
             return InteractionResult.SUCCESS;
         }
         if (stack.getItem() instanceof ItemAugment && !(player.isCrouching())) {
@@ -146,11 +144,15 @@ public abstract class BlockIronFurnaceBase extends Block implements EntityBlock 
             return InteractionResult.SUCCESS;
         }
 
-        FurnaceSettings furnaceSettings = ((BlockIronFurnaceTileBase) te).furnaceSettings.createCopy();
+        int[] settings = new int[((BlockIronFurnaceTileBase) te).furnaceSettings.size()];
+        for (int i = 0; i < ((BlockIronFurnaceTileBase) te).furnaceSettings.size(); i++)
+        {
+            settings[i] = ((BlockIronFurnaceTileBase) te).furnaceSettings.get(i);
+        }
         CompoundTag newTag = new CompoundTag();
-        furnaceSettings.writeToTag(newTag);
+        newTag.putIntArray("settings", settings);
         newTag.putInt("direction", DirectionUtil.getId(te.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING)));
-        stack.set(ironfurnaces.init.Registration.FURNACE_SETTINGS.get(), CustomData.of(newTag));
+        stack.set(Registration.FURNACE_SETTINGS.get(), CustomData.of(newTag));
 
         ((BlockIronFurnaceTileBase)te).onUpdateSent();
         player.sendSystemMessage(Component.literal("Settings copied"));
@@ -198,18 +200,19 @@ public abstract class BlockIronFurnaceBase extends Block implements EntityBlock 
     }
 
     private InteractionResult interactWith(Level level, BlockPos pos, Player player, BlockState state) {
-        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
             BlockEntity be = level.getBlockEntity(pos);
-            serverPlayer.openMenu(new PosMenuProvider((MenuProvider) be, pos));
+            serverPlayer.openMenu((MenuProvider) be, buf -> buf.writeBlockPos(pos));
             if (be instanceof BlockIronFurnaceTileBase)
             {
-                ((BlockIronFurnaceTileBase) be).furnaceSettings.setShowAugmentGUISetting(false);
+                ((BlockIronFurnaceTileBase) be).furnaceSettings.set(10, 0);
             }
         }
 
-        return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    @OnlyIn(Dist.CLIENT)
     public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource rand) {
         if (state.getValue(BlockStateProperties.LIT)) {
             if (world.getBlockEntity(pos) == null)
@@ -221,7 +224,7 @@ public abstract class BlockIronFurnaceBase extends Block implements EntityBlock 
                 return;
             }
             BlockIronFurnaceTileBase tile = ((BlockIronFurnaceTileBase) world.getBlockEntity(pos));
-            if (tile.getItem(3).getItem() == ironfurnaces.init.Registration.SMOKING_AUGMENT.get())
+            if (tile.getItem(3).getItem() == Registration.SMOKING_AUGMENT.get())
             {
                 double lvt_5_1_ = (double)pos.getX() + 0.5D;
                 double lvt_7_1_ = (double)pos.getY();
@@ -233,7 +236,7 @@ public abstract class BlockIronFurnaceBase extends Block implements EntityBlock 
                 world.addParticle(ParticleTypes.SMOKE, lvt_5_1_, lvt_7_1_ + 1.1D, lvt_9_1_, 0.0D, 0.0D, 0.0D);
 
             }
-            else if (tile.getItem(3).getItem() == ironfurnaces.init.Registration.BLASTING_AUGMENT.get())
+            else if (tile.getItem(3).getItem() == Registration.BLASTING_AUGMENT.get())
             {
                 double lvt_5_1_ = (double)pos.getX() + 0.5D;
                 double lvt_7_1_ = (double)pos.getY();
@@ -277,22 +280,26 @@ public abstract class BlockIronFurnaceBase extends Block implements EntityBlock 
     }
 
     @Override
-    public void onBlockStateChange(LevelReader levelReader, BlockPos pos, BlockState oldState, BlockState newState) {
-        if (oldState.getBlock() != newState.getBlock() && levelReader instanceof ServerLevel world) {
+    public void onRemove(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean p_196243_5_) {
+        if (state.getBlock() != oldState.getBlock()) {
             BlockEntity te = world.getBlockEntity(pos);
             if (te instanceof BlockIronFurnaceTileBase) {
-                BlockIronFurnaceTileBase furnace = ((BlockIronFurnaceTileBase) te);
-                if (furnace.owner != null) {
-                    if (world.getPlayerByUUID(furnace.owner) != null) {
-                        world.getPlayerByUUID(furnace.owner).getData(ironfurnaces.init.Registration.PLAYER_FURNACES_LIST.get()).furnacesList.remove(te.getBlockPos());
+                BlockIronFurnaceTileBase furnace = ((BlockIronFurnaceTileBase)te);
+                if (furnace.owner != null)
+                {
+                    if (world.getPlayerByUUID(furnace.owner) != null)
+                    {
+                        world.getPlayerByUUID(furnace.owner).getData(Registration.PLAYER_FURNACES_LIST).furnacesList.remove(te.getBlockPos());
                     }
                 }
                 Containers.dropContents(world, pos, furnace);
-                furnace.grantStoredRecipeExperience(world, new Vec3(pos.getX(), pos.getY(), pos.getZ()));
+                furnace.grantStoredRecipeExperience((ServerLevel) world, new Vec3(pos.getX(), pos.getY(), pos.getZ()));
                 world.updateNeighbourForOutputSignal(pos, this);
+
             }
+
+            super.onRemove(state, world, pos, oldState, p_196243_5_);
         }
-        super.onBlockStateChange(levelReader, pos, oldState, newState);
     }
 
     public int getComparatorInputOverride(BlockState state, Level world, BlockPos pos) {
@@ -368,6 +375,57 @@ public abstract class BlockIronFurnaceBase extends Block implements EntityBlock 
         return p_185471_1_.rotate(p_185471_2_.getRotation((Direction)p_185471_1_.getValue(BlockStateProperties.HORIZONTAL_FACING)));
     }
 
+    private int calculateOutput(Level worldIn, BlockPos pos, BlockState state) {
+        BlockIronFurnaceTileBase tile = ((BlockIronFurnaceTileBase)worldIn.getBlockEntity(pos));
+        int i = this.getComparatorInputOverride(state, worldIn, pos);
+        if (tile != null)
+        {
+            int j = tile.furnaceSettings.get(9);
+            return tile.furnaceSettings.get(8) == 4 ? Math.max(i - j, 0) : i;
+        }
+        return 0;
+    }
+
+    @Override
+    public boolean isSignalSource(BlockState p_149744_1_) {
+        return true;
+    }
+
+
+    @Override
+    public int getSignal(BlockState p_180656_1_, BlockGetter p_180656_2_, BlockPos p_180656_3_, Direction p_180656_4_) {
+        return getDirectSignal(p_180656_1_, p_180656_2_, p_180656_3_, p_180656_4_);
+    }
+
+    @Override
+    public int getDirectSignal(BlockState blockState, BlockGetter world, BlockPos pos, Direction direction) {
+        if (world.getBlockEntity(pos) instanceof BlockIronFurnaceTileBase)
+        {
+            BlockIronFurnaceTileBase furnace = ((BlockIronFurnaceTileBase) world.getBlockEntity(pos));
+            if (furnace != null)
+            {
+                int mode = furnace.furnaceSettings.get(8);
+                if (mode == 0)
+                {
+                    return 0;
+                }
+                else if (mode == 1)
+                {
+                    return 0;
+                }
+                else if (mode == 2)
+                {
+                    return 0;
+                }
+                else
+                {
+                    return calculateOutput(furnace.getLevel(), pos, blockState);
+                }
+            }
+        }
+        return 0;
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.LIT, TYPE, JOVIAL);
@@ -380,7 +438,7 @@ public abstract class BlockIronFurnaceBase extends Block implements EntityBlock 
 
     @Nullable
     protected static <T extends BlockEntity> BlockEntityTicker<T> createFurnaceTicker(Level p_151988_, BlockEntityType<T> p_151989_, BlockEntityType<? extends BlockIronFurnaceTileBase> p_151990_) {
-        return p_151988_.isClientSide() ? null : createTickerHelper(p_151989_, p_151990_, BlockIronFurnaceTileBase::tick);
+        return p_151988_.isClientSide ? null : createTickerHelper(p_151989_, p_151990_, BlockIronFurnaceTileBase::tick);
     }
 
 }

@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:plant_sower"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:plant_sower"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:plant_sower"
+        "recipe": "industrialforegoing:plant_sower"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "1": "minecraft:hopper",
-    "2": "#c:ingots/iron",
-    "3": "#c:ingots/netherite",
-    "C": "bigreactors:reprocessorcasing"
+    "1": {
+      "item": "minecraft:hopper"
+    },
+    "2": {
+      "tag": "c:ingots/iron"
+    },
+    "3": {
+      "tag": "c:ingots/netherite"
+    },
+    "C": {
+      "item": "bigreactors:reprocessorcasing"
+    }
   },
   "pattern": [
     "C2C",

@@ -7,10 +7,10 @@
 
 package com.hrznstudio.titanium.json.jsondirector;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public interface IJsonDirector<T> {
-    void put(Identifier resourceLocation, T value);
+    void put(ResourceLocation resourceLocation, T value);
 
     void clear();
 }

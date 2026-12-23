@@ -7,8 +7,6 @@
 
 package com.hrznstudio.titanium.command;
 
-
-import net.minecraft.commands.suggestions.SuggestionProviders;
 import com.hrznstudio.titanium.reward.Reward;
 import com.hrznstudio.titanium.reward.RewardManager;
 import com.hrznstudio.titanium.reward.storage.RewardWorldStorage;
@@ -17,16 +15,18 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.suggestions.SuggestionContext;
-import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class RewardGrantCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("titanium-rewards-grant")
-            .then(Commands.argument("reward", IdentifierArgument.id()).suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggestResource(RewardManager.get().getRewards().values().stream().flatMap(giver -> giver.getRewards().stream()).map(Reward::getIdentifier), builder)))
+                .then(Commands.argument("reward", new ResourceLocationArgument()).suggests((context, builder) -> {
+                    return SharedSuggestionProvider.suggest(RewardManager.get().getGiver(context.getSource().getPlayerOrException().getUUID(), context.getSource().getTextName()).getRewards().stream().map(reward -> reward.getResourceLocation().toString()), builder);
+                })
                         .executes(context -> {
                             execute(context);
                             return 1;
@@ -34,9 +34,9 @@ public class RewardGrantCommand {
     }
 
     private static void execute(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        Identifier resourceLocation = context.getArgument("reward", Identifier.class);
+        ResourceLocation resourceLocation = context.getArgument("reward", ResourceLocation.class);
         for (Reward reward : RewardManager.get().getGiver(context.getSource().getPlayerOrException().getUUID(), context.getSource().getTextName()).getRewards()) {
-            if (reward.getIdentifier().equals(resourceLocation)) {
+            if (reward.getResourceLocation().equals(resourceLocation)) {
                 RewardWorldStorage rewardWorldStorage = RewardWorldStorage.get(context.getSource().getLevel());
                 rewardWorldStorage.addFree(resourceLocation);
                 rewardWorldStorage.setDirty();

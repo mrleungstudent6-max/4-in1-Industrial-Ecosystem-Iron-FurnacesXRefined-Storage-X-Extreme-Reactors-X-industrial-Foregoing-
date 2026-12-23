@@ -4,7 +4,9 @@
   "cookingtime": 100,
   "experience": 1.0,
   "group": "bigreactors:graphite",
-  "ingredient": "minecraft:coal",
+  "ingredient": {
+    "item": "minecraft:coal"
+  },
   "result": {
     "count": 1,
     "id": "bigreactors:graphite_ingot"

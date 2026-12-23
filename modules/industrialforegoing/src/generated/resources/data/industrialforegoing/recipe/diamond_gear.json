@@ -1,14 +1,16 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:diamond_gear"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:diamond_gear"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "minecraft:diamond"
+    "P": {
+      "item": "minecraft:diamond"
+    }
   },
   "pattern": [
     " P ",
@@ -16,6 +18,7 @@
     " P "
   ],
   "result": {
+    "count": 1,
     "id": "industrialforegoing:diamond_gear"
   }
 }

@@ -5,8 +5,7 @@ import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.api.storage.root.RootStorage;
 
 import java.util.Collection;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public interface InterfaceExportState {
     int getSlots();

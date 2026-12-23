@@ -7,8 +7,6 @@
 
 package com.hrznstudio.titanium.fluid;
 
-
-import net.minecraft.util.Util;
 import com.hrznstudio.titanium.module.DeferredRegistryHelper;
 import com.hrznstudio.titanium.tab.TitaniumTab;
 import net.minecraft.core.registries.Registries;
@@ -17,37 +15,51 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidExtensions;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import javax.annotation.Nullable;
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 public class TitaniumFluidInstance {
-    private static final List<TitaniumFluidInstance> INSTANCES = new CopyOnWriteArrayList<>();
 
+    private DeferredHolder<FluidType, FluidType> fluidType;
+    private DeferredHolder<Fluid, Fluid> flowingFluid;
     private DeferredHolder<Fluid, Fluid> sourceFluid;
     private DeferredHolder<Item, Item> bucketFluid;
     private DeferredHolder<Block, Block> blockFluid;
     private final String fluid;
-    private final IClientFluidExtensions renderProperties;
 
-    public TitaniumFluidInstance(DeferredRegistryHelper helper, String fluid, Fluid.Properties fluidProperties, IClientFluidExtensions renderProperties, @Nullable TitaniumTab group) {
+    public TitaniumFluidInstance(DeferredRegistryHelper helper, String fluid, FluidType.Properties fluidTypeProperties, IClientFluidTypeExtensions renderProperties, @Nullable TitaniumTab group) {
         this.fluid = fluid;
-        this.renderProperties = renderProperties;
-        INSTANCES.add(this);
-        this.sourceFluid = helper.registerGeneric(Registries.FLUID, fluid, () -> new TitaniumFluid(this, fluidProperties.descriptionId(Util.makeDescriptionId("fluid_type", this.sourceFluid.getId())).explosionResistance(1).bucketItem(this.bucketFluid.key())));
+        this.sourceFluid = helper.registerGeneric(Registries.FLUID, fluid, () -> new TitaniumFluid.Source(this));
+        this.flowingFluid = helper.registerGeneric(Registries.FLUID, fluid + "_flowing", () -> new TitaniumFluid.Flowing(this));
+        this.fluidType = helper.registerGeneric(NeoForgeRegistries.Keys.FLUID_TYPES, fluid, () -> new FluidType(fluidTypeProperties) {
+            @Override
+            public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
+                consumer.accept(renderProperties);
+            }
+        });
         this.bucketFluid = helper.registerGeneric(Registries.ITEM, fluid + "_bucket", () -> {
-            var item = new BucketItem(this.sourceFluid.get(), DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties()).craftRemainder(Items.BUCKET).stacksTo(1));
+            var item = new BucketItem(this.sourceFluid.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
             if (group != null) group.getTabList().add(item);
             return item;
         });
-        this.blockFluid = helper.registerGeneric(Registries.BLOCK, fluid, () -> new LiquidBlock((FlowingFluid) sourceFluid.get(), DeferredRegistryHelper.applyBlockRegistrationId(Block.Properties.of()).mapColor(MapColor.WATER).replaceable().noCollision().strength(100.0F).pushReaction(PushReaction.POPPED).noLootTable().liquid().noSound()));
+        this.blockFluid = helper.registerGeneric(Registries.BLOCK, fluid, () -> new LiquidBlock((FlowingFluid) sourceFluid.get(), Block.Properties.of().mapColor(MapColor.WATER).replaceable().noCollission().strength(100.0F).pushReaction(PushReaction.DESTROY).noLootTable().liquid().sound(SoundType.EMPTY)));
+    }
+
+    public DeferredHolder<FluidType, FluidType> getFluidType() {
+        return fluidType;
+    }
+    public DeferredHolder<Fluid, Fluid>  getFlowingFluid() {
+        return flowingFluid;
     }
 
     public DeferredHolder<Fluid, Fluid>  getSourceFluid() {
@@ -64,18 +76,5 @@ public class TitaniumFluidInstance {
 
     public String getFluid() {
         return fluid;
-    }
-
-    public static List<TitaniumFluidInstance> getInstances() {
-        return List.copyOf(INSTANCES);
-    }
-
-    public IClientFluidExtensions getRenderProperties() {
-        return renderProperties;
-    }
-
-    @Nullable
-    public TitaniumFluidRenderProperties getFluidRenderProperties() {
-        return renderProperties instanceof TitaniumFluidRenderProperties properties ? properties : null;
     }
 }

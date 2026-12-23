@@ -12,6 +12,7 @@ import com.refinedmods.refinedstorage.common.content.BlockEntities;
 import com.refinedmods.refinedstorage.common.content.ContentNames;
 import com.refinedmods.refinedstorage.common.support.AbstractCableLikeBlockEntity;
 import com.refinedmods.refinedstorage.common.support.AbstractDirectionalBlock;
+import com.refinedmods.refinedstorage.common.support.BlockEntityWithDrops;
 import com.refinedmods.refinedstorage.common.support.FilterModeSettings;
 import com.refinedmods.refinedstorage.common.support.FilterWithFuzzyMode;
 import com.refinedmods.refinedstorage.common.support.containermenu.NetworkNodeExtendedMenuProvider;
@@ -19,32 +20,33 @@ import com.refinedmods.refinedstorage.common.support.resource.ResourceContainerD
 import com.refinedmods.refinedstorage.common.support.resource.ResourceContainerImpl;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeContainer;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeDestinations;
+import com.refinedmods.refinedstorage.common.util.ContainerUtil;
 
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamEncoder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
-import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public abstract class AbstractImporterBlockEntity extends AbstractCableLikeBlockEntity<ImporterNetworkNode>
-    implements NetworkNodeExtendedMenuProvider<ResourceContainerData> {
+public abstract class AbstractImporterBlockEntity
+    extends AbstractCableLikeBlockEntity<ImporterNetworkNode>
+    implements NetworkNodeExtendedMenuProvider<ResourceContainerData>, BlockEntityWithDrops {
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractImporterBlockEntity.class);
     private static final String TAG_FILTER_MODE = "fim";
     private static final String TAG_UPGRADES = "upgr";
@@ -68,10 +70,11 @@ public abstract class AbstractImporterBlockEntity extends AbstractCableLikeBlock
         this.upgradeContainer = new UpgradeContainer(UpgradeDestinations.IMPORTER, (c, upgradeEnergyUsage) -> {
             final long baseEnergyUsage = Platform.INSTANCE.getConfig().getImporter().getEnergyUsage();
             mainNetworkNode.setEnergyUsage(baseEnergyUsage + upgradeEnergyUsage);
+            setChanged();
             if (level instanceof ServerLevel serverLevel) {
                 initialize(serverLevel);
             }
-        }, this::setChanged);
+        });
         this.ticker = upgradeContainer.getTicker();
     }
 
@@ -105,38 +108,38 @@ public abstract class AbstractImporterBlockEntity extends AbstractCableLikeBlock
     }
 
     @Override
-    public void saveAdditional(final ValueOutput output) {
-        super.saveAdditional(output);
-        output.store(TAG_UPGRADES, ItemContainerContents.CODEC,
-            ItemContainerContents.fromItems(upgradeContainer.getItems()));
+    public void saveAdditional(final CompoundTag tag, final HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        tag.put(TAG_UPGRADES, ContainerUtil.write(upgradeContainer, provider));
     }
 
     @Override
-    public void loadAdditional(final ValueInput input) {
-        input.read(TAG_UPGRADES, ItemContainerContents.CODEC).ifPresent(upgradeContainer::load);
-        super.loadAdditional(input);
-    }
-
-    @Override
-    public void preRemoveSideEffects(final BlockPos pos, final BlockState state) {
-        super.preRemoveSideEffects(pos, state);
-        if (level != null) {
-            Containers.dropContents(level, pos, upgradeContainer.getDrops());
+    public void loadAdditional(final CompoundTag tag, final HolderLookup.Provider provider) {
+        if (tag.contains(TAG_UPGRADES)) {
+            ContainerUtil.read(tag.getCompound(TAG_UPGRADES), upgradeContainer, provider);
         }
+        super.loadAdditional(tag, provider);
     }
 
     @Override
-    public void writeConfiguration(final ValueOutput output) {
-        super.writeConfiguration(output);
-        output.putInt(TAG_FILTER_MODE, FilterModeSettings.getFilterMode(mainNetworkNode.getFilterMode()));
-        filter.store(output);
+    public final NonNullList<ItemStack> getDrops() {
+        return upgradeContainer.getDrops();
     }
 
     @Override
-    public void readConfiguration(final ValueInput input) {
-        super.readConfiguration(input);
-        input.getInt(TAG_FILTER_MODE).map(FilterModeSettings::getFilterMode).ifPresent(mainNetworkNode::setFilterMode);
-        filter.read(input);
+    public void writeConfiguration(final CompoundTag tag, final HolderLookup.Provider provider) {
+        super.writeConfiguration(tag, provider);
+        tag.putInt(TAG_FILTER_MODE, FilterModeSettings.getFilterMode(mainNetworkNode.getFilterMode()));
+        filter.save(tag, provider);
+    }
+
+    @Override
+    public void readConfiguration(final CompoundTag tag, final HolderLookup.Provider provider) {
+        super.readConfiguration(tag, provider);
+        if (tag.contains(TAG_FILTER_MODE)) {
+            mainNetworkNode.setFilterMode(FilterModeSettings.getFilterMode(tag.getInt(TAG_FILTER_MODE)));
+        }
+        filter.load(tag, provider);
     }
 
     void setFilters(final Set<ResourceKey> filters) {

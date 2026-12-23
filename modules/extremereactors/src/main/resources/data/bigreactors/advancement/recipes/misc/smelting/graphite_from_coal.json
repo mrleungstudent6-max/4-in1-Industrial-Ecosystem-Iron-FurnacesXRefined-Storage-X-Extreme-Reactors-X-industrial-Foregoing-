@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:smelting/graphite_from_coal"
+        "recipe": "bigreactors:smelting/graphite_from_coal"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

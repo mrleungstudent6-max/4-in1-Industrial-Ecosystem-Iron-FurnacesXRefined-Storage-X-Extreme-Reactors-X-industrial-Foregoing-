@@ -3,15 +3,15 @@ package com.refinedmods.refinedstorage.common.grid.view;
 import com.refinedmods.refinedstorage.api.network.node.grid.GridExtractMode;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.api.resource.repository.ResourceRepository;
-import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.grid.GridScrollMode;
 import com.refinedmods.refinedstorage.common.api.grid.strategy.GridExtractionStrategy;
 import com.refinedmods.refinedstorage.common.api.grid.strategy.GridScrollingStrategy;
 import com.refinedmods.refinedstorage.common.api.grid.view.AbstractGridResource;
 import com.refinedmods.refinedstorage.common.api.grid.view.GridResource;
 import com.refinedmods.refinedstorage.common.api.grid.view.GridResourceAttributeKey;
-import com.refinedmods.refinedstorage.common.api.grid.view.GridResourceType;
+import com.refinedmods.refinedstorage.common.api.support.resource.ResourceType;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
+import com.refinedmods.refinedstorage.common.support.resource.ResourceTypes;
 import com.refinedmods.refinedstorage.common.support.tooltip.MouseClientTooltipComponent;
 
 import java.util.Collections;
@@ -20,17 +20,17 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import javax.annotation.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -95,14 +95,9 @@ public class ItemGridResource extends AbstractGridResource<ItemResource> {
         );
     }
 
-    @Override
-    public GridResourceType getType() {
-        return Platform.INSTANCE.getItemGridResourceType();
-    }
-
     @Nullable
     @Override
-    public ResourceAmount createAutocraftingRequest() {
+    public ResourceAmount getAutocraftingRequest() {
         return new ResourceAmount(itemResource, 1);
     }
 
@@ -124,11 +119,11 @@ public class ItemGridResource extends AbstractGridResource<ItemResource> {
     }
 
     @Override
-    public void render(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    public void render(final GuiGraphics graphics, final int x, final int y) {
         final Font font = Minecraft.getInstance().font;
         try {
-            graphics.item(itemStack, x, y);
-            graphics.itemDecorations(font, itemStack, x, y, null);
+            graphics.renderItem(itemStack, x, y);
+            graphics.renderItemDecorations(font, itemStack, x, y, null);
         } catch (final Throwable t) {
             LOGGER.warn("Failed to render item {}", itemStack, t);
         }
@@ -145,6 +140,11 @@ public class ItemGridResource extends AbstractGridResource<ItemResource> {
     }
 
     @Override
+    public boolean belongsToResourceType(final ResourceType resourceType) {
+        return resourceType == ResourceTypes.ITEM;
+    }
+
+    @Override
     public List<Component> getTooltip() {
         final Minecraft minecraft = Minecraft.getInstance();
         try {
@@ -158,13 +158,5 @@ public class ItemGridResource extends AbstractGridResource<ItemResource> {
     @Override
     public Optional<TooltipComponent> getTooltipImage() {
         return itemStack.getTooltipImage();
-    }
-
-    @Override
-    public boolean is(final GridResource other) {
-        if (other instanceof ItemGridResource otherItem) {
-            return this.itemResource.equals(otherItem.itemResource);
-        }
-        return false;
     }
 }

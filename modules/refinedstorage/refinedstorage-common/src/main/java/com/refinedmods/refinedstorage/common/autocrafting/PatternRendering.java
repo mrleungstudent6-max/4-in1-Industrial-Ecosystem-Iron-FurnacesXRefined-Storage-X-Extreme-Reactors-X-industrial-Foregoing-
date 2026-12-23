@@ -19,10 +19,10 @@ public final class PatternRendering {
         if (!(stack.getItem() instanceof PatternProviderItem)) {
             return false;
         }
-        if (Minecraft.getInstance().hasShiftDown()) {
+        if (Screen.hasShiftDown()) {
             return true;
         }
-        final Screen screen = Minecraft.getInstance().gui.screen();
+        final Screen screen = Minecraft.getInstance().screen;
         if (!(screen instanceof PatternOutputRenderingScreen patternOutputRenderingScreen)) {
             return false;
         }

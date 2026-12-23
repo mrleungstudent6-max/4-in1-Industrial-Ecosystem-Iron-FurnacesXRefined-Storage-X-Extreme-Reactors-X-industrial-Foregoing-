@@ -1,23 +1,34 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:blue_laser_lens"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:blue_laser_lens"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    "#c:glass_panes",
-    "#c:glass_panes",
-    "#c:glass_panes",
-    "#c:glass_panes",
-    "#c:dyes/blue"
+    {
+      "tag": "c:glass_panes"
+    },
+    {
+      "tag": "c:glass_panes"
+    },
+    {
+      "tag": "c:glass_panes"
+    },
+    {
+      "tag": "c:glass_panes"
+    },
+    {
+      "tag": "c:dyes/blue"
+    }
   ],
   "inputFluid": {
     "amount": 250,
-    "ingredient": "industrialforegoing:latex"
+    "fluid": "industrialforegoing:latex"
   },
   "output": {
+    "count": 1,
     "id": "industrialforegoing:blue_laser_lens"
   },
   "processingTime": 100

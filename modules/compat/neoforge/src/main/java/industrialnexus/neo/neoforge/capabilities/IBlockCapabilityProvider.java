@@ -1,21 +1,20 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) NeoForged and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.capabilities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 @FunctionalInterface
-public interface IBlockCapabilityProvider<T, C extends @Nullable Object> {
+public interface IBlockCapabilityProvider<T, C> {
     /**
      * Returns the capability, or {@code null} if not available.
      *
@@ -34,7 +33,7 @@ public interface IBlockCapabilityProvider<T, C extends @Nullable Object> {
      * <li>If the configuration of a block entity changes.</li>
      * <li>If a plain block is placed or changes state, by overriding {@link BlockBehaviour#onPlace(BlockState, Level, BlockPos, BlockState, boolean) onPlace}.
      * Be careful that if you don't invalidate for every state change, you should not capture the {@code state} parameter because the state might change!</li>
-     * <li>If a plain block is removed, by overriding {@link BlockBehaviour#affectNeighborsAfterRemoval(BlockState, ServerLevel, BlockPos, boolean) affectNeighborsAfterRemoval}.</li>
+     * <li>If a plain block is removed, by overriding {@link BlockBehaviour#onRemove(BlockState, Level, BlockPos, BlockState, boolean) onRemove}.</li>
      * </ul>
      *
      * @param level       The level.

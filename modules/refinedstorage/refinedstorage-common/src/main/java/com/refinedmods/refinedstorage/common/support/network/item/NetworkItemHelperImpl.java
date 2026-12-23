@@ -4,11 +4,11 @@ import com.refinedmods.refinedstorage.common.api.support.HelpTooltipComponent;
 import com.refinedmods.refinedstorage.common.api.support.network.item.NetworkItemContext;
 import com.refinedmods.refinedstorage.common.api.support.network.item.NetworkItemHelper;
 import com.refinedmods.refinedstorage.common.api.support.network.item.NetworkItemTargetBlockEntity;
-import com.refinedmods.refinedstorage.common.api.support.slotreference.PlayerSlotReference;
+import com.refinedmods.refinedstorage.common.api.support.slotreference.SlotReference;
 import com.refinedmods.refinedstorage.common.content.DataComponents;
 
+import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.GlobalPos;
@@ -34,14 +34,14 @@ public class NetworkItemHelperImpl implements NetworkItemHelper {
     }
 
     @Override
-    public void addTooltip(final ItemStack stack, final Consumer<Component> builder) {
-        getNetworkLocation(stack).ifPresentOrElse(network -> builder.accept(createTranslation(
+    public void addTooltip(final ItemStack stack, final List<Component> lines) {
+        getNetworkLocation(stack).ifPresentOrElse(network -> lines.add(createTranslation(
             "item",
             "network_item.bound_to",
             network.pos().getX(),
             network.pos().getY(),
             network.pos().getZ()
-        ).withStyle(ChatFormatting.GRAY)), () -> builder.accept(UNBOUND));
+        ).withStyle(ChatFormatting.GRAY)), () -> lines.add(UNBOUND));
     }
 
     @Override
@@ -70,11 +70,11 @@ public class NetworkItemHelperImpl implements NetworkItemHelper {
     @Override
     public NetworkItemContext createContext(final ItemStack stack,
                                             final ServerPlayer player,
-                                            final PlayerSlotReference playerSlotReference) {
+                                            final SlotReference slotReference) {
         final Optional<GlobalPos> location = getNetworkLocation(stack);
         return new NetworkItemContextImpl(
             player,
-            playerSlotReference,
+            slotReference,
             location.orElse(null)
         );
     }

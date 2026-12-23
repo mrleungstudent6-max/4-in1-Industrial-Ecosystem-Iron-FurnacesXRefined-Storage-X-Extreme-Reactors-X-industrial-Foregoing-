@@ -8,8 +8,6 @@
 package com.hrznstudio.titanium.nbthandler.data;
 
 import com.hrznstudio.titanium.api.INBTHandler;
-import com.hrznstudio.titanium.util.ItemStackSerialization;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
@@ -23,13 +21,13 @@ public class ItemStackNBTHandler implements INBTHandler<ItemStack> {
     }
 
     @Override
-    public boolean storeToNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull ItemStack object) {
-        compound.put(name, ItemStackSerialization.save(provider, object));
+    public boolean storeToNBT(net.minecraft.core.HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull ItemStack object) {
+        compound.put(name, object.saveOptional(provider));
         return true;
     }
 
     @Override
-    public ItemStack readFromNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable ItemStack currentValue) {
-        return com.hrznstudio.titanium.util.ItemStackSerialization.load(provider, compound.getCompoundOrEmpty(name));
+    public ItemStack readFromNBT(net.minecraft.core.HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable ItemStack currentValue) {
+        return ItemStack.parseOptional(provider, compound.getCompound(name));
     }
 }

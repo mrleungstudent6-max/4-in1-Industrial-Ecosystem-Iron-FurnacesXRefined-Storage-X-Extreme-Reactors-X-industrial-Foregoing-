@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:stonework_generate/granite"
+        "recipe": "industrialforegoing:stonework_generate/granite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

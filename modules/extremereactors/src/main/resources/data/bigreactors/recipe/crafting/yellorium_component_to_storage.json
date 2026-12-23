@@ -3,15 +3,33 @@
   "category": "misc",
   "group": "bigreactors:reactants",
   "ingredients": [
-    "bigreactors:yellorium_ingot",
-    "bigreactors:yellorium_ingot",
-    "bigreactors:yellorium_ingot",
-    "bigreactors:yellorium_ingot",
-    "bigreactors:yellorium_ingot",
-    "bigreactors:yellorium_ingot",
-    "bigreactors:yellorium_ingot",
-    "bigreactors:yellorium_ingot",
-    "bigreactors:yellorium_ingot"
+    {
+      "item": "bigreactors:yellorium_ingot"
+    },
+    {
+      "item": "bigreactors:yellorium_ingot"
+    },
+    {
+      "item": "bigreactors:yellorium_ingot"
+    },
+    {
+      "item": "bigreactors:yellorium_ingot"
+    },
+    {
+      "item": "bigreactors:yellorium_ingot"
+    },
+    {
+      "item": "bigreactors:yellorium_ingot"
+    },
+    {
+      "item": "bigreactors:yellorium_ingot"
+    },
+    {
+      "item": "bigreactors:yellorium_ingot"
+    },
+    {
+      "item": "bigreactors:yellorium_ingot"
+    }
   ],
   "result": {
     "count": 1,

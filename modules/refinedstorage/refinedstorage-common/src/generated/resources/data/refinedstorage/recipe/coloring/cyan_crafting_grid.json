@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "cyan",
-  "ingredient": "#refinedstorage:crafting_grids",
+  "dye": {
+    "tag": "c:dyes/cyan"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:crafting_grids"
+  },
   "result": "refinedstorage:cyan_crafting_grid"
 }

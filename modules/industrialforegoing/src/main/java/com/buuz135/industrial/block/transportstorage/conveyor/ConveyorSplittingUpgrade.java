@@ -39,10 +39,10 @@ import com.buuz135.industrial.utils.Reference;
 import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -78,7 +78,7 @@ public class ConveyorSplittingUpgrade extends ConveyorUpgrade {
     @Override
     public void handleEntity(Entity entity) {
         super.handleEntity(entity);
-        if (!getWorld().isClientSide() && !this.getContainer().getEntityFilter().contains(entity.getId())) {
+        if (!getWorld().isClientSide && !this.getContainer().getEntityFilter().contains(entity.getId())) {
             if (nextFacing == this.getSide()) {
                 this.handlingEntities.add(entity.getId());
                 this.getContainer().getEntityFilter().add(entity.getId());
@@ -160,7 +160,7 @@ public class ConveyorSplittingUpgrade extends ConveyorUpgrade {
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag compound = super.serializeNBT(provider) == null ? new CompoundTag() : super.serializeNBT(provider);
         compound.putString("NextFacing", nextFacing.getSerializedName());
         compound.putInt("Ratio", ratio);
@@ -169,11 +169,11 @@ public class ConveyorSplittingUpgrade extends ConveyorUpgrade {
     }
 
     @Override
-    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         super.deserializeNBT(provider, nbt);
-        nextFacing = Direction.byName(nbt.getStringOr("NextFacing", ""));
-        ratio = nbt.getIntOr("Ratio", 0);
-        currentRatio = nbt.getIntOr("CurrentRatio", 0);
+        nextFacing = Direction.byName(nbt.getString("NextFacing"));
+        ratio = nbt.getInt("Ratio");
+        currentRatio = nbt.getInt("CurrentRatio");
     }
 
     public Direction getNextFacing() {
@@ -192,7 +192,7 @@ public class ConveyorSplittingUpgrade extends ConveyorUpgrade {
     @Override
     public void addComponentsToGui(List<IGuiComponent> componentList) {
         super.addComponentsToGui(componentList);
-        Identifier res = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
+        ResourceLocation res = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
         componentList.add(new TextureGuiComponent(20, 26, 16, 16, res, 40, 234, "splitting_ratio"));
         componentList.add(new TextGuiComponent(40, 31) {
             @Override
@@ -244,14 +244,14 @@ public class ConveyorSplittingUpgrade extends ConveyorUpgrade {
 
         @Override
         @Nonnull
-        public Identifier getModel(Direction upgradeSide, Direction conveyorFacing) {
-            return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/conveyor_upgrade_splitting_" + upgradeSide.getSerializedName().toLowerCase(Locale.ROOT));
+        public ResourceLocation getModel(Direction upgradeSide, Direction conveyorFacing) {
+            return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/conveyor_upgrade_splitting_" + upgradeSide.getSerializedName().toLowerCase(Locale.ROOT));
         }
 
         @Nonnull
         @Override
-        public Identifier getItemModel() {
-            return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "conveyor_splitting_upgrade");
+        public ResourceLocation getItemModel() {
+            return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "conveyor_splitting_upgrade");
         }
 
         @Override

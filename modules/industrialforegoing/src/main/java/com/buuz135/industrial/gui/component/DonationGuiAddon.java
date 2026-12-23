@@ -1,7 +1,5 @@
 package com.buuz135.industrial.gui.component;
 
-
-import net.minecraft.client.gui.GuiPipeline;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.utils.Reference;
 import com.hrznstudio.titanium.client.screen.addon.BasicScreenAddon;
@@ -9,11 +7,11 @@ import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
 import com.hrznstudio.titanium.client.screen.container.BasicAddonScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,17 +36,17 @@ public class DonationGuiAddon extends BasicScreenAddon {
     }
 
     @Override
-    public void drawBackgroundLayer(GuiGraphicsExtractor guiGraphics, Screen screen, IAssetProvider iAssetProvider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
-        var rl = Identifier.fromNamespaceAndPath("titanium", "textures/gui/background_alt.png");
-        guiGraphics.blit(GuiPipeline.TEXTURED, rl, getPosX() + guiX, getPosY() + guiY, 0, 0, 22, 22, 256, 256);
-        guiGraphics.blit(GuiPipeline.TEXTURED, rl, getPosX() + guiX, getPosY() + guiY + 22, 0, 81, 22, 3, 256, 256);
+    public void drawBackgroundLayer(GuiGraphics guiGraphics, Screen screen, IAssetProvider iAssetProvider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+        var rl = ResourceLocation.fromNamespaceAndPath("titanium", "textures/gui/background_alt.png");
+        guiGraphics.blit(rl, getPosX() + guiX, getPosY() + guiY, 0, 0, 22, 22);
+        guiGraphics.blit(rl, getPosX() + guiX, getPosY() + guiY + 22, 0, 81, 22, 3);
 
-        var rlDonate = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/donate.png");
-        guiGraphics.blit(GuiPipeline.TEXTURED, rlDonate, getPosX() + guiX + 5, getPosY() + guiY + 5, 0, 0, 15, 15, 15, 15);
+        var rlDonate = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/donate.png");
+        guiGraphics.blit(rlDonate, getPosX() + guiX + 5, getPosY() + guiY + 5, 0, 0, 15, 15, 15, 15);
     }
 
     @Override
-    public void drawForegroundLayer(GuiGraphicsExtractor guiGraphics, Screen screen, IAssetProvider iAssetProvider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+    public void drawForegroundLayer(GuiGraphics guiGraphics, Screen screen, IAssetProvider iAssetProvider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
 
     }
 
@@ -65,10 +63,10 @@ public class DonationGuiAddon extends BasicScreenAddon {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        Screen screen = Minecraft.getInstance().gui.screen();
+        Screen screen = Minecraft.getInstance().screen;
         if (screen instanceof BasicAddonScreen basicAddonScreen) {
-            if (isMouseOver(mouseX - basicAddonScreen.getLeftPos(), mouseY - basicAddonScreen.getTopPos())) {
-                ConfirmLinkScreen.confirmLink(Minecraft.getInstance().gui.screen(), java.net.URI.create("https://github.com/sponsors/Buuz135")).onPress(null);
+            if (isMouseOver(mouseX - basicAddonScreen.getGuiLeft(), mouseY - basicAddonScreen.getGuiTop())) {
+                ConfirmLinkScreen.confirmLink(Minecraft.getInstance().screen, "https://github.com/sponsors/Buuz135").onPress(null);
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);

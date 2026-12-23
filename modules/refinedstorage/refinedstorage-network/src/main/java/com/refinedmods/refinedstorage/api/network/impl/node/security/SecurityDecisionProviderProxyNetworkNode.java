@@ -6,7 +6,7 @@ import com.refinedmods.refinedstorage.api.network.security.SecurityActor;
 import com.refinedmods.refinedstorage.api.network.security.SecurityDecision;
 import com.refinedmods.refinedstorage.api.network.security.SecurityDecisionProvider;
 
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class SecurityDecisionProviderProxyNetworkNode extends AbstractNetworkNode implements SecurityDecisionProvider {
     private long energyUsage;

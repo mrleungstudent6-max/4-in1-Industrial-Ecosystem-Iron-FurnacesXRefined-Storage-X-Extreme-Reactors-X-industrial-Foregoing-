@@ -1,18 +1,28 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:fluid_collector"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:fluid_collector"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "minecraft:bucket",
-    "M": "#industrialforegoing:machine_frame/pity",
-    "P": "#c:plastics",
-    "R": "minecraft:redstone",
-    "S": "#c:gears/iron"
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "M": {
+      "tag": "industrialforegoing:machine_frame/pity"
+    },
+    "P": {
+      "tag": "c:plastics"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
+      "tag": "c:gears/iron"
+    }
   },
   "pattern": [
     "PBP",
@@ -20,6 +30,7 @@
     "SRS"
   ],
   "result": {
+    "count": 1,
     "id": "industrialforegoing:fluid_collector"
   }
 }

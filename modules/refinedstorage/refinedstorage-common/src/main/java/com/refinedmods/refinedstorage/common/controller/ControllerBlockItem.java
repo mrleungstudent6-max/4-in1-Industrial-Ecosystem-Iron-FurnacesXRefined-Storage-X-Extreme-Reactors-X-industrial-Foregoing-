@@ -6,24 +6,19 @@ import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.support.HelpTooltipComponent;
 import com.refinedmods.refinedstorage.common.api.support.energy.AbstractEnergyBlockItem;
-import com.refinedmods.refinedstorage.common.api.support.energy.EnergyItemContext;
 import com.refinedmods.refinedstorage.common.content.BlockEntities;
 
+import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,13 +32,14 @@ public class ControllerBlockItem extends AbstractEnergyBlockItem {
 
     private final Block block;
 
-    ControllerBlockItem(final Identifier id, final Block block) {
-        super(block, new Item.Properties()
-                .stacksTo(1)
-                .setId(ResourceKey.create(Registries.ITEM, id))
-                .overrideDescription(block.getDescriptionId()),
-            RefinedStorageApi.INSTANCE.getEnergyItemHelper());
+    ControllerBlockItem(final Block block) {
+        super(block, new Item.Properties().stacksTo(1), RefinedStorageApi.INSTANCE.getEnergyItemHelper());
         this.block = block;
+    }
+
+    @Override
+    public Component getDescription() {
+        return block.getName();
     }
 
     @Override
@@ -52,12 +48,11 @@ public class ControllerBlockItem extends AbstractEnergyBlockItem {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public void appendHoverText(final ItemStack stack, final TooltipContext context, final TooltipDisplay display,
-                                final Consumer<Component> builder, final TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, builder, flag);
+    public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> lines,
+                                final TooltipFlag flag) {
+        super.appendHoverText(stack, context, lines, flag);
         if (!RefinedStorageApi.INSTANCE.isEnergyRequired()) {
-            builder.accept(NOT_NEEDED);
+            lines.add(NOT_NEEDED);
         }
     }
 
@@ -66,15 +61,14 @@ public class ControllerBlockItem extends AbstractEnergyBlockItem {
         return Optional.of(new HelpTooltipComponent(createTranslation("item", "controller.help")));
     }
 
-    public static EnergyStorage createEnergyStorage(final ItemStack stack, final EnergyItemContext context) {
+    public EnergyStorage createEnergyStorage(final ItemStack stack) {
         final EnergyStorage energyStorage = new EnergyStorageImpl(
             Math.clamp(Platform.INSTANCE.getConfig().getController().getEnergyCapacity(), 1, Long.MAX_VALUE)
         );
-        return RefinedStorageApi.INSTANCE.createBlockItemEnergyStorage(
+        return RefinedStorageApi.INSTANCE.asBlockItemEnergyStorage(
             energyStorage,
             stack,
-            BlockEntities.INSTANCE.getController(),
-            context
+            BlockEntities.INSTANCE.getController()
         );
     }
 

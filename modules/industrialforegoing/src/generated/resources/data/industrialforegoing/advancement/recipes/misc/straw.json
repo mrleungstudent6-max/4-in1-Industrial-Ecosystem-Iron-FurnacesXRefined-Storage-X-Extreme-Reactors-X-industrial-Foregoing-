@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:straw"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:straw"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:straw"
+        "recipe": "industrialforegoing:straw"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

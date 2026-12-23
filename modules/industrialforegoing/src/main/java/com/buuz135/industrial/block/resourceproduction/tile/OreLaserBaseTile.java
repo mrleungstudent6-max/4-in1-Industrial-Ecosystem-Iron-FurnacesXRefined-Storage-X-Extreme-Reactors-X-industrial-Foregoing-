@@ -22,7 +22,7 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
-import com.buuz135.industrial.gui.component.EditBoxFilter;
+import com.buuz135.industrial.gui.component.NumberBoxScreenAddon;
 import com.buuz135.industrial.block.tile.IndustrialMachineTile;
 import com.buuz135.industrial.config.machine.resourceproduction.OreLaserBaseConfig;
 import com.buuz135.industrial.module.ModuleCore;
@@ -30,16 +30,16 @@ import com.buuz135.industrial.module.ModuleResourceProduction;
 import com.buuz135.industrial.recipe.LaserDrillOreRecipe;
 import com.buuz135.industrial.recipe.LaserDrillRarity;
 import com.buuz135.industrial.recipe.data.EntityData;
-import com.buuz135.industrial.utils.CraftingUtils;
 import com.buuz135.industrial.utils.ItemStackUtils;
+import com.buuz135.industrial.utils.ItemStackWeightedItem;
 import com.hrznstudio.titanium.Titanium;
 import com.hrznstudio.titanium._impl.TagConfig;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.augment.AugmentTypes;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.client.screen.addon.ProgressBarScreenAddon;
 import com.hrznstudio.titanium.client.screen.addon.TextScreenAddon;
-import com.hrznstudio.titanium.client.screen.addon.WidgetScreenAddon;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
 import com.hrznstudio.titanium.component.progress.ProgressBarComponent;
@@ -50,14 +50,12 @@ import com.hrznstudio.titanium.network.messages.ButtonClickNetworkMessage;
 import com.hrznstudio.titanium.util.RecipeUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.random.Weighted;
-import net.minecraft.util.random.WeightedList;
+import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -67,6 +65,10 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -92,7 +94,8 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
         this.miningDepth = this.getBlockPos().getY();
         this.addProgressBar(work = new ProgressBarComponent<OreLaserBaseTile>(12, 22, 0, OreLaserBaseConfig.maxProgress) {
                     @Override
-                    public List<IFactory<?>> getScreenAddons() {
+                    @OnlyIn(Dist.CLIENT)
+                    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
                         return Collections.singletonList(() -> new ProgressBarScreenAddon<OreLaserBaseTile>(work.getPosX(), work.getPosY(), this) {
                             @Override
                             public List<Component> getTooltipLines() {
@@ -128,6 +131,7 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public void initClient() {
         super.initClient();
         this.addGuiAddonFactory(() -> new TextScreenAddon("", 70, 84 + 3, false) {
@@ -136,14 +140,20 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
                 return ChatFormatting.DARK_GRAY + Component.translatable("text.industrialforegoing.depth").getString();
             }
         });
-        ClientScreen.addDepthInput(this);
+        this.addGuiAddonFactory(() -> {
+            return new NumberBoxScreenAddon(102, 85, true, () -> miningDepth, value -> {
+                CompoundTag compoundTag = new CompoundTag();
+                compoundTag.putInt("MiningLevel", value);
+                Titanium.NETWORK.sendToServer(new ButtonClickNetworkMessage(new TileEntityLocatorInstance(this.getBlockPos()), 5487, compoundTag));
+            });
+        });
     }
 
     @Override
     public void handleButtonMessage(int id, Player playerEntity, CompoundTag compound) {
         super.handleButtonMessage(id, playerEntity, compound);
         if (id == 5487) {
-            this.miningDepth = compound.getIntOr("MiningLevel", 0);
+            this.miningDepth = compound.getInt("MiningLevel");
             syncObject(this.miningDepth);
         }
     }
@@ -157,26 +167,27 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
     private void onWork() {
         if (!ItemStackUtils.isInventoryFull(this.output)) {
             VoxelShape box = Shapes.box(-1, 0, -1, 2, 3, 2).move(this.worldPosition.getX(), this.worldPosition.getY() - 1, this.worldPosition.getZ());
-            List<Weighted<ItemStack>> items = RecipeUtil.getRecipes(this.level, (RecipeType<LaserDrillOreRecipe>) ModuleCore.LASER_DRILL_TYPE.get()).stream()
+            List<ItemStackWeightedItem> items = RecipeUtil.getRecipes(this.level, (RecipeType<LaserDrillOreRecipe>) ModuleCore.LASER_DRILL_TYPE.get()).stream()
                 .filter(laserDrillOreRecipe -> LaserDrillRarity.getValidRarity(this.level, laserDrillOreRecipe.rarity, this.level.dimensionType(), this.level.getBiome(this.worldPosition), this.miningDepth) != null)
                 .map(recipe -> processRecipe(recipe, box))
                 .filter(Objects::nonNull)
                 .toList();
             if (!items.isEmpty()) {
-                ItemStack stack = WeightedList.of(items).getRandomOrThrow(this.level.getRandom());
-                ItemStackUtils.insertForced(output, stack, false);
+                ItemStack stack = WeightedRandom.getRandomItem(this.level.getRandom(), items).get().getStack();
+                ItemHandlerHelper.insertItem(output, stack, false);
             }
         }
     }
 
-    private Weighted<ItemStack> processRecipe(LaserDrillOreRecipe recipe, VoxelShape box) {
+    private ItemStackWeightedItem processRecipe(LaserDrillOreRecipe recipe, VoxelShape box) {
         if (recipe.entityData.isPresent()) {
-            List<LivingEntity> entities = this.level.getEntitiesOfClass(LivingEntity.class, box.bounds(),
+            List<LivingEntity> entities = this.level.getEntitiesOfClass(LivingEntity.class, box.bounds(), 
             entity -> recipe.entityData.get().getEntity().test(entity.getType()));
             if (entities.isEmpty()) return null;
 
             List<Entity> filtered = entities.stream().filter(entity -> {
-                CompoundTag data = EntityData.save(entity);
+                CompoundTag data = new CompoundTag();
+                entity.saveWithoutId(data);
                 return NbtUtils.compareNbt(recipe.entityData.get().getData(), data, true);
             }).collect(Collectors.toList());
 
@@ -189,11 +200,11 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
             }
             return null;
         }
-
+        
         return executeRecipe(recipe);
     }
-
-    private Weighted<ItemStack> executeRecipe(LaserDrillOreRecipe recipe) {
+        
+    private ItemStackWeightedItem executeRecipe(LaserDrillOreRecipe recipe) {
         var rarity = LaserDrillRarity.getValidRarity(this.level, recipe.rarity, this.level.dimensionType(), this.level.getBiome(this.worldPosition), this.miningDepth);
         int weight = rarity.weight();
         for (int i = 0; i < lens.getSlots(); i++) {
@@ -202,7 +213,7 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
         }
         ItemStack stack = ItemStack.EMPTY;
         for (String modid : TagConfig.ITEM_PREFERENCE) {
-            for (ItemStack matchingStack : CraftingUtils.ingredientStacks(recipe.output)) {
+            for (ItemStack matchingStack : recipe.output.getItems()) {
                 if (BuiltInRegistries.ITEM.getKey(matchingStack.getItem()).getNamespace().equals(modid)) {
                     stack = matchingStack;
                     break;
@@ -210,8 +221,8 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
             }
             if (!stack.isEmpty()) break;
         }
-        if (stack.isEmpty()) stack = CraftingUtils.ingredientStacks(recipe.output)[0];
-        return new Weighted<>(stack.copy(), weight);
+        if (stack.isEmpty()) stack = recipe.output.getItems()[0];
+        return new ItemStackWeightedItem(stack.copy(), weight);
     }
 
     @Override
@@ -246,39 +257,9 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("OL_miningDepth")) {
-            this.miningDepth = tag.getIntOr("OL_miningDepth", 0);
+            this.miningDepth = tag.getInt("OL_miningDepth");
         }
         super.loadSettings(player, tag);
     }
 
-    private static class ClientScreen {
-        private static void addDepthInput(OreLaserBaseTile tile) {
-            tile.addGuiAddonFactory(() -> {
-                var edit = new EditBox(Minecraft.getInstance().font, 80, 26, 40, 12, Component.literal(tile.miningDepth + "")) {
-                    @Override
-                    public String getValue() {
-                        return tile.miningDepth + "";
-                    }
-                };
-                edit.setValue(tile.miningDepth + "");
-                java.util.function.Predicate<String> valid = string -> {
-                    if (string.isEmpty() || string.equals("-")) return true;
-                    try {
-                        Integer.decode(string);
-                        return true;
-                    } catch (NumberFormatException e) {
-                        return false;
-                    }
-                };
-                edit.setResponder(EditBoxFilter.of(edit, valid, string -> {
-                    if (!string.isEmpty() && !string.equals("-")) {
-                        CompoundTag compoundTag = new CompoundTag();
-                        compoundTag.putInt("MiningLevel", Integer.decode(string));
-                        Titanium.NETWORK.sendToServer(new ButtonClickNetworkMessage(new TileEntityLocatorInstance(tile.getBlockPos()), 5487, compoundTag));
-                    }
-                }));
-                return new WidgetScreenAddon(102, 85, edit);
-            });
-        }
-    }
 }

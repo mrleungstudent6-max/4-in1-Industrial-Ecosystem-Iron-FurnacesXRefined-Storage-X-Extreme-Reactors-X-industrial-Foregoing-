@@ -1,8 +1,7 @@
 package com.refinedmods.refinedstorage.common.support.amount;
 
 import java.util.Optional;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public interface AmountOperations<N extends Number> {
     String format(N value);

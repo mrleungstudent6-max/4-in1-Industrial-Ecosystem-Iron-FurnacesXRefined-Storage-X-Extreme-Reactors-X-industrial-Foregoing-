@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:reprocessor/ridiculite_to_inanite"
+        "recipe": "bigreactors:reprocessor/ridiculite_to_inanite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

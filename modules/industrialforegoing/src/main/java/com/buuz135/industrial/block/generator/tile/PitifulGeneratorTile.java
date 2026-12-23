@@ -22,7 +22,6 @@
 
 package com.buuz135.industrial.block.generator.tile;
 
-import com.buuz135.industrial.utils.FuelTime;
 import com.buuz135.industrial.block.tile.IndustrialGeneratorTile;
 import com.buuz135.industrial.config.machine.generator.PitifulGeneratorConfig;
 import com.buuz135.industrial.module.ModuleGenerator;
@@ -47,7 +46,7 @@ public class PitifulGeneratorTile extends IndustrialGeneratorTile<PitifulGenerat
         super(ModuleGenerator.PITIFUL_GENERATOR, blockPos, blockState);
         this.addInventory(fuel = (SidedInventoryComponent<PitifulGeneratorTile>) new SidedInventoryComponent<PitifulGeneratorTile>("fuel_input", 46, 22, 1, 0)
                 .setColor(DyeColor.ORANGE)
-                .setInputFilter((itemStack, integer) -> FuelTime.of(itemStack) != 0)
+                .setInputFilter((itemStack, integer) -> itemStack.getBurnTime(RecipeType.SMELTING) != 0)
                 .setComponentHarness(this)
         );
         this.getPowerPerTick = PitifulGeneratorConfig.powerPerTick;
@@ -55,11 +54,11 @@ public class PitifulGeneratorTile extends IndustrialGeneratorTile<PitifulGenerat
 
     @Override
     public int consumeFuel() {
-        int time = FuelTime.of(fuel.getStackInSlot(0));
-        if (fuel.getStackInSlot(0).getCraftingRemainder() != null) {
-            fuel.setStackInSlot(0, fuel.getStackInSlot(0).getCraftingRemainder().create());
+        int time = fuel.getStackInSlot(0).getBurnTime(RecipeType.SMELTING);
+        if (fuel.getStackInSlot(0).hasCraftingRemainingItem()) {
+            fuel.setStackInSlot(0, fuel.getStackInSlot(0).getCraftingRemainingItem());
         } else {
-            fuel.extractItem(0, 1, false);
+            fuel.getStackInSlot(0).shrink(1);
         }
 
         return time;
@@ -67,7 +66,7 @@ public class PitifulGeneratorTile extends IndustrialGeneratorTile<PitifulGenerat
 
     @Override
     public boolean canStart() {
-        return !fuel.getStackInSlot(0).isEmpty() && FuelTime.of(fuel.getStackInSlot(0)) != 0;
+        return !fuel.getStackInSlot(0).isEmpty() && fuel.getStackInSlot(0).getBurnTime(RecipeType.SMELTING) != 0;
     }
 
     @Override

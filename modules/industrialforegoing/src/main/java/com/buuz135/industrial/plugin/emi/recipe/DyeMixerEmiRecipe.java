@@ -1,12 +1,9 @@
 package com.buuz135.industrial.plugin.emi.recipe;
 
-
-import net.minecraft.world.item.component.FireworkExplosion;
 import com.buuz135.industrial.config.machine.resourceproduction.DyeMixerConfig;
 import com.buuz135.industrial.plugin.emi.IFEmiPlugin;
 import com.buuz135.industrial.plugin.emi.widget.EnergyBarEmiWidget;
 import com.buuz135.industrial.plugin.emi.widget.ProgressBarEmiWidget;
-import com.buuz135.industrial.utils.ColorUtils;
 import com.buuz135.industrial.utils.Reference;
 import com.hrznstudio.titanium.api.client.AssetTypes;
 import com.hrznstudio.titanium.client.screen.addon.ProgressBarScreenAddon;
@@ -18,8 +15,9 @@ import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -34,8 +32,8 @@ public class DyeMixerEmiRecipe extends CustomEmiRecipe {
     private final ProgressBarEmiWidget blueWidget;
 
     public DyeMixerEmiRecipe(int red, int green, int blue, int dye) {
-        super(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "/emi/dye_mixer_" + dye), IFEmiPlugin.DYE_MIXER_EMI_CATEGORY,
-                List.of(EmiStack.EMPTY), List.of(EmiStack.of(ColorUtils.dyeItem(DyeColor.byId(dye)))));
+        super(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "/emi/dye_mixer_" + dye), IFEmiPlugin.DYE_MIXER_EMI_CATEGORY,
+                List.of(EmiStack.EMPTY), List.of(EmiStack.of(DyeItem.byColor(DyeColor.byId(dye)))));
 
         var redProgress = new ProgressBarScreenAddon<>(20, 0, new ProgressBarComponent<>(0, 0, 3)) {
             @Override
@@ -88,7 +86,7 @@ public class DyeMixerEmiRecipe extends CustomEmiRecipe {
         widgets.add(new EnergyBarEmiWidget(0, 0, DyeMixerConfig.powerPerTick * 100, DyeMixerConfig.maxStoredPower));
 
         widgets.addDrawable(0, 0, 0, 0, (draw, mouseX, mouseY, delta) -> {
-            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 92, 2, 0, 0, 3, integer -> Pair.of(18 * (integer % 1), 18 * (integer / 1)), integer -> ItemStack.EMPTY, true, integer -> new Color(FireworkExplosion.DEFAULT_COLOR_TINTS.pick(DyeColor.ORANGE)), integer -> true, 1);
+            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 92, 2, 0, 0, 3, integer -> Pair.of(18 * (integer % 1), 18 * (integer / 1)), integer -> ItemStack.EMPTY, true, integer -> new Color(DyeColor.ORANGE.getFireworkColor()), integer -> true, 1);
         });
     }
 }

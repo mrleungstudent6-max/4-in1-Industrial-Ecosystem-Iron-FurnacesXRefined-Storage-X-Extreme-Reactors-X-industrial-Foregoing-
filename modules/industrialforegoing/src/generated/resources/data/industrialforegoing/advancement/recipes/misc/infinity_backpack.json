@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:infinity_backpack"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:infinity_backpack"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:infinity_backpack"
+        "recipe": "industrialforegoing:infinity_backpack"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

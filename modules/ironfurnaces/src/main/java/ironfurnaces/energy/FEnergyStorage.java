@@ -16,9 +16,9 @@
 
 package ironfurnaces.energy;
 
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
+import net.neoforged.neoforge.energy.EnergyStorage;
 
-public class FEnergyStorage extends SimpleEnergyHandler {
+public class FEnergyStorage extends EnergyStorage {
 
     public FEnergyStorage(int capacity) {
         super(capacity);
@@ -36,73 +36,77 @@ public class FEnergyStorage extends SimpleEnergyHandler {
         super(capacity, maxReceive, maxExtract, energy);
     }
 
-    protected void onEnergyChanged(int previousAmount) {
+    protected void onEnergyChanged() {
+
     }
 
     public int getEnergy() {
-        return this.getAmountAsInt();
+        return this.getEnergyStored();
     }
 
     public int getCapacity() {
-        return this.getCapacityAsInt();
+        return this.getMaxEnergyStored();
     }
 
-    public FEnergyStorage setCapacity(int capacity) {
-        int previous = this.energy;
+    public EnergyStorage setCapacity(int capacity) {
+
         this.capacity = capacity;
+
         if (energy > capacity) {
             energy = capacity;
         }
-        onEnergyChanged(previous);
+        onEnergyChanged();
         return this;
     }
 
-    public FEnergyStorage setMaxTransfer(int maxTransfer) {
+    public EnergyStorage setMaxTransfer(int maxTransfer) {
+
         setMaxReceive(maxTransfer);
         setMaxExtract(maxTransfer);
         return this;
     }
 
-    public FEnergyStorage setMaxReceive(int maxReceive) {
-        this.maxInsert = maxReceive;
+    public EnergyStorage setMaxReceive(int maxReceive) {
+
+        this.maxReceive = maxReceive;
         return this;
     }
 
-    public FEnergyStorage setMaxExtract(int maxExtract) {
+    public EnergyStorage setMaxExtract(int maxExtract) {
+
         this.maxExtract = maxExtract;
         return this;
     }
 
     public int getMaxReceive() {
-        return maxInsert;
+
+        return maxReceive;
     }
 
     public int getMaxExtract() {
+
         return maxExtract;
     }
 
     public void setEnergy(int energy) {
-        if (energy > capacity) {
-            energy = capacity;
-        } else if (energy < 0) {
-            energy = 0;
+
+        this.energy = energy;
+
+        if (this.energy > capacity) {
+            this.energy = capacity;
+        } else if (this.energy < 0) {
+            this.energy = 0;
         }
-        set(energy);
+        onEnergyChanged();
     }
 
-    public void setCapacityDirectly(int capacity) {
+    public void setCapacityDirectly(int capacity)
+    {
         this.capacity = capacity;
     }
 
-    public void setEnergyDirectly(int energy) {
+    public void setEnergyDirectly(int energy)
+    {
         this.energy = energy;
-    }
-
-    public boolean canReceiveEnergy() {
-        return maxInsert > 0;
-    }
-
-    public boolean canExtractEnergy() {
-        return maxExtract > 0;
     }
 }

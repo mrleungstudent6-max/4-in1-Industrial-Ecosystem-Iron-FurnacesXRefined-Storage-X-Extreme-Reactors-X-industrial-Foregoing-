@@ -1,6 +1,6 @@
 package com.refinedmods.refinedstorage.common.storage;
 
-import java.util.function.Consumer;
+import java.util.List;
 import java.util.function.LongFunction;
 
 import net.minecraft.ChatFormatting;
@@ -12,26 +12,26 @@ final class StorageTooltipHelper {
     private StorageTooltipHelper() {
     }
 
-    static void addAmountStoredWithoutCapacity(final Consumer<Component> builder,
+    static void addAmountStoredWithoutCapacity(final List<Component> tooltip,
                                                final long stored,
                                                final LongFunction<String> quantityFormatter) {
-        builder.accept(createTranslation(
+        tooltip.add(createTranslation(
             "misc",
             "stored",
             Component.literal(quantityFormatter.apply(stored)).withStyle(ChatFormatting.WHITE)
         ).withStyle(ChatFormatting.GRAY));
     }
 
-    static void addAmountStoredWithCapacity(final Consumer<Component> builder,
+    static void addAmountStoredWithCapacity(final List<Component> tooltip,
                                             final long stored,
                                             final long capacity,
                                             final LongFunction<String> quantityFormatter) {
         if (capacity <= 0) {
-            addAmountStoredWithoutCapacity(builder, stored, quantityFormatter);
+            addAmountStoredWithoutCapacity(tooltip, stored, quantityFormatter);
             return;
         }
         final int progress = (int) ((double) stored / capacity * 100D);
-        builder.accept(createTranslation(
+        tooltip.add(createTranslation(
             "misc",
             "stored_with_capacity",
             Component.literal(quantityFormatter.apply(stored)).withStyle(ChatFormatting.WHITE),

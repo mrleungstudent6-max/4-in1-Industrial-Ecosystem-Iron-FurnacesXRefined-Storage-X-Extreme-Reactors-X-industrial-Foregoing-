@@ -27,6 +27,7 @@ import com.buuz135.industrial.proxy.client.IndustrialAssetProvider;
 import com.buuz135.industrial.utils.BlockUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.api.IFactory;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.client.screen.addon.StateButtonAddon;
 import com.hrznstudio.titanium.client.screen.addon.StateButtonInfo;
 import com.hrznstudio.titanium.component.button.ButtonComponent;
@@ -35,13 +36,16 @@ import com.hrznstudio.titanium.module.BlockWithTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public abstract class IndustrialAreaWorkingTile<T extends IndustrialAreaWorkingTile<T>> extends IndustrialWorkingTile<T> {
@@ -52,6 +56,8 @@ public abstract class IndustrialAreaWorkingTile<T extends IndustrialAreaWorkingT
     private boolean showingArea;
     @Save
     private boolean spawnParticles;
+    private ButtonComponent areaButton;
+    private ButtonComponent particleButton;
     private RangeManager.RangeType type;
     private boolean acceptsRangeUpgrades;
 
@@ -60,19 +66,35 @@ public abstract class IndustrialAreaWorkingTile<T extends IndustrialAreaWorkingT
         this.pointer = 0;
         this.showingArea = false;
         this.spawnParticles = true;
-        addButton(new ButtonComponent(154 - 18, 84, 14, 14) {
+        addButton(areaButton = new ButtonComponent(154 - 18, 84, 14, 14) {
             @Override
-            public List<IFactory<?>> getScreenAddons() {
-                return ClientScreen.areaButton(this, IndustrialAreaWorkingTile.this);
+            @OnlyIn(Dist.CLIENT)
+            public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+                List<IFactory<? extends IScreenAddon>> addons = new ArrayList<>();
+                addons.add(() -> new StateButtonAddon(areaButton, new StateButtonInfo(0, IndustrialAssetProvider.BUTTON_SHOW_AREA, "text.industrialforegoing.button.show_area"), new StateButtonInfo(1, IndustrialAssetProvider.BUTTON_HIDE_AREA, "text.industrialforegoing.button.hide_area")) {
+                    @Override
+                    public int getState() {
+                        return showingArea ? 1 : 0;
+                    }
+                });
+                return addons;
             }
         }.setPredicate((playerEntity, compoundNBT) -> {
             this.showingArea = !this.showingArea;
             this.markForUpdate();
         }));
-        addButton(new ButtonComponent(154 - 18 - 18, 84, 14, 14) {
+        addButton(particleButton = new ButtonComponent(154 - 18 - 18, 84, 14, 14) {
             @Override
-            public List<IFactory<?>> getScreenAddons() {
-                return ClientScreen.particleButton(this, IndustrialAreaWorkingTile.this);
+            @OnlyIn(Dist.CLIENT)
+            public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+                List<IFactory<? extends IScreenAddon>> addons = new ArrayList<>();
+                addons.add(() -> new StateButtonAddon(particleButton, new StateButtonInfo(0, IndustrialAssetProvider.BUTTON_HIDE_PARTICLE, "text.industrialforegoing.button.hide_particles"), new StateButtonInfo(1, IndustrialAssetProvider.BUTTON_SHOW_PARTICLE, "text.industrialforegoing.button.show_particles")) {
+                    @Override
+                    public int getState() {
+                        return spawnParticles ? 0 : 1;
+                    }
+                });
+                return addons;
             }
         }.setPredicate((playerEntity, compoundNBT) -> {
             this.spawnParticles = !this.spawnParticles;
@@ -80,30 +102,6 @@ public abstract class IndustrialAreaWorkingTile<T extends IndustrialAreaWorkingT
         }));
         this.type = type;
         this.acceptsRangeUpgrades = acceptsRangeUpgrades;
-    }
-
-    private static class ClientScreen {
-        private static List<IFactory<?>> areaButton(ButtonComponent button, IndustrialAreaWorkingTile<?> tile) {
-            return List.of(() -> new StateButtonAddon(button,
-                    new StateButtonInfo(0, IndustrialAssetProvider.BUTTON_SHOW_AREA, "text.industrialforegoing.button.show_area"),
-                    new StateButtonInfo(1, IndustrialAssetProvider.BUTTON_HIDE_AREA, "text.industrialforegoing.button.hide_area")) {
-                @Override
-                public int getState() {
-                    return tile.isShowingArea() ? 1 : 0;
-                }
-            });
-        }
-
-        private static List<IFactory<?>> particleButton(ButtonComponent button, IndustrialAreaWorkingTile<?> tile) {
-            return List.of(() -> new StateButtonAddon(button,
-                    new StateButtonInfo(0, IndustrialAssetProvider.BUTTON_HIDE_PARTICLE, "text.industrialforegoing.button.hide_particles"),
-                    new StateButtonInfo(1, IndustrialAssetProvider.BUTTON_SHOW_PARTICLE, "text.industrialforegoing.button.show_particles")) {
-                @Override
-                public int getState() {
-                    return tile.isSpawnParticles() ? 0 : 1;
-                }
-            });
-        }
     }
 
     public VoxelShape getWorkingArea() {
@@ -123,18 +121,13 @@ public abstract class IndustrialAreaWorkingTile<T extends IndustrialAreaWorkingT
     public void increasePointer() {
         BlockPos pointed = getPointedBlockPos();
         if (this.level instanceof ServerLevel && this.spawnParticles) {
-            ((ServerLevel) this.level).sendParticles(new DustParticleOptions(net.minecraft.util.ARGB.color(Math.abs(this.worldPosition.getX() % 255), Math.abs(this.worldPosition.getY() % 255), Math.abs(this.worldPosition.getZ() % 255)), 1f), pointed.getX() + 0.5, pointed.getY() + 1, pointed.getZ() + 0.5, 1, 0, 0, 0, 0);
+            ((ServerLevel) this.level).sendParticles(new DustParticleOptions(new Vector3f(Math.abs(this.worldPosition.getX() % 255) / 256f, Math.abs(this.worldPosition.getY() % 255) / 256f, Math.abs(this.worldPosition.getZ() % 255) / 256f), 1f), pointed.getX() + 0.5, pointed.getY() + 1, pointed.getZ() + 0.5, 1, 0, 0, 0, 0);
         }
         ++pointer;
     }
 
     public boolean isShowingArea() {
         return showingArea;
-    }
-
-    @Override
-    public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     public boolean isLoaded(BlockPos pos) {
@@ -155,8 +148,8 @@ public abstract class IndustrialAreaWorkingTile<T extends IndustrialAreaWorkingT
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         super.loadSettings(player, tag);
-        this.spawnParticles = tag.getBooleanOr("WA_spawnParticles", false);
-        this.showingArea = tag.getBooleanOr("WA_showingArea", false);
+        this.spawnParticles = tag.getBoolean("WA_spawnParticles");
+        this.showingArea = tag.getBoolean("WA_showingArea");
     }
 
     @Override

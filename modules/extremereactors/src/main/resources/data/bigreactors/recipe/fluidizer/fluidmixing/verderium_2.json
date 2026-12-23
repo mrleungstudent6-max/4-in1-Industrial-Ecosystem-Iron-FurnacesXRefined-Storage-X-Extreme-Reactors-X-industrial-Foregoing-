@@ -1,11 +1,15 @@
 {
   "type": "bigreactors:fluidizerfluidmixing",
   "ingredient1": {
-    "ingredient": "bigreactors:blutonium",
+    "ingredient": {
+      "fluid": "bigreactors:blutonium"
+    },
     "amount": 1000
   },
   "ingredient2": {
-    "ingredient": "bigreactors:yellorium",
+    "ingredient": {
+      "fluid": "bigreactors:yellorium"
+    },
     "amount": 2000
   },
   "result": {

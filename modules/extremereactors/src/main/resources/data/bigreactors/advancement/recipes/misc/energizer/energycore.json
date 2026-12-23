@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:energizer/energycore"
+        "recipe": "bigreactors:energizer/energycore"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

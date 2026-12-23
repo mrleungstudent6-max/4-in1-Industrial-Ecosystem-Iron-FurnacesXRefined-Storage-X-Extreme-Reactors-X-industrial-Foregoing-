@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:fluid_placer"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:fluid_placer"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:fluid_placer"
+        "recipe": "industrialforegoing:fluid_placer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

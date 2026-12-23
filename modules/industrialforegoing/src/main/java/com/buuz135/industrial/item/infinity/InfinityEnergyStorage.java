@@ -23,16 +23,16 @@
 package com.buuz135.industrial.item.infinity;
 
 import com.buuz135.industrial.gui.component.InfinityEnergyScreenAddon;
-import com.buuz135.industrial.utils.IFAttachments;
 import com.hrznstudio.titanium.api.IFactory;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.component.IComponentHarness;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.container.addon.IContainerAddon;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nonnull;
 import java.util.Collections;
@@ -42,72 +42,31 @@ public class InfinityEnergyStorage<T extends IComponentHarness> extends EnergySt
 
     private final long capacity;
     private long energy;
-    private final ItemAccess itemAccess;
-    private final SnapshotJournal<Long> journal = new SnapshotJournal<>() {
-        @Override
-        protected Long createSnapshot() {
-            return energy;
-        }
-
-        @Override
-        protected void revertToSnapshot(Long snapshot) {
-            energy = snapshot;
-        }
-
-        @Override
-        protected void onRootCommit(Long originalState) {
-            if (componentHarness != null) componentHarness.markComponentForUpdate(false);
-        }
-    };
 
     public InfinityEnergyStorage(long capacity, int xPos, int yPos) {
-        this(capacity, xPos, yPos, null);
-    }
-
-    public InfinityEnergyStorage(long capacity, int xPos, int yPos, ItemAccess itemAccess) {
         super(Integer.MAX_VALUE, xPos, yPos);
-        this.itemAccess = itemAccess;
         this.energy = 0;
         this.capacity = capacity;
     }
 
     @Override
-    public int insert(int amount, TransactionContext transaction) {
-        return (int) insertLong(amount, transaction);
-    }
-
-    public long insertLong(long amount, TransactionContext transaction) {
+    public int receiveEnergy(int maxReceive, boolean simulate) {
         if (!canReceive()) return 0;
         long stored = getLongEnergyStored();
-        long inserted = Math.max(0, Math.min(capacity - stored, amount));
-        if (inserted == 0) return 0;
-        if (itemAccess != null) {
-            var updated = itemAccess.getResource().with(IFAttachments.INFINITY_ITEM_POWER.get(), stored + inserted);
-            return itemAccess.exchange(updated, 1, transaction) == 1 ? inserted : 0;
-        }
-        journal.updateSnapshots(transaction);
-        energy += inserted;
-        return inserted;
+        int energyReceived = (int) Math.min(capacity - stored, Math.min(Long.MAX_VALUE, maxReceive));
+        if (!simulate)
+            setEnergyStored(stored + energyReceived);
+        return energyReceived;
     }
 
     @Override
-    public int extract(int amount, TransactionContext transaction) {
+    public int extractEnergy(int maxExtract, boolean simulate) {
         return 0;
     }
 
     @Override
-    public long getAmountAsLong() {
-        return getLongEnergyStored();
-    }
-
-    @Override
-    public long getCapacityAsLong() {
-        return capacity;
-    }
-
-    @Override
     public int getEnergyStored() {
-        return (int) Math.min(Integer.MAX_VALUE, getLongEnergyStored());
+        return (int) Math.min(Integer.MAX_VALUE, getLongEnergyStored()); // Industrial Nexus: also right for items, which keep the energy in a component
     }
 
     public void setEnergyStored(long power) {
@@ -122,12 +81,18 @@ public class InfinityEnergyStorage<T extends IComponentHarness> extends EnergySt
         return (int) Math.min(Integer.MAX_VALUE, capacity);
     }
 
+    @Override
+    public boolean canExtract() {
+        return false;
+    }
+
+    @Override
     public boolean canReceive() {
-        return itemAccess == null || itemAccess.getResource().toStack().getOrDefault(IFAttachments.INFINITY_ITEM_CAN_CHARGE, true);
+        return true;
     }
 
     public long getLongEnergyStored() {
-        return itemAccess == null ? this.energy : Math.min(capacity, itemAccess.getResource().toStack().getOrDefault(IFAttachments.INFINITY_ITEM_POWER, 0L));
+        return this.energy;
     }
 
     public long getLongCapacity() {
@@ -141,18 +106,23 @@ public class InfinityEnergyStorage<T extends IComponentHarness> extends EnergySt
     }
 
     @Override
-    public void serialize(ValueOutput output) {
-        output.putLong("energy", energy);
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag nbt = new CompoundTag();
+        nbt.putLong("energy", this.energy);
+        return nbt;
     }
 
     @Override
-    public void deserialize(ValueInput input) {
-        this.energy = input.getLongOr("energy", 0L);
+    public void deserializeNBT(HolderLookup.Provider provider, Tag nbt) {
+        if (nbt instanceof CompoundTag compoundTag) {
+            this.energy = compoundTag.getLong("energy");
+        }
     }
 
     @Nonnull
     @Override
-    public List<IFactory<?>> getScreenAddons() {
+    @OnlyIn(Dist.CLIENT)
+    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
         return Collections.singletonList(() -> new InfinityEnergyScreenAddon(getX(), getY(), this));
     }
 }

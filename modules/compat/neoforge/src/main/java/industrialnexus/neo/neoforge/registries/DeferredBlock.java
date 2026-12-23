@@ -1,14 +1,14 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) NeoForged and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.registries;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -34,7 +34,7 @@ public class DeferredBlock<T extends Block> extends DeferredHolder<Block, T> imp
      */
     public ItemStack toStack(int count) {
         ItemStack stack = asItem().getDefaultInstance();
-        if (stack.isEmpty()) throw new IllegalStateException("Block does not have a corresponding item: " + this.key());
+        if (stack.isEmpty()) throw new IllegalStateException("Block does not have a corresponding item: " + this.key);
         stack.setCount(count);
         return stack;
     }
@@ -45,7 +45,7 @@ public class DeferredBlock<T extends Block> extends DeferredHolder<Block, T> imp
      * @param <T> The type of the target {@link Block}.
      * @param key The name of the target {@link Block}.
      */
-    public static <T extends Block> DeferredBlock<T> createBlock(Identifier key) {
+    public static <T extends Block> DeferredBlock<T> createBlock(ResourceLocation key) {
         return createBlock(ResourceKey.create(Registries.BLOCK, key));
     }
 
@@ -60,7 +60,7 @@ public class DeferredBlock<T extends Block> extends DeferredHolder<Block, T> imp
     }
 
     protected DeferredBlock(ResourceKey<Block> key) {
-        super(Registries.BLOCK, key);
+        super(key);
     }
 
     @Override

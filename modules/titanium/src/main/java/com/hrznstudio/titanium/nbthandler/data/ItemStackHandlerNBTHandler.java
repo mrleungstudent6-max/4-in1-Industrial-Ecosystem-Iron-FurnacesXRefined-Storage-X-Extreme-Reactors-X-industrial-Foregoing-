@@ -9,31 +9,30 @@ package com.hrznstudio.titanium.nbthandler.data;
 
 
 import com.hrznstudio.titanium.api.INBTHandler;
-import com.hrznstudio.titanium.util.ValueIOSerialization;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class ItemStackHandlerNBTHandler implements INBTHandler<ItemStacksResourceHandler> {
+public class ItemStackHandlerNBTHandler implements INBTHandler<ItemStackHandler> {
     @Override
     public boolean isClassValid(Class<?> aClass) {
-        return ItemStacksResourceHandler.class.isAssignableFrom(aClass);
+        return ItemStackHandler.class.isAssignableFrom(aClass);
     }
 
     @Override
-    public boolean storeToNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull ItemStacksResourceHandler object) {
-        compound.put(name, ValueIOSerialization.save(provider, object));
+    public boolean storeToNBT(HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull ItemStackHandler object) {
+        compound.put(name, object.serializeNBT(provider));
         return true;
     }
 
     @Override
-    public ItemStacksResourceHandler readFromNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable ItemStacksResourceHandler current) {
+    public ItemStackHandler readFromNBT(HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable ItemStackHandler current) {
         if (compound.contains(name)) {
-            if (current == null) current = new ItemStacksResourceHandler(1);
-            ValueIOSerialization.load(provider, compound.getCompoundOrEmpty(name), current);
+            if (current == null) current = new ItemStackHandler();
+            current.deserializeNBT(provider, compound.getCompound(name));
             return current;
         }
         return current;

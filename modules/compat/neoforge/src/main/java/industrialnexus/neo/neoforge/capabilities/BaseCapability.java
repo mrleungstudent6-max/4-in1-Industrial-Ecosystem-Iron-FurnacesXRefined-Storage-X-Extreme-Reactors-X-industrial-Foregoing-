@@ -1,13 +1,13 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) NeoForged and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.capabilities;
 
-import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Base class to reuse code common between most/all {@code *Capability} implementation.
@@ -20,12 +20,12 @@ import org.jspecify.annotations.Nullable;
  * @param <T> Type of queried objects.
  * @param <C> Type of the additional context.
  */
-public abstract class BaseCapability<T, C extends @Nullable Object> {
-    private final Identifier name;
+public abstract class BaseCapability<T, C> {
+    private final ResourceLocation name;
     private final Class<T> typeClass;
     private final Class<C> contextClass;
 
-    protected BaseCapability(Identifier name, Class<T> typeClass, Class<C> contextClass) {
+    protected BaseCapability(ResourceLocation name, Class<T> typeClass, Class<C> contextClass) {
         this.name = name;
         this.typeClass = typeClass;
         this.contextClass = contextClass;
@@ -34,7 +34,7 @@ public abstract class BaseCapability<T, C extends @Nullable Object> {
     /**
      * {@return the name of this capability}
      */
-    public final Identifier name() {
+    public final ResourceLocation name() {
         return name;
     }
 

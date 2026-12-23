@@ -6,7 +6,6 @@ import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
 
 import java.util.List;
 
-import net.minecraft.util.Prediction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.RecipeCraftingHolder;
@@ -83,7 +82,7 @@ class CraftingGridResultSlot extends ResultSlot {
                 remainingItem.grow(matrixStack.getCount());
                 craftingGrid.getCraftingMatrix().setItem(index, remainingItem);
             } else if (!player.getInventory().add(remainingItem)) {
-                player.drop(remainingItem, false, Prediction.SERVER_ONLY);
+                player.drop(remainingItem, false);
             }
         });
     }
@@ -105,7 +104,7 @@ class CraftingGridResultSlot extends ResultSlot {
 
     private void fireCraftingEvents(final Player player, final ItemStack crafted) {
         // reimplementation of checkTakeAchievements
-        crafted.onCraftedBy(player, crafted.getCount());
+        crafted.onCraftedBy(player.level(), player, crafted.getCount());
         Platform.INSTANCE.onItemCrafted(player, crafted, craftingGrid.getCraftingMatrix());
         if (container instanceof RecipeCraftingHolder recipeHolder) {
             recipeHolder.awardUsedRecipes(player, List.of(crafted));

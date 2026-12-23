@@ -7,19 +7,19 @@
 
 package com.hrznstudio.titanium.json.jsondirector;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Map;
 
 public class MapJsonDirector<T> implements IJsonDirector<T> {
-    private final Map<Identifier, T> map;
+    private final Map<ResourceLocation, T> map;
 
-    public MapJsonDirector(Map<Identifier, T> map) {
+    public MapJsonDirector(Map<ResourceLocation, T> map) {
         this.map = map;
     }
 
     @Override
-    public void put(Identifier resourceLocation, T value) {
+    public void put(ResourceLocation resourceLocation, T value) {
         map.put(resourceLocation, value);
     }
 

@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "#bigreactors:reactor/casing_user/reinforced"
+    {
+      "tag": "bigreactors:reactor/casing_user/reinforced"
+    }
   ],
   "result": {
     "count": 4,

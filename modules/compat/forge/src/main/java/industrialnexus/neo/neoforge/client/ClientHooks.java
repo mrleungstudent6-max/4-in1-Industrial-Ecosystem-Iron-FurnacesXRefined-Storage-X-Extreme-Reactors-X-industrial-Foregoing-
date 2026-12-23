@@ -15,4 +15,8 @@ public final class ClientHooks {
     public static List<ClientTooltipComponent> gatherTooltipComponents(ItemStack stack, List<? extends Component> lines, Optional<TooltipComponent> image, int mouseX, int screenWidth, int screenHeight, Font font) {
         return ForgeHooksClient.gatherTooltipComponents(stack, lines, image, mouseX, screenWidth, screenHeight, font);
     }
+
+    public static net.minecraft.client.resources.model.BakedModel handleCameraTransforms(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.resources.model.BakedModel model, net.minecraft.world.item.ItemDisplayContext context, boolean leftHand) {
+        return model.applyTransform(context, pose, leftHand);
+    }
 }

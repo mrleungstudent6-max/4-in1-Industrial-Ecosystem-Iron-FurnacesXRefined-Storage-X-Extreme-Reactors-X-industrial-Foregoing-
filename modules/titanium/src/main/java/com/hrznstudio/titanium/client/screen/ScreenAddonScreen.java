@@ -7,19 +7,19 @@
 
 package com.hrznstudio.titanium.client.screen;
 
-
-import com.hrznstudio.titanium.api.client.ScreenMouse;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
 import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.api.client.assets.types.IBackgroundAsset;
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
 import com.hrznstudio.titanium.util.AssetUtil;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,30 +56,28 @@ public abstract class ScreenAddonScreen extends Screen implements IScreenAddonCo
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
-        final int mouseX = guiGraphics.mouseX();
-        final int mouseY = guiGraphics.mouseY();
-        final float partialTicks = guiGraphics.partialTicks();
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) { //render
         renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
-        super.extractRenderState(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTicks);
         renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
     }
 
-    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         this.checkForMouseDrag(mouseX, mouseY);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
         if (drawBackground) {
-            super.extractBackground(guiGraphics);
+            super.renderBackground(guiGraphics, mouseX, mouseY, partialTicks);//draw tinted background
             AssetUtil.drawAsset(guiGraphics, this, assetProvider.getAsset(AssetTypes.BACKGROUND), x, y);
         }
         addonList.forEach(iGuiAddon -> iGuiAddon.drawBackgroundLayer(guiGraphics, this, assetProvider, x, y, mouseX, mouseY, partialTicks));
     }
 
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         addonList.forEach(iGuiAddon -> iGuiAddon.drawForegroundLayer(guiGraphics, this, assetProvider, x, y, mouseX, mouseY, partialTicks));
         for (IScreenAddon iScreenAddon : addonList) {
-            if (iScreenAddon.isMouseOver(mouseX, mouseY) && !iScreenAddon.getTooltipLines().isEmpty()) {
+            if (((GuiEventListener) iScreenAddon).isMouseOver(mouseX - x, mouseY - y) && !iScreenAddon.getTooltipLines().isEmpty()) {
                 // renderTooltip
-                guiGraphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, iScreenAddon.getTooltipLines(), mouseX, mouseY);
+                guiGraphics.renderComponentTooltip(Minecraft.getInstance().font, iScreenAddon.getTooltipLines(), mouseX, mouseY);
             }
         }
     }
@@ -87,13 +85,14 @@ public abstract class ScreenAddonScreen extends Screen implements IScreenAddonCo
     public abstract List<IFactory<IScreenAddon>> guiAddons();
 
     private void checkForMouseDrag(int mouseX, int mouseY) {
-        if (ScreenMouse.isLeftPressed()) {//Main Window
+        int pressedButton = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        if (pressedButton == GLFW.GLFW_PRESS) {//Main Window
             if (!this.isDragging()) {
                 this.setDragging(true);
             } else {
                 for (IScreenAddon iScreenAddon : this.addonList) {
-                    if (iScreenAddon.isMouseOver(mouseX, mouseY)) {
-                        iScreenAddon.mouseDragged(mouseX - x, mouseY - y, 0, dragX, dragY);
+                    if (((GuiEventListener) iScreenAddon).isMouseOver(mouseX - x, mouseY - y)) {
+                        ((GuiEventListener) iScreenAddon).mouseDragged(mouseX - x, mouseY - y, pressedButton, dragX, dragY);
                     }
                 }
             }
@@ -112,7 +111,7 @@ public abstract class ScreenAddonScreen extends Screen implements IScreenAddonCo
     @Override
     public List<? extends GuiEventListener> children() {
         List<GuiEventListener> children = new ArrayList<>(super.children());
-        children.addAll(getAddons());
+        getAddons().forEach(addon -> children.add((GuiEventListener) addon));
         return children;
     }
 }

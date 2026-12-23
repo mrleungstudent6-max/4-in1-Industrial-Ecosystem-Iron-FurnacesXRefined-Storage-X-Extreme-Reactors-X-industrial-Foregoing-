@@ -3,8 +3,7 @@ package com.refinedmods.refinedstorage.api.network.impl.node.patternprovider;
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSink;
-import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkDetails;
-import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkId;
+import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkKey;
 import com.refinedmods.refinedstorage.api.autocrafting.task.StepBehavior;
 import com.refinedmods.refinedstorage.api.autocrafting.task.Task;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
@@ -25,18 +24,9 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Supplier;
-
-import org.jspecify.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import static java.util.Objects.requireNonNull;
+import javax.annotation.Nullable;
 
 public class PatternProviderNetworkNode extends SimpleNetworkNode implements PatternProvider, TaskListener {
-    private static final Logger LOGGER = LoggerFactory.getLogger(PatternProviderNetworkNode.class);
-
-    @Nullable
     private final Pattern[] patterns;
     private final Set<ParentContainer> parents = new HashSet<>();
     private final TaskContainer tasks = new TaskContainer(this);
@@ -44,9 +34,7 @@ public class PatternProviderNetworkNode extends SimpleNetworkNode implements Pat
     @Nullable
     private PatternProviderExternalPatternSink sink;
     @Nullable
-    private ExternalPatternSinkId id;
-    @Nullable
-    private Supplier<@Nullable ExternalPatternSinkDetails> detailsProvider;
+    private ExternalPatternSinkKeyProvider sinkKeyProvider;
     private StepBehavior stepBehavior = StepBehavior.DEFAULT;
     @Nullable
     private PatternProviderListener listener;
@@ -60,15 +48,8 @@ public class PatternProviderNetworkNode extends SimpleNetworkNode implements Pat
         this.sink = sink;
     }
 
-    public void tryUpdatePattern(final int index, @Nullable final Pattern pattern) {
+    public void setPattern(final int index, @Nullable final Pattern pattern) {
         final Pattern oldPattern = patterns[index];
-        if (oldPattern != null && oldPattern.equals(pattern)) {
-            return;
-        }
-        if (oldPattern == null && pattern == null) {
-            return;
-        }
-        LOGGER.debug("Detected pattern change at index {}: {} -> {}", index, oldPattern, pattern);
         if (oldPattern != null) {
             parents.forEach(parent -> parent.remove(this, oldPattern));
         }
@@ -158,12 +139,12 @@ public class PatternProviderNetworkNode extends SimpleNetworkNode implements Pat
     }
 
     @Override
-    public void receivedExternalIteration(final Pattern pattern, final ExternalPatternSinkId sinkId) {
+    public void receivedExternalIteration(final Pattern pattern) {
         if (network == null) {
             return;
         }
         final AutocraftingNetworkComponent autocrafting = network.getComponent(AutocraftingNetworkComponent.class);
-        final PatternProvider provider = autocrafting.getProviderById(sinkId);
+        final PatternProvider provider = autocrafting.getProviderByPattern(pattern);
         if (provider == null) {
             return;
         }
@@ -171,32 +152,13 @@ public class PatternProviderNetworkNode extends SimpleNetworkNode implements Pat
     }
 
     @Override
-    public ExternalPatternSink.Result insertAll(final Pattern pattern,
-                                                final Collection<ResourceAmount> resources,
-                                                final Action action) {
+    public ExternalPatternSink.Result accept(final Pattern pattern,
+                                             final Collection<ResourceAmount> resources,
+                                             final Action action) {
         if (sink == null) {
             return ExternalPatternSink.Result.SKIPPED;
         }
-        return sink.insertAll(resources, action);
-    }
-
-    @Override
-    public ExternalPatternSinkId getId() {
-        return requireNonNull(id);
-    }
-
-    @Override
-    @Nullable
-    public ExternalPatternSinkDetails getDetails() {
-        return detailsProvider != null ? detailsProvider.get() : null;
-    }
-
-    public void setId(final ExternalPatternSinkId id) {
-        this.id = id;
-    }
-
-    public void setDetailsProvider(final Supplier<@Nullable ExternalPatternSinkDetails> detailsProvider) {
-        this.detailsProvider = detailsProvider;
+        return sink.accept(resources, action);
     }
 
     public List<Task> getTasks() {
@@ -210,6 +172,12 @@ public class PatternProviderNetworkNode extends SimpleNetworkNode implements Pat
             return;
         }
         tasks.step(network, stepBehavior, this);
+    }
+
+    @Nullable
+    @Override
+    public ExternalPatternSinkKey getKey() {
+        return sinkKeyProvider != null ? sinkKeyProvider.getKey() : null;
     }
 
     public int getPriority() {
@@ -227,6 +195,10 @@ public class PatternProviderNetworkNode extends SimpleNetworkNode implements Pat
 
     public void setStepBehavior(final StepBehavior stepBehavior) {
         this.stepBehavior = stepBehavior;
+    }
+
+    public void setSinkKeyProvider(final ExternalPatternSinkKeyProvider provider) {
+        this.sinkKeyProvider = provider;
     }
 
     public void setListener(final PatternProviderListener listener) {

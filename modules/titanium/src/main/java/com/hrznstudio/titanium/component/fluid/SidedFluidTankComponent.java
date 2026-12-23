@@ -7,11 +7,10 @@
 
 package com.hrznstudio.titanium.component.fluid;
 
-
-import net.minecraft.world.item.component.FireworkExplosion;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
 import com.hrznstudio.titanium.api.client.IAsset;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.api.client.IScreenAddonProvider;
 import com.hrznstudio.titanium.block.tile.ActiveTile;
 import com.hrznstudio.titanium.client.screen.addon.FacingHandlerScreenAddon;
@@ -19,19 +18,21 @@ import com.hrznstudio.titanium.component.IComponentHarness;
 import com.hrznstudio.titanium.component.sideness.IFacingComponent;
 import com.hrznstudio.titanium.component.sideness.SidedComponentManager;
 import com.hrznstudio.titanium.util.FacingUtil;
-import com.hrznstudio.titanium.util.ValueIOSerialization;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Rectangle;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -48,7 +49,7 @@ public class SidedFluidTankComponent<T extends IComponentHarness> extends FluidT
 
     public SidedFluidTankComponent(String name, int amount, int posX, int posY, int pos) {
         super(name, amount, posX, posY);
-        this.color = FireworkExplosion.DEFAULT_COLOR_TINTS.pick(DyeColor.WHITE);
+        this.color = DyeColor.WHITE.getFireworkColor();
         this.facingModes = new EnumMap<>(FacingUtil.Sideness.class);
         this.pos = pos;
         for (FacingUtil.Sideness facing : FacingUtil.Sideness.values()) {
@@ -79,7 +80,7 @@ public class SidedFluidTankComponent<T extends IComponentHarness> extends FluidT
     }
 
     public SidedFluidTankComponent<T> setColor(DyeColor color) {
-        this.color = FireworkExplosion.DEFAULT_COLOR_TINTS.pick(color);
+        this.color = color.getFireworkColor();
         return this;
     }
 
@@ -103,11 +104,9 @@ public class SidedFluidTankComponent<T extends IComponentHarness> extends FluidT
         for (FacingUtil.Sideness sideness : facingModes.keySet()) {
             if (facingModes.get(sideness) == mode) {
                 Direction real = FacingUtil.getFacingFromSide(blockFacing, sideness);
-                var cap = level.getCapability(Capabilities.Fluid.BLOCK, pos.relative(real), real.getOpposite());
+                var cap = level.getCapability(Capabilities.FluidHandler.BLOCK, pos.relative(real), real.getOpposite());
                 if (cap != null) {
-                    ResourceHandler<FluidResource> from = mode == FaceMode.PUSH ? this : cap;
-                    ResourceHandler<FluidResource> to = mode == FaceMode.PUSH ? cap : this;
-                    if (ResourceHandlerUtil.move(from, to, resource -> true, workAmount * 100, null) > 0) {
+                    if (transfer(mode == FaceMode.PUSH ? this : cap, mode == FaceMode.PUSH ? cap : this, workAmount)) {
                         return true;
                     }
                 }
@@ -143,27 +142,42 @@ public class SidedFluidTankComponent<T extends IComponentHarness> extends FluidT
         return this;
     }
 
+    private boolean transfer(IFluidHandler from, IFluidHandler to, int workAmount) {
+        for (int tank = 0; tank < from.getTanks(); tank++) {
+            FluidStack fluidStack = from.getFluidInTank(tank);
+            fluidStack = fluidStack.copyWithAmount(Math.min(workAmount * 100, fluidStack.getAmount()));
+            fluidStack = from.drain(fluidStack, FluidAction.SIMULATE);
+            if (fluidStack.isEmpty()) continue;
+            fluidStack = fluidStack.copyWithAmount(to.fill(fluidStack, FluidAction.EXECUTE));
+            fluidStack = from.drain(fluidStack, FluidAction.EXECUTE);
+            if (!fluidStack.isEmpty()) return true;
+        }
+        return false;
+    }
+
     @Override
-    public List<IFactory<?>> getScreenAddons() {
-        List<IFactory<?>> addons = super.getScreenAddons();
+    @OnlyIn(Dist.CLIENT)
+    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+        List<IFactory<? extends IScreenAddon>> addons = super.getScreenAddons();
         if (hasFacingAddon)
             addons.add(() -> new FacingHandlerScreenAddon(SidedComponentManager.ofRight(getFacingHandlerX(), getFacingHandlerY(), pos, AssetTypes.BUTTON_SIDENESS_MANAGER, 4), this, getTankType().getAssetType(), this.getComponentHarness() instanceof ActiveTile ? ((ActiveTile) this.getComponentHarness()).getFacingDirection() : Direction.NORTH));
         return addons;
     }
 
-    public FluidTankComponent<T> readFromNBT(HolderGetter.Provider provider, CompoundTag nbt) {
+    @Override
+    public FluidTank readFromNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         if (nbt.contains("FacingModes")) {
-            CompoundTag compound = nbt.getCompoundOrEmpty("FacingModes");
-            for (String face : compound.keySet()) {
-                facingModes.put(FacingUtil.Sideness.valueOf(face), FaceMode.valueOf(compound.getStringOr(face, "")));
+            CompoundTag compound = nbt.getCompound("FacingModes");
+            for (String face : compound.getAllKeys()) {
+                facingModes.put(FacingUtil.Sideness.valueOf(face), FaceMode.valueOf(compound.getString(face)));
             }
         }
-        ValueIOSerialization.load(provider, nbt, this);
-        return this;
+        return super.readFromNBT(provider, nbt);
     }
 
-    public CompoundTag writeToNBT(HolderGetter.Provider provider, CompoundTag comp) {
-        CompoundTag nbt = ValueIOSerialization.save(provider, this);
+    @Override
+    public CompoundTag writeToNBT(HolderLookup.Provider provider, CompoundTag comp) {
+        CompoundTag nbt = super.writeToNBT(provider, comp);
         CompoundTag compound = new CompoundTag();
         for (FacingUtil.Sideness facing : facingModes.keySet()) {
             compound.putString(facing.name(), facingModes.get(facing).name());

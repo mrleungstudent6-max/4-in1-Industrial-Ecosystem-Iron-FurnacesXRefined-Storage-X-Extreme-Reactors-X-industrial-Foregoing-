@@ -1,19 +1,31 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:sludge_refiner"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:sludge_refiner"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "minecraft:bucket",
-    "G": "#c:gears/iron",
-    "L": "minecraft:furnace",
-    "M": "#industrialforegoing:machine_frame/pity",
-    "P": "#c:plastics",
-    "R": "#c:gears/gold"
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    },
+    "L": {
+      "item": "minecraft:furnace"
+    },
+    "M": {
+      "tag": "industrialforegoing:machine_frame/pity"
+    },
+    "P": {
+      "tag": "c:plastics"
+    },
+    "R": {
+      "tag": "c:gears/gold"
+    }
   },
   "pattern": [
     "PBP",
@@ -21,6 +33,7 @@
     "GRG"
   ],
   "result": {
+    "count": 1,
     "id": "industrialforegoing:sludge_refiner"
   }
 }

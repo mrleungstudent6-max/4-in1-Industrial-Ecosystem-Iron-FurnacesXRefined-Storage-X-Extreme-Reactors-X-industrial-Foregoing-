@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Astryxion
+ * Copyright 2025 pizzaatime and XenoMustache
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.container.slots;
 
 import ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase;
@@ -32,7 +31,7 @@ public class SlotIronFurnaceOutputFactory extends Slot {
     public int index;
 
     public SlotIronFurnaceOutputFactory(int index, Player player, BlockIronFurnaceTileBase te, int slotIndex, int xPosition, int yPosition) {
-        super(te, slotIndex, xPosition, yPosition, Section.RESULT);
+        super(te, slotIndex, xPosition, yPosition);
         this.player = player;
         this.te = te;
         this.index = index;
@@ -44,19 +43,19 @@ public class SlotIronFurnaceOutputFactory extends Slot {
         {
             if (te.getTier() > 1)
             {
-                return te.isFactory() && !te.getAugmentGUI();
+                return te.isFactory() && te.getAugmentGUI() == 0;
             }
         }
         else if (index == 1 || index == 4)
         {
             if (te.getTier() > 0)
             {
-                return te.isFactory() && !te.getAugmentGUI();
+                return te.isFactory() && te.getAugmentGUI() == 0;
             }
         }
         else
         {
-            return te.isFactory() && !te.getAugmentGUI();
+            return te.isFactory() && te.getAugmentGUI() == 0;
         }
         return false;
     }
@@ -84,8 +83,8 @@ public class SlotIronFurnaceOutputFactory extends Slot {
 
     @Override
     protected void onQuickCraft(ItemStack stack, int p_75210_2_) {
-        stack.onCraftedBy(this.player, this.removeCount);
-        if (!this.player.level().isClientSide() && this.te instanceof BlockIronFurnaceTileBase) {
+        stack.onCraftedBy(this.player.level(), this.player, this.removeCount);
+        if (!this.player.level().isClientSide && this.te instanceof BlockIronFurnaceTileBase) {
             ((BlockIronFurnaceTileBase)this.te).unlockRecipes((ServerPlayer) this.player);
         }
 
@@ -93,13 +92,13 @@ public class SlotIronFurnaceOutputFactory extends Slot {
     }
 
     protected void checkTakeAchievements(ItemStack stack) {
-        stack.onCraftedBy(this.player, this.removeCount);
+        stack.onCraftedBy(this.player.level(), this.player, this.removeCount);
         if (this.player instanceof ServerPlayer && this.container instanceof BlockIronFurnaceTileBase) {
             ((BlockIronFurnaceTileBase)this.container).unlockRecipes((ServerPlayer)this.player);
         }
 
         this.removeCount = 0;
-        net.neoforged.neoforge.event.EventHooks.firePlayerSmeltedEvent(this.player, stack, this.removeCount);
+        net.neoforged.neoforge.event.EventHooks.firePlayerSmeltedEvent(this.player, stack);
     }
 
 }

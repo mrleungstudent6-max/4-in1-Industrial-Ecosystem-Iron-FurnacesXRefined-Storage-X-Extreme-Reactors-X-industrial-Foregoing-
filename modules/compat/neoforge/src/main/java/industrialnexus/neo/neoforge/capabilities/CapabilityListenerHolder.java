@@ -1,9 +1,9 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) NeoForged and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.capabilities;
 
 import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
@@ -15,7 +15,6 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import org.jetbrains.annotations.ApiStatus;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Holder for capability listeners associated to a level.
@@ -41,7 +40,7 @@ public class CapabilityListenerHolder {
      */
     public void addListener(BlockPos pos, ICapabilityInvalidationListener listener) {
         pos = pos.immutable();
-        var chunkHolder = byChunkThenBlock.computeIfAbsent(ChunkPos.pack(pos), l -> new Long2ReferenceOpenHashMap<>());
+        var chunkHolder = byChunkThenBlock.computeIfAbsent(ChunkPos.asLong(pos), l -> new Long2ReferenceOpenHashMap<>());
         var listenersSet = chunkHolder.computeIfAbsent(pos.asLong(), l -> new ObjectOpenHashSet<>());
 
         var reference = new ListenerReference(queue, pos, listener);
@@ -55,7 +54,7 @@ public class CapabilityListenerHolder {
      * Invalidates listeners at a specific block position.
      */
     public void invalidatePos(BlockPos pos) {
-        var chunkHolder = byChunkThenBlock.get(ChunkPos.pack(pos));
+        var chunkHolder = byChunkThenBlock.get(ChunkPos.asLong(pos));
         if (chunkHolder != null) {
             var caches = chunkHolder.get(pos.asLong());
             if (caches != null)
@@ -67,7 +66,7 @@ public class CapabilityListenerHolder {
      * Invalidates listeners at a specific chunk position.
      */
     public void invalidateChunk(ChunkPos chunkPos) {
-        var chunkHolder = byChunkThenBlock.get(chunkPos.pack());
+        var chunkHolder = byChunkThenBlock.get(chunkPos.toLong());
         if (chunkHolder != null) {
             for (var caches : chunkHolder.values())
                 invalidateList(caches);
@@ -90,7 +89,7 @@ public class CapabilityListenerHolder {
             if (ref == null)
                 return;
 
-            var chunkHolder = byChunkThenBlock.get(ChunkPos.pack(ref.pos));
+            var chunkHolder = byChunkThenBlock.get(ChunkPos.asLong(ref.pos));
             if (chunkHolder == null)
                 continue;
 
@@ -105,7 +104,7 @@ public class CapabilityListenerHolder {
             if (removed && set.isEmpty()) {
                 chunkHolder.remove(ref.pos.asLong());
                 if (chunkHolder.isEmpty()) {
-                    byChunkThenBlock.remove(ChunkPos.pack(ref.pos));
+                    byChunkThenBlock.remove(ChunkPos.asLong(ref.pos));
                 }
             }
         }
@@ -122,7 +121,7 @@ public class CapabilityListenerHolder {
         }
 
         @Override
-        public boolean equals(@Nullable Object obj) {
+        public boolean equals(Object obj) {
             if (obj instanceof ListenerReference otherRef) {
                 // Equivalent if the hash codes and the listeners match.
                 // Use identity comparisons.

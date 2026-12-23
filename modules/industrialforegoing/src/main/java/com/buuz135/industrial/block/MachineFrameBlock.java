@@ -23,13 +23,7 @@
 package com.buuz135.industrial.block;
 
 import com.hrznstudio.titanium.block.BasicBlock;
-import com.hrznstudio.titanium.datagenerator.loot.block.BasicBlockLootTables;
-import com.hrznstudio.titanium.module.DeferredRegistryHelper;
 import com.hrznstudio.titanium.tab.TitaniumTab;
-
-import javax.annotation.Nullable;
-
-import com.buuz135.industrial.utils.CustomRarity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -38,6 +32,8 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootTable;
+
+import javax.annotation.Nullable;
 
 public class MachineFrameBlock extends BasicBlock {
 
@@ -49,31 +45,20 @@ public class MachineFrameBlock extends BasicBlock {
         this.rarity = rarity;
     }
 
-    @Override
-    public LootTable.Builder getLootTable(BasicBlockLootTables blockLootTables) {
-        return blockLootTables.droppingSelf(this);
-    }
 
     public static class MachineFrameItem extends BlockItem {
 
         private TitaniumTab group;
-        private final Rarity rarity;
 
         public MachineFrameItem(Block blockIn, Rarity rarity, TitaniumTab group) {
-            super(blockIn, DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties().rarity(rarity).useBlockDescriptionPrefix()));
+            super(blockIn, new Item.Properties().rarity(rarity));
             this.group = group;
-            this.rarity = rarity;
-        }
-
-        @Override
-        public Component getName(ItemStack stack) {
-            return CustomRarity.name(super.getName(stack), rarity);
         }
 
         @Nullable
         @Override
         public String getCreatorModId(ItemStack itemStack) {
-            return Component.translatable("itemGroup.industrialforegoing_" + this.group.getIdentifier().getPath()).getString();
+            return Component.translatable("itemGroup.industrialforegoing_" + this.group.getResourceLocation().getPath()).getString();
         }
 
     }

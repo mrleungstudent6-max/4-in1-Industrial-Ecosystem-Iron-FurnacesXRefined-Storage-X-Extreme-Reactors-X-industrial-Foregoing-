@@ -1,6 +1,10 @@
 {
   "type": "refinedstorage:recoloring",
-  "color": "light_gray",
-  "ingredient": "#refinedstorage:wireless_transmitters",
+  "dye": {
+    "tag": "c:dyes/light_gray"
+  },
+  "ingredient": {
+    "tag": "refinedstorage:wireless_transmitters"
+  },
   "result": "refinedstorage:light_gray_wireless_transmitter"
 }

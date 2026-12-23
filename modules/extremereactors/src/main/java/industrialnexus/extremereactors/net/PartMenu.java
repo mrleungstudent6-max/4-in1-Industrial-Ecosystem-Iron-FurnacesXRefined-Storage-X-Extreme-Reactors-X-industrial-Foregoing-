@@ -1,5 +1,7 @@
 package industrialnexus.extremereactors.net;
 
+import net.neoforged.neoforge.items.SlotItemHandler;
+import industrialnexus.extremereactors.machine.Items;
 import industrialnexus.extremereactors.Content;
 import industrialnexus.extremereactors.entity.PartEntity;
 import net.minecraft.nbt.CompoundTag;
@@ -11,8 +13,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
 /** The menu of every part. The part tells which slots it has; everything else is sent as {@link Payloads.State}. */
 public class PartMenu extends AbstractContainerMenu {
@@ -35,14 +35,17 @@ public class PartMenu extends AbstractContainerMenu {
         super(Content.MENU.get(), id);
         this.entity = entity;
         this.player = inventory.player;
-        ItemStacksResourceHandler items = entity.items();
+        Items items = entity.items();
         int[] positions = entity.slotPositions();
         slotCount = items == null ? 0 : positions.length / 2;
         for (int i = 0; i < slotCount; i++) {
-            addSlot(new ResourceHandlerSlot(items, items::set, i, positions[2 * i], positions[2 * i + 1], Slot.Section.CONTAINER));
+            addSlot(new SlotItemHandler(items, i, positions[2 * i], positions[2 * i + 1]));
         }
         if (slotCount > 0) {
-            addStandardInventorySlots(inventory, INVENTORY_X, INVENTORY_Y);
+            for (int i = 0; i < 36; i++) {
+                int row = i / 9;
+                addSlot(new Slot(inventory, i, INVENTORY_X + i % 9 * 18, INVENTORY_Y + (row == 0 ? 58 : (row - 1) * 18)));
+            }
         }
     }
 
@@ -82,7 +85,7 @@ public class PartMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return !entity.isRemoved() && player.isWithinBlockInteractionRange(entity.getBlockPos(), 4)
+        return !entity.isRemoved() && player.canInteractWithBlock(entity.getBlockPos(), 4)
                 && (player.level().isClientSide() || entity.machine() != null);
     }
 }

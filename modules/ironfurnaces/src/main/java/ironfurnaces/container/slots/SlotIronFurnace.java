@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Astryxion
+ * Copyright 2025 pizzaatime and XenoMustache
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.container.slots;
 
 import ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase;
@@ -30,14 +29,14 @@ public class SlotIronFurnace extends Slot {
     private BlockIronFurnaceTileBase te;
 
     public SlotIronFurnace(Player player, BlockIronFurnaceTileBase te, int slotIndex, int xPosition, int yPosition) {
-        super(te, slotIndex, xPosition, yPosition, Section.RESULT);
+        super(te, slotIndex, xPosition, yPosition);
         this.player = player;
         this.te = te;
     }
 
     @Override
     public boolean isActive() {
-        return !te.getAugmentGUI() && te.isFurnace();
+        return te.getAugmentGUI() == 0 && te.isFurnace();
     }
 
     /**
@@ -63,8 +62,8 @@ public class SlotIronFurnace extends Slot {
 
     @Override
     protected void onQuickCraft(ItemStack stack, int p_75210_2_) {
-        stack.onCraftedBy(this.player, this.removeCount);
-        if (!this.player.level().isClientSide() && this.te instanceof BlockIronFurnaceTileBase) {
+        stack.onCraftedBy(this.player.level(), this.player, this.removeCount);
+        if (!this.player.level().isClientSide && this.te instanceof BlockIronFurnaceTileBase) {
             ((BlockIronFurnaceTileBase)this.te).unlockRecipes((ServerPlayer)this.player);
         }
 
@@ -72,13 +71,13 @@ public class SlotIronFurnace extends Slot {
     }
 
     protected void checkTakeAchievements(ItemStack stack) {
-        stack.onCraftedBy(this.player, this.removeCount);
+        stack.onCraftedBy(this.player.level(), this.player, this.removeCount);
         if (this.player instanceof ServerPlayer && this.container instanceof BlockIronFurnaceTileBase) {
             ((BlockIronFurnaceTileBase)this.container).unlockRecipes((ServerPlayer)this.player);
         }
 
         this.removeCount = 0;
-        net.neoforged.neoforge.event.EventHooks.firePlayerSmeltedEvent(this.player, stack, this.removeCount);
+        net.neoforged.neoforge.event.EventHooks.firePlayerSmeltedEvent(this.player, stack);
     }
 
 }

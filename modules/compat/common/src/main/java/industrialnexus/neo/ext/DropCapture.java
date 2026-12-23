@@ -1,7 +1,7 @@
 package industrialnexus.neo.ext;
 
 import net.minecraft.world.entity.item.ItemEntity;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 

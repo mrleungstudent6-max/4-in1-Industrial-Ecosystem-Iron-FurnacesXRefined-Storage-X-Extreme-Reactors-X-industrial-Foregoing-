@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:misc/book/erguide"
+        "recipe": "bigreactors:misc/book/erguide"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

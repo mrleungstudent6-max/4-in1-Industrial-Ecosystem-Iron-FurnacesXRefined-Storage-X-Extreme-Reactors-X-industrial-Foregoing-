@@ -15,11 +15,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import javax.annotation.Nullable;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import org.jspecify.annotations.Nullable;
 
 public final class S2CPackets {
     private S2CPackets() {
@@ -87,7 +87,7 @@ public final class S2CPackets {
 
     public static void sendPatternGridAllowedAlternativesUpdate(final ServerPlayer player,
                                                                 final int index,
-                                                                final Set<Identifier> ids) {
+                                                                final Set<ResourceLocation> ids) {
         Platform.INSTANCE.sendPacketToClient(player, new PatternGridAllowedAlternativesUpdatePacket(index, ids));
     }
 
@@ -140,20 +140,6 @@ public final class S2CPackets {
 
     public static void sendAutocraftingMonitorActive(final ServerPlayer player, final boolean active) {
         Platform.INSTANCE.sendPacketToClient(player, new AutocraftingMonitorActivePacket(active));
-    }
-
-    public static void sendGridAutocraftingTaskAdded(final ServerPlayer player,
-                                                     final PlatformResourceKey resource,
-                                                     final TaskId taskId) {
-        Platform.INSTANCE.sendPacketToClient(player, new GridAutocraftingTaskAddedPacket(resource, taskId));
-    }
-
-    public static void sendGridAutocraftingTaskRemoved(final ServerPlayer player, final TaskId taskId) {
-        Platform.INSTANCE.sendPacketToClient(player, new GridAutocraftingTaskRemovedPacket(taskId));
-    }
-
-    public static void sendGridAutocraftingTasksUpdate(final ServerPlayer player, final List<TaskStatus> statuses) {
-        Platform.INSTANCE.sendPacketToClient(player, new GridAutocraftingTasksUpdatePacket(statuses));
     }
 
     public static void sendExportingIndicatorUpdate(

@@ -23,6 +23,6 @@ public abstract class ServerPlayerGameModeMixin {
     private boolean nexus$remove(ServerLevel level, BlockPos pos, boolean moved, Operation<Boolean> original) {
         BlockState state = level.getBlockState(pos);
         if (!BlockHooks.REMOVAL.in(state.getBlock())) return original.call(level, pos, moved);
-        return state.getBlock().onDestroyedByPlayer(state, level, pos, player, player.getMainHandItem().copy(), player.hasCorrectToolForDrops(state), level.getFluidState(pos));
+        return state.getBlock().onDestroyedByPlayer(state, level, pos, player, player.hasCorrectToolForDrops(state), level.getFluidState(pos));
     }
 }

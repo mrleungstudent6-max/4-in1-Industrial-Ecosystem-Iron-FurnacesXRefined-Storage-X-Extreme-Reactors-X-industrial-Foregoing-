@@ -3,15 +3,33 @@
   "category": "misc",
   "group": "bigreactors:reactants",
   "ingredients": [
-    "bigreactors:graphite_ingot",
-    "bigreactors:graphite_ingot",
-    "bigreactors:graphite_ingot",
-    "bigreactors:graphite_ingot",
-    "bigreactors:graphite_ingot",
-    "bigreactors:graphite_ingot",
-    "bigreactors:graphite_ingot",
-    "bigreactors:graphite_ingot",
-    "bigreactors:graphite_ingot"
+    {
+      "item": "bigreactors:graphite_ingot"
+    },
+    {
+      "item": "bigreactors:graphite_ingot"
+    },
+    {
+      "item": "bigreactors:graphite_ingot"
+    },
+    {
+      "item": "bigreactors:graphite_ingot"
+    },
+    {
+      "item": "bigreactors:graphite_ingot"
+    },
+    {
+      "item": "bigreactors:graphite_ingot"
+    },
+    {
+      "item": "bigreactors:graphite_ingot"
+    },
+    {
+      "item": "bigreactors:graphite_ingot"
+    },
+    {
+      "item": "bigreactors:graphite_ingot"
+    }
   ],
   "result": {
     "count": 1,

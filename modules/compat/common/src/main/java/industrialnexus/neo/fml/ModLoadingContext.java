@@ -14,7 +14,7 @@ public final class ModLoadingContext {
         return active;
     }
 
-    @org.jspecify.annotations.Nullable ModContainer active() { return active; }
+    @org.jetbrains.annotations.Nullable ModContainer active() { return active; }
 
     public void setActiveContainer(ModContainer container) { active = container; }
 

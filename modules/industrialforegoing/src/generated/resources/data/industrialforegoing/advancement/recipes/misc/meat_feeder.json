@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:meat_feeder"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:meat_feeder"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:meat_feeder"
+        "recipe": "industrialforegoing:meat_feeder"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

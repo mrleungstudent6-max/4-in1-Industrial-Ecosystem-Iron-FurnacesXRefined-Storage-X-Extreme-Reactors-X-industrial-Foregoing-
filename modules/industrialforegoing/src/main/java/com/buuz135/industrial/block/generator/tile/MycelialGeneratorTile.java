@@ -28,6 +28,7 @@ import com.buuz135.industrial.gui.component.GeneratorBackgroundScreenAddon;
 import com.buuz135.industrial.worlddata.MycelialDataManager;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.api.IFactory;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.client.screen.addon.ProgressBarScreenAddon;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
 import com.hrznstudio.titanium.component.fluid.SidedFluidTankComponent;
@@ -36,15 +37,15 @@ import com.hrznstudio.titanium.component.progress.ProgressBarComponent;
 import com.hrznstudio.titanium.module.BlockWithTile;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
@@ -55,20 +56,19 @@ import java.util.List;
 
 public class MycelialGeneratorTile extends IndustrialGeneratorTile<MycelialGeneratorTile> {
 
-    private ValueIOSerializable[] inputs;
-
-
     @Save
     private int powerGeneration;
     private IMycelialGeneratorType type;
+    private INBTSerializable<CompoundTag>[] inputs;
     private ProgressBarComponent<MycelialGeneratorTile> bar;
     @Save
     private String owner;
+
     public MycelialGeneratorTile(BlockWithTile basicTileBlock, IMycelialGeneratorType type, BlockPos blockPos, BlockState blockState) {
         super(basicTileBlock, blockPos, blockState);
         this.type = type;
         this.powerGeneration = 10;
-        this.inputs = new ValueIOSerializable[this.type.getInputs().length];
+        this.inputs = new INBTSerializable[this.type.getInputs().length];
         for (int i = 0; i < this.type.getInputs().length; i++) {
             if (this.type.getInputs()[i] == IMycelialGeneratorType.Input.SLOT) {
                 SidedInventoryComponent<MycelialGeneratorTile> slot = (SidedInventoryComponent<MycelialGeneratorTile>) new SidedInventoryComponent<MycelialGeneratorTile>(this.type.getName() + ".input_" + i, 44 + i * 21, 22, 1, i)
@@ -78,17 +78,10 @@ public class MycelialGeneratorTile extends IndustrialGeneratorTile<MycelialGener
                 this.addInventory(slot);
                 this.inputs[i] = slot;
             } else if (this.type.getInputs()[i] == IMycelialGeneratorType.Input.TANK) {
-                int inputIndex = i;
-                SidedFluidTankComponent<MycelialGeneratorTile> slot = (SidedFluidTankComponent<MycelialGeneratorTile>) new SidedFluidTankComponent<MycelialGeneratorTile>(this.type.getName() + ".input_" + i, 8000, 44 + i * 21, 20, i) {
-                    private final java.util.function.Predicate<FluidStack> validator = type.getTankInputPredicates().get(inputIndex);
-
-                    @Override
-                    public boolean isValid(int index, FluidResource resource) {
-                        return resource.test(validator);
-                    }
-                }
+                SidedFluidTankComponent<MycelialGeneratorTile> slot = (SidedFluidTankComponent<MycelialGeneratorTile>) new SidedFluidTankComponent<MycelialGeneratorTile>(this.type.getName() + ".input_" + i, 8000, 44 + i * 21, 20, i)
                         .setColor(this.type.getInputColors()[i])
-                        .setTankAction(FluidTankComponent.Action.FILL);
+                        .setTankAction(FluidTankComponent.Action.FILL)
+                        .setValidator(this.type.getTankInputPredicates().get(i));
                 this.addTank(slot);
                 this.inputs[i] = slot;
             }
@@ -96,14 +89,7 @@ public class MycelialGeneratorTile extends IndustrialGeneratorTile<MycelialGener
     }
 
     @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-            MycelialDataManager.removeGeneratorInfo(getOwner(), serverLevel, pos, this.type);
-        }
-        super.preRemoveSideEffects(pos, state);
-    }
-
-    @Override
+    @OnlyIn(Dist.CLIENT)
     public void initClient() {
         super.initClient();
         addGuiAddonFactory(() -> new GeneratorBackgroundScreenAddon(128, 39, type));
@@ -130,9 +116,11 @@ public class MycelialGeneratorTile extends IndustrialGeneratorTile<MycelialGener
     public ProgressBarComponent<MycelialGeneratorTile> getProgressBar() {
         bar = new ProgressBarComponent<MycelialGeneratorTile>(30, 20, 0, 100) {
             @Override
-            public List<IFactory<?>> getScreenAddons() {
+            @OnlyIn(Dist.CLIENT)
+            public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
                 return Collections.singletonList(() -> new ProgressBarScreenAddon(30, 20, bar) {
                     @Override
+                    @OnlyIn(Dist.CLIENT)
                     public List<Component> getTooltipLines() {
                         List<Component> tooltip = new ArrayList<>();
                         tooltip.add(Component.literal(ChatFormatting.GOLD + Component.translatable("tooltip.titanium.progressbar.progress").getString() + ChatFormatting.WHITE + new DecimalFormat().format(bar.getProgress()) + ChatFormatting.GOLD + "/" + ChatFormatting.WHITE + new DecimalFormat().format(bar.getMaxProgress())));
@@ -161,19 +149,19 @@ public class MycelialGeneratorTile extends IndustrialGeneratorTile<MycelialGener
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
+        super.saveAdditional(compoundTag, provider);
         for (int i = 0; i < this.inputs.length; i++) {
-            this.inputs[i].serialize(output.child("input_" + i));
+            compoundTag.put("input_" + i, this.inputs[i].serializeNBT(provider));
         }
     }
 
     @Override
-    public void loadAdditional(ValueInput input) {
+    public void loadAdditional(CompoundTag compound, HolderLookup.Provider provider) {
         for (int i = 0; i < this.inputs.length; i++) {
-            input.child("input_" + i).ifPresent(this.inputs[i]::deserialize);
+            this.inputs[i].deserializeNBT(provider, compound.getCompound("input_" + i));
         }
-        super.loadAdditional(input);
+        super.loadAdditional(compound, provider);
     }
 
     @Override

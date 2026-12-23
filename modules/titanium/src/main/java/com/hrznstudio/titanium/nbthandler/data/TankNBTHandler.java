@@ -8,31 +8,29 @@
 package com.hrznstudio.titanium.nbthandler.data;
 
 import com.hrznstudio.titanium.api.INBTHandler;
-import com.hrznstudio.titanium.util.ValueIOSerialization;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TankNBTHandler implements INBTHandler<FluidStacksResourceHandler> {
+public class TankNBTHandler implements INBTHandler<FluidTank> {
 
     @Override
     public boolean isClassValid(Class<?> aClass) {
-        return FluidStacksResourceHandler.class.isAssignableFrom(aClass);
+        return FluidTank.class.isAssignableFrom(aClass);
     }
 
     @Override
-    public boolean storeToNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull FluidStacksResourceHandler object) {
-        compound.put(name, ValueIOSerialization.save(provider, object));
+    public boolean storeToNBT(net.minecraft.core.HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull FluidTank object) {
+        compound.put(name, object.writeToNBT(provider, new CompoundTag()));
         return true;
     }
 
     @Override
-    public FluidStacksResourceHandler readFromNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable FluidStacksResourceHandler currentValue) {
+    public FluidTank readFromNBT(net.minecraft.core.HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable FluidTank currentValue) {
         if (compound.contains(name)) {
-            ValueIOSerialization.load(provider, compound.getCompoundOrEmpty(name), currentValue);
+            currentValue.readFromNBT(provider, compound.getCompound(name));
             return currentValue;
         }
         return currentValue;

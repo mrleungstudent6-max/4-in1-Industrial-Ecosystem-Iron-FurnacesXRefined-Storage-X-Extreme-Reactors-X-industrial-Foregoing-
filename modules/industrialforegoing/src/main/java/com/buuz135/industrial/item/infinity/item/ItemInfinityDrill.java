@@ -22,20 +22,20 @@
 
 package com.buuz135.industrial.item.infinity.item;
 
+
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.item.infinity.InfinityTier;
 import com.buuz135.industrial.item.infinity.ItemInfinity;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.proxy.event.InfinityDrillEventHandler;
 import com.buuz135.industrial.recipe.DissolutionChamberRecipe;
-import com.buuz135.industrial.utils.CraftingUtils;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.hrznstudio.titanium.tab.TitaniumTab;
 import com.hrznstudio.titanium.util.RayTraceUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,9 +47,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nullable;
@@ -84,14 +87,14 @@ public class ItemInfinityDrill extends ItemInfinity {
         if (!isDrillMineable(blockIn)) {
             return false;
         }
-        ToolMaterial tier = isNetheriteInfinityTier(stack) ? ToolMaterial.NETHERITE : ToolMaterial.DIAMOND;
-        return !blockIn.is(tier.incorrectBlocksForDrops());
+        Tier tier = isNetheriteInfinityTier(stack) ? Tiers.NETHERITE : Tiers.DIAMOND;
+        return !blockIn.is(tier.getIncorrectBlocksForDrops());
     }
 
     @Override
-    public boolean canPerformAction(ItemInstance stack, ItemAbility itemAbility) {
+    public boolean canPerformAction(ItemStack stack, ItemAbility itemAbility) {
         // Lets other mods (e.g. Apotheosis' "breaker" loot category) recognise the drill as a pickaxe and shovel.
-        return itemAbility == ItemAbilities.SHOVEL_DOUSE;
+        return itemAbility == ItemAbilities.PICKAXE_DIG || itemAbility == ItemAbilities.SHOVEL_DIG;
     }
 
     /**
@@ -166,14 +169,14 @@ public class ItemInfinityDrill extends ItemInfinity {
     @Override
     public void registerRecipe(RecipeOutput consumer) {
         DissolutionChamberRecipe.createRecipe(consumer, "infinity_drill", new DissolutionChamberRecipe(List.of(
-                Ingredient.of(Items.DIAMOND_BLOCK),
-                Ingredient.of(Items.DIAMOND_SHOVEL),
-                Ingredient.of(Items.DIAMOND_BLOCK),
-                Ingredient.of(Items.DIAMOND_BLOCK),
-                Ingredient.of(new ItemStack(ModuleCore.RANGE_ADDONS[11].get()).getItem()),
-                CraftingUtils.ingredient(IndustrialTags.Items.GEAR_GOLD),
-                CraftingUtils.ingredient(IndustrialTags.Items.GEAR_GOLD),
-                CraftingUtils.ingredient(IndustrialTags.Items.GEAR_GOLD)
+                Ingredient.of(new ItemStack(Items.DIAMOND_BLOCK)),
+                Ingredient.of(new ItemStack(Items.DIAMOND_SHOVEL)),
+                Ingredient.of(new ItemStack(Items.DIAMOND_BLOCK)),
+                Ingredient.of(new ItemStack(Items.DIAMOND_BLOCK)),
+                Ingredient.of(new ItemStack(ModuleCore.RANGE_ADDONS[11].get())),
+                Ingredient.of(IndustrialTags.Items.GEAR_GOLD),
+                Ingredient.of(IndustrialTags.Items.GEAR_GOLD),
+                Ingredient.of(IndustrialTags.Items.GEAR_GOLD)
         ), new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new ItemStack(this)), Optional.empty()));
 
     }

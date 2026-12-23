@@ -68,7 +68,8 @@ public class BlockRegistryObjectGroup<B extends Block, I extends Item, T extends
         this.register(blockRegistry, itemRegistry);
         if (tileSupplier != null) {
             //noinspection ConstantConditions
-            tileEntity = tileEntityTypeRegistry.register(name, () -> new BlockEntityType<>(tileSupplier, this.getBlock()));
+            tileEntity = tileEntityTypeRegistry.register(name, () -> BlockEntityType.Builder.of(tileSupplier, this.getBlock())
+                    .build(null));
         }
         return this;
     }

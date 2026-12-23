@@ -7,9 +7,6 @@
 
 package com.hrznstudio.titanium.item;
 
-
-import com.mojang.blaze3d.platform.InputConstants;
-import com.hrznstudio.titanium.module.DeferredRegistryHelper;
 import com.hrznstudio.titanium.tab.TitaniumTab;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -18,15 +15,13 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import org.apache.commons.lang3.StringUtils;
+import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 
 @ParametersAreNonnullByDefault
 public class BasicItem extends Item {
@@ -34,31 +29,29 @@ public class BasicItem extends Item {
     private TitaniumTab itemGroup = null;
 
     public BasicItem(Properties properties) {
-        super(DeferredRegistryHelper.applyItemRegistrationId(properties));
+        super(properties);
     }
 
     public BasicItem(String name, Properties properties) {
-        super(DeferredRegistryHelper.applyItemRegistrationId(properties));
+        super(properties);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
-        super.appendHoverText(stack, worldIn, display, tooltip, flagIn);
-        List<Component> lines = new ArrayList<>();
+    public void appendHoverText(ItemStack stack, TooltipContext worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+        super.appendHoverText(stack, worldIn, tooltip, flagIn);
         if (hasTooltipDetails(null)) {
-            addTooltipDetails(null, stack, lines, flagIn.isAdvanced());
+            addTooltipDetails(null, stack, tooltip, flagIn.isAdvanced());
         }
         for (Key key : Key.values()) {
             if (hasTooltipDetails(key)) {
                 if (key.isDown()) {
-                    addTooltipDetails(key, stack, lines, flagIn.isAdvanced());
+                    addTooltipDetails(key, stack, tooltip, flagIn.isAdvanced());
                 } else {
                     String keyName = ChatFormatting.YELLOW + key.getSerializedName() + ChatFormatting.GRAY;
-                    lines.add(Component.literal(Component.translatable("tooltip.titanium.hold_moreinfo", keyName).getString()));
+                    tooltip.add(Component.literal(Component.translatable("tooltip.titanium.hold_moreinfo",keyName).getString()));
                 }
             }
         }
-        lines.forEach(tooltip);
     }
 
     public void addTooltipDetails(@Nullable Key key, ItemStack stack, List<Component> tooltip, boolean advanced) {
@@ -75,9 +68,9 @@ public class BasicItem extends Item {
     }
 
     public enum Key implements StringRepresentable {
-        SHIFT(InputConstants.KEY_RSHIFT, InputConstants.KEY_LSHIFT),
-        CTRL(InputConstants.KEY_RCONTROL, InputConstants.KEY_LCONTROL),
-        ALT(InputConstants.KEY_RALT, InputConstants.KEY_LALT);
+        SHIFT(GLFW.GLFW_KEY_RIGHT_SHIFT, GLFW.GLFW_KEY_LEFT_SHIFT),
+        CTRL(GLFW.GLFW_KEY_RIGHT_CONTROL, GLFW.GLFW_KEY_LEFT_CONTROL),
+        ALT(GLFW.GLFW_KEY_RIGHT_ALT, GLFW.GLFW_KEY_LEFT_ALT);
 
         final String name;
         final int[] keys;
@@ -89,7 +82,7 @@ public class BasicItem extends Item {
 
         public boolean isDown() {
             for (int key : keys)
-                if (InputConstants.isKeyDown(key)) //Main windows
+                if (GLFW.glfwGetKey(Minecraft.getInstance().getWindow().getWindow(), key) == GLFW.GLFW_PRESS) //Main windows
                     return true;
             return false;
         }

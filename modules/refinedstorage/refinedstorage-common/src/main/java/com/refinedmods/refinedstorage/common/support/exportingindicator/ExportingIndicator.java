@@ -2,9 +2,10 @@ package com.refinedmods.refinedstorage.common.support.exportingindicator;
 
 import com.refinedmods.refinedstorage.common.support.Sprites;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 
@@ -17,15 +18,15 @@ public enum ExportingIndicator {
 
     private final Component tooltip;
     @Nullable
-    private final Identifier sprite;
+    private final ResourceLocation sprite;
 
-    ExportingIndicator(@Nullable final Identifier sprite) {
+    ExportingIndicator(@Nullable final ResourceLocation sprite) {
         this.tooltip = createTranslation("gui", "exporting_indicator." + name().toLowerCase());
         this.sprite = sprite;
     }
 
     @Nullable
-    public Identifier getSprite() {
+    public ResourceLocation getSprite() {
         return sprite;
     }
 

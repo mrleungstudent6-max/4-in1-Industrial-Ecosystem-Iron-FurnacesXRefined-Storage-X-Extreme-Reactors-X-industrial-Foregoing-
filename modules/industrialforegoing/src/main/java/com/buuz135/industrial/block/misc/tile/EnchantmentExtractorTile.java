@@ -31,6 +31,7 @@ import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.client.screen.addon.StateButtonAddon;
 import com.hrznstudio.titanium.client.screen.addon.StateButtonInfo;
 import com.hrznstudio.titanium.component.button.ButtonComponent;
@@ -55,8 +56,11 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import java.util.Collections;
 import java.util.List;
@@ -104,19 +108,16 @@ public class EnchantmentExtractorTile extends IndustrialProcessingTile<Enchantme
                 setInputFilter((stack, integer) -> false).
                 setComponentHarness(this)
         );
-        this.addTank(tank = (SidedFluidTankComponent<EnchantmentExtractorTile>) new SidedFluidTankComponent<EnchantmentExtractorTile>("essence", EnchantmentExtractorConfig.tankSize, 150, 20, 4) {
-                    @Override
-                    public boolean isValid(int index, FluidResource resource) {
-                        return resource.is(IndustrialTags.Fluids.EXPERIENCE);
-                    }
-                }.
+        this.addTank(tank = (SidedFluidTankComponent<EnchantmentExtractorTile>) new SidedFluidTankComponent<EnchantmentExtractorTile>("essence", EnchantmentExtractorConfig.tankSize, 150, 20, 4).
                 setColor(DyeColor.LIME).
                 setTankAction(FluidTankComponent.Action.DRAIN).
-                        setComponentHarness(this)
+                setComponentHarness(this).
+                setValidator(fluidStack -> fluidStack.getFluid().is(IndustrialTags.Fluids.EXPERIENCE))
         );
         this.addButton(buttonComponent = new ButtonComponent(62 + 4, 40 + 18, 14, 14) {
             @Override
-            public List<IFactory<?>> getScreenAddons() {
+            @OnlyIn(Dist.CLIENT)
+            public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
                 return Collections.singletonList(() -> new StateButtonAddon(this,
                         new StateButtonInfo(0, AssetTypes.BUTTON_SIDENESS_ENABLED, ChatFormatting.GOLD + LangUtil.getString("tooltip.industrialforegoing.enchantment_extractor.extract"), "tooltip.industrialforegoing.enchantment_extractor.extract_extra"),
                         new StateButtonInfo(1, AssetTypes.BUTTON_SIDENESS_DISABLED, ChatFormatting.GOLD + LangUtil.getString("tooltip.industrialforegoing.enchantment_extractor.consume"), "tooltip.industrialforegoing.enchantment_extractor.consume_extra")) {
@@ -134,65 +135,51 @@ public class EnchantmentExtractorTile extends IndustrialProcessingTile<Enchantme
 
     @Override
     public boolean canIncrease() {
-        return process(true);
+        return !this.inputEnchantedItem.getStackInSlot(0).isEmpty() && !ItemStackUtils.isInventoryFull(this.outputNoEnchantedItem) && (this.extractEnchants ? !this.inputBook.getStackInSlot(0).isEmpty() && !ItemStackUtils.isInventoryFull(this.outputEnchantedBook) : this.tank.getCapacity() >= this.tank.getFluidAmount() + getEnchantmentXp(this.inputEnchantedItem.getStackInSlot(0)) * 20);
     }
 
     @Override
     public Runnable onFinish() {
-        return () -> process(false);
-    }
-
-    private boolean process(boolean simulate) {
-        ItemStack input = this.inputEnchantedItem.getStackInSlot(0);
-        if (input.isEmpty()) return false;
-        ItemStack itemOutput = ItemStack.EMPTY;
-        ItemStack bookOutput = ItemStack.EMPTY;
-        ItemStack remainingInput = ItemStack.EMPTY;
-        int essence = 0;
-
-        if (extractEnchants) {
-            if (this.inputBook.getStackInSlot(0).isEmpty()) return false;
-            ItemEnchantments.Mutable map = new ItemEnchantments.Mutable(EnchantmentHelper.getEnchantmentsForCrafting(input));
-            if (map.keySet().isEmpty()) return false;
-            if (map.keySet().stream().allMatch(enchantment -> enchantment.is(EnchantmentTags.CURSE))) {
-                itemOutput = input.copyWithCount(1);
-            } else {
-                Holder<Enchantment> selected = map.keySet().iterator().next();
-                bookOutput = new ItemStack(Items.ENCHANTED_BOOK);
-                ItemEnchantments.Mutable bookEnchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-                bookEnchantments.set(selected, map.getLevel(selected));
-                EnchantmentHelper.setEnchantments(bookOutput, bookEnchantments.toImmutable());
-                if (map.keySet().size() == 1) {
-                    itemOutput = removeEnchantments(input, input.getDamageValue(), 1);
-                } else {
-                    map.removeIf(enchantment -> enchantment.equals(selected));
-                    remainingInput = input.copyWithCount(1);
-                    if (remainingInput.is(Items.ENCHANTED_BOOK)) {
-                        remainingInput.remove(DataComponents.ENCHANTMENTS);
-                        remainingInput.remove(DataComponents.STORED_ENCHANTMENTS);
+        return () -> {
+            ItemStack input = this.inputEnchantedItem.getStackInSlot(0);
+            if (extractEnchants) {
+                ItemEnchantments.Mutable map = new ItemEnchantments.Mutable(EnchantmentHelper.getEnchantmentsForCrafting(input));
+                if (map.keySet().size() > 0) {
+                    Holder<Enchantment> selected = map.keySet().iterator().next();
+                    ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+                    ItemEnchantments.Mutable bookEnchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+                    bookEnchantments.set(selected, map.getLevel(selected));
+                    EnchantmentHelper.setEnchantments(book, bookEnchantments.toImmutable());
+                    if (map.keySet().stream().allMatch(enchantmentHolder -> enchantmentHolder.is(EnchantmentTags.CURSE))) {
+                        ItemStack output = input.copy();
+                        input.shrink(1);
+                        ItemHandlerHelper.insertItem(this.outputNoEnchantedItem, output, false);
+                    } else if (map.keySet().size() == 1) {
+                        ItemStack output = removeEnchantments(input, input.getDamageValue(), input.getCount());
+                        input.shrink(1);
+                        ItemHandlerHelper.insertItem(this.outputNoEnchantedItem, output, false);
+                        ItemHandlerHelper.insertItem(this.outputEnchantedBook, book, false);
+                        this.inputBook.getStackInSlot(0).shrink(1);
+                    } else {
+                        ItemEnchantments.Mutable cleanMap = new ItemEnchantments.Mutable(EnchantmentHelper.getEnchantmentsForCrafting(input));
+                        cleanMap.removeIf(enchantmentHolder -> enchantmentHolder.equals(selected));
+                        if (input.getItem() == Items.ENCHANTED_BOOK) {
+                            input.remove(DataComponents.ENCHANTMENTS);
+                            input.remove(DataComponents.STORED_ENCHANTMENTS);
+                        }
+                        EnchantmentHelper.setEnchantments(input, cleanMap.toImmutable());
+                        ItemHandlerHelper.insertItem(this.outputEnchantedBook, book, false);
+                        this.inputBook.getStackInSlot(0).shrink(1);
                     }
-                    EnchantmentHelper.setEnchantments(remainingInput, map.toImmutable());
                 }
+            } else {
+                int essence = getEnchantmentXp(input) * 20;
+                ItemStack output = removeEnchantments(input, input.getDamageValue(), input.getCount());
+                input.shrink(1);
+                ItemHandlerHelper.insertItem(this.outputNoEnchantedItem, output, false);
+                this.tank.fillForced(new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), essence), IFluidHandler.FluidAction.EXECUTE);
             }
-        } else {
-            essence = getEnchantmentXp(input) * 20;
-            itemOutput = removeEnchantments(input, input.getDamageValue(), 1);
-        }
-
-        try (var transaction = Transaction.openRoot()) {
-            if (!ItemStackUtils.insertForced(this.outputNoEnchantedItem, itemOutput, transaction).isEmpty())
-                return false;
-            if (!ItemStackUtils.insertForced(this.outputEnchantedBook, bookOutput, transaction).isEmpty()) return false;
-            if (!bookOutput.isEmpty() && ItemStackUtils.extractForced(this.inputBook, 0, 1, transaction).isEmpty())
-                return false;
-            if (essence > 0 && tank.insertForced(FluidResource.of(ModuleCore.ESSENCE.getSourceFluid().get()), essence, transaction) != essence)
-                return false;
-            if (ItemStackUtils.extractForced(this.inputEnchantedItem, 0, 1, transaction).isEmpty()) return false;
-            if (!ItemStackUtils.insertForced(this.inputEnchantedItem, remainingInput, transaction).isEmpty())
-                return false;
-            if (!simulate) transaction.commit();
-            return true;
-        }
+        };
     }
 
     @Override
@@ -254,7 +241,7 @@ public class EnchantmentExtractorTile extends IndustrialProcessingTile<Enchantme
 
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
-        if (tag.contains("EE_extractEnchants")) extractEnchants = tag.getBooleanOr("EE_extractEnchants", false);
+        if (tag.contains("EE_extractEnchants")) extractEnchants = tag.getBoolean("EE_extractEnchants");
         super.loadSettings(player, tag);
     }
 

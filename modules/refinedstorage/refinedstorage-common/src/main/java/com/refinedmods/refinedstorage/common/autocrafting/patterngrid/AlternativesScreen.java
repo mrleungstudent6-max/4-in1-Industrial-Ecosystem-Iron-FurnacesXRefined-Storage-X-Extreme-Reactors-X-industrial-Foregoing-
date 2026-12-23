@@ -1,7 +1,5 @@
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
-
-import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.support.ResourceSlotRendering;
 import com.refinedmods.refinedstorage.common.support.Sprites;
@@ -13,41 +11,36 @@ import com.refinedmods.refinedstorage.common.support.widget.CheckboxWidget;
 import com.refinedmods.refinedstorage.common.support.widget.CustomButton;
 import com.refinedmods.refinedstorage.common.support.widget.ScrollbarWidget;
 import com.refinedmods.refinedstorage.common.support.widget.SearchIconWidget;
-import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.locale.Language;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import org.joml.Vector3f;
-import org.jspecify.annotations.Nullable;
+import org.joml.Vector2i;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public class AlternativesScreen extends AbstractAmountScreen<AlternativeContainerMenu, Double> {
     static final int ALTERNATIVE_ROW_HEIGHT = 18;
     static final int ALTERNATIVE_HEIGHT = ALTERNATIVE_ROW_HEIGHT * 2;
     static final int RESOURCES_PER_ROW = 9;
 
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/alternatives.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/alternatives.png");
     private static final MutableComponent TITLE = createTranslation("gui", "configure_amount");
     private static final MutableComponent ALTERNATIVES = createTranslation("gui", "pattern_grid.alternatives");
     private static final MutableComponent EXPAND = createTranslation("gui", "pattern_grid.alternatives.expand");
@@ -78,11 +71,11 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
 
     private final List<CheckboxWidget> alternativeCheckboxes = new ArrayList<>();
     private final List<Button> expandButtons = new ArrayList<>();
-    private final Set<Identifier> initialAllowedAlternativeIds;
+    private final Set<ResourceLocation> initialAllowedAlternativeIds;
 
     AlternativesScreen(final Screen parent,
                        final Inventory playerInventory,
-                       final Set<Identifier> allowedAlternativeIds,
+                       final Set<ResourceLocation> allowedAlternativeIds,
                        final ResourceSlot slot) {
         super(
             new AlternativeContainerMenu(slot),
@@ -92,23 +85,26 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
             AmountScreenConfiguration.AmountScreenConfigurationBuilder.<Double>create()
                 .withInitialAmount(slot.getDisplayAmount())
                 .withIncrementsTop(1, 10, 64)
-                .withIncrementsTopStartPosition(new Vector3f(49, 20, 0))
+                .withIncrementsTopStartPosition(49, 20)
                 .withIncrementsBottom(-1, -10, -64)
-                .withIncrementsBottomStartPosition(new Vector3f(49, 71, 0))
-                .withAmountFieldPosition(new Vector3f(47, 51, 0))
-                .withActionButtonsStartPosition(new Vector3f(7, 199, 0))
-                .withHorizontalActionButtons(true)
+                .withIncrementsBottomStartPosition(49, 71)
+                .withAmountFieldPosition(47, 51)
+                .withResetButton(7, 199)
+                .withCancelButton(7, 199 + 24)
+                .withConfirmButton(width -> new Vector2i(193 - width - 7, 199 + 24))
                 .withMinAmount(() -> slot.getResource() != null
                     ? slot.getResource().getResourceType().getDisplayAmount(1)
                     : 1)
                 .withMaxAmount(slot.getMaxAmountWhenModifying())
                 .withResetAmount(1D)
                 .build(),
-            DoubleAmountOperations.INSTANCE,
-            193,
-            226
+            DoubleAmountOperations.INSTANCE
         );
         this.slot = slot;
+        this.imageWidth = 193;
+        this.imageHeight = 250;
+        this.imageTextureWidth = 512;
+        this.imageTextureHeight = 512;
         this.initialAllowedAlternativeIds = allowedAlternativeIds;
     }
 
@@ -173,7 +169,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     private void addWidgetsForAlternative(final int idx, final int x) {
         final Alternative alternative = getMenu().getAlternatives().get(idx);
         final int y = getAlternativeY(idx);
-        final boolean hasTranslation = Language.getInstance().has(alternative.getTranslationKey());
+        final boolean hasTranslation = I18n.exists(alternative.getTranslationKey());
         final MutableComponent id = Component.literal(alternative.getId().toString());
         final CheckboxWidget alternativeCheckbox = new CheckboxWidget(
             x + 2,
@@ -227,8 +223,8 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
             final Button expandButton = expandButtons.get(i);
 
             if (!alternative.isVisible()) {
-                alternativeCheckbox.setVisible(false);
-                expandButton.setVisible(false);
+                alternativeCheckbox.visible = false;
+                expandButton.visible = false;
                 updateAlternativeSlots(alternative.getMainSlots(), y, 0, false);
                 updateAlternativeSlots(alternative.getOverflowSlots(), y, 1, false);
                 continue;
@@ -257,14 +253,14 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
 
     private void updateAlternativeCheckbox(final CheckboxWidget alternativeCheckbox, final int y) {
         alternativeCheckbox.setY(y + (ALTERNATIVE_ROW_HEIGHT / 2) - (9 / 2));
-        alternativeCheckbox.setVisible(alternativeCheckbox.getY() >= getInsetY() - alternativeCheckbox.getHeight()
-            && alternativeCheckbox.getY() < getInsetY() + INSET_HEIGHT);
+        alternativeCheckbox.visible = alternativeCheckbox.getY() >= getInsetY() - alternativeCheckbox.getHeight()
+            && alternativeCheckbox.getY() < getInsetY() + INSET_HEIGHT;
     }
 
     private void updateExpandButton(final Button expandButton, final int y) {
         expandButton.setY(y + 1);
-        expandButton.setVisible(expandButton.getY() >= getInsetY() - expandButton.getHeight()
-            && expandButton.getY() < getInsetY() + INSET_HEIGHT);
+        expandButton.visible = expandButton.getY() >= getInsetY() - expandButton.getHeight()
+            && expandButton.getY() < getInsetY() + INSET_HEIGHT;
     }
 
     private void updateAlternativeSlots(final List<AlternativeSlot> slots,
@@ -292,8 +288,8 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    protected void renderResourceSlots(final GuiGraphicsExtractor graphics) {
-        ResourceSlotRendering.render(graphics, getMenu().getAmountSlot());
+    protected void renderResourceSlots(final GuiGraphics graphics) {
+        ResourceSlotRendering.render(graphics, getMenu().getAmountSlot(), leftPos, topPos);
     }
 
     @Override
@@ -309,22 +305,16 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics) {
-        final int mouseX = graphics.mouseX();
-        final int mouseY = graphics.mouseY();
-        final float partialTicks = graphics.partialTicks();
-        super.extractContents(graphics);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        super.render(graphics, mouseX, mouseY, partialTicks);
         if (scrollbar != null) {
-            scrollbar.extractRenderState(graphics);
+            scrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics) {
-        final int mouseX = graphics.mouseX();
-        final int mouseY = graphics.mouseY();
-        final float partialTicks = graphics.partialTicks();
-        super.extractBackground(graphics);
+    protected void renderBg(final GuiGraphics graphics, final float delta, final int mouseX, final int mouseY) {
+        super.renderBg(graphics, delta, mouseX, mouseY);
         final int x = getInsetX();
         final int y = getInsetY();
         graphics.enableScissor(x, y, x + INSET_WIDTH, y + INSET_HEIGHT);
@@ -334,13 +324,13 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
             currentY += renderAlternativeBackground(graphics, mouseX, mouseY, i, y, x, currentY);
         }
         renderAlternativeMainSlots(graphics, mouseX, mouseY);
-        alternativeCheckboxes.forEach(c -> c.extractRenderState(graphics));
-        expandButtons.forEach(c -> c.extractRenderState(graphics));
+        alternativeCheckboxes.forEach(c -> c.render(graphics, mouseX, mouseY, delta));
+        expandButtons.forEach(c -> c.render(graphics, mouseX, mouseY, delta));
         graphics.disableScissor();
     }
 
     private int renderAlternativeBackground(
-        final GuiGraphicsExtractor graphics,
+        final GuiGraphics graphics,
         final int mouseX,
         final int mouseY,
         final int i,
@@ -361,6 +351,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
                 y,
                 x + INSET_WIDTH,
                 y + height,
+                0,
                 0xFFC6C6C6
             );
         }
@@ -379,7 +370,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     private void renderMainSlotsBackground(
-        final GuiGraphicsExtractor graphics,
+        final GuiGraphics graphics,
         final int startY,
         final int x,
         final int y,
@@ -388,12 +379,12 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
         if (y >= startY - ALTERNATIVE_ROW_HEIGHT && y < startY + INSET_HEIGHT) {
             for (int col = 0; col < Math.min(alternative.getResources().size(), RESOURCES_PER_ROW); ++col) {
                 final int slotX = x + 1 + (col * 18);
-                graphics.blitSprite(TEXTURED, Sprites.SLOT, slotX, y, 18, 18);
+                graphics.blitSprite(Sprites.SLOT, slotX, y, 18, 18);
             }
         }
     }
 
-    private int renderOverflowSlotsBackground(final GuiGraphicsExtractor graphics,
+    private int renderOverflowSlotsBackground(final GuiGraphics graphics,
                                               final int mouseX,
                                               final int mouseY,
                                               final int startY,
@@ -418,7 +409,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
                     break;
                 }
                 final int slotX = x + 1 + (col * 18);
-                graphics.blitSprite(TEXTURED, Sprites.SLOT, slotX, rowY, 18, 18);
+                graphics.blitSprite(Sprites.SLOT, slotX, rowY, 18, 18);
             }
         }
         renderSlots(alternative.getOverflowSlots(), graphics, mouseX, mouseY);
@@ -426,7 +417,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
         return height;
     }
 
-    private void renderAlternativeMainSlots(final GuiGraphicsExtractor graphics,
+    private void renderAlternativeMainSlots(final GuiGraphics graphics,
                                             final int mouseX,
                                             final int mouseY) {
         for (final Alternative alternative : getMenu().getAlternatives()) {
@@ -435,43 +426,32 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     private void renderSlots(final List<AlternativeSlot> slots,
-                             final GuiGraphicsExtractor graphics,
+                             final GuiGraphics graphics,
                              final int mouseX,
                              final int mouseY) {
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(leftPos, topPos);
         for (final ResourceSlot resourceSlot : slots) {
-            renderSlot(graphics, mouseX, mouseY, resourceSlot);
-        }
-        graphics.pose().popMatrix();
-    }
-
-    private void renderSlot(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                            final ResourceSlot resourceSlot) {
-        if (!resourceSlot.isActive()) {
-            return;
-        }
-        final boolean hovering = isHovering(resourceSlot.x, resourceSlot.y, 16, 16, mouseX, mouseY)
-            && canInteractWithResourceSlot(resourceSlot, mouseX, mouseY);
-        if (hovering) {
-            ClientPlatformUtil.renderSlotHighlightBack(graphics, resourceSlot.x, resourceSlot.y);
-        }
-        ResourceSlotRendering.render(graphics, resourceSlot);
-        if (hovering) {
-            ClientPlatformUtil.renderSlotHighlightFront(graphics, resourceSlot.x, resourceSlot.y);
+            if (resourceSlot.isActive()) {
+                ResourceSlotRendering.render(graphics, resourceSlot, leftPos, topPos);
+                if (isHovering(resourceSlot.x, resourceSlot.y, 16, 16, mouseX, mouseY)
+                    && canInteractWithResourceSlot(resourceSlot, mouseX, mouseY)) {
+                    renderSlotHighlight(graphics, leftPos + resourceSlot.x, topPos + resourceSlot.y, 0);
+                }
+            }
         }
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics) {
-        super.extractLabels(graphics);
-        graphics.text(font, ALTERNATIVES, 7, 96, -12566464, false);
+    protected void renderLabels(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+        super.renderLabels(graphics, mouseX, mouseY);
+        graphics.drawString(font, ALTERNATIVES, 7, 96, 4210752, false);
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-        return (scrollbar != null && scrollbar.mouseClicked(event, doubleClick))
-            || super.mouseClicked(event, doubleClick);
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int clickedButton) {
+        if (scrollbar != null && scrollbar.mouseClicked(mouseX, mouseY, clickedButton)) {
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, clickedButton);
     }
 
     @Override
@@ -483,9 +463,9 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    public boolean mouseReleased(final MouseButtonEvent event) {
-        return (scrollbar != null && scrollbar.mouseReleased(event))
-            || super.mouseReleased(event);
+    public boolean mouseReleased(final double mx, final double my, final int button) {
+        return (scrollbar != null && scrollbar.mouseReleased(mx, my, button))
+            || super.mouseReleased(mx, my, button);
     }
 
     @Override
@@ -497,21 +477,21 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    public boolean charTyped(final CharacterEvent event) {
-        return (searchField != null && searchField.charTyped(event))
-            || super.charTyped(event);
+    public boolean charTyped(final char unknown1, final int unknown2) {
+        return (searchField != null && searchField.charTyped(unknown1, unknown2))
+            || super.charTyped(unknown1, unknown2);
     }
 
     @Override
-    public boolean keyPressed(final KeyEvent event) {
-        if (tryClose(event.key())) {
+    public boolean keyPressed(final int key, final int scanCode, final int modifiers) {
+        if (tryClose(key)) {
             return true;
         }
         if (searchField != null
-            && (searchField.keyPressed(event) || searchField.canConsumeInput())) {
+            && (searchField.keyPressed(key, scanCode, modifiers) || searchField.canConsumeInput())) {
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     private boolean isOverAlternativesArea(final double x, final double y) {
@@ -522,7 +502,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

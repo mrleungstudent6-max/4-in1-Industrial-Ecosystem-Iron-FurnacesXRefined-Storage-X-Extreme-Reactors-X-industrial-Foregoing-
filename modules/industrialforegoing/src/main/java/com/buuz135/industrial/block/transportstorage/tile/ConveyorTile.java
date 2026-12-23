@@ -22,7 +22,6 @@
 
 package com.buuz135.industrial.block.transportstorage.tile;
 
-import com.buuz135.industrial.utils.DataMenuProvider;
 import com.buuz135.industrial.api.IBlockContainer;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgrade;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
@@ -36,10 +35,10 @@ import com.hrznstudio.titanium.block.BasicTileBlock;
 import com.hrznstudio.titanium.block.tile.ActiveTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -50,16 +49,18 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.model.data.ModelData;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static com.buuz135.industrial.block.transportstorage.ConveyorBlock.FACING;
 import static com.buuz135.industrial.block.transportstorage.ConveyorBlock.TYPE;
@@ -72,17 +73,17 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
     private Map<Direction, ConveyorUpgrade> upgradeMap = new HashMap<>();
     private List<Integer> filter;
     private boolean sticky;
-    private FluidStacksResourceHandler tank;
+    private FluidTank tank;
     private boolean needsFluidSync;
 
     public ConveyorTile(BlockPos blockPos, BlockState blockState) {
         super((BasicTileBlock<ConveyorTile>) ModuleTransportStorage.CONVEYOR.getBlock(), ModuleTransportStorage.CONVEYOR.type().get(), blockPos, blockState);
-        this.facing = blockState.getValue(FACING);
-        this.type = blockState.getValue(TYPE);
-        this.color = net.minecraft.world.level.material.MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE).col;
+        this.facing = Direction.NORTH;
+        this.type = ConveyorBlock.EnumType.FLAT;
+        this.color = DyeColor.WHITE.getMapColor().col;
         this.filter = new ArrayList<>();
         this.sticky = false;
-        this.tank = new FluidStacksResourceHandler(1, 250);
+        this.tank = new FluidTank(250);
     }
 
     @Override
@@ -126,14 +127,14 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
         if (!hasUpgrade(facing)) {
             upgradeMap.put(facing, upgrade.create(this, facing));
             requestSync();
-            requestModelDataUpdate();
+            if (level.isClientSide) this.getLevel().getModelDataManager().requestRefresh(this);
         }
     }
 
     @Override
     public void removeUpgrade(Direction facing, boolean drop) {
         if (hasUpgrade(facing)) {
-            if (!level.isClientSide() && drop) {
+            if (!level.isClientSide && drop) {
                 ConveyorUpgrade upgrade = upgradeMap.get(facing);
                 for (ItemStack stack : upgrade.getDrops()) {
                     ItemEntity item = new ItemEntity(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, stack);
@@ -144,7 +145,7 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
             upgradeMap.get(facing).onUpgradeRemoved();
             upgradeMap.remove(facing);
             requestSync();
-            requestModelDataUpdate();
+            if (level.isClientSide) this.getLevel().getModelDataManager().requestRefresh(this);
         }
     }
 
@@ -181,7 +182,7 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
     }
 
     public void setColor(DyeColor color) {
-        this.color = net.minecraft.world.level.material.MapColor.DYE_TO_DEFAULT_COLOR.pick(color).col;
+        this.color = color.getMapColor().col;
         markForUpdate();
     }
 
@@ -195,17 +196,12 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
     }
 
     @Override
-    public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        output.putString("Facing", facing.getSerializedName()); //getName
-        output.putString("Type", type.getName());
-        output.putInt("Color", color);
-        output.putBoolean("Sticky", sticky);
+    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider provider) {
+        super.saveAdditional(compound, provider);
+        compound.putString("Facing", facing.getSerializedName()); //getName
+        compound.putString("Type", type.getName());
+        compound.putInt("Color", color);
+        compound.putBoolean("Sticky", sticky);
         CompoundTag upgrades = new CompoundTag();
         for (Direction facing : Direction.values()) {
             if (!hasUpgrade(facing)) {
@@ -214,64 +210,57 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
             CompoundTag upgradeTag = new CompoundTag();
             ConveyorUpgrade upgrade = upgradeMap.get(facing);
             upgradeTag.putString("factory", BuiltInRegistries.ITEM.getKey(upgrade.getFactory().getUpgradeItem()).toString());
-            CompoundTag customNBT = upgrade.serializeNBT(level.registryAccess());
+            CompoundTag customNBT = upgrade.serializeNBT(this.level.registryAccess());
             if (customNBT != null)
                 upgradeTag.put("customNBT", customNBT);
             upgrades.put(facing.getSerializedName(), upgradeTag);
         }
-        output.store("Upgrades", CompoundTag.CODEC, upgrades);
-        tank.serialize(output.child("Tank"));
+        compound.put("Upgrades", upgrades);
+        compound.put("Tank", tank.writeToNBT(provider, new CompoundTag()));
     }
 
     @Override //read
-    public void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        var provider = input.lookup();
-        BlockState state = getBlockState();
-        this.facing = input.getString("Facing").flatMap(FACING::getValue).orElseGet(() -> state.getValue(FACING));
-        this.type = input.getString("Type").map(name -> name.toLowerCase(Locale.ROOT)).flatMap(TYPE::getValue)
-                .orElseGet(() -> state.getValue(TYPE));
-        this.color = input.getIntOr("Color", net.minecraft.world.level.material.MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE).col);
-        this.sticky = input.getBooleanOr("Sticky", false);
-        var savedUpgrades = input.read("Upgrades", CompoundTag.CODEC);
-        if (savedUpgrades.isPresent()) {
-            CompoundTag upgradesTag = savedUpgrades.get();
+    public void loadAdditional(CompoundTag compound, HolderLookup.Provider provider) {
+        super.loadAdditional(compound, provider);
+        this.facing = Direction.byName(compound.getString("Facing"));
+        this.type = ConveyorBlock.EnumType.getFromName(compound.getString("Type"));
+        this.color = compound.getInt("Color");
+        this.sticky = compound.getBoolean("Sticky");
+        if (compound.contains("Upgrades")) {
+            CompoundTag upgradesTag = compound.getCompound("Upgrades");
+            //upgradeMap.clear();
             for (Direction facing : Direction.values()) {
-                if (!upgradesTag.contains(facing.getSerializedName())) {
-                    upgradeMap.remove(facing);
+                if (!upgradesTag.contains(facing.getSerializedName()))
                     continue;
-                }
-                CompoundTag upgradeTag = upgradesTag.getCompoundOrEmpty(facing.getSerializedName());
-                Identifier factoryId = Identifier.tryParse(upgradeTag.getStringOr("factory", ""));
+                CompoundTag upgradeTag = upgradesTag.getCompound(facing.getSerializedName());
                 ConveyorUpgradeFactory factory = null;
                 for (ConveyorUpgradeFactory conveyorUpgradeFactory : ConveyorUpgradeFactory.FACTORIES) {
-                    if (BuiltInRegistries.ITEM.getKey(conveyorUpgradeFactory.getUpgradeItem()).equals(factoryId)) {
+                    if (BuiltInRegistries.ITEM.getKey(conveyorUpgradeFactory.getUpgradeItem()).equals(ResourceLocation.parse(upgradeTag.getString("factory")))) {
                         factory = conveyorUpgradeFactory;
                         break;
                     }
                 }
                 if (factory != null) {
-                    ConveyorUpgrade upgrade = upgradeMap.get(facing);
-                    if (upgrade == null || upgrade.getFactory() != factory) {
-                        upgrade = factory.create(this, facing);
-                    }
+                    ConveyorUpgrade upgrade = upgradeMap.getOrDefault(facing, factory.create(this, facing));
                     if (upgradeTag.contains("customNBT")) {
-                        upgrade.deserializeNBT(provider, upgradeTag.getCompoundOrEmpty("customNBT"));
+                        upgrade.deserializeNBT(provider, upgradeTag.getCompound("customNBT"));
                         //upgradeMap.get(facing).deserializeNBT(upgradeTag.getCompound("customNBT"));
                     }
                     upgradeMap.put(facing, upgrade);
-                } else {
-                    upgradeMap.remove(facing);
                 }
             }
-            requestModelDataUpdate();
         }
-        input.child("Tank").ifPresent(tank::deserialize);
+        if (compound.contains("Tank")) {
+            this.tank = this.tank.readFromNBT(provider, compound.getCompound("Tank"));
+        }
     }
 
     public void markForUpdate() {
         super.markForUpdate();
         this.level.setBlockAndUpdate(worldPosition, this.level.getBlockState(worldPosition).setValue(FACING, facing).setValue(TYPE, type));
+        CompoundTag compoundTag = new CompoundTag();
+        saveAdditional(compoundTag, this.level.registryAccess());
+        this.loadAdditional(compoundTag, this.level.registryAccess()); //read
     }
 
     public List<AABB> getCollisionBoxes() {
@@ -308,24 +297,25 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
         return upgradeMap;
     }
 
-    public FluidStacksResourceHandler getTank() {
+    public FluidTank getTank() {
         return tank;
     }
 
     @Override
     public void serverTick(Level level, BlockPos pos, BlockState state, ConveyorTile blockEntity) {
-        if (!level.isClientSide() && tank.getAmountAsInt(0) > 0 && level.getGameTime() % 3 == 0 && level.getBlockState(this.worldPosition.relative(facing)).getBlock() instanceof ConveyorBlock && level.getBlockEntity(this.worldPosition.relative(facing)) instanceof ConveyorTile) {
+        if (!level.isClientSide && tank.getFluidAmount() > 0 && level.getGameTime() % 3 == 0 && level.getBlockState(this.worldPosition.relative(facing)).getBlock() instanceof ConveyorBlock && level.getBlockEntity(this.worldPosition.relative(facing)) instanceof ConveyorTile) {
             BlockState state1 = level.getBlockState(this.worldPosition.relative(facing));
             if (!state1.getValue(ConveyorBlock.TYPE).isVertical()) {
-                int amount = Math.max(tank.getAmountAsInt(0) - 1, 1);
+                int amount = Math.max(tank.getFluidAmount() - 1, 1);
                 ConveyorTile conveyorTile = (ConveyorTile) level.getBlockEntity(this.worldPosition.relative(facing));
-                if (ResourceHandlerUtil.move(tank, conveyorTile.getTank(), resource -> true, amount, null) > 0) {
+                FluidStack drained = tank.drain(conveyorTile.getTank().fill(tank.drain(amount, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+                if (!drained.isEmpty() && drained.getAmount() > 0) {
                     this.requestFluidSync();
                     conveyorTile.requestFluidSync();
                 }
             }
         }
-        if (!level.isClientSide() && level.getGameTime() % 6 == 0 && needsFluidSync) {
+        if (!level.isClientSide && level.getGameTime() % 6 == 0 && needsFluidSync) {
             markForUpdate();
             this.needsFluidSync = false;
         }
@@ -359,10 +349,10 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
 
     public void openGui(Player player, Direction facing) {
         if (player instanceof ServerPlayer) {
-            player.openMenu(new DataMenuProvider(this, packetBuffer -> {
+            player.openMenu(this, packetBuffer -> {
                 packetBuffer.writeBlockPos(worldPosition);
                 packetBuffer.writeEnum(facing);
-            }));
+            });
         }
     }
 

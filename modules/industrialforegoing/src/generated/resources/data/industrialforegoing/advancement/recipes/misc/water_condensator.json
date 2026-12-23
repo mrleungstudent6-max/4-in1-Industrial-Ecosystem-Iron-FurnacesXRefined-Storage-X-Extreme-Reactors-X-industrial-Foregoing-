@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:water_condensator"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:water_condensator"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:water_condensator"
+        "recipe": "industrialforegoing:water_condensator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

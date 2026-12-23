@@ -27,13 +27,19 @@ import com.buuz135.industrial.block.core.tile.FluidExtractorTile;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import net.minecraft.ChatFormatting;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.common.Tags;
 
 import javax.annotation.Nonnull;
+import java.util.List;
 
 public class FluidExtractorBlock extends IndustrialBlock<FluidExtractorTile> {
 
@@ -58,11 +64,16 @@ public class FluidExtractorBlock extends IndustrialBlock<FluidExtractorTile> {
                 .pattern("IGI").pattern("CMC").pattern("IPI")
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('G', Items.LIGHT_WEIGHTED_PRESSURE_PLATE)
-                .define('C', Tags.BlockItems.COBBLESTONES.item())
+                .define('C', Tags.Items.COBBLESTONES)
                 .define('M', IndustrialTags.Items.MACHINE_FRAME_PITY)
                 .define('P', Blocks.PISTON)
                 .save(consumer);
     }
 
 
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        tooltipComponents.add(Component.translatable("text.industrialforegoing.tooltip.power_optional").withStyle(ChatFormatting.GOLD));
+    }
 }

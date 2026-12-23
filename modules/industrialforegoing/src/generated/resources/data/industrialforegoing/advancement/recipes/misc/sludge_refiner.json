@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:sludge_refiner"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:sludge_refiner"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:sludge_refiner"
+        "recipe": "industrialforegoing:sludge_refiner"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

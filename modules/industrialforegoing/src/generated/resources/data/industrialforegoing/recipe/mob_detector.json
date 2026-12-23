@@ -1,18 +1,28 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:mob_detector"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:mob_detector"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "c": "minecraft:comparator",
-    "m": "#industrialforegoing:machine_frame/simple",
-    "o": "minecraft:observer",
-    "p": "#c:plastics",
-    "r": "minecraft:repeater"
+    "c": {
+      "item": "minecraft:comparator"
+    },
+    "m": {
+      "tag": "industrialforegoing:machine_frame/simple"
+    },
+    "o": {
+      "item": "minecraft:observer"
+    },
+    "p": {
+      "tag": "c:plastics"
+    },
+    "r": {
+      "item": "minecraft:repeater"
+    }
   },
   "pattern": [
     "ppp",
@@ -20,6 +30,7 @@
     "omo"
   ],
   "result": {
+    "count": 1,
     "id": "industrialforegoing:mob_detector"
   }
 }

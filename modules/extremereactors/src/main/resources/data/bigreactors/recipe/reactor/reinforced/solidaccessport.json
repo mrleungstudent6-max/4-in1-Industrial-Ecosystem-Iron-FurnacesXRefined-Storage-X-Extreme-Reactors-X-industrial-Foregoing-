@@ -11,11 +11,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "bigreactors:reinforced_reactorcasing",
-    "H": "minecraft:hopper",
-    "M": "#c:ingots/steel",
-    "W": "#c:chests/wooden",
-    "X": "minecraft:piston"
+    "C": {
+      "item": "bigreactors:reinforced_reactorcasing"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "M": {
+      "tag": "c:ingots/steel"
+    },
+    "W": {
+      "tag": "c:chests/wooden"
+    },
+    "X": {
+      "item": "minecraft:piston"
+    }
   },
   "pattern": [
     "CHC",

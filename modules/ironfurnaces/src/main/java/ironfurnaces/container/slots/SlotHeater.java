@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.container.slots;
 
 import ironfurnaces.items.ItemHeater;
@@ -27,7 +26,7 @@ public class SlotHeater extends Slot {
     private BlockWirelessEnergyHeaterTile te;
 
     public SlotHeater(BlockWirelessEnergyHeaterTile te, int slotIndex, int xPosition, int yPosition) {
-        super(te, slotIndex, xPosition, yPosition, Section.CONTAINER);
+        super(te, slotIndex, xPosition, yPosition);
     }
 
     @Override

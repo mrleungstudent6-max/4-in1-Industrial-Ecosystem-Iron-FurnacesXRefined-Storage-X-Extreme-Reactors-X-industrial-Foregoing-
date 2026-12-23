@@ -7,25 +7,20 @@
 
 package com.hrznstudio.titanium.component.inventory;
 
-
-import net.minecraft.world.level.material.MapColor;
 import com.google.common.collect.Lists;
 import com.hrznstudio.titanium.api.IFactory;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.api.client.IScreenAddonProvider;
 import com.hrznstudio.titanium.client.screen.addon.SlotsScreenAddon;
 import com.hrznstudio.titanium.component.IComponentHarness;
 import com.hrznstudio.titanium.container.addon.IContainerAddon;
 import com.hrznstudio.titanium.container.addon.IContainerAddonProvider;
 import com.hrznstudio.titanium.container.addon.SlotContainerAddon;
-import com.hrznstudio.titanium.util.ValueIOSerialization;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
@@ -39,7 +34,7 @@ import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-public class InventoryComponent<T extends IComponentHarness> extends ItemStacksResourceHandler implements IScreenAddonProvider,
+public class InventoryComponent<T extends IComponentHarness> extends ItemStackHandler implements IScreenAddonProvider,
         IContainerAddonProvider {
 
     private final String name;
@@ -50,8 +45,6 @@ public class InventoryComponent<T extends IComponentHarness> extends ItemStacksR
     private T componentHarness;
     private BiPredicate<ItemStack, Integer> insertPredicate;
     private BiPredicate<ItemStack, Integer> extractPredicate;
-    private BiPredicate<ItemStack, Integer> insertGUIPredicate;
-    private BiPredicate<ItemStack, Integer> extractGUIPredicate;
     private BiConsumer<ItemStack, Integer> onSlotChanged;
     private Map<Integer, Integer> slotAmountFilter;
     private Map<Integer, ItemStack> slotToStackRenderMap;
@@ -62,15 +55,13 @@ public class InventoryComponent<T extends IComponentHarness> extends ItemStacksR
     private Predicate<Integer> slotVisiblePredicate;
 
     public InventoryComponent(String name, int xPos, int yPos, int size) {
-        super(size);
         this.name = name;
         this.xPos = xPos;
         this.yPos = yPos;
+        this.setSize(size);
         this.setRange(size, 1);
         this.insertPredicate = (stack, integer) -> true;
         this.extractPredicate = (stack, integer) -> true;
-        this.insertGUIPredicate = (stack, integer) -> true;
-        this.extractGUIPredicate = (stack, integer) -> true;
         this.onSlotChanged = (stack, integer) -> {
         };
         this.slotAmountFilter = new HashMap<>();
@@ -80,14 +71,6 @@ public class InventoryComponent<T extends IComponentHarness> extends ItemStacksR
         this.slotLimit = 64;
         this.slotPosition = integer -> Pair.of(18 * (integer % xSize), 18 * (integer / xSize));
         this.slotVisiblePredicate = integer -> true;
-    }
-
-    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
-        return ValueIOSerialization.save(provider, this);
-    }
-
-    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag tag) {
-        ValueIOSerialization.load(provider, tag, this);
     }
 
     /**
@@ -136,54 +119,48 @@ public class InventoryComponent<T extends IComponentHarness> extends ItemStacksR
         return this;
     }
 
+    @Nonnull
+    @Override
     public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
-        if (stack.isEmpty()) return ItemStack.EMPTY;
-        try (var transaction = Transaction.openRoot()) {
-            int inserted = insert(slot, ItemResource.of(stack), stack.getCount(), transaction);
-            if (!simulate) {
-                transaction.commit();
-            }
-            return stack.copyWithCount(stack.getCount() - inserted);
+        if (stack.isEmpty()) {
+            return ItemStack.EMPTY;
         }
+        validateSlotIndex(slot);
+        ItemStack existingStack = this.stacks.get(slot);
+        int limit = getStackLimit(slot, stack);
+        if (!existingStack.isEmpty()) {
+            if (!ItemStack.isSameItemSameComponents(stack, existingStack)) {
+                return stack;
+            }
+            limit -= existingStack.getCount();
+        }
+        if (limit <= 0) {
+            return stack;
+        }
+        boolean reachedLimit = stack.getCount() > limit;
+        if (!simulate) {
+            if (existingStack.isEmpty()) {
+                this.stacks.set(slot, reachedLimit ? stack.copyWithCount(limit) : stack);
+            } else {
+                existingStack.grow(reachedLimit ? limit : stack.getCount());
+            }
+            onContentsChanged(slot);
+        }
+        return reachedLimit ? stack.copyWithCount(stack.getCount() - limit) : ItemStack.EMPTY;
     }
 
+    @Nonnull
+    @Override
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        ItemResource resource = getResource(slot);
-        if (resource.isEmpty()) return ItemStack.EMPTY;
-        try (var transaction = Transaction.openRoot()) {
-            int extracted = extract(slot, resource, amount, transaction);
-            if (!simulate) {
-                transaction.commit();
-            }
-            return resource.toStack(extracted);
-        }
+        return super.extractItem(slot, amount, simulate);
     }
 
     @Override
-    protected void onContentsChanged(int slot, ItemStack previousContents) {
+    protected void onContentsChanged(int slot) {
         if (this.componentHarness != null) {
             componentHarness.markComponentDirty();
         }
         onSlotChanged.accept(getStackInSlot(slot), slot);
-    }
-
-    @Override
-    public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
-        ItemStack stack = resource.toStack(Math.min(amount, getAmountAsInt(index)));
-        return extractPredicate.test(stack, index) ? super.extract(index, resource, amount, transaction) : 0;
-    }
-
-    public int getSlots() {
-        return size();
-    }
-
-    public ItemStack getStackInSlot(int slot) {
-        ItemResource resource = getResource(slot);
-        return resource.isEmpty() ? ItemStack.EMPTY : resource.toStack(getAmountAsInt(slot));
-    }
-
-    public void setStackInSlot(int slot, ItemStack stack) {
-        set(slot, ItemResource.of(stack), stack.getCount());
     }
 
     public String getName() {
@@ -298,7 +275,7 @@ public class InventoryComponent<T extends IComponentHarness> extends ItemStacksR
         if (!this.colorGuiEnabled) {
             this.setColorGuiEnabled(true);
         }
-        this.slotToColorRenderMap.put(slot, new Color(MapColor.DYE_TO_DEFAULT_COLOR.pick(color).col));
+        this.slotToColorRenderMap.put(slot, new Color(color.getMapColor().col));
         return this;
     }
 
@@ -362,14 +339,9 @@ public class InventoryComponent<T extends IComponentHarness> extends ItemStacksR
         return this;
     }
 
+    @Override
     public int getSlotLimit(int slot) {
         return slotAmountFilter.getOrDefault(slot, this.slotLimit);
-    }
-
-    @Override
-    protected int getCapacity(int index, ItemResource resource) {
-        int itemLimit = resource.isEmpty() ? slotLimit : resource.getMaxStackSize();
-        return Math.min(getSlotLimit(index), itemLimit);
     }
 
     public Function<Integer, Pair<Integer, Integer>> getSlotPosition() {
@@ -381,36 +353,15 @@ public class InventoryComponent<T extends IComponentHarness> extends ItemStacksR
         return this;
     }
 
+    @Override
     public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
         return insertPredicate.test(stack, slot);
     }
 
-    public BiPredicate<ItemStack, Integer> getInsertGUIPredicate() {
-        return insertGUIPredicate;
-    }
-
-    public InventoryComponent<T> setInsertGUIPredicate(BiPredicate<ItemStack, Integer> insertGUIPredicate) {
-        this.insertGUIPredicate = insertGUIPredicate;
-        return this;
-    }
-
-    public BiPredicate<ItemStack, Integer> getExtractGUIPredicate() {
-        return extractGUIPredicate;
-    }
-
-    public InventoryComponent<T> setExtractGUIPredicate(BiPredicate<ItemStack, Integer> extractGUIPredicate) {
-        this.extractGUIPredicate = extractGUIPredicate;
-        return this;
-    }
-
     @Override
-    public boolean isValid(int index, ItemResource resource) {
-        return !resource.isEmpty() && insertPredicate.test(resource.toStack(1), index);
-    }
-
-    @Override
-    public List<IFactory<?>> getScreenAddons() {
-        List<IFactory<?>> addons = new ArrayList<>();
+    @OnlyIn(Dist.CLIENT)
+    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+        List<IFactory<? extends IScreenAddon>> addons = new ArrayList<>();
         addons.add(() -> new SlotsScreenAddon<>(this));
         return addons;
     }

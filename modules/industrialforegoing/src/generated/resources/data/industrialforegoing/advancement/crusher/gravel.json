@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:crusher/gravel"
+        "recipe": "industrialforegoing:crusher/gravel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

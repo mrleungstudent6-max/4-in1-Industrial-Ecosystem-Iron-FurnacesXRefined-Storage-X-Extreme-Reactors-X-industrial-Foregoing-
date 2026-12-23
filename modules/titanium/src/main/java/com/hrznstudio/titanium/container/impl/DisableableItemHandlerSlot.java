@@ -7,24 +7,22 @@
 
 package com.hrznstudio.titanium.container.impl;
 
-
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
 
 import javax.annotation.Nonnull;
 import java.util.function.BooleanSupplier;
 
-public class DisableableItemHandlerSlot extends ResourceHandlerSlot {
+public class DisableableItemHandlerSlot extends SlotItemHandler {
     private final BooleanSupplier isDisabled;
 
-    public DisableableItemHandlerSlot(ItemStacksResourceHandler itemHandler, int index, int xPosition, int yPosition, BasicInventoryContainer basicInventoryContainer) {
+    public DisableableItemHandlerSlot(IItemHandler itemHandler, int index, int xPosition, int yPosition, BasicInventoryContainer basicInventoryContainer) {
         this(itemHandler, index, xPosition, yPosition, basicInventoryContainer::isDisabled);
     }
 
-    public DisableableItemHandlerSlot(ItemStacksResourceHandler itemHandler, int index, int xPosition, int yPosition, BooleanSupplier isDisabled) {
-        super(itemHandler, itemHandler::set, index, xPosition, yPosition, Slot.Section.CONTAINER);
+    public DisableableItemHandlerSlot(IItemHandler itemHandler, int index, int xPosition, int yPosition, BooleanSupplier isDisabled) {
+        super(itemHandler, index, xPosition, yPosition);
         this.isDisabled = isDisabled;
     }
 
@@ -35,6 +33,6 @@ public class DisableableItemHandlerSlot extends ResourceHandlerSlot {
 
     @Override
     public boolean mayPlace(@Nonnull ItemStack stack) {
-        return !isDisabled.getAsBoolean() && super.mayPlace(stack);
+        return !isDisabled.getAsBoolean();
     }
 }

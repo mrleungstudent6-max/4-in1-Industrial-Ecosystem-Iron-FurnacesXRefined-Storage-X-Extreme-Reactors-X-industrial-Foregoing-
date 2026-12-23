@@ -1,8 +1,0 @@
-{
-  "type": "refinedstorage:upgrade_with_enchanted_book",
-  "enchantment": "minecraft:silk_touch",
-  "level": 1,
-  "result": {
-    "id": "refinedstorage:silk_touch_upgrade"
-  }
-}

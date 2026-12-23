@@ -1,16 +1,14 @@
 package com.buuz135.industrial.recipe.data;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.storage.TagValueOutput;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.List;
 import java.util.UUID;
@@ -18,14 +16,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class EntityData {
-
-    public static CompoundTag save(Entity entity) {
-        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, entity.registryAccess());
-        entity.saveWithoutId(output);
-        return output.buildResult();
-    }
-
-
+    
     private final EntityIngredient ingredient;
     private final CompoundTag tag;
     private final Component display;
@@ -41,7 +32,7 @@ public class EntityData {
         this.tag = data;
         this.display = display;
     }
-
+    
     public static EntityData of(EntityType<?> type) {
         return new EntityData(EntityIngredient.of(type), new CompoundTag(), Component.empty());
     }
@@ -49,7 +40,7 @@ public class EntityData {
     public static EntityData of(TagKey<EntityType<?>> tag) {
         return new EntityData(EntityIngredient.of(tag), new CompoundTag(), Component.empty());
     }
-
+    
     public static TagBuilder builder() {
         return new TagBuilder();
     }
@@ -57,7 +48,7 @@ public class EntityData {
     public EntityIngredient getEntity() {
         return ingredient;
     }
-
+    
     public Component getDisplay() {
         return display;
     }
@@ -67,7 +58,7 @@ public class EntityData {
     }
 
     public static class TagBuilder {
-
+        
         private final CompoundTag tag;
 
         protected TagBuilder() {
@@ -108,7 +99,7 @@ public class EntityData {
         }
 
         public TagBuilder putUUID(String key, UUID value) {
-            tag.store(key, net.minecraft.core.UUIDUtil.CODEC, value);
+            tag.putUUID(key, value);
             return this;
         }
 
@@ -133,9 +124,7 @@ public class EntityData {
         }
 
         public TagBuilder putByteArray(String key, List<Byte> value) {
-            byte[] bytes = new byte[value.size()];
-            for (int i = 0; i < bytes.length; i++) bytes[i] = value.get(i);
-            tag.putByteArray(key, bytes);
+            tag.putByteArray(key, value);
             return this;
         }
 
@@ -145,7 +134,7 @@ public class EntityData {
         }
 
         public TagBuilder putIntArray(String key, List<Integer> value) {
-            tag.putIntArray(key, value.stream().mapToInt(Integer::intValue).toArray());
+            tag.putIntArray(key, value);
             return this;
         }
 
@@ -155,7 +144,7 @@ public class EntityData {
         }
 
         public TagBuilder putLongArray(String key, List<Long> value) {
-            tag.putLongArray(key, value.stream().mapToLong(Long::longValue).toArray());
+            tag.putLongArray(key, value);
             return this;
         }
 

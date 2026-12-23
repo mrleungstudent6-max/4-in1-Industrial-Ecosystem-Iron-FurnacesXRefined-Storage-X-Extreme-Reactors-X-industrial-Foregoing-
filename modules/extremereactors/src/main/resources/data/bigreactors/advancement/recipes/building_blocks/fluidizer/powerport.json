@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:fluidizer/powerport"
+        "recipe": "bigreactors:fluidizer/powerport"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

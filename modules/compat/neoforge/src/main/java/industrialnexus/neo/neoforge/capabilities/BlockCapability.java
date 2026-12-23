@@ -1,9 +1,9 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) NeoForged and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.capabilities;
 
 import java.util.IdentityHashMap;
@@ -11,15 +11,15 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.TriState;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import industrialnexus.neo.bus.api.EventPriority;
+import industrialnexus.neo.neoforge.common.util.TriState;
 import org.jetbrains.annotations.ApiStatus;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A {@code BlockCapability} gives flexible access to objects of type {@code T} located in the world.
@@ -92,7 +92,7 @@ import org.jspecify.annotations.Nullable;
  * @param <T> type of queried objects
  * @param <C> type of the additional context
  */
-public final class BlockCapability<T, C extends @Nullable Object> extends BaseCapability<T, C> {
+public final class BlockCapability<T, C> extends BaseCapability<T, C> {
     /**
      * Creates a new block capability, or gets it if it already exists.
      *
@@ -100,7 +100,7 @@ public final class BlockCapability<T, C extends @Nullable Object> extends BaseCa
      * @param typeClass    type of the queried API
      * @param contextClass type of the additional context
      */
-    public static <T, C extends @Nullable Object> BlockCapability<T, C> create(Identifier name, Class<T> typeClass, Class<C> contextClass) {
+    public static <T, C> BlockCapability<T, C> create(ResourceLocation name, Class<T> typeClass, Class<C> contextClass) {
         return (BlockCapability<T, C>) registry.create(name, typeClass, contextClass);
     }
 
@@ -108,16 +108,16 @@ public final class BlockCapability<T, C extends @Nullable Object> extends BaseCa
      * Creates a new block capability with {@code Void} context, or gets it if it already exists.
      * This should be used for capabilities that do not require any additional context.
      *
-     * @see #create(Identifier, Class, Class)
+     * @see #create(ResourceLocation, Class, Class)
      */
-    public static <T> BlockCapability<T, @Nullable Void> createVoid(Identifier name, Class<T> typeClass) {
+    public static <T> BlockCapability<T, @Nullable Void> createVoid(ResourceLocation name, Class<T> typeClass) {
         return create(name, typeClass, void.class);
     }
 
     /**
      * Creates a new block capability with nullable {@code Direction} context, or gets it if it already exists.
      */
-    public static <T> BlockCapability<T, @Nullable Direction> createSided(Identifier name, Class<T> typeClass) {
+    public static <T> BlockCapability<T, @Nullable Direction> createSided(ResourceLocation name, Class<T> typeClass) {
         return create(name, typeClass, Direction.class);
     }
 
@@ -160,7 +160,7 @@ public final class BlockCapability<T, C extends @Nullable Object> extends BaseCa
      * and prevent it from being marked as proxyable.
      */
     public boolean isProxyable() {
-        return proxyable == net.minecraft.util.TriState.TRUE;
+        return proxyable == industrialnexus.neo.neoforge.common.util.TriState.TRUE;
     }
 
     // INTERNAL
@@ -168,7 +168,7 @@ public final class BlockCapability<T, C extends @Nullable Object> extends BaseCa
     // Requires explicitly-typed constructor due to ECJ inference failure.
     private static final CapabilityRegistry<BlockCapability<?, ?>> registry = new CapabilityRegistry<BlockCapability<?, ?>>(BlockCapability::new);
 
-    private BlockCapability(Identifier name, Class<T> typeClass, Class<C> contextClass) {
+    private BlockCapability(ResourceLocation name, Class<T> typeClass, Class<C> contextClass) {
         super(name, typeClass, contextClass);
     }
 

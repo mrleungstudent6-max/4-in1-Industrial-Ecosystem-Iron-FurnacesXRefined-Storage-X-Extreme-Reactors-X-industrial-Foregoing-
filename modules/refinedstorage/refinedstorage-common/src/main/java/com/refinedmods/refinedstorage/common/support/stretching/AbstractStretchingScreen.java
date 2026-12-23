@@ -1,7 +1,5 @@
 package com.refinedmods.refinedstorage.common.support.stretching;
 
-
-import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseContainerMenu;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
@@ -9,13 +7,12 @@ import com.refinedmods.refinedstorage.common.support.widget.ScrollbarWidget;
 import com.refinedmods.refinedstorage.common.support.widget.TextMarquee;
 import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.MouseButtonEvent;
+import javax.annotation.Nullable;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import org.jspecify.annotations.Nullable;
-
-import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMenu & ScreenSizeListener>
     extends AbstractBaseScreen<T> {
@@ -33,22 +30,20 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
 
     protected AbstractStretchingScreen(final T menu,
                                        final Inventory playerInventory,
-                                       final TextMarquee title,
-                                       final int width, final int height) {
-        super(menu, playerInventory, title, width, height);
+                                       final TextMarquee title) {
+        super(menu, playerInventory, title);
     }
 
     protected AbstractStretchingScreen(final T menu,
                                        final Inventory playerInventory,
-                                       final Component title,
-                                       final int width, final int height) {
-        super(menu, playerInventory, title, width, height);
+                                       final Component title) {
+        super(menu, playerInventory, title);
     }
 
     @Override
     protected void init() {
         this.visibleRows = calculateVisibleRows();
-        Platform.INSTANCE.updateImageHeight(this, TOP_HEIGHT + (ROW_SIZE * visibleRows) + getBottomHeight());
+        this.imageHeight = TOP_HEIGHT + (ROW_SIZE * visibleRows) + getBottomHeight();
         this.inventoryLabelY = imageHeight - INVENTORY_INCLUDING_TITLE_HEIGHT + 4;
 
         resize();
@@ -81,10 +76,6 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
         );
     }
 
-    protected final int getVisibleRows() {
-        return visibleRows;
-    }
-
     protected final int getScrollbarOffset() {
         if (scrollbar == null) {
             return 0;
@@ -101,80 +92,66 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics) {
-        final int mouseX = graphics.mouseX();
-        final int mouseY = graphics.mouseY();
-        super.extractBackground(graphics);
+    protected void renderBg(final GuiGraphics graphics, final float delta, final int mouseX, final int mouseY) {
         final int x = (width - imageWidth) / 2;
         final int y = (height - imageHeight) / 2;
         renderBackground(graphics, x, y);
-        renderRows(graphics, mouseX, mouseY, x, y);
+        renderRows(graphics, mouseX, mouseY, x, y, Minecraft.getInstance().getTimer().getGameTimeDeltaTicks());
     }
 
-    @Override
-    protected void extractDefaultBackground(final GuiGraphicsExtractor graphics) {
-        // no op
-    }
-
-    private void renderBackground(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        graphics.blit(TEXTURED, getTexture(), x, y, 0, 0, imageWidth, TOP_HEIGHT, 256, 256);
+    private void renderBackground(final GuiGraphics graphics, final int x, final int y) {
+        graphics.blit(getTexture(), x, y, 0, 0, imageWidth, TOP_HEIGHT);
         renderStretchingBackground(graphics, x, y + TOP_HEIGHT, visibleRows);
         graphics.blit(
-            TEXTURED,
             getTexture(),
             x,
             y + TOP_HEIGHT + (ROW_SIZE * visibleRows),
             0,
             getBottomV(),
             imageWidth,
-            getBottomHeight(),
-            256,
-            256
+            getBottomHeight()
         );
     }
 
-    private void renderRows(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final int x,
-                            final int y) {
-        final int topOffset = getTopOffset();
+    private void renderRows(final GuiGraphics graphics, final int mouseX, final int mouseY,
+                            final int x, final int y, final float partialTicks) {
         graphics.enableScissor(
             x + 7,
-            y + TOP_HEIGHT + topOffset,
+            y + TOP_HEIGHT + 1,
             x + 7 + (ROW_SIZE * COLUMNS),
             y + TOP_HEIGHT + 1 + (ROW_SIZE * visibleRows) - 2
         );
-        renderRows(graphics, x, y, TOP_HEIGHT + topOffset, visibleRows, mouseX, mouseY);
+        renderRows(graphics, x, y, TOP_HEIGHT, visibleRows, mouseX, mouseY, partialTicks);
         graphics.disableScissor();
     }
 
     protected abstract void renderRows(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         int x,
         int y,
         int topHeight,
         int rows,
         int mouseX,
-        int mouseY
+        int mouseY,
+        float partialTicks
     );
 
-    protected abstract void renderStretchingBackground(GuiGraphicsExtractor graphics, int x, int y, int rows);
+    protected abstract void renderStretchingBackground(GuiGraphics graphics, int x, int y, int rows);
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics) {
-        final int mouseX = graphics.mouseX();
-        final int mouseY = graphics.mouseY();
-        final float partialTicks = graphics.partialTicks();
-        super.extractContents(graphics);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        super.render(graphics, mouseX, mouseY, partialTicks);
         if (scrollbar != null) {
-            scrollbar.extractRenderState(graphics);
+            scrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-        if (scrollbar != null && scrollbar.mouseClicked(event, doubleClick)) {
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int clickedButton) {
+        if (scrollbar != null && scrollbar.mouseClicked(mouseX, mouseY, clickedButton)) {
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, clickedButton);
     }
 
     @Override
@@ -186,17 +163,14 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
     }
 
     @Override
-    public boolean mouseReleased(final MouseButtonEvent event) {
-        if (scrollbar != null && scrollbar.mouseReleased(event)) {
-            return true;
-        }
-        return super.mouseReleased(event);
+    public boolean mouseReleased(final double mx, final double my, final int button) {
+        return (scrollbar != null && scrollbar.mouseReleased(mx, my, button)) || super.mouseReleased(mx, my, button);
     }
 
     @Override
     public boolean mouseScrolled(final double x, final double y, final double scrollX, final double scrollY) {
         final boolean didScrollbar = scrollbar != null
-            && !minecraft.hasShiftDown()
+            && !hasShiftDown()
             && !ClientPlatformUtil.isCommandOrControlDown()
             && scrollbar.mouseScrolled(x, y, scrollX, scrollY);
         return didScrollbar || super.mouseScrolled(x, y, scrollX, scrollY);
@@ -205,13 +179,11 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
     private int calculateVisibleRows() {
         final int screenSpaceAvailable = height - TOP_HEIGHT - getBottomHeight();
         final int maxRows = getMaxRows();
-        final int wantedRows = (screenSpaceAvailable / ROW_SIZE) - ROW_PADDING;
-        return Math.clamp(wantedRows, MIN_ROWS, maxRows);
+        return Math.max(MIN_ROWS, Math.min((screenSpaceAvailable / ROW_SIZE) - ROW_PADDING, maxRows));
     }
 
     protected final boolean isInStretchedArea(final int y) {
-        final int topOffset = getTopOffset();
-        return y >= (TOP_HEIGHT + topOffset) && y < TOP_HEIGHT + (ROW_SIZE * visibleRows);
+        return y >= TOP_HEIGHT && y < TOP_HEIGHT + (ROW_SIZE * visibleRows);
     }
 
     private int getMaxRows() {
@@ -228,9 +200,8 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
         if (scrollbar == null) {
             return;
         }
-        final int actualVisibleRows = modifyVisibleRows(visibleRows);
-        scrollbar.setEnabled(totalRows > actualVisibleRows);
-        final int rowsExcludingVisibleOnes = totalRows - actualVisibleRows;
+        scrollbar.setEnabled(totalRows > visibleRows);
+        final int rowsExcludingVisibleOnes = totalRows - visibleRows;
         final int maxOffset = scrollbar.isSmoothScrolling()
             ? ((rowsExcludingVisibleOnes * ROW_SIZE) + getScrollPanePadding())
             : rowsExcludingVisibleOnes;
@@ -240,14 +211,6 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
     protected abstract int getBottomHeight();
 
     protected abstract int getBottomV();
-
-    protected int getTopOffset() {
-        return 0;
-    }
-
-    protected int modifyVisibleRows(final int rows) {
-        return rows;
-    }
 
     protected int getScrollPanePadding() {
         return 0;

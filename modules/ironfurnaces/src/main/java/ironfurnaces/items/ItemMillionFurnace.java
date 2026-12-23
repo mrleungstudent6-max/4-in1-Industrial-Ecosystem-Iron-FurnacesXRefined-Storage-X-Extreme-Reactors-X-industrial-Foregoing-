@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Astryxion
+ * Copyright 2025 pizzaatime and XenoMustache
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.items;
 
 import com.google.common.collect.Lists;
@@ -27,17 +26,17 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+
 import java.text.DecimalFormat;
 import java.text.Format;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.function.Consumer;
 
 public class ItemMillionFurnace extends BlockItem {
     public ItemMillionFurnace(Block blockIn, Properties builder) {
@@ -49,9 +48,11 @@ public class ItemMillionFurnace extends BlockItem {
 
 
 
+    @OnlyIn(Dist.CLIENT)
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext pContext, TooltipDisplay tooltipDisplay, Consumer<Component> components, TooltipFlag pTooltipFlag) {
-        components.accept(Component.translatable("tooltip." + IronFurnaces.MOD_ID + ".cooktime").withStyle(ChatFormatting.BLUE).append(Component.literal(" (" + Config.millionFurnaceSpeed.get() + ")").withStyle(ChatFormatting.BLUE)));
+    public void appendHoverText(ItemStack stack, TooltipContext pContext, List<Component> tooltip, TooltipFlag pTooltipFlag) {
+
+        tooltip.add(Component.translatable("tooltip." + IronFurnaces.MOD_ID + ".cooktime").append(Component.literal(" (" + ItemFurnace.getCooktime(stack) + ")").withStyle(ChatFormatting.BLUE)));
 
         timer++;
         if (timer % 20 == 0) {
@@ -59,7 +60,7 @@ public class ItemMillionFurnace extends BlockItem {
             String name = Component.translatable("block.ironfurnaces.million_furnace").getString();
             ArrayList<Component> names = Lists.newArrayList();
             for (int i = 0; i < name.length(); i++) {
-                names.add((Component) Component.literal("" + name.charAt(i)).withStyle(ChatFormatting.values()[getIDRandom(rand.nextInt(6))]));
+                names.add((Component) Component.literal("" + name.charAt(i)).withStyle(ChatFormatting.getById(getIDRandom(rand.nextInt(6)))));
             }
             MutableComponent component = Component.literal("");
             for (int i = 0; i < names.size(); i++) {
@@ -72,20 +73,20 @@ public class ItemMillionFurnace extends BlockItem {
         Format decimal = new DecimalFormat();
         String part1 = Component.translatable("tooltip.ironfurnaces.rainbow_gen1").getString();
         String part2 = Component.translatable("tooltip.ironfurnaces.rainbow_gen2").getString();
-        components.accept(Component.literal(part1 + " " + decimal.format(Config.millionFurnacePowerToGenerate.get()).toString().replaceAll("\u00A0", ",") + " " + part2).withStyle(ChatFormatting.GRAY));
-        components.accept(Component.translatable("tooltip.ironfurnaces.rainbow_blowup").withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.ITALIC));
+        tooltip.add(Component.literal(part1 + " " + decimal.format(Config.millionFurnacePowerToGenerate.get()).toString().replaceAll("\u00A0", ",") + " " + part2).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.ironfurnaces.rainbow_blowup").withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.ITALIC));
 
 
 
         if (BlockIronFurnaceScreenBase.isShiftKeyDown())
         {
-            components.accept(Component.translatable("tooltip.ironfurnaces.rainbow_gen3").withStyle(ChatFormatting.GRAY));
-            components.accept(Component.translatable("tooltip.ironfurnaces.rainbow_gen4").withStyle(ChatFormatting.GRAY));
-            components.accept(Component.translatable("tooltip.ironfurnaces.rainbow_gen5").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.ironfurnaces.rainbow_gen3").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.ironfurnaces.rainbow_gen4").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.ironfurnaces.rainbow_gen5").withStyle(ChatFormatting.GRAY));
         }
         else
         {
-            components.accept(StringHelper.getShiftInfoText());
+            tooltip.add(StringHelper.getShiftInfoText());
         }
     }
 

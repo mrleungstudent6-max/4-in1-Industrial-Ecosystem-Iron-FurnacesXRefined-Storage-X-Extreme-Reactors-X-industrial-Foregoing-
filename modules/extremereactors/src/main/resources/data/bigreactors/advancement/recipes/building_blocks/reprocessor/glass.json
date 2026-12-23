@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:reprocessor/glass"
+        "recipe": "bigreactors:reprocessor/glass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

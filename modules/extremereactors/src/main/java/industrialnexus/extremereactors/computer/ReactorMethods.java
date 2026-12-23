@@ -1,12 +1,13 @@
 package industrialnexus.extremereactors.computer;
 
+import industrialnexus.extremereactors.Nbt;
 import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.LuaException;
 import industrialnexus.extremereactors.entity.ControlRodEntity;
 import industrialnexus.extremereactors.machine.Reactor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
@@ -26,12 +27,12 @@ final class ReactorMethods {
         all.get("getCasingTemperature", Reactor::reactorHeat);
         all.get("getFuelAmount", Reactor::fuel);
         all.get("getWasteAmount", Reactor::waste);
-        all.shown("getFuelAmountMax", t -> t.getIntOr("fuel_capacity", 0));
-        all.shown("getFuelReactivity", t -> t.getFloatOr("fertility", 1) * 100);
-        all.shown("getFuelConsumedLastTick", t -> t.getFloatOr("fuel_used", 0));
+        all.shown("getFuelAmountMax", t -> t.getInt("fuel_capacity"));
+        all.shown("getFuelReactivity", t -> Nbt.getFloat(t, "fertility", 1) * 100);
+        all.shown("getFuelConsumedLastTick", t -> t.getFloat("fuel_used"));
         all.shown("isActivelyCooled", ReactorMethods::cooled);
-        all.shown("getEnergyProducedLastTick", t -> cooled(t) ? 0.0 : t.getDoubleOr("generated", 0));
-        all.shown("getHotFluidProducedLastTick", t -> cooled(t) ? t.getDoubleOr("generated", 0) : 0.0);
+        all.shown("getEnergyProducedLastTick", t -> cooled(t) ? 0.0 : t.getDouble("generated"));
+        all.shown("getHotFluidProducedLastTick", t -> cooled(t) ? t.getDouble("generated") : 0.0);
         fluid(all, "Coolant", "coolant");
         fluid(all, "HotFluid", "vapor");
 
@@ -63,14 +64,14 @@ final class ReactorMethods {
         all.get("getEnergyStats", m -> {
             CompoundTag shown = MachinePeripheral.shownBy(m);
             return Map.of("energyStored", (double) m.energy().amount(), "energyCapacity", (double) m.energy().capacity(),
-                    "energyProducedLastTick", shown.getDoubleOr("generated", 0), "energySystem", "FE");
+                    "energyProducedLastTick", shown.getDouble("generated"), "energySystem", "FE");
         });
-        all.shown("getFuelStats", t -> Map.of("fuelAmount", t.getIntOr("fuel", 0), "fuelCapacity", t.getIntOr("fuel_capacity", 0),
-                "fuelTemperature", t.getDoubleOr("fuel_heat", 0), "fuelConsumedLastTick", t.getFloatOr("fuel_used", 0),
-                "fuelReactivity", t.getFloatOr("fertility", 1) * 100, "wasteAmount", t.getIntOr("waste", 0)));
+        all.shown("getFuelStats", t -> Map.of("fuelAmount", t.getInt("fuel"), "fuelCapacity", t.getInt("fuel_capacity"),
+                "fuelTemperature", t.getDouble("fuel_heat"), "fuelConsumedLastTick", t.getFloat("fuel_used"),
+                "fuelReactivity", Nbt.getFloat(t, "fertility", 1) * 100, "wasteAmount", t.getInt("waste")));
         all.shown("getHotFluidStats", t -> {
             Map<String, Object> stats = tank(t, "vapor");
-            stats.put("fluidProducedLastTick", cooled(t) ? t.getDoubleOr("generated", 0) : 0.0);
+            stats.put("fluidProducedLastTick", cooled(t) ? t.getDouble("generated") : 0.0);
             return stats;
         });
         all.shown("getCoolantFluidStats", t -> tank(t, "coolant"));
@@ -112,7 +113,7 @@ final class ReactorMethods {
     }
 
     private static boolean cooled(CompoundTag shown) {
-        return shown.getBooleanOr("cooled", false);
+        return shown.getBoolean("cooled");
     }
 
     private static int level(int percent) throws LuaException {
@@ -129,17 +130,17 @@ final class ReactorMethods {
     }
 
     private static void fluid(MachinePeripheral.Methods<Reactor> all, String name, String key) {
-        all.shown("get" + name + "Amount", t -> t.getCompoundOrEmpty(key).getIntOr("amount", 0));
-        all.shown("get" + name + "AmountMax", t -> t.getCompoundOrEmpty(key).getIntOr("capacity", 0));
-        all.shown("get" + name + "Type", t -> t.getCompoundOrEmpty(key).getString("fluid").orElse(null));
+        all.shown("get" + name + "Amount", t -> t.getCompound(key).getInt("amount"));
+        all.shown("get" + name + "AmountMax", t -> t.getCompound(key).getInt("capacity"));
+        all.shown("get" + name + "Type", t -> Nbt.string(t.getCompound(key), "fluid").orElse(null));
     }
 
     private static Map<String, Object> tank(CompoundTag shown, String key) {
-        CompoundTag tank = shown.getCompoundOrEmpty(key);
+        CompoundTag tank = shown.getCompound(key);
         Map<String, Object> stats = new HashMap<>();
-        tank.getString("fluid").ifPresent(fluid -> stats.put("fluidType", fluid));
-        stats.put("fluidAmount", tank.getIntOr("amount", 0));
-        stats.put("fluidCapacity", tank.getIntOr("capacity", 0));
+        Nbt.string(tank, "fluid").ifPresent(fluid -> stats.put("fluidType", fluid));
+        stats.put("fluidAmount", tank.getInt("amount"));
+        stats.put("fluidCapacity", tank.getInt("capacity"));
         return stats;
     }
 }

@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:fluidizer/solidinjector"
+        "recipe": "bigreactors:fluidizer/solidinjector"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

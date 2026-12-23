@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:diamond_gear"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:diamond_gear"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:diamond_gear"
+        "recipe": "industrialforegoing:diamond_gear"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

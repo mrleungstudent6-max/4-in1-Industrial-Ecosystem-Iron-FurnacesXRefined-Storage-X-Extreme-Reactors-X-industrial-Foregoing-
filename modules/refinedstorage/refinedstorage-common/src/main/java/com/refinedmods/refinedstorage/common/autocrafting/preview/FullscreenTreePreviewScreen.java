@@ -1,16 +1,14 @@
 package com.refinedmods.refinedstorage.common.autocrafting.preview;
 
-
-import com.mojang.blaze3d.platform.InputConstants;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.TreePreview;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 class FullscreenTreePreviewScreen extends Screen {
     private final Screen parent;
@@ -28,36 +26,35 @@ class FullscreenTreePreviewScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.treePreviewWidget = new TreePreviewWidget(0, 0, width, height);
+        this.treePreviewWidget = new TreePreviewWidget(this, 0, 0, width, height);
         this.treePreviewWidget.update(treePreview);
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics) {
-        final int mouseX = graphics.mouseX();
-        final int mouseY = graphics.mouseY();
-        final float partialTicks = graphics.partialTicks();
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY,
+                                 final float partialTick) {
         if (treePreviewWidget == null) {
             return;
         }
-        treePreviewWidget.extractRenderState(graphics);
+        treePreviewWidget.renderWidget(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public boolean keyPressed(final KeyEvent event) {
-        if (event.key() == InputConstants.KEY_ESCAPE) {
-            Minecraft.getInstance().gui.setScreen(parent);
+    public boolean keyPressed(final int key, final int scanCode, final int modifiers) {
+        if (key == GLFW.GLFW_KEY_ESCAPE) {
+            Minecraft.getInstance().setScreen(parent);
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     @Override
-    public boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
-        if (treePreviewWidget != null) {
-            return treePreviewWidget.mouseDragged(event, dx, dy);
+    public boolean mouseDragged(final double mouseX, final double mouseY, final int button, final double dragX,
+                                final double dragY) {
+        if (treePreviewWidget == null) {
+            return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
         }
-        return super.mouseDragged(event, dx, dy);
+        return treePreviewWidget.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override

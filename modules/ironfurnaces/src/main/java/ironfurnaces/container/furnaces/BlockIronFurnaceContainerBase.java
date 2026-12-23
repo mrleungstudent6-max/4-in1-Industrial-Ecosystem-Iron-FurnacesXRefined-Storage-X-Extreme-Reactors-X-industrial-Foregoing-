@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Astryxion
+ * Copyright 2025 pizzaatime and XenoMustache
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.container.furnaces;
 
 import ironfurnaces.IronFurnaces;
@@ -25,9 +24,7 @@ import ironfurnaces.items.augments.ItemAugmentSmoking;
 import ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase;
 import ironfurnaces.util.container.FactoryDataSlot;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -37,13 +34,16 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 
 public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMenu {
 
     protected BlockIronFurnaceTileBase te;
     protected Player playerEntity;
-    protected Inventory playerInventory;
+    protected IItemHandler playerInventory;
     protected final Level world;
 
 
@@ -53,7 +53,7 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
         super(containerType, windowId);
         this.te = (BlockIronFurnaceTileBase) world.getBlockEntity(pos);
         this.playerEntity = player;
-        this.playerInventory = playerInventory;
+        this.playerInventory = new InvWrapper(playerInventory);
         this.world = playerInventory.player.level();
 
         //FURNACE
@@ -80,7 +80,7 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
         this.addSlot(new SlotIronFurnaceOutputFactory(3, playerEntity, te, 16, 91, 55));
         this.addSlot(new SlotIronFurnaceOutputFactory(4, playerEntity, te,17, 112, 55));
         this.addSlot(new SlotIronFurnaceOutputFactory(5, playerEntity, te, 18, 133, 55));
-        this.addStandardInventorySlots(this.playerInventory, 8, 84);
+        layoutPlayerInventorySlots(8, 84);
         checkContainerSize(this.te, 19);
         addDataSlots();
 
@@ -102,7 +102,7 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
 
             @Override
             public void set(int value) {
-                te.furnaceSettings.setShowAugmentGUISetting(value == 1 ? true : false);
+                te.furnaceSettings.set(10, value);
             }
         });
         addDataSlot(new DataSlot() {
@@ -270,7 +270,7 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
     }
 
     public int getMaxEnergy() {
-        return te.energyStorage.getCapacity();
+        return te.energyStorage.getMaxEnergyStored();
     }
 
 
@@ -322,16 +322,19 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
         return this.te.getRedstoneSetting();
     }
 
-    public boolean getAutoInput() {
-        return this.te.getAutoInput();
+
+    public int getComSub() {
+        return this.te.getRedstoneComSub();
     }
 
-    public boolean getAutoOutput() {
-        return this.te.getAutoOutput();
+
+    public boolean getAutoInput() {
+        return this.te.getAutoInput() == 1;
     }
+
 
     public boolean getAugmentGUI() {
-        return this.te.getAugmentGUI();
+        return this.te.getAugmentGUI() == 1;
     }
 
 
@@ -343,15 +346,17 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
     public boolean getIsFurnace() {
         return this.te.isFurnace();
     }
-
+    
     public boolean getIsGenerator() {
         return this.te.isGenerator();
     }
-
-
-
-    public Component getTooltip(Direction direction) {
-        switch (te.furnaceSettings.getSideSetting(direction))
+    
+    public boolean getAutoOutput() {
+        return this.te.getAutoOutput() == 1;
+    }
+    
+    public Component getTooltip(int index) {
+        switch (te.furnaceSettings.get(index))
         {
             case 1:
                 return Component.translatable("tooltip." + IronFurnaces.MOD_ID + ".gui_input");
@@ -403,27 +408,27 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
     }
 
 
-    public Direction getFrontDirection()
+    public int getIndexFront()
     {
-        return this.te.getFrontDirection();
+        return this.te.getIndexFront();
     }
 
 
-    public Direction getBackDirection()
+    public int getIndexBack()
     {
-        return this.te.getBackDirection();
+        return this.te.getIndexBack();
     }
 
 
-    public Direction getLeftDirection()
+    public int getIndexLeft()
     {
-        return this.te.getLeftDirection();
+        return this.te.getIndexLeft();
     }
 
 
-    public Direction getRightDirection()
+    public int getIndexRight()
     {
-        return this.te.getRightDirection();
+        return this.te.getIndexRight();
     }
 
 
@@ -511,7 +516,7 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
                     if (te.getItem(3).getItem() instanceof ItemAugmentSmoking)
                     {
                         if (te.getSmokingBurn(itemstack1) > 0) {
-                            if (itemstack1.getCraftingRemainder() != null)
+                            if (itemstack1.hasCraftingRemainingItem())
                             {
                                 if (te.getItem(6).isEmpty())
                                 {
@@ -540,7 +545,7 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
                     }
                     else
                     {
-                        if (BlockIronFurnaceTileBase.isItemFuel(itemstack1, RecipeType.SMELTING, te.getLevel()) && !(itemstack1.getItem() instanceof ItemHeater)) {
+                        if (BlockIronFurnaceTileBase.isItemFuel(itemstack1, RecipeType.SMELTING) && !(itemstack1.getItem() instanceof ItemHeater)) {
                             if (!this.moveItemStackTo(itemstack1, 6, 7, false)) {
                                 return ItemStack.EMPTY;
                             }
@@ -578,25 +583,25 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
 
                     slot.onQuickCraft(itemstack1, itemstack);
                 } else if (index >= 19) {
-                    if (this.te.hasRecipe(itemstack1)) {
-                        if (getTier() == 2)
-                        {
-                            if (!this.moveItemStackTo(itemstack1, 7, 13, false)) {
-                                return ItemStack.EMPTY;
-                            }
-                        }
-                        else if (getTier() == 1)
-                        {
-                            if (!this.moveItemStackTo(itemstack1, 8, 12, false)) {
-                                return ItemStack.EMPTY;
-                            }
-                        }
-                        else
-                        {
-                            if (!this.moveItemStackTo(itemstack1, 9, 11, false)) {
-                                return ItemStack.EMPTY;
-                            }
-                        }
+                     if (this.te.hasRecipe(itemstack1)) {
+                         if (getTier() == 2)
+                         {
+                             if (!this.moveItemStackTo(itemstack1, 7, 13, false)) {
+                                 return ItemStack.EMPTY;
+                             }
+                         }
+                         else if (getTier() == 1)
+                         {
+                             if (!this.moveItemStackTo(itemstack1, 8, 12, false)) {
+                                 return ItemStack.EMPTY;
+                             }
+                         }
+                         else
+                         {
+                             if (!this.moveItemStackTo(itemstack1, 9, 11, false)) {
+                                 return ItemStack.EMPTY;
+                             }
+                         }
 
                     } else if (BlockIronFurnaceTileBase.isItemAugment(itemstack1, 0)) {
                         if (!this.moveItemStackTo(itemstack1, 3, 4, false)) {
@@ -635,7 +640,7 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
                         if (!this.moveItemStackTo(itemstack1, 0, 1, false)) {
                             return ItemStack.EMPTY;
                         }
-                    } else if (BlockIronFurnaceTileBase.isItemFuel(itemstack1, RecipeType.SMELTING, te.getLevel())) {
+                    } else if (BlockIronFurnaceTileBase.isItemFuel(itemstack1, RecipeType.SMELTING)) {
                         if (!this.moveItemStackTo(itemstack1, 1, 2, false)) {
                             return ItemStack.EMPTY;
                         }
@@ -764,28 +769,33 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
         return flag;
     }
 
-    protected void addInventoryHotbarSlots(Container inventory, int left, int top) {
-        for(int x = 0; x < 9; ++x) {
-            this.addSlot(new Slot(inventory, x, left + x * 18, top, Slot.Section.HOTBAR));
+
+    private int addSlotRange(IItemHandler handler, int index, int x, int y, int amount, int dx) {
+        for (int i = 0 ; i < amount ; i++) {
+            addSlot(new SlotItemHandler(handler, index, x, y));
+            x += dx;
+            index++;
         }
-
+        return index;
     }
 
-    protected void addInventoryExtendedSlots(Container inventory, int left, int top) {
-        for(int y = 0; y < 3; ++y) {
-            for(int x = 0; x < 9; ++x) {
-                this.addSlot(new Slot(inventory, x + (y + 1) * 9, left + x * 18, top + y * 18, Slot.Section.INVENTORY));
-            }
+    private int addSlotBox(IItemHandler handler, int index, int x, int y, int horAmount, int dx, int verAmount, int dy) {
+        for (int j = 0 ; j < verAmount ; j++) {
+            index = addSlotRange(handler, index, x, y, horAmount, dx);
+            y += dy;
         }
-
+        return index;
     }
 
-    protected void addStandardInventorySlots(Container container, int left, int top) {
-        this.addInventoryExtendedSlots(container, left, top);
-        int hotbarSeparator = 4;
-        int topToHotbar = 58;
-        this.addInventoryHotbarSlots(container, left, top + 58);
-    }
+    private void layoutPlayerInventorySlots(int leftCol, int topRow) {
 
+        // Player inventory
+        addSlotBox(playerInventory, 9, leftCol, topRow, 9, 18, 3, 18);
+
+        // Hotbar
+        topRow += 58;
+        addSlotRange(playerInventory, 0, leftCol, topRow, 9, 18);
+
+    }
 
 }

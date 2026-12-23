@@ -1,13 +1,4 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:not",
-      "value": {
-        "type": "neoforge:tag_empty",
-        "tag": "c:ingots/vibranium"
-      }
-    }
-  ],
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "B#B",
@@ -15,11 +6,23 @@
     "B#B"
   ],
   "key": {
-    "#": "#c:ingots/vibranium",
-    "X": "#c:furnaces/allthemodium",
-    "B": "#ironfurnaces:vibranium_corners"
+    "#": {
+      "tag": "c:ingots/vibranium"
+    },
+    "X": {
+      "tag": "c:furnaces/allthemodium"
+    },
+    "B": {
+      "tag": "c:storage_blocks/vibranium"
+    }
   },
   "result": {
     "id": "ironfurnaces:vibranium_furnace"
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "allthemodium"
+    }
+  ]
 }

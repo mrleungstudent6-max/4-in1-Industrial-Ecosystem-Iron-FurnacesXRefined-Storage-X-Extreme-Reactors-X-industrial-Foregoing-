@@ -8,9 +8,8 @@
 package com.hrznstudio.titanium.nbthandler.data;
 
 import com.hrznstudio.titanium.api.INBTHandler;
-import com.hrznstudio.titanium.nbthandler.INBTSerializable;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -23,13 +22,13 @@ public class NBTSerializableNBTHandler implements INBTHandler<INBTSerializable> 
     }
 
     @Override
-    public boolean storeToNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull INBTSerializable object) {
+    public boolean storeToNBT(net.minecraft.core.HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nonnull INBTSerializable object) {
         compound.put(name, object.serializeNBT(provider));
-        return true;
+        return false;
     }
 
     @Override
-    public INBTSerializable readFromNBT(HolderGetter.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable INBTSerializable currentValue) {
+    public INBTSerializable readFromNBT(net.minecraft.core.HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable INBTSerializable currentValue) {
         if (compound.contains(name) && currentValue != null) {
             currentValue.deserializeNBT(provider, compound.get(name));
             return currentValue;

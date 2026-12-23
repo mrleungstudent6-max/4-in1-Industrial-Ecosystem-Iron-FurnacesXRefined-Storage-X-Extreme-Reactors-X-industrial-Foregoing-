@@ -1,5 +1,7 @@
-{
+﻿{
   "type": "ironfurnaces:generator_blasting",
   "energy": 10000,
-  "ingredient": "#c:ingots/copper"
+  "ingredient": {
+    "item": "minecraft:copper_ingot"
+  }
 }

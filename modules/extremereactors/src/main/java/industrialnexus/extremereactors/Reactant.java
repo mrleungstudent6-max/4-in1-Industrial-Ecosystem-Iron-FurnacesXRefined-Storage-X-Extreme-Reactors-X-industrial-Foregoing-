@@ -1,11 +1,11 @@
 package industrialnexus.extremereactors;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.Fluid;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
@@ -50,8 +50,8 @@ public enum Reactant {
         this.blocks = List.of(item("storage_blocks/" + id), item("storage_blocks/" + other));
     }
 
-    private static Identifier c(String path) {
-        return Identifier.fromNamespaceAndPath("c", path);
+    private static ResourceLocation c(String path) {
+        return ResourceLocation.fromNamespaceAndPath("c", path);
     }
 
     private static TagKey<Item> item(String path) {

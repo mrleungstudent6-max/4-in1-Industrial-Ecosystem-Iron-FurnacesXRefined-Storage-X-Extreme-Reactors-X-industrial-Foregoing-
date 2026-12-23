@@ -1,5 +1,9 @@
 {
   "type": "industrialforegoing:crusher",
-  "input": "#c:cobblestones/normal",
-  "output": "minecraft:gravel"
+  "input": {
+    "tag": "c:cobblestones/normal"
+  },
+  "output": {
+    "item": "minecraft:gravel"
+  }
 }

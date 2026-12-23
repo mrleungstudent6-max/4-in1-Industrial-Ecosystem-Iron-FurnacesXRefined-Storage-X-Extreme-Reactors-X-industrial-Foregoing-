@@ -4,18 +4,13 @@ import com.refinedmods.refinedstorage.common.content.BlockColorMap;
 import com.refinedmods.refinedstorage.common.content.Blocks;
 
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 
 public class CreativeControllerBlock extends AbstractControllerBlock<CreativeControllerBlockItem> {
-    private final Identifier id;
-
-    public CreativeControllerBlock(final Identifier id,
-                                   final MutableComponent name,
+    public CreativeControllerBlock(final MutableComponent name,
                                    final ControllerBlockEntityTicker ticker,
                                    final DyeColor color) {
-        super(id, ControllerType.CREATIVE, name, ticker, color);
-        this.id = id;
+        super(ControllerType.CREATIVE, name, ticker, color);
     }
 
     @Override
@@ -27,6 +22,6 @@ public class CreativeControllerBlock extends AbstractControllerBlock<CreativeCon
 
     @Override
     public CreativeControllerBlockItem createBlockItem() {
-        return new CreativeControllerBlockItem(this, id);
+        return new CreativeControllerBlockItem(this);
     }
 }

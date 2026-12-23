@@ -11,11 +11,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "bigreactors:reinforced_turbinecasing",
-    "G": "#c:ingots/gold",
-    "M": "#c:ingots/steel",
-    "X": "minecraft:repeater",
-    "Z": "minecraft:comparator"
+    "C": {
+      "item": "bigreactors:reinforced_turbinecasing"
+    },
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "M": {
+      "tag": "c:ingots/steel"
+    },
+    "X": {
+      "item": "minecraft:repeater"
+    },
+    "Z": {
+      "item": "minecraft:comparator"
+    }
   },
   "pattern": [
     "CZC",

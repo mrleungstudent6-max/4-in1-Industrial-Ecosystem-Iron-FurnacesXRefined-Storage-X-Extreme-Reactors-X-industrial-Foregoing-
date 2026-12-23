@@ -1,8 +1,7 @@
+// Not part of the build: the generators of data, and the support for a mod that only exists for NeoForge.
+ext.nexusExclude = ['com/hrznstudio/titanium/_impl/test/**', 'com/hrznstudio/titanium/datagenerator/**', 'com/hrznstudio/titanium/compat/almostunified/**']
 apply from: '../neo-module.gradle'
 
-
-
 dependencies {
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-
+    modCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
 }

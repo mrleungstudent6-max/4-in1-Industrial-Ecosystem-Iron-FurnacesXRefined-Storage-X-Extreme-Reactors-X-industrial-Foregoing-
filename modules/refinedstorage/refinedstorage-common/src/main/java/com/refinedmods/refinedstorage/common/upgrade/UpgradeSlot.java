@@ -11,7 +11,7 @@ public class UpgradeSlot extends Slot {
     private final UpgradeContainer upgradeContainer;
 
     public UpgradeSlot(final UpgradeContainer upgradeContainer, final int index, final int x, final int y) {
-        super(upgradeContainer, index, x, y, Section.CONTAINER);
+        super(upgradeContainer, index, x, y);
         this.upgradeContainer = upgradeContainer;
     }
 

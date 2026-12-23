@@ -4,11 +4,11 @@ import industrialnexus.neo.fml.ModList;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.registries.ForgeRegistries;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** Forge describes how a fluid behaves with an object of its own. The bundled fluids only do what vanilla lets their tags decide. */
 public final class FluidTypes {
@@ -18,10 +18,13 @@ public final class FluidTypes {
 
     static void register() {
         for (Fluid fluid : BuiltInRegistries.FLUID) {
-            Identifier id = BuiltInRegistries.FLUID.getKey(fluid);
+            ResourceLocation id = BuiltInRegistries.FLUID.getKey(fluid);
             if (!id.getNamespace().equals("industrialnexus") && ModList.get().getModFileById(id.getNamespace()) == null) continue;
-            FluidType type = new FluidType(FluidType.Properties.create().descriptionId(fluid.getDescriptionId()).lightLevel(fluid.getLightEmission())
-                    .canSwim(false).canDrown(false).canPushEntity(false).canExtinguish(false).canHydrate(false).canConvertToSource(false).supportsBoating(false).fallDistanceModifier(1).motionScale(0));
+            FluidType type = new FluidType(FluidType.Properties.create().descriptionId(fluid.nexusFluidType().getDescriptionId()).lightLevel(Math.max(fluid.nexusFluidType().getLightLevel(), fluid.defaultFluidState().createLegacyBlock().getLightEmission()))
+                    .canSwim(false).canDrown(false).canPushEntity(false).canExtinguish(false).canHydrate(false).canConvertToSource(false).supportsBoating(false).fallDistanceModifier(1).motionScale(0)) {
+                @Override
+                public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions> output) { output.accept(industrialnexus.neo.forge.client.Looks.forge(fluid)); }
+            };
             ForgeRegistries.FLUID_TYPES.get().register(id, type);
             TYPES.put(fluid, type);
         }

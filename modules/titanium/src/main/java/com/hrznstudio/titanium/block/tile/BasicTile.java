@@ -7,35 +7,31 @@
 
 package com.hrznstudio.titanium.block.tile;
 
-
-import net.minecraft.core.HolderGetter;
 import com.hrznstudio.titanium.Titanium;
 import com.hrznstudio.titanium.block.BasicTileBlock;
 import com.hrznstudio.titanium.nbthandler.NBTManager;
 import com.hrznstudio.titanium.network.messages.TileFieldNetworkMessage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nonnull;
 import javax.annotation.ParametersAreNonnullByDefault;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 
 public class BasicTile<T extends BasicTile<T>> extends BlockEntity implements IScreenInfoProvider {
-    private static final Map<Class<?>, Consumer<BasicTile<?>>> CLIENT_INITIALIZERS = new ConcurrentHashMap<>();
 
     private final BasicTileBlock<T> basicTileBlock;
 
@@ -45,8 +41,8 @@ public class BasicTile<T extends BasicTile<T>> extends BlockEntity implements IS
     }
 
     @ParametersAreNonnullByDefault
-    public InteractionResult onActivated(Player player, InteractionHand hand, Direction facing, double hitX, double hitY, double hitZ) {
-        return InteractionResult.SUCCESS;
+    public ItemInteractionResult onActivated(Player player, InteractionHand hand, Direction facing, double hitX, double hitY, double hitZ) {
+        return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
     }
 
     public void onNeighborChanged(Block blockIn, BlockPos fromPos) {
@@ -61,31 +57,22 @@ public class BasicTile<T extends BasicTile<T>> extends BlockEntity implements IS
         }
     }
 
-    public static <T extends BasicTile<?>> void registerClientInitializer(Class<T> type, Consumer<T> initializer) {
-        CLIENT_INITIALIZERS.put(type, tile -> initializer.accept(type.cast(tile)));
-    }
-
+    @OnlyIn(Dist.CLIENT)
     public void initClient() {
-        Consumer<BasicTile<?>> initializer = CLIENT_INITIALIZERS.get(getClass());
-        if (initializer != null) {
-            initializer.accept(this);
-        }
+
     }
 
     // BlockEntity.Read
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        input.read("TitaniumData", CompoundTag.CODEC)
-            .ifPresent(compound -> NBTManager.getInstance().readTileEntity(this, input.lookup(), compound));
+    public void loadAdditional(CompoundTag compound, HolderLookup.Provider provider) {
+        NBTManager.getInstance().readTileEntity(this, provider, compound);
+        super.loadAdditional(compound, provider);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        CompoundTag compoundTag = new CompoundTag();
+    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
+        super.saveAdditional(compoundTag, provider);
         NBTManager.getInstance().writeTileEntity(this, compoundTag);
-        output.store("TitaniumData", CompoundTag.CODEC, compoundTag);
     }
 
     public void markForUpdate() {
@@ -95,17 +82,22 @@ public class BasicTile<T extends BasicTile<T>> extends BlockEntity implements IS
 
     @Override
     @Nonnull
-    public CompoundTag getUpdateTag(HolderGetter.Provider provider) {
-        CompoundTag compoundTag = saveWithoutMetadata(provider);
-        NBTManager.getInstance().writeTileEntity(this, compoundTag);
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        CompoundTag compoundTag = new CompoundTag();
+        saveAdditional(compoundTag, provider);
         return compoundTag;
+    }
+
+    @Override
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider provider) {
+        loadAdditional(pkt.getTag(), provider);
     }
 
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this, (be, reg) -> {
             CompoundTag tag = new CompoundTag();
-            NBTManager.getInstance().writeTileEntity(this, tag);
+            saveAdditional(tag, reg);
             return tag;
         });
     }
@@ -127,7 +119,7 @@ public class BasicTile<T extends BasicTile<T>> extends BlockEntity implements IS
     }
 
     public boolean isClient() {
-        return this.level.isClientSide();
+        return this.level.isClientSide;
     }
 
     public boolean isServer() {

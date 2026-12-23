@@ -1,5 +1,6 @@
 package industrialnexus.extremereactors.entity;
 
+import net.neoforged.neoforge.energy.IEnergyStorage;
 import industrialnexus.extremereactors.Kind;
 import industrialnexus.extremereactors.PartType;
 import industrialnexus.extremereactors.machine.EnergyStore;
@@ -8,13 +9,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** Moves energy into or out of a machine. Active ports push it into the block outside. */
 public class PowerPortEntity extends PartEntity {
-    private @Nullable BlockCapabilityCache<EnergyHandler, Direction> outside;
+    private @Nullable BlockCapabilityCache<IEnergyStorage, Direction> outside;
 
     public PowerPortEntity(BlockPos pos, BlockState state) {
         super(pos, state);
@@ -30,7 +29,7 @@ public class PowerPortEntity extends PartEntity {
     }
 
     @Override
-    public @Nullable EnergyHandler energyHandler() {
+    public @Nullable IEnergyStorage energyHandler() {
         EnergyStore energy = machine() == null ? null : machine().energy();
         if (energy == null) {
             return null;
@@ -43,7 +42,7 @@ public class PowerPortEntity extends PartEntity {
 
     @Override
     public void assembled() {
-        outside = BlockCapabilityCache.create(Capabilities.Energy.BLOCK, server(), worldPosition.relative(facing()), facing().getOpposite());
+        outside = BlockCapabilityCache.create(Capabilities.EnergyStorage.BLOCK, server(), worldPosition.relative(facing()), facing().getOpposite());
         showLinked(outside.getCapability() != null);
     }
 
@@ -66,18 +65,11 @@ public class PowerPortEntity extends PartEntity {
     }
 
     public void push(EnergyStore energy, long max) {
-        EnergyHandler target = outside == null ? null : outside.getCapability();
+        IEnergyStorage target = outside == null ? null : outside.getCapability();
         if (target == null) {
             return;
         }
-        int amount = (int) Math.min(Math.min(max, limit()), energy.amount());
-        EnergyHandler source = energy.access(0, amount);
-        try (Transaction transaction = Transaction.openRoot()) {
-            int accepted = target.insert(amount, transaction);
-            if (accepted > 0 && source.extract(accepted, transaction) == accepted) {
-                transaction.commit();
-            }
-        }
+        energy.push(target, Math.min(max, limit()));
     }
 
     @Override

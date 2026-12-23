@@ -3,17 +3,16 @@ package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
 
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.inventory.Slot;
-import org.jspecify.annotations.Nullable;
 
 interface PatternGridRenderer {
-    default void addWidgets(final Consumer<AbstractWidget> widgets,
-                            final Consumer<AbstractWidget> renderables) {
+    default void addWidgets(Consumer<AbstractWidget> widgets,
+                            Consumer<AbstractWidget> renderables) {
         // no op
     }
 
@@ -21,10 +20,7 @@ interface PatternGridRenderer {
         // no op
     }
 
-    default void render(final GuiGraphicsExtractor graphics,
-                        final int mouseX,
-                        final int mouseY,
-                        final float partialTicks) {
+    default void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         // no op
     }
 
@@ -32,53 +28,50 @@ interface PatternGridRenderer {
 
     int getClearButtonY();
 
-    void renderBackground(GuiGraphicsExtractor graphics,
+    void renderBackground(GuiGraphics graphics,
                           float partialTicks,
                           int mouseX,
                           int mouseY);
 
-    default void renderTooltip(final Font font,
-                               @Nullable final Slot hoveredSlot,
-                               final GuiGraphicsExtractor graphics,
-                               final int mouseX,
-                               final int mouseY) {
+    default void renderTooltip(Font font,
+                               @Nullable Slot hoveredSlot,
+                               GuiGraphics graphics,
+                               int mouseX,
+                               int mouseY) {
         // no op
     }
 
-    default void extractLabels(final GuiGraphicsExtractor graphics,
-                               final Font font,
-                               final int mouseX,
-                               final int mouseY) {
+    default void renderLabels(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
         // no op
     }
 
-    default boolean mouseClicked(final MouseButtonEvent e, final boolean doubleClick) {
+    default boolean mouseClicked(double mouseX, double mouseY, int clickedButton) {
         return false;
     }
 
-    default void mouseMoved(final double mouseX, final double mouseY) {
+    default void mouseMoved(double mouseX, double mouseY) {
         // no op
     }
 
-    default boolean mouseReleased(final MouseButtonEvent e) {
+    default boolean mouseReleased(double mouseX, double mouseY, int button) {
         return false;
     }
 
-    default boolean mouseScrolled(final double mouseX, final double mouseY, final double mouseZ, final double delta) {
+    default boolean mouseScrolled(double mouseX, double mouseY, double mouseZ, double delta) {
         return false;
     }
 
-    default void patternTypeChanged(final PatternType newPatternType) {
+    default void patternTypeChanged(PatternType newPatternType) {
         // no op
     }
 
-    default void fuzzyModeChanged(final boolean newFuzzyMode) {
+    default void fuzzyModeChanged(boolean newFuzzyMode) {
         // no op
     }
 
-    default boolean canInteractWithResourceSlot(final ResourceSlot resourceSlot,
-                                                final double mouseX,
-                                                final double mouseY) {
+    default boolean canInteractWithResourceSlot(ResourceSlot resourceSlot,
+                                                double mouseX,
+                                                double mouseY) {
         return true;
     }
 }

@@ -11,10 +11,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "G": "#c:ingots/graphite",
-    "L": "#c:glass_blocks",
-    "M": "#c:ingots/steel",
-    "Y": "#c:ingots/uranium"
+    "G": {
+      "tag": "c:ingots/graphite"
+    },
+    "L": {
+      "tag": "c:glass_blocks"
+    },
+    "M": {
+      "tag": "c:ingots/steel"
+    },
+    "Y": {
+      "tag": "c:ingots/uranium"
+    }
   },
   "pattern": [
     "MGM",

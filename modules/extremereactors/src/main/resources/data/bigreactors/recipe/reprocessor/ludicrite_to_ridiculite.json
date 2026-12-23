@@ -1,7 +1,9 @@
 {
   "type": "bigreactors:reprocessor",
   "fluid": {
-    "ingredient": "bigreactors:magentite",
+    "ingredient": {
+      "fluid": "bigreactors:magentite"
+    },
     "amount": 1000
   },
   "result": {
@@ -9,7 +11,9 @@
     "id": "bigreactors:ridiculite_ingot"
   },
   "waste": {
-    "ingredient": "bigreactors:ludicrite_ingot",
+    "ingredient": {
+      "item": "bigreactors:ludicrite_ingot"
+    },
     "count": 2
   }
 }

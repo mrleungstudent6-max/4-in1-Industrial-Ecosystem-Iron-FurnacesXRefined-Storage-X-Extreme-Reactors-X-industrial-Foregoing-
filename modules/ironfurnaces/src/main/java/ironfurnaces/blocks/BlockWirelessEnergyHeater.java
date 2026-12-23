@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Astryxion
+ * Copyright 2025 pizzaatime and XenoMustache
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,16 +14,12 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.blocks;
 
-import ironfurnaces.util.PosMenuProvider;
 import ironfurnaces.init.Registration;
 import ironfurnaces.tileentity.BlockWirelessEnergyHeaterTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
@@ -32,7 +28,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -62,45 +57,44 @@ public class BlockWirelessEnergyHeater extends Block implements EntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return createTicker(level, type, ironfurnaces.init.Registration.HEATER_TILE.get());
+        return createTicker(level, type, Registration.HEATER_TILE.get());
     }
 
     @Nullable
     protected static <E extends BlockEntity, A extends BlockEntity> BlockEntityTicker<A> createTickerHelper(BlockEntityType<A> p_152133_, BlockEntityType<E> p_152134_, BlockEntityTicker<? super E> p_152135_) {
-        return p_152134_ == p_152133_ ? (BlockEntityTicker<A>) p_152135_ : null;
+        return p_152134_ == p_152133_ ? (BlockEntityTicker<A>)p_152135_ : null;
     }
 
     @Nullable
     protected static <T extends BlockEntity> BlockEntityTicker<T> createTicker(Level p_151988_, BlockEntityType<T> p_151989_, BlockEntityType<? extends BlockWirelessEnergyHeaterTile> p_151990_) {
-        return p_151988_.isClientSide() ? null : createTickerHelper(p_151989_, p_151990_, BlockWirelessEnergyHeaterTile::tick);
+        return p_151988_.isClientSide ? null : createTickerHelper(p_151989_, p_151990_, BlockWirelessEnergyHeaterTile::tick);
     }
 
     @Override
-    public boolean onDestroyedByPlayer(BlockState state, Level world, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, FluidState fluid) {
-        if (!world.isClientSide()) {
+    public boolean onDestroyedByPlayer(BlockState state, Level world, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
+        if (!world.isClientSide) {
             BlockWirelessEnergyHeaterTile te = (BlockWirelessEnergyHeaterTile) world.getBlockEntity(pos);
-            ItemStack stack = new ItemStack(ironfurnaces.init.Registration.HEATER.get());
+            ItemStack stack = new ItemStack(Registration.HEATER.get());
             if (te.hasCustomName()) {
                 stack.set(DataComponents.CUSTOM_NAME, te.getDisplayName());
             }
             if (te.getEnergy() > 0) {
-                stack.set(ironfurnaces.init.Registration.ENERGY.get(), te.getEnergy());
+                stack.set(Registration.ENERGY.get(), te.getEnergy());
             }
             if (!player.isCreative()) Containers.dropItemStack(world, te.getBlockPos().getX(), te.getBlockPos().getY(), te.getBlockPos().getZ(), stack);
         }
-        return super.onDestroyedByPlayer(state, world, pos, player, toolStack, willHarvest, fluid);
-    }
+        return super.onDestroyedByPlayer(state, world, pos, player, willHarvest, fluid);    }
 
     @Override
     public void setPlacedBy(Level world, BlockPos pos, BlockState state, @Nullable LivingEntity entity, ItemStack stack) {
         if (entity != null) {
-            if (world.getBlockEntity(pos) != null) {
+            if (world.getBlockEntity(pos) != null)
+            {
                 BlockWirelessEnergyHeaterTile te = (BlockWirelessEnergyHeaterTile) world.getBlockEntity(pos);
-                Component s = stack.get(DataComponents.CUSTOM_NAME);
-                if (s != null) {
-                    te.setCustomName(s);
+                if (stack.get(DataComponents.CUSTOM_NAME) != null) {
+                    te.setCustomName(stack.get(DataComponents.CUSTOM_NAME));
                 }
-                int energy = stack.getOrDefault(ironfurnaces.init.Registration.ENERGY.get(), 0);
+                int energy = stack.getOrDefault(Registration.ENERGY.get(), 0);
                 te.setEnergy(energy);
             }
 
@@ -115,23 +109,24 @@ public class BlockWirelessEnergyHeater extends Block implements EntityBlock {
 
     private InteractionResult interactWith(Level level, BlockPos pos, Player player, BlockState state) {
 
-        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
             BlockEntity be = level.getBlockEntity(pos);
-            serverPlayer.openMenu(new PosMenuProvider((MenuProvider) be, pos));
+            serverPlayer.openMenu((MenuProvider) be, buf -> buf.writeBlockPos(pos));
         }
-        return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
-    public void onBlockStateChange(LevelReader levelReader, BlockPos pos, BlockState oldState, BlockState newState) {
-        if (oldState.getBlock() != newState.getBlock() && levelReader instanceof ServerLevel world) {
+    public void onRemove(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean p_196243_5_) {
+        if (state.getBlock() != oldState.getBlock()) {
             BlockEntity te = world.getBlockEntity(pos);
-            if (te instanceof BlockWirelessEnergyHeaterTile heaterTile) {
-                Containers.dropContents(world, pos, heaterTile);
+            if (te instanceof BlockWirelessEnergyHeaterTile) {
+                Containers.dropContents(world, pos, (BlockWirelessEnergyHeaterTile) te);
                 world.updateNeighbourForOutputSignal(pos, this);
             }
+
+            super.onRemove(state, world, pos, oldState, p_196243_5_);
         }
-        super.onBlockStateChange(levelReader, pos, oldState, newState);
     }
 
 }

@@ -8,11 +8,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "C": "bigreactors:reinforced_reactorcasing",
-    "H": "minecraft:hopper",
-    "M": "#c:storage_blocks/iron",
-    "W": "minecraft:bucket",
-    "X": "minecraft:piston"
+    "C": {
+      "item": "bigreactors:reinforced_reactorcasing"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "M": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "W": {
+      "item": "minecraft:bucket"
+    },
+    "X": {
+      "item": "minecraft:piston"
+    }
   },
   "pattern": [
     "CHC",

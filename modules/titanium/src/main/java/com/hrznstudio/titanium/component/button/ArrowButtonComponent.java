@@ -8,8 +8,11 @@
 package com.hrznstudio.titanium.component.button;
 
 import com.hrznstudio.titanium.api.IFactory;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.client.screen.addon.ArrowButtonScreenAddon;
 import com.hrznstudio.titanium.util.FacingUtil;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.Collections;
 import java.util.List;
@@ -24,7 +27,8 @@ public class ArrowButtonComponent extends ButtonComponent {
     }
 
     @Override
-    public List<IFactory<?>> getScreenAddons() {
+    @OnlyIn(Dist.CLIENT)
+    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
         return Collections.singletonList(() -> new ArrowButtonScreenAddon(this));
     }
 

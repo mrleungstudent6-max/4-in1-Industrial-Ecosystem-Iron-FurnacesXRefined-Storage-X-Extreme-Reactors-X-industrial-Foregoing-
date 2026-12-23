@@ -10,14 +10,14 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class PreviewBuilder {
     private final Map<ResourceKey, MutablePreviewItem> items;
     private List<ResourceAmount> outputsOfPatternWithCycle = Collections.emptyList();
     private boolean missing;
-    private final @Nullable PreviewBuilder parent;
+    @Nullable
+    private final PreviewBuilder parent;
 
     private PreviewBuilder() {
         items = new LinkedHashMap<>();

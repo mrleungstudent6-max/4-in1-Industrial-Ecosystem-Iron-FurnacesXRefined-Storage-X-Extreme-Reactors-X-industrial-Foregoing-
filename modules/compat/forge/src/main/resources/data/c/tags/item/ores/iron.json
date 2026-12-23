@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "#forge:ores/iron",
+      "required": false
+    }
+  ]
+}

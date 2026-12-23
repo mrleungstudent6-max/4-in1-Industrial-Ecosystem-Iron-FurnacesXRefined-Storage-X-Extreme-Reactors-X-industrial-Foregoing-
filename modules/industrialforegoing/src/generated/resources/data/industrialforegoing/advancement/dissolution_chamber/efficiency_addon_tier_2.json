@@ -1,15 +1,15 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:efficiency_addon_tier_2"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:efficiency_addon_tier_2"
     }
   ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:dissolution_chamber/efficiency_addon_tier_2"
+        "recipe": "industrialforegoing:dissolution_chamber/efficiency_addon_tier_2"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

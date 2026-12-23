@@ -1,14 +1,7 @@
 package com.refinedmods.refinedstorage.common.support;
 
-
-
-
-
-import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.gui.components.inventory.SlotWidget;
-import net.minecraft.client.gui.components.events.ContainerEventHandler;
-import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
+import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResourceKey;
@@ -29,25 +22,22 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.apiguardian.api.API;
-import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslationAsHeading;
-import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
 
 public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
     protected static final int TITLE_MAX_WIDTH = 162;
@@ -67,27 +57,23 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
 
     protected final TextMarquee titleMarquee;
 
+    protected int imageTextureWidth = 256;
+    protected int imageTextureHeight = 256;
+
     private final Inventory playerInventory;
     private final List<Rect2i> exclusionZones = new ArrayList<>();
-
-    @Nullable
-    protected Slot hoveredSlot;
-
-    private final List<RefinedStorageSlotWidget> slotWidgets = new ArrayList<>();
 
     private int sideButtonY;
 
     @Nullable
     private List<ClientTooltipComponent> deferredTooltip;
 
-    protected AbstractBaseScreen(final T menu, final Inventory playerInventory, final Component title,
-                                 final int width, final int height) {
-        this(menu, playerInventory, new TextMarquee(title, TITLE_MAX_WIDTH), width, height);
+    protected AbstractBaseScreen(final T menu, final Inventory playerInventory, final Component title) {
+        this(menu, playerInventory, new TextMarquee(title, TITLE_MAX_WIDTH));
     }
 
-    protected AbstractBaseScreen(final T menu, final Inventory playerInventory, final TextMarquee title,
-                                 final int width, final int height) {
-        super(menu, playerInventory, title.getText(), width, height);
+    protected AbstractBaseScreen(final T menu, final Inventory playerInventory, final TextMarquee title) {
+        super(menu, playerInventory, title.getText());
         this.playerInventory = playerInventory;
         this.titleLabelX = 7;
         this.titleLabelY = 7;
@@ -116,65 +102,19 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
         exclusionZones.clear();
     }
 
-    protected abstract Identifier getTexture();
+    protected abstract ResourceLocation getTexture();
 
     @Override
-    protected void updateSlotWidgets() {
-        slotWidgets.clear();
-        for (final Slot slot : menu.slots) {
-            slotWidgets.add(new RefinedStorageSlotWidget(this, slot, minecraft, imageWidth, leftPos, topPos));
-        }
-        setSlotWidgets(new ArrayList<>(slotWidgets));
-    }
-
-    protected final List<RefinedStorageSlotWidget> getSlotWidgets() {
-        return slotWidgets;
-    }
-
-    protected void extractSlot(final GuiGraphicsExtractor graphics, final RefinedStorageSlotWidget slotWidget) {
-        // This slot is already rendered somewhere else. Don't render items twice.
-        if (slotWidget.slot() instanceof ResourceSlot resourceSlot && resourceSlot.supportsItemSlotInteractions()) {
-            slotWidget.extractHighlightOnly(graphics);
-            return;
-        }
-        slotWidget.extractSlotContents(graphics);
-    }
-
-    @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics) {
-        if (!slotWidgets.stream().map(RefinedStorageSlotWidget::slot).toList().equals(menu.slots)) {
-            // The menu has replaced its slots, for example after resizing the screen.
-            updateSlotWidgets();
-        }
-        slotWidgets.forEach(slotWidget -> slotWidget.updatePosition(leftPos, topPos));
-        hoveredSlot = getSlotUnderMouse();
-        super.extractRenderState(graphics);
-        hoveredSlot = getSlotUnderMouse();
-        extractTooltip(graphics);
-    }
-
-    @Nullable
-    private Slot getSlotUnderMouse() {
-        final SlotWidget widget = getHoveredSlot();
-        return widget == null ? null : widget.slot();
-    }
-
-    @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics) {
-        super.extractBackground(graphics);
-        extractDefaultBackground(graphics);
-    }
-
-    protected void extractDefaultBackground(final GuiGraphicsExtractor graphics) {
+    protected void renderBg(final GuiGraphics graphics, final float delta, final int mouseX, final int mouseY) {
         final int x = (width - imageWidth) / 2;
         final int y = (height - imageHeight) / 2;
-        graphics.blit(TEXTURED, getTexture(), x, y, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(getTexture(), x, y, 0, 0, imageWidth, imageHeight, imageTextureWidth, imageTextureHeight);
+        renderResourceSlots(graphics);
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics) {
-        final int mouseX = graphics.mouseX();
-        final int mouseY = graphics.mouseY();
+    protected void renderLabels(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+        graphics.pose().popPose();
         final boolean hoveringOverTitle = isHovering(
             titleLabelX,
             titleLabelY,
@@ -183,27 +123,29 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
             mouseX,
             mouseY
         );
-        titleMarquee.render(graphics, titleLabelX, titleLabelY, font, hoveringOverTitle,
-            minecraft.getDeltaTracker().getGameTimeDeltaTicks());
+        titleMarquee.updateStateAndRender(graphics, leftPos + titleLabelX, topPos + titleLabelY, font,
+            hoveringOverTitle, Minecraft.getInstance().getTimer().getGameTimeDeltaTicks());
+        graphics.pose().pushPose();
+        graphics.pose().translate(leftPos, topPos, 0.0F);
         renderPlayerInventoryTitle(graphics);
     }
 
-    protected final void renderPlayerInventoryTitle(final GuiGraphicsExtractor graphics) {
-        graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, -12566464, false);
+    protected final void renderPlayerInventoryTitle(final GuiGraphics graphics) {
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 4210752, false);
     }
 
     @Override
-    protected void extractSlots(final GuiGraphicsExtractor graphics) {
-        super.extractSlots(graphics);
-        renderResourceSlots(graphics);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float delta) {
+        super.render(graphics, mouseX, mouseY, delta);
+        renderTooltip(graphics, mouseX, mouseY);
     }
 
-    protected void renderResourceSlots(final GuiGraphicsExtractor graphics) {
+    protected void renderResourceSlots(final GuiGraphics graphics) {
         if (!(menu instanceof AbstractResourceContainerMenu resourceContainerMenu)) {
             return;
         }
         for (final ResourceSlot slot : resourceContainerMenu.getResourceSlots()) {
-            ResourceSlotRendering.render(graphics, slot);
+            ResourceSlotRendering.render(graphics, slot, leftPos, topPos);
         }
     }
 
@@ -220,33 +162,27 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
         return exclusionZones;
     }
 
-    protected void extractTooltip(final GuiGraphicsExtractor graphics) {
-        final int x = graphics.mouseX();
-        final int y = graphics.mouseY();
+    @Override
+    protected void renderTooltip(final GuiGraphics graphics, final int x, final int y) {
         if (hoveredSlot instanceof UpgradeSlot upgradeSlot) {
             final List<ClientTooltipComponent> tooltip = getUpgradeTooltip(menu.getCarried(), upgradeSlot);
             if (!tooltip.isEmpty()) {
-                graphics.tooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null, 0);
+                Platform.INSTANCE.renderTooltip(graphics, tooltip, x, y);
                 return;
             }
         }
         if (hoveredSlot instanceof ResourceSlot resourceSlot && canInteractWithResourceSlot(resourceSlot, x, y)) {
             final List<ClientTooltipComponent> tooltip = getResourceSlotTooltip(menu.getCarried(), resourceSlot);
             if (!tooltip.isEmpty()) {
-                graphics.tooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null, 0);
+                Platform.INSTANCE.renderTooltip(graphics, tooltip, x, y);
                 return;
             }
         }
         if (deferredTooltip != null) {
-            graphics.tooltip(font, deferredTooltip, x, y, DefaultTooltipPositioner.INSTANCE, null, 0);
+            Platform.INSTANCE.renderTooltip(graphics, deferredTooltip, x, y);
             deferredTooltip = null;
         }
-        if (getHoveredSlot() instanceof RefinedStorageSlotWidget slotWidget) {
-            slotWidget.extractSlotTooltip(graphics);
-        } else if (getFocused() instanceof ContainerEventHandler group
-            && group.getFocused() instanceof RefinedStorageSlotWidget slotWidget) {
-            slotWidget.extractSlotTooltip(graphics);
-        }
+        super.renderTooltip(graphics, x, y);
     }
 
     public void setDeferredTooltip(@Nullable final List<ClientTooltipComponent> deferredTooltip) {
@@ -345,31 +281,31 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int clickedButton) {
         if (hoveredSlot instanceof ResourceSlot resourceSlot
             && !resourceSlot.supportsItemSlotInteractions()
             && !resourceSlot.isDisabled()
-            && canInteractWithResourceSlot(resourceSlot, event.x(), event.y())) {
+            && canInteractWithResourceSlot(resourceSlot, mouseX, mouseY)) {
             if (!tryOpenResourceAmountScreen(resourceSlot)
                 && getMenu() instanceof AbstractResourceContainerMenu resourceMenu) {
-                resourceMenu.sendResourceSlotChange(hoveredSlot.index, event.button() == InputConstants.MOUSE_BUTTON_RIGHT);
+                resourceMenu.sendResourceSlotChange(hoveredSlot.index, clickedButton == 1);
             }
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, clickedButton);
     }
 
     private boolean tryOpenResourceAmountScreen(final ResourceSlot slot) {
         final boolean isFilterSlot = slot.getResource() != null;
         final boolean canModifyAmount = isFilterSlot && slot.canModifyAmount();
-        final boolean isNotTryingToRemoveFilter = !minecraft.hasShiftDown();
+        final boolean isNotTryingToRemoveFilter = !hasShiftDown();
         final boolean isNotCarryingItem = getMenu().getCarried().isEmpty();
         final boolean canOpen = isFilterSlot
             && canModifyAmount
             && isNotTryingToRemoveFilter
             && isNotCarryingItem;
-        if (canOpen) {
-            minecraft.gui.setScreen(createResourceAmountScreen(slot));
+        if (canOpen && minecraft != null) {
+            minecraft.setScreen(createResourceAmountScreen(slot));
         }
         return canOpen;
     }

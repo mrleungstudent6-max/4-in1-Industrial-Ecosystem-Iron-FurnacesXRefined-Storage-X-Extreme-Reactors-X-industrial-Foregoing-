@@ -1,92 +1,92 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) NeoForged and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.registries;
 
+import com.mojang.datafixers.util.Either;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.registries.PatchedRegistry;
-import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
-/// A Deferred Holder is a [Holder] that is constructed with only a pair of ResourceKeys.
-///
-/// It will be populated with the underlying Holder from the registry when available.
-///
-/// @param <T> The type of object being held by this DeferredHolder.
-///
-/// @implNote Similar to vanilla's [PatchedRegistry.LazyHolder] we extend [Holder.Reference]
-public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implements Supplier<T> {
-    /// Creates a new DeferredHolder targeting the value with the specified name in the specified registry.
-    ///
-    /// @param <T>         The type of the target value.
-    /// @param <R>         The registry type.
-    /// @param registryKey The name of the registry the target value is a member of.
-    /// @param valueName   The name of the target value.
-    public static <R, T extends R> DeferredHolder<R, T> create(ResourceKey<? extends Registry<R>> registryKey, Identifier valueName) {
-        return create(registryKey, ResourceKey.create(registryKey, valueName));
+/**
+ * A Deferred Holder is a {@link Holder} that is constructed with only a ResourceKey.
+ *
+ * <p>It will be populated with the underlying Holder from the registry when available.
+ *
+ * @param <T> The type of object being held by this DeferredHolder.
+ */
+public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
+    /**
+     * Creates a new DeferredHolder targeting the value with the specified name in the specified registry.
+     *
+     * @param <T>         The type of the target value.
+     * @param <R>         The registry type.
+     * @param registryKey The name of the registry the target value is a member of.
+     * @param valueName   The name of the target value.
+     */
+    public static <R, T extends R> DeferredHolder<R, T> create(ResourceKey<? extends Registry<R>> registryKey, ResourceLocation valueName) {
+        return create(ResourceKey.create(registryKey, valueName));
     }
 
-    /// Creates a new DeferredHolder targeting the specified value in the specified registry.
-    ///
-    /// @param <T>         The type of the target value.
-    /// @param <R>         The registry type.
-    /// @param registryKey The name of the registry the target value is a member of.
-    /// @param valueKey    The resource key of the target value.
-    public static <R, T extends R> DeferredHolder<R, T> create(ResourceKey<? extends Registry<R>> registryKey, ResourceKey<R> valueKey) {
-        return new DeferredHolder<>(registryKey, valueKey);
+    /**
+     * Creates a new DeferredHolder targeting the value with the specified name in the specified registry.
+     *
+     * @param <T>          The registry type.
+     * @param registryName The name of the registry the target value is a member of.
+     * @param valueName    The name of the target value.
+     */
+    public static <R, T extends R> DeferredHolder<R, T> create(ResourceLocation registryName, ResourceLocation valueName) {
+        return create(ResourceKey.createRegistryKey(registryName), valueName);
     }
 
-    /// Creates a new [DeferredHolder] targeting the specified value.
-    ///
-    /// This must only be used for common registries. Client registries have a different root registry and must use either of the two-arg overloads.
-    ///
-    /// @param <T>      The type of the target value.
-    /// @param <R>      The registry type.
-    /// @param valueKey The resource key of the target value.
-    public static <R, T extends R> DeferredHolder<R, T> createCommon(ResourceKey<R> valueKey) {
-        return create(valueKey.registryKey(), valueKey);
+    /**
+     * Creates a new DeferredHolder targeting the specified value.
+     *
+     * @param <T> The type of the target value.
+     * @param key The resource key of the target value.
+     */
+    public static <R, T extends R> DeferredHolder<R, T> create(ResourceKey<R> key) {
+        return new DeferredHolder<>(key);
     }
 
-    /// The key of the containing registry.
-    private final ResourceKey<? extends Registry<R>> registryKey;
-    /// The currently cached value.
+    /**
+     * The resource key of the target object.
+     */
+    protected final ResourceKey<R> key;
+
+    /**
+     * The currently cached value.
+     */
     @Nullable
     private Holder<R> holder = null;
 
-    /// Creates a new DeferredHolder with a ResourceKey pair.
-    ///
-    /// Attempts to bind immediately if possible.
-    ///
-    /// @param registryKey The resource key of the containing registry
-    /// @param valueKey    The resource key of the target object
-    /// @see #create(ResourceKey, Identifier)
-    @SuppressWarnings("unchecked")
-    protected DeferredHolder(ResourceKey<? extends Registry<R>> registryKey, ResourceKey<R> valueKey) {
-        Objects.requireNonNull(valueKey);
-        // Attempt to get the registry, but if it isn't present just pass null and make sure we override any uses of owner in reference
-        Registry<R> registry = (Registry<R>) BuiltInLookup.find(registryKey);
-        super(Holder.Reference.Type.STAND_ALONE, registry, valueKey, null);
-        this.registryKey = registryKey;
+    /**
+     * Creates a new DeferredHolder with a ResourceKey.
+     *
+     * <p>Attempts to bind immediately if possible.
+     *
+     * @param key The resource key of the target object.
+     * @see #create(ResourceKey, ResourceLocation)
+     * @see #create(ResourceLocation, ResourceLocation)
+     * @see #create(ResourceKey)
+     */
+    protected DeferredHolder(ResourceKey<R> key) {
+        this.key = Objects.requireNonNull(key);
         this.bind(false);
-    }
-
-    /// {@return The ID of the registry this DeferredHolder is attached to}
-    public ResourceKey<? extends Registry<R>> getRegistryKey() {
-        return registryKey;
     }
 
     /**
@@ -100,7 +100,7 @@ public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implemen
     public T value() {
         bind(true);
         if (this.holder == null) {
-            throw new NullPointerException("Trying to access unbound value: " + this.key());
+            throw new NullPointerException("Trying to access unbound value: " + this.key);
         }
 
         return (T) this.holder.value();
@@ -126,10 +126,15 @@ public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implemen
         return isBound() ? Optional.of(value()) : Optional.empty();
     }
 
-    /// {@return the registry that this DeferredHolder is pointing at, or `null` if it doesn't exist}
+    /**
+     * Returns the registry that this DeferredHolder is pointing at, or {@code null} if it doesn't exist.
+     *
+     * @return the registry that this DeferredHolder is pointing at, or {@code null} if it doesn't exist
+     */
+    @Nullable
     @SuppressWarnings("unchecked")
-    public HolderLookup.@Nullable RegistryLookup<R> unwrapLookup() {
-        return (Registry<R>) BuiltInLookup.find(registryKey);
+    protected Registry<R> getRegistry() {
+        return (Registry<R>) BuiltInRegistries.REGISTRY.get(this.key.registry());
     }
 
     /**
@@ -143,24 +148,42 @@ public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implemen
     protected final void bind(boolean throwOnMissingRegistry) {
         if (this.holder != null) return;
 
-        HolderLookup.RegistryLookup<R> registry = unwrapLookup();
+        Registry<R> registry = getRegistry();
         if (registry != null) {
-            this.holder = registry.get(this.key()).orElse(null);
+            this.holder = registry.getHolder(this.key).orElse(null);
         } else if (throwOnMissingRegistry) {
-            throw new IllegalStateException("Registry not present for " + this + ": " + this.key().registry());
+            throw new IllegalStateException("Registry not present for " + this + ": " + this.key.registry());
         }
     }
 
     /**
      * @return The ID of the object pointed to by this DeferredHolder.
      */
-    public Identifier getId() {
-        return this.key().identifier();
+    public ResourceLocation getId() {
+        return this.key.location();
+    }
+
+    /**
+     * @return The ResourceKey of the object pointed to by this DeferredHolder.
+     */
+    public ResourceKey<R> getKey() {
+        return this.key;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        return obj instanceof Holder<?> h && h.kind() == Kind.REFERENCE && h.unwrapKey().orElse(null) == this.key;
+    }
+
+    @Override
+    public int hashCode() {
+        return this.key.hashCode();
     }
 
     @Override
     public String toString() {
-        return String.format(Locale.ENGLISH, "DeferredHolder{%s}", this.key());
+        return String.format(Locale.ENGLISH, "DeferredHolder{%s}", this.key);
     }
 
     /**
@@ -175,16 +198,30 @@ public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implemen
         return this.holder != null && this.holder.isBound();
     }
 
+    /**
+     * {@return true if the passed ResourceLocation is the same as the ID of the target object}
+     */
     @Override
-    public boolean areComponentsBound() {
-        bind(false);
-        return this.holder != null && this.holder.areComponentsBound();
+    public boolean is(ResourceLocation id) {
+        return id.equals(this.key.location());
     }
 
+    /**
+     * {@return true if the passed ResourceKey is the same as this holder's resource key}
+     */
     @Override
-    public DataComponentMap components() {
-        bind(true);
-        return this.holder != null ? this.holder.components() : DataComponentMap.EMPTY;
+    public boolean is(ResourceKey<R> key) {
+        return key == this.key;
+    }
+
+    /**
+     * Evaluates the passed predicate against this holder's resource key.
+     *
+     * @return {@code true} if the filter matches {@linkplain #getKey() this DH's resource key}
+     */
+    @Override
+    public boolean is(Predicate<ResourceKey<R>> filter) {
+        return filter.test(this.key);
     }
 
     /**
@@ -206,6 +243,7 @@ public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implemen
         return this.holder != null && this.holder.is(holder);
     }
 
+
     /**
      * {@return all tags present on the underlying object}
      *
@@ -215,6 +253,33 @@ public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implemen
     public Stream<TagKey<R>> tags() {
         bind(false);
         return this.holder != null ? this.holder.tags() : Stream.empty();
+    }
+
+    /**
+     * Returns an {@link Either#left()} containing {@linkplain #getKey() the resource key of this holder}.
+     *
+     * @apiNote This method is implemented for {@link Holder} compatibility, but {@link #getKey()} should be preferred.
+     */
+    @Override
+    public Either<ResourceKey<R>, R> unwrap() {
+        // Holder.Reference always returns the key, do the same here.
+        return Either.left(this.key);
+    }
+
+    /**
+     * Returns the resource key of this holder.
+     *
+     * @return a present optional containing {@linkplain #getKey() the resource key of this holder}
+     * @apiNote This method is implemented for {@link Holder} compatibility, but {@link #getKey()} should be preferred.
+     */
+    @Override
+    public Optional<ResourceKey<R>> unwrapKey() {
+        return Optional.of(this.key);
+    }
+
+    @Override
+    public Kind kind() {
+        return Kind.REFERENCE;
     }
 
     @Override

@@ -1,7 +1,9 @@
 {
   "type": "bigreactors:fluidizersolid",
   "ingredient": {
-    "ingredient": "bigreactors:blutonium_block",
+    "ingredient": {
+      "item": "bigreactors:blutonium_block"
+    },
     "count": 1
   },
   "result": {

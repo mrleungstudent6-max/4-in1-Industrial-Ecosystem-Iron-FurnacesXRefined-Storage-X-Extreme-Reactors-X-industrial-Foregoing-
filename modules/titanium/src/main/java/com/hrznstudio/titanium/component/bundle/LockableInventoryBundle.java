@@ -9,6 +9,7 @@ package com.hrznstudio.titanium.component.bundle;
 
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.block.tile.BasicTile;
 import com.hrznstudio.titanium.client.screen.addon.LockableOverlayAddon;
 import com.hrznstudio.titanium.client.screen.addon.StateButtonAddon;
@@ -20,14 +21,15 @@ import com.hrznstudio.titanium.component.button.ButtonComponent;
 import com.hrznstudio.titanium.component.inventory.InventoryComponent;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
 import com.hrznstudio.titanium.container.addon.IContainerAddon;
-import com.hrznstudio.titanium.nbthandler.INBTSerializable;
-import com.hrznstudio.titanium.util.ItemStackSerialization;
 import com.hrznstudio.titanium.util.LangUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 
 import javax.annotation.Nonnull;
 import java.util.Arrays;
@@ -57,7 +59,8 @@ public class LockableInventoryBundle<T extends BasicTile & IComponentHarness> im
         this.isLocked = isLocked;
         this.buttonAddon = new ButtonComponent(lockPosX, lockPosY, 14,14){
             @Override
-            public List<IFactory<?>> getScreenAddons() {
+            @OnlyIn(Dist.CLIENT)
+            public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
                 return Collections.singletonList(() -> new StateButtonAddon(buttonAddon,
                     new StateButtonInfo(0, AssetTypes.BUTTON_UNLOCKED, ChatFormatting.GOLD + LangUtil.getString("tooltip.titanium.locks") +  ChatFormatting.WHITE +  " " + LangUtil.getString("tooltip.titanium.facing_handler." + inventory.getName().toLowerCase())),
                     new StateButtonInfo(1, AssetTypes.BUTTON_LOCKED, ChatFormatting.GOLD + LangUtil.getString("tooltip.titanium.unlocks") + ChatFormatting.WHITE + " " + LangUtil.getString("tooltip.titanium.facing_handler." + inventory.getName().toLowerCase()))) {
@@ -79,7 +82,8 @@ public class LockableInventoryBundle<T extends BasicTile & IComponentHarness> im
 
     @Nonnull
     @Override
-    public List<IFactory<?>> getScreenAddons() {
+    @OnlyIn(Dist.CLIENT)
+    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
         return inventory instanceof SidedInventoryComponent ? Collections.singletonList(() -> new LockableOverlayAddon((SidedInventoryComponent) inventory, this.lockPosX, this.lockPosY)) : Collections.emptyList();
     }
 
@@ -97,27 +101,27 @@ public class LockableInventoryBundle<T extends BasicTile & IComponentHarness> im
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderGetter.Provider provider) {
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag compoundNBT = new CompoundTag();
         compoundNBT.put("Inventory", this.inventory.serializeNBT(provider));
         compoundNBT.putBoolean("Locked", this.isLocked);
         ListTag nbt = new ListTag();
         for (ItemStack stack : this.filter) {
-            nbt.add(ItemStackSerialization.save(provider, stack));
+            nbt.add(stack.saveOptional(provider));
         }
         compoundNBT.put("Filter", nbt);
         return compoundNBT;
     }
 
     @Override
-    public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
-        this.inventory.deserializeNBT(provider, nbt.getCompoundOrEmpty("Inventory"));
-        this.isLocked = nbt.getBooleanOr("Locked", false);
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        this.inventory.deserializeNBT(provider, nbt.getCompound("Inventory"));
+        this.isLocked = nbt.getBoolean("Locked");
         ListTag list = (ListTag) nbt.get("Filter");
         this.filter = new ItemStack[list.size()];
         Arrays.fill(this.filter, ItemStack.EMPTY);
         for (int i = 0; i < list.size(); i++) {
-            this.filter[i] = ItemStackSerialization.load(provider, list.getCompoundOrEmpty(i));
+            this.filter[i] = ItemStack.parseOptional(provider, list.getCompound(i));
         }
         updateFilter();
     }
@@ -152,5 +156,6 @@ public class LockableInventoryBundle<T extends BasicTile & IComponentHarness> im
 
     public void setLocked(boolean locked) {
         isLocked = locked;
+        this.updateFilter();
     }
 }

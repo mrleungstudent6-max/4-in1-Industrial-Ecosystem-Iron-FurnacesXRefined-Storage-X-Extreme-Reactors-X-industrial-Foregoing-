@@ -4,6 +4,9 @@ import industrialnexus.neo.api.distmarker.Dist;
 import industrialnexus.neo.platform.Services;
 
 public final class FMLEnvironment {
+    public static final Dist dist = getDist();
+    public static final boolean production = isProduction();
+
     private FMLEnvironment() {}
 
     public static Dist getDist() { return Services.PLATFORM.isClient() ? Dist.CLIENT : Dist.DEDICATED_SERVER; }

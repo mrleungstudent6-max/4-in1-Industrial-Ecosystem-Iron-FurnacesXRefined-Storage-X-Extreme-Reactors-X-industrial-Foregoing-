@@ -1,7 +1,9 @@
 {
   "type": "bigreactors:reprocessor",
   "fluid": {
-    "ingredient": "bigreactors:rossinite",
+    "ingredient": {
+      "fluid": "bigreactors:rossinite"
+    },
     "amount": 2000
   },
   "result": {
@@ -9,7 +11,9 @@
     "id": "bigreactors:insanite_ingot"
   },
   "waste": {
-    "ingredient": "bigreactors:benitoite_crystal",
+    "ingredient": {
+      "item": "bigreactors:benitoite_crystal"
+    },
     "count": 16
   }
 }

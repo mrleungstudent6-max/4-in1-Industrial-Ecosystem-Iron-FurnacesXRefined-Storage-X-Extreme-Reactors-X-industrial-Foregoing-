@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:marine_fisher"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:marine_fisher"
     }
   ],
   "parent": "minecraft:recipes/root",
@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "industrialforegoing:marine_fisher"
+        "recipe": "industrialforegoing:marine_fisher"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

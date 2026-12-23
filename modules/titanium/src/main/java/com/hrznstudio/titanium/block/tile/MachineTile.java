@@ -12,6 +12,7 @@ import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.IMachine;
 import com.hrznstudio.titanium.api.augment.IAugmentType;
 import com.hrznstudio.titanium.api.client.AssetTypes;
+import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.block.BasicTileBlock;
 import com.hrznstudio.titanium.client.screen.addon.AssetScreenAddon;
 import com.hrznstudio.titanium.component.inventory.InventoryComponent;
@@ -22,16 +23,19 @@ import com.hrznstudio.titanium.util.FacingUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public abstract class MachineTile<T extends MachineTile<T>> extends PoweredTile<T> implements IMachine {
     @Save
@@ -49,6 +53,7 @@ public abstract class MachineTile<T extends MachineTile<T>> extends PoweredTile<
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public void initClient() {
         super.initClient();
         addGuiAddonFactory(getAugmentBackground());
@@ -92,7 +97,8 @@ public abstract class MachineTile<T extends MachineTile<T>> extends PoweredTile<
                 .setRange(1, 4);
     }
 
-    public IFactory<?> getAugmentBackground() {
+    @OnlyIn(Dist.CLIENT)
+    public IFactory<? extends IScreenAddon> getAugmentBackground() {
         return () -> new AssetScreenAddon(AssetTypes.AUGMENT_BACKGROUND, 175, 4, true);
     }
 
@@ -101,23 +107,23 @@ public abstract class MachineTile<T extends MachineTile<T>> extends PoweredTile<
         for (int i = 0; i < augmentInventory.getSlots(); i++) {
             var stack = augmentInventory.getStackInSlot(i);
             if (predicate.test(stack)) {
-                augments.add(stack);
+                augments.add(augmentInventory.getStackInSlot(i));
             }
         }
         return augments;
     }
 
     private List<ItemStack> getItemStackAugments() {
-        return getItemStackAugments(ignored -> true);
+        return this.getItemStackAugments(ignored -> true);
     }
 
     @Override
-    public InteractionResult onActivated(Player playerIn, InteractionHand hand, Direction facing, double hitX, double hitY, double hitZ) {
-        if (super.onActivated(playerIn, hand, facing, hitX, hitY, hitZ) == InteractionResult.SUCCESS) {
-            return InteractionResult.SUCCESS;
+    public ItemInteractionResult onActivated(Player playerIn, InteractionHand hand, Direction facing, double hitX, double hitY, double hitZ) {
+        if (super.onActivated(playerIn, hand, facing, hitX, hitY, hitZ) == ItemInteractionResult.SUCCESS) {
+            return ItemInteractionResult.SUCCESS;
         }
         openGui(playerIn);
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 
     public SidedInventoryComponent<T> getAugmentInventory() {

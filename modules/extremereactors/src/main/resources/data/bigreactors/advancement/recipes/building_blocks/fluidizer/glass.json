@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "bigreactors:fluidizer/glass"
+        "recipe": "bigreactors:fluidizer/glass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

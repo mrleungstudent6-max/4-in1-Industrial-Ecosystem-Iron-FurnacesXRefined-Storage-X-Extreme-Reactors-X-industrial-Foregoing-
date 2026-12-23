@@ -1,32 +1,27 @@
 package industrialnexus.extremereactors.machine;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import java.util.function.Predicate;
 
 /** A single fluid tank with a filter. */
-public class Tank extends FluidStacksResourceHandler {
-    private final Predicate<Fluid> filter;
-
+public class Tank extends FluidTank {
     public Tank(int capacity, Predicate<Fluid> filter) {
-        super(1, capacity);
-        this.filter = filter;
+        super(capacity, stack -> filter.test(stack.getFluid()));
     }
 
     @Override
-    public boolean isValid(int index, FluidResource resource) {
-        return filter.test(resource.getFluid());
-    }
-
-    public void setCapacity(int capacity) {
-        this.capacity = capacity;
+    public Tank setCapacity(int capacity) {
+        super.setCapacity(capacity);
         if (amount() > capacity) {
             setAmount(capacity);
         }
+        return this;
     }
 
     public int capacity() {
@@ -34,7 +29,7 @@ public class Tank extends FluidStacksResourceHandler {
     }
 
     public int amount() {
-        return getAmountAsInt(0);
+        return getFluidAmount();
     }
 
     public int space() {
@@ -42,32 +37,44 @@ public class Tank extends FluidStacksResourceHandler {
     }
 
     public Fluid fluid() {
-        return getResource(0).getFluid();
+        return getFluid().getFluid();
+    }
+
+    private void set(FluidStack stack) {
+        setFluid(stack);
+        onContentsChanged();
     }
 
     public void setAmount(int amount) {
-        set(0, amount <= 0 ? FluidResource.EMPTY : getResource(0), Math.max(0, amount));
+        set(amount <= 0 ? FluidStack.EMPTY : getFluid().copyWithAmount(amount));
     }
 
     /** Adds fluid made by the machine itself. */
     public void produce(Fluid fluid, int amount) {
         if (amount > 0) {
-            FluidResource resource = amount() > 0 ? getResource(0) : FluidResource.of(fluid);
-            set(0, resource, Math.min(capacity, amount() + amount));
+            int total = Math.min(capacity, amount() + amount);
+            set(amount() > 0 ? getFluid().copyWithAmount(total) : new FluidStack(fluid, total));
         }
     }
 
     public void clear() {
-        set(0, FluidResource.EMPTY, 0);
+        set(FluidStack.EMPTY);
+    }
+
+    public CompoundTag serializeNBT(HolderLookup.Provider registries) {
+        return writeToNBT(registries, new CompoundTag());
+    }
+
+    public void deserializeNBT(HolderLookup.Provider registries, CompoundTag tag) {
+        readFromNBT(registries, tag);
     }
 
     public void gui(CompoundTag tag, String key) {
         CompoundTag tank = new CompoundTag();
-        FluidStack stack = getResource(0).toStack(1);
         tank.putInt("amount", amount());
         tank.putInt("capacity", capacity);
         if (amount() > 0) {
-            tank.putString("fluid", net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(stack.getFluid()).toString());
+            tank.putString("fluid", BuiltInRegistries.FLUID.getKey(fluid()).toString());
         }
         tag.put(key, tank);
     }

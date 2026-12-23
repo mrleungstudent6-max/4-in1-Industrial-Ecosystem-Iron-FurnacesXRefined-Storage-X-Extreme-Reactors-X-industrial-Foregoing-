@@ -1,23 +1,34 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:mechanical_dirt"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:mechanical_dirt"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
-    "minecraft:dirt",
-    "minecraft:dirt",
-    "minecraft:rotten_flesh",
-    "minecraft:rotten_flesh",
-    "#industrialforegoing:machine_frame/pity"
+    {
+      "item": "minecraft:dirt"
+    },
+    {
+      "item": "minecraft:dirt"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "tag": "industrialforegoing:machine_frame/pity"
+    }
   ],
   "inputFluid": {
     "amount": 1000,
-    "ingredient": "industrialforegoing:meat"
+    "fluid": "industrialforegoing:meat"
   },
   "output": {
+    "count": 1,
     "id": "industrialforegoing:mechanical_dirt"
   },
   "processingTime": 100

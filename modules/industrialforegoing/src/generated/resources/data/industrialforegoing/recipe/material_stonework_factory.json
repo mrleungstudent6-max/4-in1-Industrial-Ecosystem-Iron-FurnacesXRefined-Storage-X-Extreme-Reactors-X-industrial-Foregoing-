@@ -1,20 +1,34 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:material_stonework_factory"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:material_stonework_factory"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": "#c:gears/gold",
-    "b": "industrialforegoing:pink_slime",
-    "c": "minecraft:crafting_table",
-    "f": "minecraft:furnace",
-    "g": "minecraft:diamond_pickaxe",
-    "m": "#industrialforegoing:machine_frame/advanced",
-    "p": "#c:plastics"
+    "a": {
+      "tag": "c:gears/gold"
+    },
+    "b": {
+      "item": "industrialforegoing:pink_slime"
+    },
+    "c": {
+      "item": "minecraft:crafting_table"
+    },
+    "f": {
+      "item": "minecraft:furnace"
+    },
+    "g": {
+      "item": "minecraft:diamond_pickaxe"
+    },
+    "m": {
+      "tag": "industrialforegoing:machine_frame/advanced"
+    },
+    "p": {
+      "tag": "c:plastics"
+    }
   },
   "pattern": [
     "pcp",
@@ -22,6 +36,7 @@
     "aba"
   ],
   "result": {
+    "count": 1,
     "id": "industrialforegoing:material_stonework_factory"
   }
 }

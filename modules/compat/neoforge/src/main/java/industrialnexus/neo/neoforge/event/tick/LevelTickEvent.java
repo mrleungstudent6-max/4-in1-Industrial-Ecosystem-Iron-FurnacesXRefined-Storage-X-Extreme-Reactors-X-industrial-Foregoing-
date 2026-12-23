@@ -1,12 +1,13 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) NeoForged and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.event.tick;
 
 import java.util.function.BooleanSupplier;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import industrialnexus.neo.bus.api.Event;
@@ -46,7 +47,7 @@ public abstract class LevelTickEvent extends Event {
     /**
      * {@link LevelTickEvent.Pre} is fired once per game tick, per level, before the level performs work for the current tick.
      * <p>
-     * This event fires on both the logical client and logical server, for {@code ClientLevel} and {@link ServerLevel} respectively.
+     * This event fires on both the logical client and logical server, for {@link ClientLevel} and {@link ServerLevel} respectively.
      */
     public static class Pre extends LevelTickEvent {
         public Pre(BooleanSupplier haveTime, Level level) {
@@ -57,7 +58,7 @@ public abstract class LevelTickEvent extends Event {
     /**
      * {@link LevelTickEvent.Post} is fired once per game tick, per level, after the level performs work for the current tick.
      * <p>
-     * This event fires on both the logical client and logical server, for {@code ClientLevel} and {@link ServerLevel} respectively.
+     * This event fires on both the logical client and logical server, for {@link ClientLevel} and {@link ServerLevel} respectively.
      */
     public static class Post extends LevelTickEvent {
         public Post(BooleanSupplier haveTime, Level level) {

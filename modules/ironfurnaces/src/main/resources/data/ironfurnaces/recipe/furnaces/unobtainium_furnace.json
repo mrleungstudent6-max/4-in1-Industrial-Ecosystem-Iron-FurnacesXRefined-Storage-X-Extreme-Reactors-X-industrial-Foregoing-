@@ -1,13 +1,4 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:not",
-      "value": {
-        "type": "neoforge:tag_empty",
-        "tag": "c:ingots/unobtainium"
-      }
-    }
-  ],
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "B#B",
@@ -15,11 +6,23 @@
     "B#B"
   ],
   "key": {
-    "#": "#c:ingots/unobtainium",
-    "X": "#c:furnaces/vibranium",
-    "B": "#ironfurnaces:unobtainium_corners"
+    "#": {
+      "tag": "c:ingots/unobtainium"
+    },
+    "X": {
+      "tag": "c:furnaces/vibranium"
+    },
+    "B": {
+      "tag": "c:storage_blocks/unobtainium"
+    }
   },
   "result": {
     "id": "ironfurnaces:unobtainium_furnace"
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "allthemodium"
+    }
+  ]
 }

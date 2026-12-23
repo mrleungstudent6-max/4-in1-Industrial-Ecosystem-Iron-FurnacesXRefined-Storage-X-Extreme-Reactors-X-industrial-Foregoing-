@@ -10,8 +10,7 @@ import com.refinedmods.refinedstorage.api.storage.external.ExternalStorageProvid
 import com.refinedmods.refinedstorage.api.storage.tracked.TrackedStorageRepository;
 
 import java.util.function.LongSupplier;
-
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class ExternalStorageNetworkNode extends AbstractNetworkNode implements StorageProvider {
     private final long energyUsage;

@@ -13,14 +13,9 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -187,9 +182,8 @@ public abstract class Machine {
         }
         prepare();
         if (data != null) {
-            ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data);
-            active = input.getBooleanOr("active", false);
-            load(input);
+            active = data.getBoolean("active");
+            load(data);
         }
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
             BlockState state = level.getBlockState(pos);
@@ -226,20 +220,20 @@ public abstract class Machine {
 
     /** The contents for the master part to save. */
     public final CompoundTag contents() {
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        CompoundTag output = new CompoundTag();
         output.putBoolean("active", active);
         save(output);
-        return output.buildResult();
+        return output;
     }
 
-    protected abstract void save(ValueOutput output);
+    protected abstract void save(CompoundTag output);
 
-    protected abstract void load(ValueInput input);
+    protected abstract void load(CompoundTag input);
 
     /** Loads a tank, whose size may have changed since. */
-    protected static void loadTank(ValueInput input, String key, Tank tank) {
+    protected void loadTank(CompoundTag input, String key, Tank tank) {
         int capacity = tank.capacity();
-        input.child(key).ifPresent(tank::deserialize);
+        tank.deserializeNBT(level.registryAccess(), input.getCompound(key));
         tank.setCapacity(capacity);
     }
 

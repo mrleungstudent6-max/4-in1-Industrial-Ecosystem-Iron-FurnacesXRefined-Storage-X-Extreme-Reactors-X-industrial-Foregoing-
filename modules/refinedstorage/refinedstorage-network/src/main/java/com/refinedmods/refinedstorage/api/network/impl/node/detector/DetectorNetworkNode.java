@@ -3,7 +3,7 @@ package com.refinedmods.refinedstorage.api.network.impl.node.detector;
 import com.refinedmods.refinedstorage.api.network.impl.node.AbstractNetworkNode;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class DetectorNetworkNode extends AbstractNetworkNode {
     private final long energyUsage;

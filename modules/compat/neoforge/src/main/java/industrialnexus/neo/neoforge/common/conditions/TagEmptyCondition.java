@@ -1,35 +1,49 @@
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) Forge Development LLC and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.common.conditions;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 
-public record TagEmptyCondition<T>(TagKey<T> tag) implements ICondition {
-    public static final MapCodec<TagEmptyCondition<?>> CODEC = RecordCodecBuilder.mapCodec(instance -> instance
-            .group(Identifier.CODEC.optionalFieldOf("registry", Registries.ITEM.identifier()).forGetter(condition -> condition.tag().registry().identifier()),
-                    Identifier.CODEC.fieldOf("tag").forGetter(condition -> condition.tag().location()))
-            .apply(instance, TagEmptyCondition::new));
+public record TagEmptyCondition(TagKey<Item> tag) implements ICondition {
+    public static final MapCodec<TagEmptyCondition> CODEC = RecordCodecBuilder.mapCodec(
+            builder -> builder
+                    .group(
+                            ResourceLocation.CODEC.xmap(loc -> TagKey.create(Registries.ITEM, loc), TagKey::location).fieldOf("tag").forGetter(TagEmptyCondition::tag))
+                    .apply(builder, TagEmptyCondition::new));
 
-    private TagEmptyCondition(Identifier registryType, Identifier tagName) {
-        this(TagKey.create(ResourceKey.createRegistryKey(registryType), tagName));
+    public TagEmptyCondition(String location) {
+        this(ResourceLocation.parse(location));
+    }
+
+    public TagEmptyCondition(String namespace, String path) {
+        this(ResourceLocation.fromNamespaceAndPath(namespace, path));
+    }
+
+    public TagEmptyCondition(ResourceLocation tag) {
+        this(TagKey.create(Registries.ITEM, tag));
     }
 
     @Override
     public boolean test(ICondition.IContext context) {
-        return context.getTag(this.tag).isEmpty();
+        return context.getTag(tag).isEmpty();
     }
 
     @Override
     public MapCodec<? extends ICondition> codec() {
         return CODEC;
+    }
+
+    @Override
+    public String toString() {
+        return "tag_empty(\"" + tag.location() + "\")";
     }
 }

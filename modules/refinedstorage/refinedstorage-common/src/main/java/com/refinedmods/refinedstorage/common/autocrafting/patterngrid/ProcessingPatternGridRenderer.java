@@ -1,36 +1,31 @@
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
-
-import net.minecraft.client.gui.GuiPipeline;
 import com.refinedmods.refinedstorage.common.Platform;
-import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResourceKey;
 import com.refinedmods.refinedstorage.common.grid.AutocraftableResourceHint;
 import com.refinedmods.refinedstorage.common.grid.screen.AbstractGridScreen;
 import com.refinedmods.refinedstorage.common.support.ResourceSlotRendering;
 import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
 import com.refinedmods.refinedstorage.common.support.widget.ScrollbarWidget;
-import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_HEIGHT;
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_PADDING;
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_WIDTH;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.gui.GuiPipeline.TEXTURED;
+import static net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.renderSlotHighlight;
 
 class ProcessingPatternGridRenderer implements PatternGridRenderer {
-    private static final Identifier PROCESSING = createIdentifier("pattern_grid/processing");
-    private static final Identifier PROCESSING_MATRIX = createIdentifier("pattern_grid/processing_matrix");
+    private static final ResourceLocation PROCESSING = createIdentifier("pattern_grid/processing");
+    private static final ResourceLocation PROCESSING_MATRIX = createIdentifier("pattern_grid/processing_matrix");
     private static final int INDIVIDUAL_PROCESSING_MATRIX_SIZE = 54;
     private static final int PROCESSING_MATRIX_SLOT_SIZE = 18;
     private static final int PROCESSING_INSET_Y_PADDING = 9;
@@ -111,7 +106,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
             ScrollbarWidget.Type.SMALL,
             52
         );
-        s.setVisible(isScrollbarVisible(menu));
+        s.visible = isScrollbarVisible(menu);
         s.setListener(offset -> onScrollbarChanged((int) offset));
         return s;
     }
@@ -155,12 +150,12 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
     }
 
     @Override
-    public void render(final GuiGraphicsExtractor graphics,
+    public void render(final GuiGraphics graphics,
                        final int mouseX,
                        final int mouseY,
                        final float partialTicks) {
         if (scrollbar != null) {
-            scrollbar.extractRenderState(graphics);
+            scrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
     }
 
@@ -175,12 +170,11 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
     }
 
     @Override
-    public void renderBackground(final GuiGraphicsExtractor graphics,
+    public void renderBackground(final GuiGraphics graphics,
                                  final float partialTicks,
                                  final int mouseX,
                                  final int mouseY) {
-        graphics.blitSprite(TEXTURED, PROCESSING,
-            x + INSET_PADDING, y + INSET_PADDING + PROCESSING_INSET_Y_PADDING, 130, 54);
+        graphics.blitSprite(PROCESSING, x + INSET_PADDING, y + INSET_PADDING + PROCESSING_INSET_Y_PADDING, 130, 54);
         renderMatrix(
             graphics,
             x + INSET_PADDING + 1,
@@ -199,7 +193,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
         );
     }
 
-    private void renderMatrix(final GuiGraphicsExtractor graphics,
+    private void renderMatrix(final GuiGraphics graphics,
                               final int startX,
                               final int endX,
                               final int mouseX,
@@ -214,7 +208,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
         graphics.disableScissor();
     }
 
-    private void renderMatrix(final GuiGraphicsExtractor graphics, final boolean input) {
+    private void renderMatrix(final GuiGraphics graphics, final boolean input) {
         final int xx = x + INSET_PADDING + (!input ? INDIVIDUAL_PROCESSING_MATRIX_SIZE + 2 : 0);
         final int startY = y + PROCESSING_INSET_Y_PADDING - INDIVIDUAL_PROCESSING_MATRIX_SIZE;
         final int endY = y + PROCESSING_INSET_Y_PADDING + 4 + INDIVIDUAL_PROCESSING_MATRIX_SIZE;
@@ -230,7 +224,6 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
                 continue;
             }
             graphics.blitSprite(
-                TEXTURED,
                 PROCESSING_MATRIX,
                 xx,
                 yy,
@@ -240,12 +233,10 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
         }
     }
 
-    private void renderMatrixSlots(final GuiGraphicsExtractor graphics,
+    private void renderMatrixSlots(final GuiGraphics graphics,
                                    final int mouseX,
                                    final int mouseY,
                                    final boolean input) {
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(leftPos, topPos);
         for (final ResourceSlot resourceSlot : menu.getResourceSlots()) {
             if (resourceSlot.isActive()
                 && resourceSlot instanceof ProcessingMatrixResourceSlot matrixSlot
@@ -253,35 +244,29 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
                 renderMatrixSlot(graphics, mouseX, mouseY, resourceSlot, matrixSlot);
             }
         }
-        graphics.pose().popMatrix();
     }
 
-    private void renderMatrixSlot(final GuiGraphicsExtractor graphics,
+    private void renderMatrixSlot(final GuiGraphics graphics,
                                   final int mouseX,
                                   final int mouseY,
                                   final ResourceSlot resourceSlot,
                                   final ProcessingMatrixResourceSlot matrixSlot) {
-        final PlatformResourceKey resource = matrixSlot.getResource();
-        if (resource != null && menu.getRepository().isSticky(resource)) {
+        if (matrixSlot.getResource() != null && menu.getRepository().isSticky(matrixSlot.getResource())) {
             AbstractGridScreen.renderSlotBackground(
                 graphics,
-                resourceSlot.x,
-                resourceSlot.y,
+                resourceSlot.x + leftPos,
+                resourceSlot.y + topPos,
                 false,
                 AutocraftableResourceHint.AUTOCRAFTABLE.getColor()
             );
         }
+        ResourceSlotRendering.render(graphics, resourceSlot, leftPos, topPos);
         final boolean hovering = mouseX >= resourceSlot.x + leftPos
             && mouseX < resourceSlot.x + leftPos + 16
             && mouseY >= resourceSlot.y + topPos
             && mouseY < resourceSlot.y + topPos + 16;
-        final boolean interact = hovering && canInteractWithResourceSlot(resourceSlot, mouseX, mouseY);
-        if (interact) {
-            ClientPlatformUtil.renderSlotHighlightBack(graphics, resourceSlot.x, resourceSlot.y);
-        }
-        ResourceSlotRendering.render(graphics, resourceSlot);
-        if (interact) {
-            ClientPlatformUtil.renderSlotHighlightFront(graphics, resourceSlot.x, resourceSlot.y);
+        if (hovering && canInteractWithResourceSlot(resourceSlot, mouseX, mouseY)) {
+            renderSlotHighlight(graphics, leftPos + resourceSlot.x, topPos + resourceSlot.y, 0);
         }
     }
 
@@ -301,17 +286,16 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
     }
 
     @Override
-    public void extractLabels(final GuiGraphicsExtractor graphics, final Font font, final int mouseX,
-                              final int mouseY) {
+    public void renderLabels(final GuiGraphics graphics, final Font font, final int mouseX, final int mouseY) {
         final int xx = x - leftPos + INSET_PADDING;
         final int yy = y - topPos - 1 + INSET_PADDING;
-        graphics.text(font, INPUTS, xx, yy, -12566464, false);
-        graphics.text(font, OUTPUTS, xx + 56, yy, -12566464, false);
+        graphics.drawString(font, INPUTS, xx, yy, 4210752, false);
+        graphics.drawString(font, OUTPUTS, xx + 56, yy, 4210752, false);
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent e, final boolean doubleClick) {
-        return scrollbar != null && scrollbar.mouseClicked(e, doubleClick);
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int clickedButton) {
+        return scrollbar != null && scrollbar.mouseClicked(mouseX, mouseY, clickedButton);
     }
 
     @Override
@@ -322,8 +306,8 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
     }
 
     @Override
-    public boolean mouseReleased(final MouseButtonEvent e) {
-        return scrollbar != null && scrollbar.mouseReleased(e);
+    public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
+        return scrollbar != null && scrollbar.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
@@ -337,7 +321,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
     @Override
     public void patternTypeChanged(final PatternType newPatternType) {
         if (scrollbar != null) {
-            scrollbar.setVisible(isScrollbarVisible(menu));
+            scrollbar.visible = isScrollbarVisible(menu);
         }
     }
 }

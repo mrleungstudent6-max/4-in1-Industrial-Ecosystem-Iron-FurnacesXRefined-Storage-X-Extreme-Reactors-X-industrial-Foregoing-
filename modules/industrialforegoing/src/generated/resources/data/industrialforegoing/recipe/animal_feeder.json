@@ -1,19 +1,31 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:animal_feeder"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:animal_feeder"
     }
   ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "minecraft:golden_apple",
-    "C": "minecraft:golden_carrot",
-    "D": "#c:dyes/purple",
-    "G": "#c:gears/iron",
-    "M": "#industrialforegoing:machine_frame/pity",
-    "P": "#c:plastics"
+    "A": {
+      "item": "minecraft:golden_apple"
+    },
+    "C": {
+      "item": "minecraft:golden_carrot"
+    },
+    "D": {
+      "tag": "c:dyes/purple"
+    },
+    "G": {
+      "tag": "c:gears/iron"
+    },
+    "M": {
+      "tag": "industrialforegoing:machine_frame/pity"
+    },
+    "P": {
+      "tag": "c:plastics"
+    }
   },
   "pattern": [
     "PAP",
@@ -21,6 +33,7 @@
     "DGD"
   ],
   "result": {
+    "count": 1,
     "id": "industrialforegoing:animal_feeder"
   }
 }
