@@ -1,0 +1,26 @@
+apply plugin: 'net.neoforged.moddev'
+
+version = ironfurnaces_version
+
+sourceSets.main.resources {
+    srcDirs 'src/generated/resources', 'src/main/templates'
+    exclude '**/*.bbmodel', '.cache/**'
+}
+
+neoForge { version = neo_version }
+
+dependencies {
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+}
+
+processResources {
+    // Upstream's own values, so the mod list shows the original name, authors and license.
+    def upstream = new Properties()
+    file('gradle.properties').withInputStream { upstream.load(it) }
+    def props = upstream.findAll { it.key ==~ /(mod|neo|minecraft|loader)_.*/ }.collectEntries { [(it.key as String): it.value as String] }
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+
+jar { from 'LICENSE.txt', 'NOTICE.txt', 'README-LICENSE.md' }

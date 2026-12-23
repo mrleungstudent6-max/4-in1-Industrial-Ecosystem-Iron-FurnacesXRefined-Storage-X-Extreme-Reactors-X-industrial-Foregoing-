@@ -5,3 +5,5 @@ apply from: '../neo-module.gradle'
 dependencies {
     modCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
 }
+
+apply from: 'standalone.gradle'

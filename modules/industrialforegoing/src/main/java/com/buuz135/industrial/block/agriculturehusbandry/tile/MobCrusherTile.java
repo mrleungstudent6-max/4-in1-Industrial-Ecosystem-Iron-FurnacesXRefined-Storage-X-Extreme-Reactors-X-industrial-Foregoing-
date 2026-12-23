@@ -71,12 +71,15 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -84,6 +87,7 @@ import java.util.stream.Collectors;
 
 public class MobCrusherTile extends IndustrialAreaWorkingTile<MobCrusherTile> {
 
+    private final Method DROP_CUSTOM_DEATH_LOOT = ObfuscationReflectionHelper.findMethod(Mob.class, "dropCustomDeathLoot", ServerLevel.class, DamageSource.class, boolean.class);
 
     @Save
     private SidedInventoryComponent<MobCrusherTile> output;
@@ -95,6 +99,7 @@ public class MobCrusherTile extends IndustrialAreaWorkingTile<MobCrusherTile> {
 
     public MobCrusherTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleAgricultureHusbandry.MOB_CRUSHER, RangeManager.RangeType.BEHIND, true, MobCrusherConfig.powerPerOperation, blockPos, blockState);
+        if (!DROP_CUSTOM_DEATH_LOOT.isAccessible()) DROP_CUSTOM_DEATH_LOOT.setAccessible(true);
         this.dropXP = true;
         this.addTank(tank = (SidedFluidTankComponent<MobCrusherTile>) new SidedFluidTankComponent<MobCrusherTile>("essence", MobCrusherConfig.tankSize, 43, 20, 0).
                 setColor(DyeColor.LIME).
@@ -169,12 +174,14 @@ public class MobCrusherTile extends IndustrialAreaWorkingTile<MobCrusherTile> {
         table.getRandomItems(context.create(LootContextParamSets.ENTITY)).forEach(stack -> ItemHandlerHelper.insertItem(this.output, stack, false));
         List<ItemEntity> extra = new ArrayList<>();
         //Drop special items
-        {
+        try {
             if (entity.captureDrops() == null) entity.captureDrops(new ArrayList<>());
-            entity.dropCustomDeathLoot((ServerLevel) this.level, source, true); // Industrial Nexus: opened by an access transformer instead of reflection
+            DROP_CUSTOM_DEATH_LOOT.invoke(entity, (ServerLevel) this.level, source, true);
             if (entity.captureDrops() != null) {
                 extra.addAll(entity.captureDrops());
             }
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            e.printStackTrace();
         }
         CommonHooks.onLivingDrops(entity, source, extra, true);
         extra.forEach(itemEntity -> {

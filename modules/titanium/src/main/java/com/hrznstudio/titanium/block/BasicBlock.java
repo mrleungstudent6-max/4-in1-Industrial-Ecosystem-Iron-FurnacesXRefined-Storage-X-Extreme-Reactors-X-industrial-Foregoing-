@@ -11,6 +11,8 @@ import com.hrznstudio.titanium.api.IRecipeProvider;
 import com.hrznstudio.titanium.api.raytrace.DistanceRayTraceResult;
 import com.hrznstudio.titanium.block.tile.ActiveTile;
 import com.hrznstudio.titanium.component.inventory.InventoryComponent;
+import com.hrznstudio.titanium.datagenerator.loot.block.BasicBlockLootTables;
+import com.hrznstudio.titanium.datagenerator.loot.block.IBlockLootTableProvider;
 import com.hrznstudio.titanium.tab.TitaniumTab;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,7 +40,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public abstract class BasicBlock extends Block implements IRecipeProvider {
+public abstract class BasicBlock extends Block implements IRecipeProvider, IBlockLootTableProvider {
     private TitaniumTab itemGroup = null;
 
     public BasicBlock(Properties properties) {
@@ -136,6 +138,11 @@ public abstract class BasicBlock extends Block implements IRecipeProvider {
 
     public boolean hasIndividualRenderVoxelShape() {
         return false;
+    }
+
+    @Override
+    public LootTable.Builder getLootTable(@Nonnull BasicBlockLootTables blockLootTables) {
+        return blockLootTables.droppingSelf(this);
     }
 
 }

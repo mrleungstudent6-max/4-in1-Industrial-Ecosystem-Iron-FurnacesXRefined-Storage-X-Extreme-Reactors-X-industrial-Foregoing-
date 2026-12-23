@@ -1,3 +1,5 @@
 {
-  "parent": "industrialnexus:item/fluid_bucket"
+  "parent": "neoforge:item/bucket",
+  "loader": "neoforge:fluid_container",
+  "fluid": "bigreactors:cyanite"
 }

@@ -37,7 +37,7 @@ public class NetworkHandler {
         i = 0;
         namespace = modid;
         ModList.get().getModContainerById(modid).orElseThrow()
-            .getEventBus().addListener(RegisterPayloadHandlersEvent.class, (final RegisterPayloadHandlersEvent event) -> {
+            .getEventBus().addListener((final RegisterPayloadHandlersEvent event) -> {
                 final var reg = event.registrar(modid)
                     .versioned(String.valueOf(i));
                 registrar.forEach(c -> c.accept(reg));
@@ -57,7 +57,7 @@ public class NetworkHandler {
         final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace, name);
         ids.put(message, id);
         registrar.add(reg -> reg.playBidirectional(
-            new CustomPacketPayload.Type<MessageWrapper>(id), StreamCodec.of((buffer, payload) -> {
+            new CustomPacketPayload.Type<>(id), StreamCodec.of((buffer, payload) -> {
                 payload.message.toBytes(buffer);
             }, buffer -> {
                 try {
@@ -87,6 +87,6 @@ public class NetworkHandler {
     }
 
     public void sendTo(Message message, ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, wrap(message));
+        player.connection.send(wrap(message));
     }
 }

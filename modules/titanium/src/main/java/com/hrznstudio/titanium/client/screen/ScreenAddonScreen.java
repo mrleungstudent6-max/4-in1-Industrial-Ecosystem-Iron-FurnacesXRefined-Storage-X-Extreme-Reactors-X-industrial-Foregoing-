@@ -75,7 +75,7 @@ public abstract class ScreenAddonScreen extends Screen implements IScreenAddonCo
     public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         addonList.forEach(iGuiAddon -> iGuiAddon.drawForegroundLayer(guiGraphics, this, assetProvider, x, y, mouseX, mouseY, partialTicks));
         for (IScreenAddon iScreenAddon : addonList) {
-            if (((GuiEventListener) iScreenAddon).isMouseOver(mouseX - x, mouseY - y) && !iScreenAddon.getTooltipLines().isEmpty()) {
+            if (iScreenAddon.isMouseOver(mouseX - x, mouseY - y) && !iScreenAddon.getTooltipLines().isEmpty()) {
                 // renderTooltip
                 guiGraphics.renderComponentTooltip(Minecraft.getInstance().font, iScreenAddon.getTooltipLines(), mouseX, mouseY);
             }
@@ -91,8 +91,8 @@ public abstract class ScreenAddonScreen extends Screen implements IScreenAddonCo
                 this.setDragging(true);
             } else {
                 for (IScreenAddon iScreenAddon : this.addonList) {
-                    if (((GuiEventListener) iScreenAddon).isMouseOver(mouseX - x, mouseY - y)) {
-                        ((GuiEventListener) iScreenAddon).mouseDragged(mouseX - x, mouseY - y, pressedButton, dragX, dragY);
+                    if (iScreenAddon.isMouseOver(mouseX - x, mouseY - y)) {
+                        iScreenAddon.mouseDragged(mouseX - x, mouseY - y, pressedButton, dragX, dragY);
                     }
                 }
             }
@@ -111,7 +111,7 @@ public abstract class ScreenAddonScreen extends Screen implements IScreenAddonCo
     @Override
     public List<? extends GuiEventListener> children() {
         List<GuiEventListener> children = new ArrayList<>(super.children());
-        getAddons().forEach(addon -> children.add((GuiEventListener) addon));
+        children.addAll(getAddons());
         return children;
     }
 }

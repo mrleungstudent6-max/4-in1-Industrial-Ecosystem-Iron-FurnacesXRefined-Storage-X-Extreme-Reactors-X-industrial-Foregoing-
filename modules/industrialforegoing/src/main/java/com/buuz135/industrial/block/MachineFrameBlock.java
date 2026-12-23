@@ -23,6 +23,7 @@
 package com.buuz135.industrial.block;
 
 import com.hrznstudio.titanium.block.BasicBlock;
+import com.hrznstudio.titanium.datagenerator.loot.block.BasicBlockLootTables;
 import com.hrznstudio.titanium.tab.TitaniumTab;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -45,6 +46,10 @@ public class MachineFrameBlock extends BasicBlock {
         this.rarity = rarity;
     }
 
+    @Override
+    public LootTable.Builder getLootTable(BasicBlockLootTables blockLootTables) {
+        return blockLootTables.droppingSelf(this);
+    }
 
     public static class MachineFrameItem extends BlockItem {
 

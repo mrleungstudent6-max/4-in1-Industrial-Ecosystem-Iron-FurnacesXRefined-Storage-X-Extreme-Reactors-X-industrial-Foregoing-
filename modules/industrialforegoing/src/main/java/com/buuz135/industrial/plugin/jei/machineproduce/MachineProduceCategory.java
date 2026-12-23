@@ -35,7 +35,7 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import com.buuz135.industrial.plugin.jei.JeiFluids;
+import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -95,9 +95,9 @@ public class MachineProduceCategory implements IRecipeCategory<MachineProduceWra
         Ingredient outputItem = recipe.getOutputItem();
         if (outputItem == null) {
             builder.addSlot(RecipeIngredientRole.OUTPUT, 57 + 2, 5 + 2)
-                    .setFluidRenderer(JeiFluids.amount(1000), false, 12, 13)
+                    .setFluidRenderer(1000, false, 12, 13)
                     .setOverlay(smallTank, 0, 0)
-                    .addIngredient(JeiFluids.TYPE, JeiFluids.of(recipe.getOutputFluid()));
+                    .addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutputFluid());
         } else {
             List<ItemStack> output = Arrays.asList(outputItem.getItems().clone());
             builder.addSlot(RecipeIngredientRole.OUTPUT, 57, 5)

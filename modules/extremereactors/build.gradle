@@ -10,23 +10,17 @@ repositories {
     }
 }
 
-// Declarations of the few parts of the Mekanism API that are used; see src/mekanismApi/README.txt.
-sourceSets { mekanismApi }
-
-neoForge {
-    version = neo_version
-    addModdingDependenciesTo(sourceSets.mekanismApi)
-}
+neoForge { version = neo_version }
 
 dependencies {
-    compileOnly sourceSets.mekanismApi.output
+    compileOnly "maven.modrinth:mekanism:${mekanism_version}"
     compileOnly "maven.modrinth:cc-tweaked:${cctweaked_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 }
 
 processResources {
-    def props = [version: project.version, minecraft_version: minecraft_version, neo_version: neo_version]
+    def props = [version: project.version, minecraft_version: minecraft_version, neo_version: neo_min_version]
     inputs.properties props
     filesMatching('META-INF/neoforge.mods.toml') { expand props }
 }

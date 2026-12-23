@@ -7,7 +7,6 @@
 
 package com.hrznstudio.titanium.client.screen.addon;
 
-import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.Titanium;
 import com.hrznstudio.titanium.api.client.AssetTypes;
 import com.hrznstudio.titanium.api.client.IAsset;
@@ -153,7 +152,7 @@ public class FacingHandlerScreenAddon extends BasicScreenAddon {
             Consumer<Boolean> disable = container instanceof IDisableableContainer ?
                 ((IDisableableContainer) container)::setDisabled : value -> {
             };
-            for (IScreenAddon addon : new ArrayList<>(((IScreenAddonConsumer) screen).getAddons())) {
+            for (GuiEventListener addon : new ArrayList<>(((IScreenAddonConsumer) screen).getAddons())) {
                 if (addon instanceof FacingHandlerScreenAddon && addon != this) {
                     ((FacingHandlerScreenAddon) addon).setClicked(screenAddonConsumer, disable, false);
                     disable.accept(true);

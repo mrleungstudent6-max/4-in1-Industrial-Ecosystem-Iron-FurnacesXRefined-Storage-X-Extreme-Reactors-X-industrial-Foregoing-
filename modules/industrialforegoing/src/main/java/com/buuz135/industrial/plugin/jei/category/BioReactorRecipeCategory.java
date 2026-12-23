@@ -27,7 +27,7 @@ import com.buuz135.industrial.utils.Reference;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IGuiHelper;
-import com.buuz135.industrial.plugin.jei.JeiFluids;
+import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -78,7 +78,7 @@ public class BioReactorRecipeCategory implements IRecipeCategory<BioReactorRecip
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, ReactorRecipeWrapper recipe, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, 1, 17).addIngredients(Ingredient.of(recipe.stack));
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 57, 1).setFluidRenderer(JeiFluids.amount(1000), false, 12, 48).setOverlay(tankOverlay, 0, 0).addIngredient(JeiFluids.TYPE, JeiFluids.of(recipe.getFluid()));
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 57, 1).setFluidRenderer(1000, false, 12, 48).setOverlay(tankOverlay, 0, 0).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getFluid());
     }
 
     public static class ReactorRecipeWrapper {

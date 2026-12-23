@@ -1,4 +1,4 @@
-# Titanium: unofficial version for Fabric and Forge 1.21.1
+# Titanium: unofficial version for Minecraft 1.21.1
 
 **This is a modified version.** It is not made, approved or supported by the authors of Titanium. Please report its problems
 to Industrial Nexus, not to them.
@@ -7,17 +7,30 @@ to Industrial Nexus, not to them.
 - Copyright of the original: Horizon Studio (TheCodedOne, Buuz135 and contributors)
 - Modified by Industrial Nexus, December 2026
 - License: unchanged, GNU LGPL 3.0 ([LICENSE.md](LICENSE.md)), which adds to the GNU GPL 3.0 ([COPYING.GPL-3.0.txt](COPYING.GPL-3.0.txt))
-- Source of this version: this folder, and the build scripts `fabric/titanium` and `forge/titanium` in this repository, which show what is
+- Source of the NeoForge version: `src/main` in this folder
+- Source of the Fabric and Forge versions: the same, with the files in `src/multiloader` in place of those with the same path, and the build scripts `fabric/titanium` and `forge/titanium` in this repository, which show what is
   replaced while it is built (the names `net.neoforged` become `industrialnexus.neo`)
 
 ## Using another version
 
 The library is a separate jar inside the Industrial Nexus jar. To use another version, for example one you built from this folder with
-`./gradlew :titanium:build` in `fabric/` or `forge/`, put it in the `mods` folder: a separately installed Titanium always replaces the bundled one.
+`./gradlew :modules:titanium:standalone` (NeoForge) or `./gradlew :titanium:standalone` in `fabric/` or `forge/`, put it in the `mods`
+folder: a separately installed Titanium always replaces the bundled one. On NeoForge that can also be the one of its authors.
+
+## The jar on its own
+
+`titanium-unofficial-*.jar` is this library without the rest of Industrial Nexus. The ones for Fabric and Forge hold the compatibility
+layer as a jar inside (`modules/compat`, partly from NeoForge, LGPL 2.1; its licence is in that jar), which holds Night Config (LGPL 3.0) and,
+on Fabric, Team Reborn Energy (MIT), both unmodified. Mods for them have to be written against that layer; mods made for Titanium on NeoForge
+do not run there.
 
 ## What was changed
 
 There are no new features.
+
+**NeoForge:** no code and no asset. Only `META-INF/neoforge.mods.toml` is different: it says that this is an unofficial build.
+
+**Fabric and Forge:**
 
 - `IScreenAddon` no longer extends the client class `GuiEventListener`, so that a server on Fabric or Forge can load the machines that name it.
   `BasicScreenAddon` has the methods for the mouse and the keyboard instead.
@@ -25,22 +38,22 @@ There are no new features.
 - Client code was moved out of classes that a server loads.
 - The test blocks (only present while developing), the generators of data and the support for Almost Unified are not built.
 
-### Changed files
+### Changed files for Fabric and Forge
 
-src/main/java/com/hrznstudio/titanium/Titanium.java
-src/main/java/com/hrznstudio/titanium/TitaniumClient.java
-src/main/java/com/hrznstudio/titanium/_impl/creative/CreativeFEGeneratorBlock.java
-src/main/java/com/hrznstudio/titanium/api/client/IScreenAddon.java
-src/main/java/com/hrznstudio/titanium/block/BasicBlock.java
-src/main/java/com/hrznstudio/titanium/block_network/NetworkManager.java
-src/main/java/com/hrznstudio/titanium/client/screen/ScreenAddonScreen.java
-src/main/java/com/hrznstudio/titanium/client/screen/addon/BasicScreenAddon.java
-src/main/java/com/hrznstudio/titanium/client/screen/addon/FacingHandlerScreenAddon.java
-src/main/java/com/hrznstudio/titanium/client/screen/container/BasicContainerScreen.java
-src/main/java/com/hrznstudio/titanium/fluid/TitaniumFluid.java
-src/main/java/com/hrznstudio/titanium/module/DeferredRegistryHelper.java
-src/main/java/com/hrznstudio/titanium/module/ModuleController.java
-src/main/java/com/hrznstudio/titanium/network/NetworkHandler.java
-src/main/java/com/hrznstudio/titanium/reward/storage/RewardWorldStorage.java
-src/main/java/com/hrznstudio/titanium/util/GenericRecipeCache.java
-src/main/java/com/hrznstudio/titanium/util/TagUtil.java
+src/multiloader/java/com/hrznstudio/titanium/Titanium.java
+src/multiloader/java/com/hrznstudio/titanium/TitaniumClient.java
+src/multiloader/java/com/hrznstudio/titanium/_impl/creative/CreativeFEGeneratorBlock.java
+src/multiloader/java/com/hrznstudio/titanium/api/client/IScreenAddon.java
+src/multiloader/java/com/hrznstudio/titanium/block/BasicBlock.java
+src/multiloader/java/com/hrznstudio/titanium/block_network/NetworkManager.java
+src/multiloader/java/com/hrznstudio/titanium/client/screen/ScreenAddonScreen.java
+src/multiloader/java/com/hrznstudio/titanium/client/screen/addon/BasicScreenAddon.java
+src/multiloader/java/com/hrznstudio/titanium/client/screen/addon/FacingHandlerScreenAddon.java
+src/multiloader/java/com/hrznstudio/titanium/client/screen/container/BasicContainerScreen.java
+src/multiloader/java/com/hrznstudio/titanium/fluid/TitaniumFluid.java
+src/multiloader/java/com/hrznstudio/titanium/module/DeferredRegistryHelper.java
+src/multiloader/java/com/hrznstudio/titanium/module/ModuleController.java
+src/multiloader/java/com/hrznstudio/titanium/network/NetworkHandler.java
+src/multiloader/java/com/hrznstudio/titanium/reward/storage/RewardWorldStorage.java
+src/multiloader/java/com/hrznstudio/titanium/util/GenericRecipeCache.java
+src/multiloader/java/com/hrznstudio/titanium/util/TagUtil.java

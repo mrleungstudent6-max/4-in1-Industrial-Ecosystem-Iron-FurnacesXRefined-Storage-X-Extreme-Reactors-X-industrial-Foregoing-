@@ -3,6 +3,7 @@ package com.buuz135.industrial.block.tool;
 import com.buuz135.industrial.block.tool.tile.InfinityBackpackTile;
 import com.buuz135.industrial.module.ModuleTool;
 import com.hrznstudio.titanium.block.RotatableBlock;
+import com.hrznstudio.titanium.datagenerator.loot.block.BasicBlockLootTables;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -121,6 +122,10 @@ public class InfinityBackpackBlock extends RotatableBlock<InfinityBackpackTile> 
         return stacks;
     }
 
+    @Override
+    public LootTable.Builder getLootTable(@Nonnull BasicBlockLootTables blockLootTables) {
+        return blockLootTables.droppingNothing();
+    }
 
     @Override
     public NonNullList<ItemStack> getDynamicDrops(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {

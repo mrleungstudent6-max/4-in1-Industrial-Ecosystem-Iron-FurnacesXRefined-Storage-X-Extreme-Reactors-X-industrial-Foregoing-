@@ -36,7 +36,7 @@ import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import com.buuz135.industrial.plugin.jei.JeiFluids;
+import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -88,7 +88,7 @@ public class SporesRecreatorCategory implements IRecipeCategory<SporesRecreatorC
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Recipe recipe, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.INPUT, 24 + 3, 3 + 3).setFluidRenderer(JeiFluids.amount(SporeRecreatorConfig.maxWaterTankSize), false, 12, 50).setOverlay(bigTank, 0, 0).addIngredient(JeiFluids.TYPE, JeiFluids.of(new FluidStack(Fluids.WATER, 100)));
+        builder.addSlot(RecipeIngredientRole.INPUT, 24 + 3, 3 + 3).setFluidRenderer(SporeRecreatorConfig.maxWaterTankSize, false, 12, 50).setOverlay(bigTank, 0, 0).addIngredient(NeoForgeTypes.FLUID_STACK, new FluidStack(Fluids.WATER, 100));
         builder.addSlot(RecipeIngredientRole.INPUT, 48, 23).addIngredients(recipe.ingredient);
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, 100, 5).addIngredients(Ingredient.of(Arrays.stream(recipe.ingredient.getItems()).map(i -> i.copyWithCount(2))));

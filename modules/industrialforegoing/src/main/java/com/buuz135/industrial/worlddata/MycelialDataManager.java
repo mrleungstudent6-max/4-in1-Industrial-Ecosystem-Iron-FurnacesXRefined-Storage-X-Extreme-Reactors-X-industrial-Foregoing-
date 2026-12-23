@@ -118,7 +118,7 @@ public class MycelialDataManager extends SavedData {
     public static MycelialDataManager getData(LevelAccessor world) {
         if (world instanceof ServerLevel) {
             ServerLevel serverWorld = ((ServerLevel) world).getServer().getLevel(Level.OVERWORLD);
-            MycelialDataManager data = serverWorld.getDataStorage().computeIfAbsent(new Factory<MycelialDataManager>(MycelialDataManager::new, (compoundTag, provider) -> MycelialDataManager.load(provider, compoundTag), null), NAME);
+            MycelialDataManager data = serverWorld.getDataStorage().computeIfAbsent(new Factory<MycelialDataManager>(MycelialDataManager::new, (compoundTag, provider) -> MycelialDataManager.load(provider, compoundTag)), NAME);
             return data;
         }
         return null;

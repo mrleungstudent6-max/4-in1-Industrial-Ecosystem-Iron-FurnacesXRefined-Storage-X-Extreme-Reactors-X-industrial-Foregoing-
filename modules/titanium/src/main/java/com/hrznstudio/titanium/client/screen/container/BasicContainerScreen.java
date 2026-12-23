@@ -83,7 +83,7 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
         //BG RENDERING
         guiGraphics.setColor(1, 1, 1, 1);
         guiGraphics.blit(IAssetProvider.getAsset(assetProvider, AssetTypes.BACKGROUND).getResourceLocation(), xCenter, yCenter, 0, 0, imageWidth, imageHeight);
-        guiGraphics.drawString(this.font, title.getString(), (int) getTitleX(xCenter), (int) getTitleY(yCenter), getTitleColor(), false);
+        guiGraphics.drawString(this.font, title.getString(), getTitleX(xCenter), getTitleY(yCenter), getTitleColor(), false);
         addons.stream().filter(IScreenAddon::isBackground).forEach(iGuiAddon -> {
             iGuiAddon.drawBackgroundLayer(guiGraphics, this, assetProvider, xCenter, yCenter, mouseX, mouseY, partialTicks);
         });
@@ -107,7 +107,7 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
         // renderHoveredToolTip
         renderTooltip(guiGraphics, mouseX - xCenter, mouseY - yCenter);
         for (IScreenAddon iScreenAddon : addons) {
-            if (((GuiEventListener) iScreenAddon).isMouseOver(mouseX - xCenter, mouseY - yCenter) && !iScreenAddon.getTooltipLines().isEmpty()) {
+            if (iScreenAddon.isMouseOver(mouseX - xCenter, mouseY - yCenter) && !iScreenAddon.getTooltipLines().isEmpty()) {
                 // renderTooltip
                 guiGraphics.renderComponentTooltip(this.font, iScreenAddon.getTooltipLines(), mouseX - xCenter, mouseY - yCenter);
             }
@@ -141,8 +141,8 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
                 this.isMouseDragging = true;
             } else {
                 for (IScreenAddon iScreenAddon : this.addons) {
-                    if (((GuiEventListener) iScreenAddon).isMouseOver(mouseX - this.xCenter, mouseY - this.yCenter)) {
-                        ((GuiEventListener) iScreenAddon).mouseDragged(mouseX - this.xCenter, mouseY - this.yCenter, pressedButton, dragX, dragY);
+                    if (iScreenAddon.isMouseOver(mouseX - this.xCenter, mouseY - this.yCenter)) {
+                        iScreenAddon.mouseDragged(mouseX - this.xCenter, mouseY - this.yCenter, pressedButton, dragX, dragY);
                     }
                 }
             }
@@ -176,7 +176,7 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
     public List<? extends GuiEventListener> children() {
         if (super.children() != null) {
             List<GuiEventListener> collect = super.children().stream().map(guiEventListener -> (GuiEventListener) guiEventListener).collect(Collectors.toList());
-            getAddons().forEach(addon -> collect.add((GuiEventListener) addon));
+            collect.addAll(getAddons());
             return collect;
         }
         return new ArrayList<>();

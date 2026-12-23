@@ -22,7 +22,6 @@
 
 package com.buuz135.industrial.block.misc.tile;
 
-import com.buuz135.industrial.gui.component.NumberBoxScreenAddon;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.misc.EnchantmentFactoryConfig;
 import com.buuz135.industrial.gui.component.TextureScreenAddon;
@@ -32,6 +31,7 @@ import com.buuz135.industrial.utils.Reference;
 import com.hrznstudio.titanium.Titanium;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.client.screen.addon.TextScreenAddon;
+import com.hrznstudio.titanium.client.screen.addon.WidgetScreenAddon;
 import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
 import com.hrznstudio.titanium.component.fluid.SidedFluidTankComponent;
@@ -40,6 +40,7 @@ import com.hrznstudio.titanium.network.locator.instance.TileEntityLocatorInstanc
 import com.hrznstudio.titanium.network.messages.ButtonClickNetworkMessage;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -111,11 +112,30 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
             }
         });
         this.addGuiAddonFactory(() -> {
-            return new NumberBoxScreenAddon(120, 22, false, () -> selectedLevel, value -> {
-                CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putInt("EnchantmentLevel", value);
-                Titanium.NETWORK.sendToServer(new ButtonClickNetworkMessage(new TileEntityLocatorInstance(this.getBlockPos()), 5487, compoundTag));
+            var edit = new EditBox(Minecraft.getInstance().font, 80, 26, 40, 12, Component.literal(this.selectedLevel + "")) {
+                @Override
+                public String getValue() {
+                    return selectedLevel + "";
+                }
+            };
+            edit.setValue(selectedLevel + "");
+            edit.setFilter(string -> {
+                if (string.isEmpty()) return true;
+                try {
+                    Integer.decode(string);
+                    return true;
+                } catch (NumberFormatException e) {
+                    return false;
+                }
             });
+            edit.setResponder(string -> {
+                if (!string.isEmpty()) {
+                    CompoundTag compoundTag = new CompoundTag();
+                    compoundTag.putInt("EnchantmentLevel", Integer.decode(string));
+                    Titanium.NETWORK.sendToServer(new ButtonClickNetworkMessage(new TileEntityLocatorInstance(this.getBlockPos()), 5487, compoundTag));
+                }
+            });
+            return new WidgetScreenAddon(120, 22, edit);
         });
         ResourceLocation res = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
         this.addGuiAddonFactory(() -> new TextureScreenAddon(158, 4, 14, 14, res, 96, 233) {

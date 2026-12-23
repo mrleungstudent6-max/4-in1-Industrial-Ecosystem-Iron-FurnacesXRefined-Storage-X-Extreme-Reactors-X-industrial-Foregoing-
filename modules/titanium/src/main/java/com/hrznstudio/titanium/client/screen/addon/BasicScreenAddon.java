@@ -7,10 +7,9 @@
 
 package com.hrznstudio.titanium.client.screen.addon;
 
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import com.hrznstudio.titanium.api.client.IScreenAddon;
 
-public abstract class BasicScreenAddon implements IScreenAddon, GuiEventListener {
+public abstract class BasicScreenAddon implements IScreenAddon {
 
     private int posX;
     private int posY;

@@ -1,0 +1,52 @@
+apply plugin: 'net.neoforged.moddev'
+
+version = industrialforegoing_version
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://www.cursemaven.com' } }
+        filter { includeGroup 'curse.maven' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.ftb.dev/releases' } }
+        filter { includeGroup 'dev.ftb.mods' }
+    }
+}
+
+sourceSets.main.resources {
+    srcDirs 'src/generated/resources'
+    exclude '.cache/**'
+}
+
+neoForge { version = neo_version }
+
+dependencies {
+    compileOnly project(':modules:titanium')
+    // Everything else is only compiled against.
+    compileOnly "mezz.jei:jei-${rootProject.minecraft_version}-common-api:${rootProject.jei_version}"
+    compileOnly "mezz.jei:jei-${rootProject.minecraft_version}-neoforge-api:${rootProject.jei_version}"
+    compileOnly 'maven.modrinth:jade:j3kLnyzH'
+    compileOnly "maven.modrinth:patchouli:${rootProject.patchouli_version}"
+    compileOnly "maven.modrinth:curios:${rootProject.curios_version}"
+    compileOnly 'maven.modrinth:emi:5sIPA1To'
+    compileOnly 'curse.maven:pneumaticcraft-repressurized-281849:5698172'
+    compileOnly 'maven.modrinth:architectury-api:xGfBrBzj'
+    compileOnly('dev.ftb.mods:ftb-chunks-neoforge:2101.1.25') { transitive = false }
+    compileOnly('dev.ftb.mods:ftb-library-neoforge:2101.1.41') { transitive = false }
+}
+
+processResources {
+    // Upstream's own values, so the mod list shows the original name, authors and license.
+    def upstream = new Properties()
+    file('gradle.properties').withInputStream { upstream.load(it) }
+    def props = upstream.findAll { it.key ==~ /(mod|neo|minecraft|loader)_.*/ }.collectEntries { [(it.key as String): it.value as String] }
+    props.mod_version = "${minecraft_version}-${industrialforegoing_version}".toString()
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+
+jar { from 'LICENSE' }

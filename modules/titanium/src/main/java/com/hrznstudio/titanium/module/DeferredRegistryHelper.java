@@ -115,7 +115,7 @@ public class DeferredRegistryHelper {
     }
 
     public void registerCapabilities(Holder<BlockEntityType<?>> type) {
-        bus.addListener(RegisterCapabilitiesEvent.class, (final RegisterCapabilitiesEvent event) -> {
+        bus.addListener((final RegisterCapabilitiesEvent event) -> {
             event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK, type.value(), (object, context) -> {
                     if (object instanceof PoweredTile<?> powered) {

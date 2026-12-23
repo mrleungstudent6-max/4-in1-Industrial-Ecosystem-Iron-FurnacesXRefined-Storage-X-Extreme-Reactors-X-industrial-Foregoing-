@@ -38,7 +38,7 @@ public class TitaniumClient {
     }
 
     public TitaniumClient(IEventBus bus) {
-        bus.addListener(RegisterMenuScreensEvent.class, (final RegisterMenuScreensEvent event) -> {
+        bus.addListener((final RegisterMenuScreensEvent event) -> {
             event.register((MenuType<? extends BasicAddonContainer>) BasicAddonContainer.TYPE.get(), BasicAddonScreen::new);
         });
     }

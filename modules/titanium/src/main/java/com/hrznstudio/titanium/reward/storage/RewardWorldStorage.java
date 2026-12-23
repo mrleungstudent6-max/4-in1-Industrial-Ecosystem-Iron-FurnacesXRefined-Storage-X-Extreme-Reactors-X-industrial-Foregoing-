@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class RewardWorldStorage extends SavedData {
-    public static final SavedData.Factory<RewardWorldStorage> FACTORY = new Factory<>(RewardWorldStorage::new, (compoundTag, prov) -> new RewardWorldStorage().load(compoundTag, prov), null);
+    public static final SavedData.Factory<RewardWorldStorage> FACTORY = new Factory<>(RewardWorldStorage::new, (compoundTag, prov) -> new RewardWorldStorage().load(compoundTag, prov));
     public static String NAME = "TitaniumReward";
     private HashMap<UUID, EnabledRewards> rewards;
     private List<ResourceLocation> freeRewards;

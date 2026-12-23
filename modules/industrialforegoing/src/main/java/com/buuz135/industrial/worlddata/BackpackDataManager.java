@@ -81,7 +81,7 @@ public class BackpackDataManager extends SavedData {
         if (world instanceof ServerLevel) {
             ServerLevel serverWorld = ((ServerLevel) world).getServer().getLevel(Level.OVERWORLD);
             BackpackDataManager data = serverWorld.getDataStorage().computeIfAbsent(
-                    new Factory<>(BackpackDataManager::new, (compoundTag, provider) -> BackpackDataManager.load(provider, compoundTag), null), NAME);
+                    new Factory<>(BackpackDataManager::new, (compoundTag, provider) -> BackpackDataManager.load(provider, compoundTag)), NAME);
             return data;
         }
         return null;

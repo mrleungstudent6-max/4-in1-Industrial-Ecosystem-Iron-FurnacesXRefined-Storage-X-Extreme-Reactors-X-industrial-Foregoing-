@@ -47,7 +47,7 @@ public class NetworkManager extends SavedData {
             NetworkManager networkManager = new NetworkManager(level);
             networkManager.load(tag);
             return networkManager;
-        }, null), NAME);
+        }), NAME);
     }
 
     public void addNetwork(Network network) {

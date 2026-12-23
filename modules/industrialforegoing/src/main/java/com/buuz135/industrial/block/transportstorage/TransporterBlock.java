@@ -26,6 +26,7 @@ import com.buuz135.industrial.block.IndustrialBlockItem;
 import com.buuz135.industrial.block.transportstorage.tile.TransporterTile;
 import com.hrznstudio.titanium.api.ISpecialCreativeTabItem;
 import com.hrznstudio.titanium.block.BasicTileBlock;
+import com.hrznstudio.titanium.datagenerator.loot.block.BasicBlockLootTables;
 import com.hrznstudio.titanium.tab.TitaniumTab;
 import com.hrznstudio.titanium.util.RayTraceUtils;
 import net.minecraft.core.BlockPos;
@@ -216,6 +217,10 @@ public class TransporterBlock extends BasicTileBlock<TransporterTile> implements
         return itemStacks;
     }
 
+    @Override
+    public LootTable.Builder getLootTable(@Nonnull BasicBlockLootTables blockLootTables) {
+        return blockLootTables.droppingNothing();
+    }
 
     public static class Item extends IndustrialBlockItem implements ISpecialCreativeTabItem{
 

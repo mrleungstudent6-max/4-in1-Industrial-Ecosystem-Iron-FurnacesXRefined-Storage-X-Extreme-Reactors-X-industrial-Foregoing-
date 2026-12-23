@@ -96,7 +96,7 @@ public final class NexusModuleLocator implements IDependencyLocator {
         try (InputStream in = open(JAR_ROOT + name)) {
             content = in.readAllBytes();
         }
-        Path target = FMLPaths.JIJ_CACHEDIR.get().resolve(sha256(content)).resolve(name);
+        Path target = FMLPaths.GAMEDIR.get().resolve(".cache/industrialnexus").resolve(sha256(content)).resolve(name);
         if (Files.isRegularFile(target) && Files.size(target) == content.length) {
             return target;
         }

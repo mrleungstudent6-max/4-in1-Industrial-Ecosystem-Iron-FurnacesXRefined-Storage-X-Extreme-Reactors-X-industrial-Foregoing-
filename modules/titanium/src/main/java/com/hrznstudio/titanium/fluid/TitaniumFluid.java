@@ -47,6 +47,7 @@ public class TitaniumFluid extends FlowingFluid {
         return titaniumFluidInstance.getSourceFluid().get();
     }
 
+    @Override
     public boolean canConvertToSource(FluidState state, Level level, BlockPos pos) {
         return false;
     }

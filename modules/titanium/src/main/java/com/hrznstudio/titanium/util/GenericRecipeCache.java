@@ -41,8 +41,8 @@ public class GenericRecipeCache<R extends Recipe<I>, I extends RecipeInput> {
         this.recipeType = recipeType;
         this.size = size;
         this.cache = new ArrayDeque<>(this.size);
-        NeoForge.EVENT_BUS.addListener(OnDatapackSyncEvent.class, this::onDatapackReload);
-        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, this::onServerTick);
+        NeoForge.EVENT_BUS.addListener(this::onDatapackReload);
+        NeoForge.EVENT_BUS.addListener(this::onServerTick);
     }
 
     protected void onDatapackReload(OnDatapackSyncEvent event) {

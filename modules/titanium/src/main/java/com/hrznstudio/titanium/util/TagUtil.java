@@ -8,6 +8,7 @@
 package com.hrznstudio.titanium.util;
 
 import com.hrznstudio.titanium._impl.TagConfig;
+import com.hrznstudio.titanium.compat.almostunified.AlmostUnifiedAdapter;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -69,6 +70,11 @@ public class TagUtil {
     }
 
     public static ItemStack getItemWithPreference(TagKey<Item> tagKey) {
+        Item preferredItem = AlmostUnifiedAdapter.getPreferredItemForTag(tagKey);
+        if (preferredItem != null) {
+            return new ItemStack(preferredItem);
+        }
+
         var item = BuiltInRegistries.ITEM.getTag(tagKey);
         if (item.isEmpty()) return ItemStack.EMPTY;
         List<Item> elements = item.get().stream().map(Holder::value).toList();
