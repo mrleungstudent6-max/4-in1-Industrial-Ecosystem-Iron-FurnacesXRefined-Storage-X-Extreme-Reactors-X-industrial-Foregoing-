@@ -1,0 +1,13 @@
+// Forge does not come with the library that these mixins use, so it has its own versions of them.
+ext.nexusExclude = ['com/buuz135/industrial/mixin/HugeFungusFeatureMixin.java', 'com/buuz135/industrial/mixin/FungusBlockMixin.java',
+        'com/buuz135/industrial/recipe/provider/**', 'com/buuz135/industrial/utils/data/**', 'com/buuz135/industrial/plugin/emi/**',
+        // The one for Curios is in port/industrialforegoing.
+        'com/buuz135/industrial/plugin/CuriosPlugin.java', 'com/buuz135/industrial/plugin/curios/**', 'com/buuz135/industrial/plugin/FTBChunksPlugin.java']
+// Not part of the build: the generators of the data that is already in src/generated, and the support for mods that do not exist for Forge.
+apply from: '../neo-module.gradle'
+
+dependencies {
+    implementation project(':titanium')
+    compileOnly "maven.modrinth:patchouli:${patchouli_version}"
+}
+jar.manifest.attributes 'MixinConfigs': 'META-INF/industrialforegoing.mixins.json'

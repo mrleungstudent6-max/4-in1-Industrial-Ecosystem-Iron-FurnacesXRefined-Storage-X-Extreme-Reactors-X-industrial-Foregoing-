@@ -11,11 +11,11 @@ Please report problems with this bundle here, not to them.
 | Iron Furnaces | 4.3.2 (`41fde02`) | https://github.com/Qelifern/IronFurnacesNeoForge | © 2025 pizzaatime, XenoMustache, Astryxion | [Apache 2.0](modules/ironfurnaces/LICENSE.txt), [NOTICE](modules/ironfurnaces/NOTICE.txt) |
 | Industrial Foregoing | 3.6.40 (`3a9c0a5`) | https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing | © 2017 - 2021 Buuz135 | [MIT](modules/industrialforegoing/LICENSE) |
 | Extreme Reactors 2, **assets, data and game values only** | 2.4.27 (branch `1.21`) | https://github.com/ZeroNoRyouki/ExtremeReactors2 | © ZeroNoRyouki; based on Big Reactors © Erogenous Beef | MIT, as declared in its mod metadata; [license](modules/extremereactors/LICENSE.txt), [notice](modules/extremereactors/NOTICE.txt) |
-| Titanium, **modified** | 4.0.57 (`f1f4dfe`), changed for Fabric 1.20.1 | https://github.com/InnovativeOnlineIndustries/Titanium | © Horizon Studio (TheCodedOne, Buuz135) | [LGPL 3.0](modules/titanium/LICENSE.md), which adds to the [GPL 3.0](modules/titanium/COPYING.GPL-3.0.txt) |
+| Titanium, **modified** | 4.0.57 (`f1f4dfe`), changed for Fabric and Forge 1.20.1 | https://github.com/InnovativeOnlineIndustries/Titanium | © Horizon Studio (TheCodedOne, Buuz135) | [LGPL 3.0](modules/titanium/LICENSE.md), which adds to the [GPL 3.0](modules/titanium/COPYING.GPL-3.0.txt) |
 | NeoForge, **parts of it** | 21.1.268 | https://github.com/neoforged/NeoForge | © Forge Development LLC, NeoForged and contributors | [LGPL 2.1 only](modules/compat/neoforge/LICENSE-LGPL-2.1.txt), [notice](modules/compat/neoforge/NOTICE.md) |
-| Night Config, unmodified | 3.8.3 | https://github.com/TheElectronWill/night-config | © TheElectronWill | LGPL 3.0 (same text as for Titanium) |
-| Cloth Config, unmodified | 11.1.165 | https://github.com/shedaniel/cloth-config | © shedaniel | LGPL 3.0; its jar holds its own license, and Basic Math, which it needs |
-| Team Reborn Energy, unmodified | 3.0.0 | https://github.com/TechReborn/Energy | © Team Reborn | MIT; its jar holds the license |
+| Night Config, unmodified, only for Fabric | 3.8.3 | https://github.com/TheElectronWill/night-config | © TheElectronWill | LGPL 3.0 (same text as for Titanium) |
+| Cloth Config, unmodified, only for Fabric | 11.1.165 | https://github.com/shedaniel/cloth-config | © shedaniel | LGPL 3.0; its jar holds its own license, and Basic Math, which it needs |
+| Team Reborn Energy, unmodified, only for Fabric | 3.0.0 | https://github.com/TechReborn/Energy | © Team Reborn | MIT; its jar holds the license |
 | Fabric API, **its lists of common tags only**, modified | 0.116.19 | https://github.com/FabricMC/fabric | © FabricMC | [Apache 2.0](fabric/port/back/LICENSE-fabric-api.txt), [notice](fabric/port/back/NOTICE.md) |
 | abego TreeLayout (inside Refined Storage 2) | | https://github.com/abego/treelayout | © 2011 abego Software GmbH | BSD 3-Clause, full text below |
 
@@ -24,12 +24,12 @@ Each bundled mod jar contains its own license files as well.
 ## What was changed
 
 - **All modules (December 2026):** they are the versions for Minecraft 1.21.1. While building, two things happen to them:
-  - Their references to `net.neoforged` are renamed to `industrialnexus.neo`, a layer in `modules/compat/` that does on Fabric what they
+  - Their references to `net.neoforged` are renamed to `industrialnexus.neo`, a layer in `modules/compat/` that does on Fabric and Forge what they
     expect of NeoForge. That layer is a separate, replaceable jar inside the combined one. Its directory `neoforge/` comes from NeoForge and
     stays under the LGPL 2.1; the rest was written for this project.
   - The compiled classes and the resources are changed for Minecraft 1.20.1 by the program in `fabric/port/tool`. What 1.20.1 lacks is in the library in
-    `fabric/port/back`. Both were written for this project and contain no code of Minecraft. A few classes have a form of their own for
-    1.20.1, in `fabric/port/<module>`.
+    `fabric/port/back` and `forge/port/back`. Both were written for this project and contain no code of Minecraft. A few classes have a form of their own for
+    1.20.1, in `fabric/port/<module>` and `forge/port/<module>`.
 
 - **Titanium:** the library is a separate, replaceable jar inside this one. What was changed, and how to replace it, is
   written in [CHANGES-1.20.1.md](modules/titanium/CHANGES-1.20.1.md) and [CHANGES-1.21.1.md](modules/titanium/CHANGES-1.21.1.md).

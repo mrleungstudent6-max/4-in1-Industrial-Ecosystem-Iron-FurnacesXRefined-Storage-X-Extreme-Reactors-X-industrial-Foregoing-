@@ -1,0 +1,4 @@
+// Chemicals exists for each version of Mekanism; for 1.20.1 it is in port/extremereactors.
+ext.nexusExclude = ['industrialnexus/extremereactors/computer/ComputerCraft.java', 'industrialnexus/extremereactors/mekanism/Chemicals.java']
+apply from: '../neo-module.gradle'
+dependencies { compileOnly "maven.modrinth:cc-tweaked:${cctweaked_version}" }

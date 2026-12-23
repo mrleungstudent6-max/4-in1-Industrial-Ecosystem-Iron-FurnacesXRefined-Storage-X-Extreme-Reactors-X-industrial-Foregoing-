@@ -1,0 +1,31 @@
+modLoader="lowcodefml"
+loaderVersion="[0,)"
+license="Apache-2.0"
+
+[[mods]]
+modId="ironfurnaces"
+version="${version}"
+displayName="Iron Furnaces"
+authors="Qelifern (pizzaatime), XenoMustache, Astryxion"
+description='''Furnaces of better materials. Unofficial port to Forge by Industrial Nexus.'''
+
+[[dependencies.ironfurnaces]]
+modId="forge"
+mandatory=true
+versionRange="[52.0.40,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.ironfurnaces]]
+modId="minecraft"
+mandatory=true
+versionRange="[${minecraft}]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.ironfurnaces]]
+modId="industrialnexus_compat"
+mandatory=true
+versionRange="[${compat},)"
+ordering="AFTER"
+side="BOTH"

@@ -1,0 +1,34 @@
+def game = file('game/build'), portGame = file('port/game/build')
+
+subprojects {
+    apply plugin: 'java-library'
+    // Both loaders use this one, each with a folder of its own for what is built.
+    if (name == 'port-tool') { layout.buildDirectory = file("$rootDir/port/build/tool"); return }
+    // The modules are compiled for 1.21.1 first. Then their classes are turned into ones for 1.20.1, which is what is released.
+    def isPort = name.startsWith('port-') || name == 'core'
+    java.toolchain.languageVersion = JavaLanguageVersion.of(isPort ? 17 : 21)
+    tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '5000', '-Xlint:-removal', '-Xlint:-deprecation', '-proc:none'] }
+    tasks.withType(AbstractArchiveTask).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+    if (name in ['game', 'port-game']) return
+    repositories {
+        maven { url = 'https://repo1.maven.org/maven2/' }
+        maven { url = 'https://api.modrinth.com/maven' ; content { includeGroup 'maven.modrinth' } }
+        exclusiveContent {
+            forRepository { maven { url = 'https://maven.blamejared.com/' } }
+            filter { includeGroup 'mezz.jei' }
+        }
+    }
+    dependencies {
+        compileOnly files(new File(isPort ? portGame : game, 'tweaked/forge.jar')) { builtBy isPort ? ':port-game:tweak' : ':game:tweak' }
+        compileOnly(fileTree(new File(isPort ? portGame : game, 'libraries')) { builtBy isPort ? ':port-game:libraries' : ':game:libraries' })
+    }
+    // Without this file Forge does not load the data and the assets of a mod.
+    processResources {
+        inputs.file "$rootDir/build.gradle"
+        def pack = groovy.json.JsonOutput.toJson([pack: [description: "$name resources".toString()] + (isPort ? [pack_format: 15] : [pack_format: 34, supported_formats: [34, 48]])])
+        doLast { new File(destinationDir, 'pack.mcmeta').text = pack }
+    }
+}

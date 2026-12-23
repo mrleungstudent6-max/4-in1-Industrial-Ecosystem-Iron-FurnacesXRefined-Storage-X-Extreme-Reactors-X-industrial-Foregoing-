@@ -1,0 +1,24 @@
+// What 1.20.1 lacks and the modules need. The same as for Fabric but for what depends on the loader.
+version = nexus_version
+def shared = file("$rootDir/../fabric/port/back")
+def own = file('src/main/java')
+sourceSets.main {
+    java {
+        srcDirs = [own, "$shared/src/main/java"]
+        exclude { file ->
+            // Files that also exist for Forge are taken from there.
+            !file.directory && !file.file.path.startsWith(own.path) && (new File(own, file.path).exists() || file.name in [
+                    'ServerConfigurationConnectionEvents.java', 'ServerConfigurationConnectionEvents$Configure.java', 'BackMain.java', 'BackClient.java', 'PayloadTypeRegistry.java', 'JeiFluid.java', 'ServerConfigurationNetworking.java',
+                    'ClientConfigurationNetworking.java', 'ClientConfigurationNetworking$Context.java', 'ClientConfigurationNetworking$ConfigurationPayloadHandler.java', 'ServerConfigurationPacketListenerImpl.java',
+                    'ItemTooltipCallback.java', 'ClientPlayNetworking$Context.java', 'ServerPlayNetworking$Context.java', 'ClientPlayNetworking$PlayPayloadHandler.java', 'ServerPlayNetworking$PlayPayloadHandler.java',
+                    'AttachmentRegistry_.java', 'AttachmentRegistry$Builder_.java', 'AttachmentSyncPredicate.java', 'ServerPlayNetworking_.java', 'ItemVariant_.java', 'ResourceConditions_.java', 'ResourceCondition.java', 'ResourceConditionType.java',
+                    'PacketSender_.java', 'ClientboundCustomPayloadPacket_.java', 'ExtendedScreenHandlerType_.java', 'ExtendedScreenHandlerType$ExtendedFactory.java', 'ClientPlayNetworking_.java', 'FluidVariant_.java', 'IJeiFluidIngredient_.java'])
+        }
+    }
+    resources { srcDirs = ['src/main/resources', "$shared/src/main/resources"]; exclude 'fabric.mod.json', '*.accesswidener' }
+}
+dependencies {
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+}
+processResources { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }

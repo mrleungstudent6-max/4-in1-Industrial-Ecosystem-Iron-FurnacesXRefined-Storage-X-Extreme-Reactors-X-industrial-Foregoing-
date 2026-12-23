@@ -1,0 +1,85 @@
+// Takes a module as it was compiled for 1.21.1 and makes the one for 1.20.1 of it.
+def module = project.name.replace('port-', '')
+def from21 = project(":$module")
+evaluationDependsOn(":$module")
+version = from21.version
+
+def needs = project.findProperty('needs') ?: []
+needs.each { evaluationDependsOn(":port-$it") }
+configurations { portTool }
+dependencies {
+    portTool project(':port-tool')
+    implementation project(':port-back')
+    needs.each { implementation project(":port-$it") }
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    compileOnly 'org.apiguardian:apiguardian-api:1.1.2'
+}
+
+def classes21 = [from21.sourceSets.main.output.classesDirs] + needs.collect { project(":$it").sourceSets.main.output.classesDirs }
+def changed = layout.buildDirectory.dir('changed')
+
+def port = tasks.register('portClasses', JavaExec) {
+    classpath = configurations.portTool
+    mainClass = 'industrialnexus.port.Port'
+    def old = from21.sourceSets.main.compileClasspath
+    def now = configurations.compileClasspath
+    def mine = files(classes21)
+    def first = from21.sourceSets.main.output.classesDirs
+    def folder = projectDir
+    def out = changed
+    def report = providers.gradleProperty('portReport').getOrElse('strict')
+    inputs.files(old).withPropertyName('old'); inputs.files(now).withPropertyName('now'); inputs.files(mine).withPropertyName('mine')
+    inputs.files(fileTree('src/main/java').matching { include '**/*.java' }.collect { it.path }).withPropertyName('own')
+    inputs.files('left-out.txt', '../rules.txt').withPropertyName('left')
+    outputs.dir(changed)
+    dependsOn from21.tasks.named('classes')
+    doFirst { project.delete(changed) }
+    argumentProviders.add({ [old.asPath, now.asPath, mine.asPath, out.get().asFile.path, first.asPath, folder.path, report] } as CommandLineArgumentProvider)
+}
+compileJava {
+    dependsOn port
+    classpath += files(changed) + files(needs.collect { project(":port-$it").tasks.named('jar') })
+}
+
+// The resources of the module, in the way of 1.20.1.
+def data = tasks.register('portData', JavaExec) {
+    classpath = configurations.portTool
+    mainClass = 'industrialnexus.port.Data'
+    def out = layout.buildDirectory.dir('data')
+    def resources = from21.tasks.named('processResources')
+    inputs.files(resources).withPropertyName('from')
+    outputs.dir(out)
+    doFirst { project.delete(out) }
+    argumentProviders.add({ [resources.get().destinationDir.path, out.get().asFile.path, 'forge'] } as CommandLineArgumentProvider)
+}
+processResources {
+    from(data)
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+jar {
+    dependsOn port, from21.tasks.named('jar')
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    // Only the module itself: what replaces a class wins.
+    from(changed)
+    // The licences that the module had for 1.21.1; those among its resources are already there.
+    from({ zipTree(from21.tasks.named('jar').get().archiveFile) }) {
+        include 'LICENSE*', 'README-LICENSE*', 'NOTICE*', 'COPYING*', 'CHANGES*', 'META-INF/licenses/**'
+        exclude { file("${layout.buildDirectory.get().asFile}/resources/main/${it.path}").isFile() }
+        includeEmptyDirs = false
+    }
+    destinationDirectory = layout.buildDirectory.dir('named')
+}
+afterEvaluate { jar.manifest.attributes from21.tasks.named('jar').get().manifest.attributes.findAll { it.key == 'MixinConfigs' } }
+
+// In a released game with Forge, fields and methods have other names than while developing.
+def release = tasks.register('releaseJar', nexus.ReleaseJar) {
+    from = tasks.named('jar').flatMap { it.archiveFile }
+    mappings = file("$rootDir/port/game/build/moddev/artifacts/namedToIntermediate.tsrg")
+    library.from configurations.compileClasspath, needs.collect { project(":port-$it").tasks.named('jar') }
+    to = layout.buildDirectory.file("libs/${module}-${from21.version}.jar")
+}
+configurations { released { canBeConsumed = true; canBeResolved = false } }
+artifacts { released(release) }
+tasks.named('assemble') { dependsOn release }

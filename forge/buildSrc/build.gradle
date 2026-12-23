@@ -1,0 +1,14 @@
+plugins { id 'java' }
+repositories {
+    maven { url = 'https://repo1.maven.org/maven2/' }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.fabricmc.net/' } }
+        filter { includeGroup 'net.fabricmc' }
+    }
+}
+dependencies {
+    implementation gradleApi()
+    implementation 'org.ow2.asm:asm:9.9'
+    // Only a tool of the build: nothing of it gets into the jars.
+    implementation 'net.fabricmc:tiny-remapper:0.15.0'
+}

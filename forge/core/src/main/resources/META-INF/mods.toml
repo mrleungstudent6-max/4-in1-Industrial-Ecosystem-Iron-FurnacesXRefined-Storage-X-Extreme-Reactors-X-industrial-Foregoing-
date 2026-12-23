@@ -1,0 +1,17 @@
+modLoader="javafml"
+loaderVersion="[0,)"
+license="MIT"
+
+[[mods]]
+modId="industrialnexus"
+version="${version}"
+displayName="Industrial Nexus"
+authors="Industrial Nexus"
+description='''Refined Storage 2, Industrial Foregoing, Iron Furnaces and an unofficial Extreme Reactors 2 in one file. Each can be turned off in config/industrialnexus-modules.properties.'''
+
+[[dependencies.industrialnexus]]
+modId="forge"
+mandatory=true
+versionRange="[47.2.0,)"
+ordering="NONE"
+side="BOTH"

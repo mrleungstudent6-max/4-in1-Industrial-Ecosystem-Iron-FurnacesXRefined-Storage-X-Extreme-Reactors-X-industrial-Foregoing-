@@ -45,7 +45,8 @@ import org.objectweb.asm.tree.TypeInsnNode;
  * Methods get the object as their first parameter, constructors are called {@code make};</li>
  * <li>an abstract method that a class does not have yet calls the static method {@code impl_name} of {@code of.X_};</li>
  * <li>{@code rules.txt} names the interfaces that classes of the game (by a mixin) or of the mods get in addition,
- * and methods that got other parameters: they are translated wherever they are overridden or called.</li>
+ * and methods that got other parameters: they are translated wherever they are overridden or called.
+ * A file of the same name next to the folder of the module adds those of one loader.</li>
  * </ul>
  * In the end every reference to the game, its libraries and Java is looked up; anything that is not there stops the build.
  */
@@ -81,7 +82,8 @@ public final class Port {
     /** Arguments: classes of the old game, classes of the new one with the package back, own classes, folder of the result, folders with the classes to change,
      * folder of a module: a class with a source file in src/main/java replaces the changed one, and those in left-out.txt are not needed. */
     public static void main(String[] args) throws Exception {
-        Port port = new Port(load(args[0], false), load(args[1], false), load(args[2], true));
+        Path more = Path.of(args[5]).resolve("../rules.txt");
+        Port port = new Port(load(args[0], false), load(args[1], false), load(args[2], true), Files.exists(more) ? Files.readString(more) : "");
         Path out = Path.of(args[3]);
         String[] sources = args[4].split(File.pathSeparator);
         boolean strict = args.length <= 6 || !args[6].equals("report");
@@ -126,7 +128,7 @@ public final class Port {
         found.putIfAbsent(node.name, node);
     }
 
-    private Port(Map<String, ClassNode> old, Map<String, ClassNode> now, Map<String, ClassNode> mine) throws IOException {
+    private Port(Map<String, ClassNode> old, Map<String, ClassNode> now, Map<String, ClassNode> mine, String ownRules) throws IOException {
         this.old = old;
         this.now = now;
         this.mine.putAll(mine);
@@ -134,13 +136,15 @@ public final class Port {
         all = new HashMap<>(old);
         all.putAll(mine);
         try (InputStream in = Port.class.getResourceAsStream("/rules.txt")) {
-            for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n")) {
+            for (String line : (new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8) + "\n" + ownRules).split("\n")) {
                 if (line.isBlank() || line.startsWith("#")) continue;
                 String[] p = line.strip().split(" +");
                 if (p[0].equals("unused")) unused.add(p[1] + "." + p[2]);
                 else if (p[0].equals("never")) never.add(p[1]);
                 else if (p[0].equals("as")) same.put(p[1], p[2]);
                 else if (p[0].equals("class")) forced.add(p[1]);
+                else if (p[0].equals("drop")) adapted.get(p[1]).removeIf(a -> a.name.equals(p[2]));
+                else if (p[0].equals("without")) { if (this.mine.containsKey(p[1])) this.mine.get(p[1]).methods.removeIf(m -> m.name.equals(p[2])); }
                 else if (p[0].equals("adapt")) adapted.computeIfAbsent(p[1], x -> new ArrayList<>()).add(Adapted.read(line.strip()));
                 else (p[0].equals("game") ? injected : added).computeIfAbsent(p[1], x -> new ArrayList<>()).add(p[2]);
             }
@@ -262,7 +266,8 @@ public final class Port {
     }
 
     private void adapt(MethodNode m, String name, String desc) {
-        String home = BACK + (method(now.get(BACK + "AdaptClient"), name, desc) != null ? "AdaptClient" : "Adapt");
+        String home = BACK + "Adapt";
+        for (String more : List.of("AdaptClient", "AdaptLoader")) if (method(now.get(BACK + more), name, desc) != null) home = BACK + more;
         if (method(now.get(home), name, desc) == null) problem("back Adapt." + name + desc);
         m.visitMethodInsn(Opcodes.INVOKESTATIC, home, name, desc, false);
     }

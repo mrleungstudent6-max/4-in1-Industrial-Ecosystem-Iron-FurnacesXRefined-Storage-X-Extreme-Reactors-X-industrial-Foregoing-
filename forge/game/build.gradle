@@ -1,0 +1,24 @@
+// The game with Forge, and the changes that the compatibility layer makes to it.
+plugins { id 'net.minecraftforge.gradle' version '7.0.42' }
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    maven { url = 'https://repo1.maven.org/maven2/' }
+}
+dependencies { implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}") }
+
+def patched = { it.name == "forge-${minecraft_version}-${forge_version}.jar" }
+
+tasks.register('tweak', nexus.TweakJar) {
+    game.fileProvider(configurations.compileClasspath.elements.map { it.collect { f -> f.asFile }.find(patched) })
+    tweaks.from file('../../modules/compat/common/src/main/resources/industrialnexus-compat.classtweaker')
+    transformers.from '../../modules/refinedstorage/refinedstorage-neoforge/src/main/resources/META-INF/accesstransformer.cfg'
+    jar = layout.buildDirectory.file('tweaked/forge.jar')
+    transformer = layout.buildDirectory.file('tweaked/accesstransformer.cfg')
+}
+tasks.register('libraries', Sync) {
+    from(configurations.compileClasspath) { exclude { patched(it.file) } }
+    into layout.buildDirectory.dir('libraries')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

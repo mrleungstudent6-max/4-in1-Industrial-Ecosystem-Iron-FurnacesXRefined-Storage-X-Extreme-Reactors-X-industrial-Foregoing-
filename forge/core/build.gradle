@@ -1,0 +1,51 @@
+version = nexus_version
+
+sourceSets {
+    // Runs before mods are loaded and decides which of the bundled ones are.
+    loader {
+        java.srcDir '../../loader/src/main/java'
+        java.exclude '**/NexusModuleLocator.java'
+        resources.srcDir '../../loader/src/main/resources'
+        resources.exclude 'META-INF/services/net.neoforged*'
+        compileClasspath += sourceSets.main.compileClasspath
+    }
+}
+
+configurations { bundledMods { canBeConsumed = false; transitive = false } }
+
+dependencies { ['compat', 'refinedstorage', 'ironfurnaces', 'titanium', 'industrialforegoing', 'extremereactors'].each { bundledMods project(path: ":port-$it", configuration: 'released') } }
+
+processResources {
+    def values = [version: version.toString()]
+    inputs.properties values
+    filesMatching('META-INF/mods.toml') { expand values }
+}
+processLoaderResources {
+    def values = [titanium_min_version: '4.0.19-nexus.1', titanium_version: titanium_version]
+    inputs.properties values
+    filesMatching('META-INF/nexus-modules.properties') { expand values }
+}
+
+// In a released game with Forge, fields and methods have other names than while developing.
+def release = tasks.register('releaseJar', nexus.ReleaseJar) {
+    from = tasks.named('jar').flatMap { it.archiveFile }
+    mappings = file("$rootDir/port/game/build/moddev/artifacts/namedToIntermediate.tsrg")
+    library.from configurations.compileClasspath
+    to = layout.buildDirectory.file("released/core-${version}.jar")
+}
+
+// The one file players install.
+def bundle = tasks.register('bundle', Jar) {
+    group = 'build'
+    description = 'Builds the combined jar that players install.'
+    destinationDirectory = file("$rootDir/build/libs")
+    archiveBaseName = "industrialnexus-forge-${port_minecraft_version}"
+    from sourceSets.loader.output
+    into('META-INF/nexus-modules') {
+        from configurations.bundledMods, release
+        rename { it.replaceFirst(/-[0-9].*\.jar$/, '.jar') }
+    }
+    from(["$rootDir/../LICENSE", "$rootDir/../THIRD_PARTY_NOTICES.md"]) { into 'META-INF' }
+    manifest.attributes('Automatic-Module-Name': 'industrialnexus.loader', 'Implementation-Title': 'Industrial Nexus', 'Implementation-Version': nexus_version)
+}
+tasks.named('assemble') { dependsOn bundle }

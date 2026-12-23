@@ -1,0 +1,28 @@
+apply from: '../module.gradle'
+
+// Forge gives every jar a module of its own, which this layer and what it needs in 1.20.1 share.
+evaluationDependsOn(':port-back')
+def back = project(':port-back')
+def backData = tasks.register('backData', JavaExec) {
+    classpath = configurations.portTool
+    mainClass = 'industrialnexus.port.Data'
+    def out = layout.buildDirectory.dir('back')
+    def resources = back.tasks.named('processResources')
+    inputs.files(resources).withPropertyName('from')
+    outputs.dir(out)
+    doFirst { project.delete(out) }
+    argumentProviders.add({ [resources.get().destinationDir.path, out.get().asFile.path, 'forge'] } as CommandLineArgumentProvider)
+}
+processResources {
+    // The same tags as for Fabric say more than those of the version for 1.21.1.
+    exclude { it.path.startsWith('data/c/tags') && it.file.path.startsWith(layout.buildDirectory.dir('data').get().asFile.path) }
+    from(backData) { exclude 'pack.mcmeta' }
+    from("$rootDir/port/game/build/tweaked/accesstransformer.cfg") { into 'META-INF' }
+    dependsOn ':port-game:tweak'
+}
+jar {
+    from back.sourceSets.main.output.classesDirs
+    from("$rootDir/..") { include 'LICENSE' }
+    from("$rootDir/../fabric/port/back") { include 'NOTICE.md', 'LICENSE-fabric-api.txt'; rename 'NOTICE.md', 'NOTICE-1.20.1.md' }
+}
+afterEvaluate { jar.manifest.attributes 'MixinConfigs': jar.manifest.attributes['MixinConfigs'] + ',industrialnexus-back.mixins.json' }

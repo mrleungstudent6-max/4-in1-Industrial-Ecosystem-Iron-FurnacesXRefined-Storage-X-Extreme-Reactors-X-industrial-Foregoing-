@@ -1,0 +1,2 @@
+industrialnexus/neo/mixin/ext/RecipeOutputExt
+industrialnexus/neo/forge/mixin/RegistryDataLoaderMixin

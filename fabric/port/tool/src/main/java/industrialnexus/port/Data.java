@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 /** Writes the resources of a module for 1.21.1 in the way of 1.20.1. */
 public final class Data {
@@ -22,27 +23,71 @@ public final class Data {
     private static final Set<String> COOKING = Set.of("minecraft:smelting", "minecraft:blasting", "minecraft:smoking", "minecraft:campfire_cooking", "minecraft:stonecutting");
     private static final Set<String> CRAFTING = Set.of("minecraft:crafting_shaped", "minecraft:crafting_shapeless");
 
+    private static final Set<String> OURS = Set.of("bigreactors", "industrialforegoing", "ironfurnaces", "refinedstorage", "titanium");
+    /** What Forge calls the common tags whose names are not the same there. */
+    private static final Map<String, String> FORGE = Map.ofEntries(Map.entry("cobblestones", "cobblestone"), Map.entry("gravels", "gravel"), Map.entry("netherracks", "netherrack"), Map.entry("obsidians", "obsidian"),
+            Map.entry("sands", "sand"), Map.entry("stones", "stone"), Map.entry("glass_blocks", "glass"), Map.entry("gunpowders", "gunpowder"), Map.entry("leathers", "leather"), Map.entry("strings", "string"),
+            Map.entry("slime_balls", "slimeballs"), Map.entry("skulls", "heads"), Map.entry("tools/bow", "tools/bows"), Map.entry("tools/crossbow", "tools/crossbows"), Map.entry("tools/fishing_rod", "tools/fishing_rods"),
+            Map.entry("tools/shield", "tools/shields"), Map.entry("tools/shear", "shears"), Map.entry("bricks/normal", "ingots/brick"), Map.entry("bricks/nether", "ingots/nether_brick"));
+    private static boolean forge;
+
     private Data() {}
 
-    /** from, to */
+    /** from, to, "forge" if it is for that loader */
     public static void main(String[] args) throws IOException {
         Path from = Path.of(args[0]), to = Path.of(args[1]);
+        forge = args.length > 2 && args[2].equals("forge");
+        TreeMap<String, JsonArray> tags = new TreeMap<>();
         List<Path> files;
         try (var all = Files.walk(from)) { files = all.filter(Files::isRegularFile).sorted().toList(); }
         for (Path file : files) {
             String name = from.relativize(file).toString().replace('\\', '/');
             if (name.endsWith(".classtweaker") || name.endsWith(".accesswidener")) continue;
             String target = target(name);
-            if (target == null) continue;
+            if (target == null || forge && target.equals("META-INF/accesstransformer.cfg")) continue;
             Path out = to.resolve(target);
             Files.createDirectories(out.getParent());
             try {
                 if (name.equals("fabric.mod.json")) write(out, mod(read(file)));
                 else if (name.endsWith(".mixins.json")) write(out, mixins(read(file)));
+                else if (forge && name.equals("META-INF/mods.toml")) Files.writeString(out, Files.readString(file).replace("[52.0.40,)", "[47.2.0,)").replace("[1.21.1]", "[1.20.1]"));
+                else if (forge && target.matches("data/c/tags/(items|blocks|fluids)/.*")) write(out, common(target.substring("data/c/tags/".length(), target.length() - ".json".length()), read(file), tags));
                 else if (name.startsWith("data/") && name.endsWith(".json")) write(out, data(name.split("/")[2], read(file)));
                 else Files.copy(file, out);
             } catch (RuntimeException e) { throw new IllegalStateException("Cannot change " + name, e); }
         }
+        for (var e : tags.entrySet()) {
+            JsonObject tag = new JsonObject();
+            tag.add("values", e.getValue());
+            Path out = to.resolve("data/forge/tags/" + e.getKey() + ".json");
+            Files.createDirectories(out.getParent());
+            write(out, tag);
+        }
+    }
+
+    /** Mods for Forge 1.20.1 have the common tags in another place. Ours get what is there, and what our mods have goes there. */
+    private static JsonObject common(String path, JsonObject json, Map<String, JsonArray> tags) {
+        String kind = path.substring(0, path.indexOf('/')), name = path.substring(kind.length() + 1);
+        String top = name.contains("/") ? name.substring(0, name.indexOf('/')) : name;
+        String there = FORGE.getOrDefault(name, FORGE.containsKey(top) ? FORGE.get(top) + name.substring(top.length()) : name);
+        JsonArray values = json.getAsJsonArray("values"), own = new JsonArray();
+        for (JsonElement one : values) {
+            String id = one.isJsonObject() ? one.getAsJsonObject().get("id").getAsString() : one.getAsString();
+            if (OURS.contains(id.replace("#", "").split(":")[0])) own.add(entry(id));
+        }
+        if (!own.isEmpty()) {
+            tags.computeIfAbsent(kind + "/" + there, t -> new JsonArray()).addAll(own);
+            if (there.contains("/")) tags.computeIfAbsent(kind + "/" + there.substring(0, there.lastIndexOf('/')), t -> new JsonArray()).add(entry("#forge:" + there));
+        }
+        values.add(entry("#forge:" + there));
+        return json;
+    }
+
+    private static JsonObject entry(String id) {
+        JsonObject entry = new JsonObject();
+        entry.addProperty("id", id);
+        entry.addProperty("required", false);
+        return entry;
     }
 
     private static JsonObject read(Path file) throws IOException {
@@ -74,16 +119,28 @@ public final class Data {
 
     private static JsonObject mixins(JsonObject json) {
         json.addProperty("compatibilityLevel", "JAVA_17");
+        if (forge && !json.has("minVersion")) json.addProperty("minVersion", "0.8.5");
         if (json.get("package").getAsString().equals("industrialnexus.neo.mixin")) {
             JsonArray mixins = json.getAsJsonArray("mixins");
             mixins.remove(new JsonPrimitive("ext.RecipeOutputExt"));
-            mixins.add("EnchantmentMixin");
+            // Forge asks the items itself.
+            if (!forge) mixins.add("EnchantmentMixin");
         }
+        // This version of the game does not warn about the ores and damage types of mods.
+        if (forge && json.has("mixins")) json.getAsJsonArray("mixins").remove(new JsonPrimitive("RegistryDataLoaderMixin"));
         return json;
     }
 
     private static JsonObject data(String folder, JsonObject json) {
         json.remove("neoforge:conditions");
+        if (json.has("forge:condition")) {
+            JsonObject condition = json.remove("forge:condition").getAsJsonObject();
+            JsonArray all = new JsonArray();
+            if (condition.get("type").getAsString().equals("forge:and")) all = condition.getAsJsonArray("values");
+            else all.add(condition);
+            if (!folder.equals("recipe") && !folder.equals("advancement")) throw new IllegalStateException("Forge has no conditions for " + folder);
+            json.add("conditions", all);
+        }
         switch (folder) {
             case "recipe" -> recipe(json);
             case "loot_table" -> loot(json);
@@ -117,7 +174,10 @@ public final class Data {
     }
 
     private static void recipe(JsonObject json) {
-        if (json.has("conditions")) {
+        if (json.has("conditions") && forge) {
+            // Names that are not of Forge are what is still written in the way of NeoForge.
+            json.add("conditions", JsonParser.parseString(json.get("conditions").toString().replace("\"neoforge:", "\"forge:")));
+        } else if (json.has("conditions")) {
             JsonArray conditions = new JsonArray();
             for (JsonElement one : json.remove("conditions").getAsJsonArray()) conditions.add(condition(one.getAsJsonObject()));
             json.add("fabric:load_conditions", conditions);

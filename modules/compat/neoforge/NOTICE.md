@@ -10,4 +10,4 @@ Such places are marked "Industrial Nexus" where they are not obvious. The comple
 Industrial Nexus. This is not NeoForge and is not supported by its authors.
 
 For Minecraft 1.20.1 the compiled classes of this layer, these files included, are also changed by the program in `fabric/port/tool`
-(December 2026), and the classes in `fabric/port/compat` replace some of them. The result stays under the same licence.
+(December 2026), and the classes in `fabric/port/compat` or `forge/port/compat` replace some of them. The result stays under the same licence.
