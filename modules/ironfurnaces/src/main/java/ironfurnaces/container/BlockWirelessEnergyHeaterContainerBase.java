@@ -14,8 +14,10 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): works, or closes, when the client does not have the block. It used to fail and lose the connection.
 package ironfurnaces.container;
 
+import ironfurnaces.util.ClientTile;
 import ironfurnaces.container.slots.SlotHeater;
 import ironfurnaces.items.ItemHeater;
 import ironfurnaces.tileentity.BlockWirelessEnergyHeaterTile;
@@ -44,7 +46,7 @@ public class BlockWirelessEnergyHeaterContainerBase extends AbstractContainerMen
 
     public BlockWirelessEnergyHeaterContainerBase(MenuType<?> menuType, int windowId, Level world, BlockPos pos, Inventory playerInventory, Player player) {
         super(menuType, windowId);
-        this.te = (BlockWirelessEnergyHeaterTile) world.getBlockEntity(pos);
+        this.te = (BlockWirelessEnergyHeaterTile) ClientTile.get(world, pos, menuType);
         this.playerEntity = player;
         this.playerInventory = new InvWrapper(playerInventory);
         this.world = playerInventory.player.level();

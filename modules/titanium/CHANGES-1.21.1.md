@@ -24,11 +24,20 @@ layer as a jar inside (`modules/compat`, partly from NeoForge, LGPL 2.1; its lic
 (LGPL 3.0) and Team Reborn Energy (MIT), both unmodified. Mods for them have to be written against that layer; mods made for Titanium on NeoForge
 do not run there.
 
+## Versions
+
+- 4.0.57-nexus.2: the correction below.
+- 4.0.57-nexus.1: the first one.
+
 ## What was changed
 
 There are no new features.
 
-**NeoForge:** no code and no asset. Only `META-INF/neoforge.mods.toml` is different: it says that this is an unofficial build.
+**All loaders:** a container whose block the client does not have closes its screen. In the original it ends the connection to the server.
+Changed files: `src/main/java/com/hrznstudio/titanium/container/BasicAddonContainer.java` and
+`src/main/java/com/hrznstudio/titanium/client/screen/container/BasicAddonScreen.java`.
+
+**NeoForge:** nothing else but `META-INF/neoforge.mods.toml`, which says that this is an unofficial build.
 
 **Fabric and Forge:**
 

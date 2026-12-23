@@ -11,7 +11,7 @@ Please report problems with this bundle here, not to them.
 | Iron Furnaces | 4.3.2 (`41fde02`) | https://github.com/Qelifern/IronFurnacesNeoForge | © 2025 pizzaatime, XenoMustache, Astryxion | [Apache 2.0](modules/ironfurnaces/LICENSE.txt), [NOTICE](modules/ironfurnaces/NOTICE.txt) |
 | Industrial Foregoing | 3.6.40 (`3a9c0a5`) | https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing | © 2017 - 2021 Buuz135 | [MIT](modules/industrialforegoing/LICENSE) |
 | Extreme Reactors 2, **assets, data and game values only** | 2.4.27 (branch `1.21`) | https://github.com/ZeroNoRyouki/ExtremeReactors2 | © ZeroNoRyouki; based on Big Reactors © Erogenous Beef | MIT, as declared in its mod metadata; [license](modules/extremereactors/LICENSE.txt), [notice](modules/extremereactors/NOTICE.txt) |
-| Titanium, **modified** | 4.0.57 (`f1f4dfe`), changed for Fabric and Forge; for NeoForge only its description is changed | https://github.com/InnovativeOnlineIndustries/Titanium | © Horizon Studio (TheCodedOne, Buuz135) | [LGPL 3.0](modules/titanium/LICENSE.md), which adds to the [GPL 3.0](modules/titanium/COPYING.GPL-3.0.txt) |
+| Titanium, **modified** | 4.0.57 (`f1f4dfe`), changed for Fabric and Forge; for NeoForge only its description and two classes are changed | https://github.com/InnovativeOnlineIndustries/Titanium | © Horizon Studio (TheCodedOne, Buuz135) | [LGPL 3.0](modules/titanium/LICENSE.md), which adds to the [GPL 3.0](modules/titanium/COPYING.GPL-3.0.txt) |
 | NeoForge, **parts of it**, in the Fabric and Forge versions | 21.1.268 | https://github.com/neoforged/NeoForge | © Forge Development LLC, NeoForged and contributors | [LGPL 2.1 only](modules/compat/neoforge/LICENSE-LGPL-2.1.txt), [notice](modules/compat/neoforge/NOTICE.md) |
 | Night Config, unmodified, only in the Fabric version | 3.8.3 | https://github.com/TheElectronWill/night-config | © TheElectronWill | LGPL 3.0 (same text as for Titanium) |
 | Cloth Config, unmodified, only in the Fabric version | 15.0.166 | https://github.com/shedaniel/cloth-config | © shedaniel | LGPL 3.0; its jar holds its own license, and Basic Math, which it needs |
@@ -36,7 +36,8 @@ Each bundled mod jar contains its own license files as well.
 
 - **Refined Storage 2:** its sources are unchanged. The Forge version leaves out the debug overlay for networks (`NetworkDebugRenderer`), which has
   no counterpart there. Its tests and build scripts are not included.
-- **Iron Furnaces:** `IronFurnaces` names the classes of its events, and `ItemRainbowCoal` reads its damage from the stack. Nothing else was changed.
+- **Iron Furnaces:** `IronFurnaces` names the classes of its events, and `ItemRainbowCoal` reads its damage from the stack.
+  The menus also work when the client does not have the block (`ClientTile`, new), which used to end the connection. Nothing else was changed.
 - **Industrial Foregoing:**
   - `ExplosionHelper`, `ProcessExplosion` and `ShortPos2` are **not included**. Upstream marks them as adapted from
     Draconic Evolution and BrandonsCore, which are not under an open source license. `ProcessExplosion` was written
@@ -47,6 +48,7 @@ Each bundled mod jar contains its own license files as well.
   - `InfinityEnergyStorage` and some pages of the guide book have small corrections.
   - `InfinityBackpackTile`: does nothing while it holds no backpack. A backpack block placed without its item, for
     example with `/setblock`, used to crash the server and then the world on every load.
+  - The screens of the conveyor and the transporter close when the client does not have the block or the upgrade, instead of ending the connection.
   - `assets/cat.jpg` is not included. Nothing uses it and its origin is unknown.
 - **Extreme Reactors 2:** this is an **unofficial rewrite**, not a port of the original jar. ZeroNoRyouki did not write,
   approve or support it. Textures, models, translations, recipes, loot tables, tags, world generation data and formulas

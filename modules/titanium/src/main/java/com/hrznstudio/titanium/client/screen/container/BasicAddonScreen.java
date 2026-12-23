@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): works, or closes, when the client does not have the block. It used to fail and lose the connection.
 package com.hrznstudio.titanium.client.screen.container;
 
 import com.hrznstudio.titanium.api.IFactory;
@@ -29,5 +30,13 @@ public class BasicAddonScreen extends BasicContainerScreen<BasicAddonContainer> 
     protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
         this.getMenu().update();
         super.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (this.getMenu().isProviderMissing()) {
+            this.onClose();
+        }
     }
 }

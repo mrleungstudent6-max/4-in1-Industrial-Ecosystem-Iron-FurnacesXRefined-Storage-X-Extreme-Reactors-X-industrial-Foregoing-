@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): works, or closes, when the client does not have the block. It used to fail and lose the connection.
 package com.buuz135.industrial.gui.transporter;
 
 import com.buuz135.industrial.IndustrialForegoing;
@@ -60,16 +61,23 @@ public class GuiTransporter extends AbstractContainerScreen<ContainerTransporter
 
     public GuiTransporter(ContainerTransporter inventorySlotsIn, Inventory inventory, Component component) {
         super(inventorySlotsIn, inventory, component);
-        this.upgrade = getMenu().getTransporterTile().getTransporterTypeMap().get(getMenu().getFacing());
+        this.upgrade = getMenu().getTransporterTile() == null ? null : getMenu().getTransporterTile().getTransporterTypeMap().get(getMenu().getFacing());
         this.componentList = new ArrayList<>();
         this.ghostSlots = new ArrayList<>();
         this.screenAddonList = new ArrayList<>();
     }
 
     @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (upgrade == null) onClose();
+    }
+
+    @Override
     protected void init() {
         super.init();
         componentList.clear();
+        if (upgrade == null) return; // this client does not know the block or its upgrade (yet)
         upgrade.addComponentsToGui(componentList);
         screenAddonList.add(this.menu.getTransporterTile().getAugmentBackground().create());
         screenAddonList.add(new SlotsScreenAddon<>(this.menu.getTransporterTile().getAugmentInventory()));

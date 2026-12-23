@@ -7,9 +7,9 @@
 
 | Loader | 下載 | 需要 |
 |---|---|---|
-| NeoForge | [0.11.0](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/industrialnexus-neoforge-1.21.1-0.11.0.jar) | NeoForge 21.1.209 或以上 |
-| Fabric | [0.8.0](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/industrialnexus-fabric-1.21.1-0.8.0.jar) | Fabric Loader 0.20.0 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.116.0 或以上 |
-| Forge | [0.8.0](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/industrialnexus-forge-1.21.1-0.8.0.jar) | Forge 1.21.1-52.0.40 或以上 |
+| NeoForge | [0.11.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/industrialnexus-neoforge-1.21.1-0.11.1.jar) | NeoForge 21.1.209 或以上 |
+| Fabric | [0.8.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/industrialnexus-fabric-1.21.1-0.8.1.jar) | Fabric Loader 0.20.0 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.116.0 或以上 |
+| Forge | [0.8.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/industrialnexus-forge-1.21.1-0.8.1.jar) | Forge 1.21.1-52.0.40 或以上 |
 
 **用 NeoForge 1.21.1？** 這些 mod 都有官方的 NeoForge 1.21.1 版。兩者可以同時放在 `mods`：裝了官方版的模組會自動改用官方版。已有官方版世界的話，請繼續用官方版。
 
@@ -65,10 +65,10 @@
 
 ## Titanium
 
-Industrial Foregoing 需要前置 mod Titanium。Titanium 的授權是 LGPL-3.0，容許修改和再發佈，所以這裡直接附上：NeoForge 版用原作者的原始碼編譯，**程式沒有修改**，只改了 mod 名稱和說明；Fabric 和 Forge 沒有官方版，用的是非官方修改版。
+Industrial Foregoing 需要前置 mod Titanium。Titanium 的授權是 LGPL-3.0，容許修改和再發佈，所以這裡直接附上：NeoForge 版用原作者的原始碼編譯，只修正了一個斷線問題，並改了 mod 名稱和說明；Fabric 和 Forge 沒有官方版，用的是非官方修改版。
 它是獨立的 JAR，放在這個 JAR 裡面；原始碼和修改清單在 [`modules/titanium`](modules/titanium/CHANGES-1.21.1.md)。
 
-- 如果你自己在 `mods` 資料夾放了 Titanium，會改用你的版本（NeoForge 官方 4.0.57 可以用）。
+- 如果你自己在 `mods` 資料夾放了 Titanium，會改用你的版本（NeoForge 官方 4.0.57 可以用，但沒有上述修正）。
 - **單獨安裝：** Titanium 也有獨立的 JAR，不裝這個 4 合 1 也可以用，見 [Titanium 非官方版](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/blob/main/TITANIUM.md)。
 - 關閉 Industrial Foregoing 後，附帶的 Titanium 也不會載入。
 

@@ -63,9 +63,9 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         super(menu, inventory, title);
         imageWidth = 224;
         imageHeight = 166;
-        kind = menu.entity.part.kind();
-        type = menu.entity.type();
-        background = ExtremeReactors.id("textures/gui/multiblock/" + (menu.entity.part.tier() == Tier.REINFORCED ? "reinforced" : "basic") + "_background.png");
+        kind = menu.missing() ? Kind.REACTOR : menu.entity.part.kind();
+        type = menu.missing() ? PartType.CONTROLLER : menu.entity.type();
+        background = ExtremeReactors.id("textures/gui/multiblock/" + (!menu.missing() && menu.entity.part.tier() == Tier.REINFORCED ? "reinforced" : "basic") + "_background.png");
         titleLabelX = 8;
         titleLabelY = 5;
     }
@@ -91,6 +91,9 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         updates.clear();
         boxes.clear();
         lastState = null;
+        if (menu.missing()) {
+            return;
+        }
         switch (type) {
             case CONTROLLER -> {
                 switch (kind) {
@@ -535,6 +538,10 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
+        if (menu.missing()) {
+            onClose();
+            return;
+        }
         if (menu.state != lastState) {
             if (type == PartType.REDSTONE_PORT && (builtSensor != Nbt.getInt(state(), "sensor", -1) || builtBehavior != Nbt.getInt(state(), "behavior", -1))) {
                 rebuildWidgets();
