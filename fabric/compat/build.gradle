@@ -1,0 +1,29 @@
+def root = file('../../modules/compat')
+version = nexus_version
+
+sourceSets.main {
+    java.srcDirs = ['neoforge', 'common', 'fabric'].collect { "$root/$it/src/main/java" }
+    resources.srcDirs = ['neoforge', 'common', 'fabric'].collect { "$root/$it/src/main/resources" }
+}
+
+dependencies {
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+    api "com.electronwill.night-config:toml:${night_config_version}"
+    include "com.electronwill.night-config:toml:${night_config_version}"
+    include "com.electronwill.night-config:core:${night_config_version}"
+}
+
+loom.accessWidenerPath = file("$root/common/src/main/resources/industrialnexus-compat.classtweaker")
+
+dependencies { include("teamreborn:energy:${energy_version}") { transitive = false } }
+
+processResources {
+    def values = [version: project.version.toString()]
+    inputs.properties values
+    filesMatching('fabric.mod.json') { expand values }
+}
+
+// The licence of the code from NeoForge.
+jar { from("$root/neoforge") { include 'LICENSE*', 'NOTICE*' } }
+// Night Config, which is inside this jar, has the licence of Titanium and does not bring its text.
+jar { from("$root/../titanium") { include 'LICENSE.md', 'COPYING.GPL-3.0.txt'; into 'META-INF/licenses/night-config' } }

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "industrialnexus.neo.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "BlockEntityMixin",
+    "ItemMixin",
+    "MappedRegistryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

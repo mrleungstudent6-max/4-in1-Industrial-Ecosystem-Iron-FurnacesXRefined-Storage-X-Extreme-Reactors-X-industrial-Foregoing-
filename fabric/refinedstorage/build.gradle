@@ -1,0 +1,36 @@
+def root = file('../../modules/refinedstorage')
+def parts = ['core-api', 'resource-api', 'storage-api', 'query-parser', 'autocrafting-api', 'network-api', 'network',
+             'common-api', 'common', 'fabric-api', 'fabric']
+version = refinedstorage_version
+
+sourceSets.main {
+    java.srcDirs = parts.collect { "$root/refinedstorage-$it/src/main/java" }
+    resources.srcDirs = parts.collect { "$root/refinedstorage-$it/src/main/resources" } +
+            ["$root/refinedstorage-common/src/generated/resources", "$root/refinedstorage-fabric/src/generated/resources"]
+    resources.exclude '.cache/**'
+}
+
+loom { accessWidenerPath = file("$root/refinedstorage-fabric/src/main/resources/refinedstorage.accesswidener") }
+
+dependencies {
+    compileOnly 'org.apiguardian:apiguardian-api:1.1.2'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    implementation "maven.modrinth:cloth-config:${cloth_config_version}"
+    compileOnly "maven.modrinth:modmenu:${modmenu_version}"
+}
+
+processResources {
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') { expand version: version }
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    doLast {
+        // The generated files name the kind of a block model in the way of NeoForge.
+        fileTree("$destinationDir/assets/refinedstorage/blockstates").each { File file ->
+            def text = file.getText('UTF-8')
+            def changed = text.replace('"type": "refinedstorage:', '"fabric:type": "refinedstorage:')
+            if (changed != text) file.setText(changed, 'UTF-8')
+        }
+    }
+}
+
+jar { from "$root/LICENSE.md" }

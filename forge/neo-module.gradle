@@ -1,0 +1,101 @@
+// Builds a module of the NeoForge version against the compatibility layer: the sources are copied and the NeoForge packages renamed.
+apply from: '../natives.gradle'
+version = project.property("${project.name}_version")
+def moduleRoot = file("../../modules/${project.name}")
+def javaRoots = project.findProperty('nexusJava') ?: ["$moduleRoot/src/main/java"]
+def resourceRoots = project.findProperty('nexusResources') ?: ["$moduleRoot/src/main/resources", "$moduleRoot/src/generated/resources"]
+
+def relocate = tasks.register('relocateSources', Sync) {
+    // Files that also exist for other loaders are taken from there.
+    from 'src/main/java'
+    from "$moduleRoot/src/multiloader/java"
+    from(javaRoots) { exclude project.findProperty('nexusExclude') ?: [] }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    inputs.files(file('../neo-module.gradle'), file('../natives.gradle'))
+    into layout.buildDirectory.dir('relocated')
+    includeEmptyDirs = false
+    filteringCharset = 'UTF-8'
+    // Static methods and constructors that NeoForge adds to the game are not there on other loaders.
+    def own = project.findProperty('nexusReplace') ?: [:]
+    inputs.property 'own', own
+    filter { String line ->
+        own.each { from, to -> line = line.replace(from, to) }
+        nexusNative.each { from, to -> line = line.replace(from, to) }
+        line.replace('net.neoforged.neoforge.client.settings.Key', 'net.minecraftforge.client.settings.Key')
+                .replace('net.neoforged.', 'industrialnexus.neo.')
+                .replace('.setShouldReceiveVelocityUpdates(true)', '')
+                .replace('sprite.getPixelRGBA(0, x, y)', 'sprite.contents().originalImage.getPixel(x, y)')
+                .replaceAll(/addListener\((EventPriority\.\w+, )?\((?:final )?([\w.]+) event\) ->/) { List<String> m -> "addListener(${m[1] ?: ''}${m[2]}.class, (${m[2]} event) ->" }
+                // Forge has a method of this name that returns nothing and sends its data in another way.
+                .replaceAll(/(?<=\bserverPlayer|\bsp|\(ServerPlayer\) player\))\.openMenu\((?=.*,)|(?<=\bplayer)\.openMenu\($/, '.nexusOpenMenu(')
+                .replace('getCreatorModId(net.minecraft.core.HolderLookup.Provider registries, ItemStack itemStack)', 'getCreatorModId(ItemStack itemStack)')
+                .replace('CreativeModeTab.builder()', 'industrialnexus.neo.Shims.creativeTab()')
+                .replace('new BlockEntityType<>(', 'industrialnexus.neo.Shims.blockEntityType(')
+                .replace('RecipeType.simple(', 'industrialnexus.neo.Shims.recipeType(')
+                .replace('new SavedDataType<>(', 'industrialnexus.neo.Shims.savedData(')
+                .replace('ItemTags.create(', 'industrialnexus.neo.Shims.itemTag(')
+                .replace('net.minecraft.tags.industrialnexus', 'industrialnexus')
+                .replace('level.getModelData(pos)', 'industrialnexus.neo.platform.Services.PLATFORM.modelData(level, pos)')
+                .replace('ModelData getModelData()', 'ModelData nexusModelData()')
+                .replace('sprite.getPixelARGB(0, x, y)', 'sprite.contents().originalImage.getPixel(x, y)')
+                .replace('BoneMealItem.applyBonemeal(itemstack, worldIn, pos, player)', 'BoneMealItem.growCrop(itemstack, worldIn, pos)')
+                .replaceAll(/^import .*client\.gui\.ConfigurationScreen;$/, '')
+                .replaceAll(/^.*ConfigurationScreen::new.*$/, '')
+                .replace('model.fluidTintSource()', 'industrialnexus.neo.ext.client.ClientHooks.fluidTint(model)')
+                .replace('.withOptionalParameter(NeoForgeLootContextParams.QUERIED_STACK, stack)', '')
+                .replaceAll(/^\s*\.withTabsBefore\(.*\)\s*$/, '')
+    }
+}
+
+sourceSets.main {
+    java.srcDirs = [relocate]
+    resources.srcDirs = resourceRoots + ["$moduleRoot/src/multiloader/resources", 'src/main/resources']
+}
+
+/** Forge has its own names for the conditions of data files, and takes one for each file. */
+def forgeCondition
+forgeCondition = { Map c ->
+    switch (c.type) {
+        case 'neoforge:not': return [type: 'forge:not', value: forgeCondition(c.value)]
+        case 'neoforge:tag_empty': return [type: 'forge:tag_empty', tag: c.tag]
+        case 'neoforge:mod_loaded': return [type: 'forge:mod_loaded', modid: c.modid]
+        case 'neoforge:registered': return [type: 'forge:item_exists', item: c.value]
+        default: throw new GradleException("Unknown condition $c")
+    }
+}
+
+processResources {
+    // The files of the NeoForge version come first, so what replaces them has to win.
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    exclude 'META-INF/neoforge.mods.toml', 'META-INF/accesstransformer*.cfg', 'META-INF/enumextensions.json', '.cache/**'
+    def values = [version: project.version.toString(), minecraft: minecraft_version, compat: nexus_version]
+    inputs.properties values
+    filesMatching('META-INF/mods.toml') { expand values }
+    // The version of Mixin that comes with Forge does not know newer ones.
+    filesMatching('**/*.mixins.json') { filter { it.replace('JAVA_25', 'JAVA_21') } }
+    doLast {
+        // Ore generation has the same format with another name.
+        fileTree(destinationDir) { include 'data/*/neoforge/biome_modifier/*.json' }.each { File file ->
+            def target = new File(file.path.replace('neoforge' + File.separator + 'biome_modifier', 'forge' + File.separator + 'biome_modifier'))
+            target.parentFile.mkdirs()
+            target.setText(file.getText('UTF-8').replace('neoforge:add_features', 'forge:add_features'), 'UTF-8')
+            file.delete()
+        }
+        fileTree(destinationDir) { include 'data/**/*.json' }.each { File file ->
+            if (!file.getText('UTF-8').contains('neoforge:conditions')) return
+            def json = new groovy.json.JsonSlurper().parseText(file.getText('UTF-8').replace('\uFEFF', ''))
+            def conditions = json.remove('neoforge:conditions').collect(forgeCondition)
+            def result = ['forge:condition': conditions.size() == 1 ? conditions[0] : [type: 'forge:and', values: conditions]] + json
+            file.setText(groovy.json.JsonOutput.toJson(result), 'UTF-8')
+        }
+    }
+}
+
+dependencies {
+    implementation project(':compat')
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+}
+
+jar { from(moduleRoot) { include 'LICENSE*', 'README-LICENSE*', 'NOTICE*', 'COPYING*', 'CHANGES*' } }

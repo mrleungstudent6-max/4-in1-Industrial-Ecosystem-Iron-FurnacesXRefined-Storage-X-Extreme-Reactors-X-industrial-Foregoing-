@@ -1,0 +1,41 @@
+def root = file('../../modules/refinedstorage')
+def parts = ['core-api', 'resource-api', 'storage-api', 'query-parser', 'autocrafting-api', 'network-api', 'network',
+             'common-api', 'common', 'neoforge-api', 'neoforge']
+ext.nexusJava = parts.collect { "$root/refinedstorage-$it/src/main/java" }
+ext.nexusResources = parts.collect { "$root/refinedstorage-$it/src/main/resources" } + ["$root/refinedstorage-common/src/generated/resources"]
+ext.nexusExclude = ['**/neoforge/datagen/**', '**/neoforge/debug/NetworkDebugRenderer.java']
+// This module is the original source, so what has another name on Forge is replaced while it is copied.
+ext.nexusReplace = [
+        // Block entities of Forge inherit another class of this name.
+        ' BlockEntities.INSTANCE'                   : ' com.refinedmods.refinedstorage.common.content.BlockEntities.INSTANCE',
+        '(BlockEntities.INSTANCE'                   : '(com.refinedmods.refinedstorage.common.content.BlockEntities.INSTANCE',
+        'CommonHooks.setCraftingPlayer'             : 'net.minecraftforge.common.ForgeHooks.setCraftingPlayer',
+        'EventHooks.firePlayerCraftingEvent'        : 'net.minecraftforge.event.ForgeEventFactory.firePlayerCraftingEvent',
+        'state.getCloneItemStack(hitResult.getBlockPos(), level, false, player)': 'state.getBlock().getCloneItemStack(level, hitResult.getBlockPos(), state, false, player)',
+        'blockEntity.getModelData().get('           : 'blockEntity.nexusModelData().get(',
+        'getSlotUnderMouse()'                       : 'findSlotUnderMouse()',
+        // Shows networks while the mod is developed.
+        'NeoForge.EVENT_BUS.addListener(NetworkDebugRenderer::renderDebugOverlay);': '',
+        'import com.refinedmods.refinedstorage.neoforge.debug.NetworkDebugRenderer;': '',
+        'BlockStateModel implements BlockStateModel {': 'BlockStateModel implements industrialnexus.neo.neoforge.client.model.PlacedBlockStateModel {',
+        'itemStack.getItem().getCreatorModId(registries, itemStack)': 'itemStack.getItem().getCreatorModId(itemStack)',
+        'new KeyMapping('                           : 'industrialnexus.neo.ext.client.Keys.key(',
+] + [onKeyInput: 'client.event.InputEvent.Key', onMouseInput: 'client.event.InputEvent.MouseButton.Pre', onRegisterItemModels: 'client.event.RegisterItemModelsEvent',
+     onRegisterBlockStateModels: 'client.event.RegisterBlockStateModels', onRegisterMenuScreens: 'client.event.RegisterMenuScreensEvent', registerRangeItemProperties: 'client.event.RegisterRangeSelectItemModelPropertyEvent',
+     registerConditionalItemProperties: 'client.event.RegisterConditionalItemModelPropertyEvent', registerSelectItemProperties: 'client.event.RegisterSelectItemModelPropertyEvent', onClientSetup: 'fml.event.lifecycle.FMLClientSetupEvent',
+     onRegister: 'registries.RegisterEvent', onRegisterKeyMappings: 'client.event.RegisterKeyMappingsEvent', onRegisterTooltipFactories: 'client.event.RegisterClientTooltipComponentFactoriesEvent',
+     onRecipesReceived: 'client.event.RecipesReceivedEvent', onCommonSetup: 'fml.event.lifecycle.FMLCommonSetupEvent', registerPackets: 'network.event.RegisterPayloadHandlersEvent',
+     registerCapabilities: 'capabilities.RegisterCapabilitiesEvent', registerWrenchingEvent: 'event.entity.player.PlayerInteractEvent.RightClickBlock', registerRecipeSync: 'event.OnDatapackSyncEvent',
+     registerSecurityBlockBreakEvent: 'event.level.block.BreakBlockEvent', onServerTick: 'event.tick.ServerTickEvent.Pre', onServerStarting: 'event.server.ServerStartingEvent',
+     onServerStopped: 'event.server.ServerStoppedEvent'].collectMany { method, type ->
+    def name = type.startsWith('fml.') ? "industrialnexus.neo.$type" : "industrialnexus.neo.neoforge.$type"
+    ['this', 'ClientModInitializer'].collect { ["addListener($it::$method)".toString(), "addListener(${name}.class, $it::$method)".toString()] }
+}.collectEntries()
+apply from: '../neo-module.gradle'
+
+dependencies { compileOnly 'org.apiguardian:apiguardian-api:1.1.2' }
+// The access transformer of the NeoForge version names the same members.
+processResources { from("$root/refinedstorage-neoforge/src/main/resources/META-INF/accesstransformer.cfg") { into 'META-INF' } }
+jar {
+    manifest.attributes 'MixinConfigs': 'refinedstorage.mixins.json'
+}

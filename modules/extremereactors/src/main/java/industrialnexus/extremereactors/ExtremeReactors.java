@@ -27,12 +27,12 @@ public final class ExtremeReactors {
     public ExtremeReactors(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         Content.register(bus);
-        bus.addListener(ExtremeReactors::capabilities);
-        bus.addListener(Payloads::register);
-        NeoForge.EVENT_BUS.addListener(MachineManager::onNotify);
-        NeoForge.EVENT_BUS.addListener(MachineManager::onTick);
-        NeoForge.EVENT_BUS.addListener(MachineManager::onUnload);
-        NeoForge.EVENT_BUS.addListener(MachineManager::onStopped);
+        bus.addListener(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent.class, ExtremeReactors::capabilities);
+        bus.addListener(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent.class, Payloads::register);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent.class, MachineManager::onNotify);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.LevelTickEvent.Post.class, MachineManager::onTick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.LevelEvent.Unload.class, MachineManager::onUnload);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.server.ServerStoppedEvent.class, MachineManager::onStopped);
         NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> GameData.tagsChanged());
         NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> event.sendRecipes(Content.REPROCESSOR_RECIPE.get(),
                 Content.FLUIDIZER_SOLID_RECIPE.get(), Content.FLUIDIZER_SOLID_MIX_RECIPE.get(), Content.FLUIDIZER_FLUID_MIX_RECIPE.get()));

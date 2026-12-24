@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "industrialnexus.neo.forge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BlockEntityMixin",
+    "BlockMixin",
+    "FluidMixin",
+    "IngredientMixin",
+    "ItemMixin",
+    "ServerGamePacketListenerImplMixin"
+  ],
+  "client": [
+    "BlockStateModelCodecMixin",
+    "ModelBakeryMixin",
+    "ModelManagerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

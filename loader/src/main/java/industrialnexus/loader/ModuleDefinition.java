@@ -13,8 +13,11 @@ import org.apache.maven.artifact.versioning.VersionRange;
  * @param id            the module's mod ID
  * @param jar           the bundled jar, or null when this build does not contain the module
  * @param missingReason why there is no jar
+ * @param version       the version of the bundled jar, for the modules that need it; null when no module does
+ * @param libraryOf     the only module that uses this one, or null. A library has no switch of its own.
  */
-record ModuleDefinition(String id, String name, String jar, String missingReason, List<Requirement> requires) {
+record ModuleDefinition(String id, String name, String jar, String missingReason, String version,
+                        String libraryOf, List<Requirement> requires) {
 
     record Requirement(String modId, String name, VersionRange range) {}
 
@@ -33,6 +36,8 @@ record ModuleDefinition(String id, String name, String jar, String missingReason
                     properties.getProperty(id + ".name"),
                     properties.getProperty(id + ".jar"),
                     properties.getProperty(id + ".missing", ""),
+                    properties.getProperty(id + ".version"),
+                    properties.getProperty(id + ".library-of"),
                     List.copyOf(requires)));
         }
         return modules;

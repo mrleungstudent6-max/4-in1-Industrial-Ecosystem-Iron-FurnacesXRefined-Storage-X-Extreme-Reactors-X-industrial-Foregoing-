@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "bigreactors",
+  "version": "${version}",
+  "name": "Extreme Reactors 2 (unofficial rewrite)",
+  "description": "Multiblock reactors and turbines. An unofficial rewrite without ZeroCore 2.",
+  "authors": [
+    "Industrial Nexus (rewrite)",
+    "ZeroNoRyouki",
+    "Erogenous Beef (original mod)"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "jei_mod_plugin": [
+      "industrialnexus.extremereactors.jei.JeiPlugin"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "26.1.2",
+    "industrialnexus_compat": "*"
+  }
+}

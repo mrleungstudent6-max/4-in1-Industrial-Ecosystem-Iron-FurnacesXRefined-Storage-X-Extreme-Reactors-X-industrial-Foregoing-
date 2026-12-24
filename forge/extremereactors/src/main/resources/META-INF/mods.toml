@@ -1,0 +1,31 @@
+modLoader="lowcodefml"
+loaderVersion="[0,)"
+license="MIT"
+
+[[mods]]
+modId="bigreactors"
+version="${version}"
+displayName="Extreme Reactors 2 (unofficial rewrite)"
+authors="Industrial Nexus (rewrite), ZeroNoRyouki, Erogenous Beef (original mod)"
+description='''Multiblock reactors and turbines. An unofficial rewrite without ZeroCore 2.'''
+
+[[dependencies.bigreactors]]
+modId="forge"
+mandatory=true
+versionRange="[64.1.8,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.bigreactors]]
+modId="minecraft"
+mandatory=true
+versionRange="[${minecraft}]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.bigreactors]]
+modId="industrialnexus_compat"
+mandatory=true
+versionRange="[${compat},)"
+ordering="AFTER"
+side="BOTH"

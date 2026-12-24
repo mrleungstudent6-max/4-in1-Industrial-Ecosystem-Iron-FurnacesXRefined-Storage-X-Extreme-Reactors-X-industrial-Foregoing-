@@ -13,6 +13,9 @@ record ModuleDecision(boolean load, String message) {
         if (module.jar() == null) {
             return skip("not included. " + module.missingReason() + ".");
         }
+        if (!enabled && module.libraryOf() != null) {
+            return skip("not needed, because " + module.libraryOf() + " is disabled.");
+        }
         if (!enabled) {
             return skip("disabled in config/industrialnexus-modules.properties.");
         }

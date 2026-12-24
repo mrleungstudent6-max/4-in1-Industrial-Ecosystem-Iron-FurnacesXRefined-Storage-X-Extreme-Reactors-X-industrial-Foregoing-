@@ -4,7 +4,7 @@ dependencies {
 }
 
 processResources {
-    def props = [titanium_min_version: titanium_min_version]
+    def props = [titanium_min_version: titanium_min_version, titanium_version: titanium_version]
     inputs.properties props
     filesMatching('META-INF/nexus-modules.properties') { expand props }
 }

@@ -35,6 +35,7 @@ configurations {
 
 dependencies {
     loaderClasses(project(':loader')) { transitive = false }
+    bundledMods project(':modules:titanium')
     bundledMods project(':core')
     bundledMods project(':modules:refinedstorage')
     bundledMods project(':modules:ironfurnaces')

@@ -1,0 +1,67 @@
+classTweaker v1 official
+inject-interface net/minecraft/world/level/Level industrialnexus/neo/ext/ILevelExt
+inject-interface net/minecraft/world/item/ItemStack industrialnexus/neo/ext/IItemStackExt
+inject-interface net/minecraft/core/Holder industrialnexus/neo/ext/IHolderExt<TT;>
+inject-interface net/minecraft/core/component/DataComponentGetter industrialnexus/neo/ext/IDataComponentGetterExt
+inject-interface net/minecraft/world/item/Item$Properties industrialnexus/neo/ext/IItemPropertiesExt
+inject-interface net/minecraft/world/level/block/entity/BlockEntity industrialnexus/neo/ext/IBlockEntityExt
+inject-interface net/minecraft/world/entity/Entity industrialnexus/neo/ext/IEntityExt
+accessible method net/minecraft/client/particle/ParticleResources$SpriteParticleRegistration create (Lnet/minecraft/client/particle/SpriteSet;)Lnet/minecraft/client/particle/ParticleProvider;
+accessible class net/minecraft/client/particle/ParticleResources$SpriteParticleRegistration
+inject-interface net/minecraft/world/Container industrialnexus/neo/ext/IContainerExt
+accessible field net/minecraft/client/particle/ParticleResources SPRITE_SETS Ljava/util/Map;
+accessible class net/minecraft/client/particle/ParticleResources$MutableSpriteSet
+accessible field net/minecraft/world/level/block/entity/BlockEntityType validBlocks Ljava/util/Set;
+accessible field net/minecraft/world/item/component/ItemContainerContents items Ljava/util/List;
+accessible field net/minecraft/world/entity/EquipmentSlot countLimit I
+accessible class net/minecraft/core/Holder$Reference$Type
+accessible method net/minecraft/core/Holder$Reference <init> (Lnet/minecraft/core/Holder$Reference$Type;Lnet/minecraft/core/HolderOwner;Lnet/minecraft/resources/ResourceKey;Ljava/lang/Object;)V
+accessible method net/minecraft/client/particle/ParticleResources$MutableSpriteSet <init> ()V
+accessible method net/minecraft/client/particle/ParticleResources particleTypeKey (Lnet/minecraft/core/particles/ParticleType;)Lnet/minecraft/resources/ResourceKey;
+extendable method net/minecraft/server/PlayerAdvancements load (Lnet/minecraft/server/ServerAdvancementManager;)V
+inject-interface net/minecraft/world/MenuProvider industrialnexus/neo/ext/IMenuProviderExt
+inject-interface net/minecraft/server/level/ServerPlayer industrialnexus/neo/ext/IServerPlayerExt
+inject-interface net/minecraft/world/inventory/Slot industrialnexus/neo/ext/ISlotExt
+inject-interface net/minecraft/client/gui/screens/inventory/AbstractContainerScreen industrialnexus/neo/ext/IContainerScreenExt
+inject-interface net/minecraft/client/gui/screens/Screen industrialnexus/neo/ext/IScreenExt
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen leftPos I
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen topPos I
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageHeight I
+accessible field net/minecraft/client/gui/screens/Screen minecraft Lnet/minecraft/client/Minecraft;
+mutable field net/minecraft/world/inventory/Slot x I
+mutable field net/minecraft/world/inventory/Slot y I
+accessible method net/minecraft/client/gui/components/EditBox isEditable ()Z
+accessible method net/minecraft/world/item/CreativeModeTab$Builder <init> (Lnet/minecraft/world/item/CreativeModeTab$Row;I)V
+inject-interface net/minecraft/data/recipes/RecipeOutput industrialnexus/neo/ext/IRecipeOutputExt
+inject-interface net/minecraft/world/item/Item industrialnexus/neo/ext/IItemExt
+inject-interface net/minecraft/world/level/block/Block industrialnexus/neo/ext/IBlockExt
+inject-interface net/minecraft/world/level/block/state/BlockState industrialnexus/neo/ext/IBlockStateExt
+inject-interface net/minecraft/core/HolderLookup$Provider industrialnexus/neo/ext/IHolderProviderExt
+inject-interface net/minecraft/world/item/crafting/RecipeManager industrialnexus/neo/ext/IRecipeManagerExt
+inject-interface net/minecraft/world/item/DyeColor industrialnexus/neo/ext/IDyeColorExt
+inject-interface net/minecraft/client/renderer/blockentity/BlockEntityRenderer industrialnexus/neo/ext/IBlockEntityRendererExt<TT;>
+inject-interface net/minecraft/client/renderer/entity/state/EntityRenderState industrialnexus/neo/ext/IEntityRenderStateExt
+inject-interface net/minecraft/client/resources/model/ModelManager industrialnexus/neo/ext/IModelManagerExt
+accessible field net/minecraft/world/item/crafting/RecipeManager recipes Lnet/minecraft/world/item/crafting/RecipeMap;
+accessible field net/minecraft/client/renderer/texture/SpriteContents originalImage Lcom/mojang/blaze3d/platform/NativeImage;
+accessible method net/minecraft/client/renderer/entity/LivingEntityRenderer addLayer (Lnet/minecraft/client/renderer/entity/layers/RenderLayer;)Z
+accessible method net/minecraft/world/item/crafting/RecipeMap <init> (Lcom/google/common/collect/Multimap;Ljava/util/Map;)V
+inject-interface net/minecraft/world/entity/Shearable industrialnexus/neo/neoforge/common/IShearable
+accessible class net/minecraft/client/resources/model/ModelBakery$ModelBakerImpl
+accessible method net/minecraft/world/item/enchantment/EnchantmentHelper getComponentType (Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/core/component/DataComponentType;
+accessible class net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
+accessible method net/minecraft/world/level/block/entity/BlockEntityType <init> (Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;Ljava/util/Set;)V
+accessible field net/minecraft/client/color/item/ItemTintSources ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
+accessible field net/minecraft/client/renderer/item/ItemModels ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
+accessible field net/minecraft/client/renderer/item/properties/conditional/ConditionalItemModelProperties ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
+accessible field net/minecraft/client/renderer/item/properties/numeric/RangeSelectItemModelProperties ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
+accessible field net/minecraft/client/renderer/item/properties/select/SelectItemModelProperties ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
+accessible field net/minecraft/client/gui/screens/MenuScreens SCREENS Ljava/util/Map;
+accessible class net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
+accessible method net/minecraft/client/renderer/blockentity/BlockEntityRenderers register (Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;)V
+accessible method net/minecraft/client/renderer/entity/EntityRenderers register (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/client/renderer/entity/EntityRendererProvider;)V
+accessible method net/minecraft/world/entity/item/ItemEntity setFluidMovement (D)V
+accessible field net/minecraft/world/entity/Entity WATER_FLOW_SCALE D
+inject-interface net/minecraft/world/level/material/Fluid industrialnexus/neo/ext/IFluidExt
+inject-interface net/minecraft/client/gui/components/EditBox industrialnexus/neo/ext/IEditBoxExt

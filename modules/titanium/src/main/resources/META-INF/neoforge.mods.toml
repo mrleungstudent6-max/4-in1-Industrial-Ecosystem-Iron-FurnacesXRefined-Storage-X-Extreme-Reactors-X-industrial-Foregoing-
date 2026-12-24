@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "LGPL-3.0-only"
+
+[[mods]]
+modId = "titanium"
+version = "${version}"
+displayName = "Titanium (unofficial build)"
+displayURL = "https://github.com/InnovativeOnlineIndustries/Titanium"
+authors = "TheCodedOne, Buuz135"
+description = '''
+UNOFFICIAL: built by Industrial Nexus from the source of Titanium; its authors do not support this version. LGPL-3.0.
+'''
+
+[[dependencies.titanium]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.1.2,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.titanium]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.1.2]"
+ordering = "NONE"
+side = "BOTH"

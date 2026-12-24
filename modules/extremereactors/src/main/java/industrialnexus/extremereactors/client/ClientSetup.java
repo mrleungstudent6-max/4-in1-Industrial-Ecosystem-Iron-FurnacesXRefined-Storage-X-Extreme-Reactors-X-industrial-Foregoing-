@@ -30,9 +30,9 @@ public final class ClientSetup {
     public ClientSetup(IEventBus bus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         bus.addListener((RegisterMenuScreensEvent event) -> event.register(Content.MENU.get(), PartScreen::new));
-        bus.addListener(ClientSetup::fluids);
-        bus.addListener(ClientSetup::renderers);
-        NeoForge.EVENT_BUS.addListener(Tooltips::add);
+        bus.addListener(net.neoforged.neoforge.client.event.RegisterFluidModelsEvent.class, ClientSetup::fluids);
+        bus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class, ClientSetup::renderers);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent.class, Tooltips::add);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RecipesReceivedEvent event) -> recipes = event.getRecipeMap());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> recipes = RecipeMap.EMPTY);
     }

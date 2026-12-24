@@ -1,0 +1,42 @@
+version = nexus_version
+
+configurations { bundledMods { canBeConsumed = false; transitive = false } }
+
+dependencies {
+    ['compat', 'refinedstorage', 'ironfurnaces', 'titanium', 'industrialforegoing', 'extremereactors'].each { bundledMods project(":$it") }
+    // Refined Storage needs it for its settings. It is included as its authors made it.
+    bundledMods "maven.modrinth:cloth-config:${cloth_config_version}"
+}
+
+processResources {
+    def values = [version: version.toString()]
+    inputs.properties values
+    filesMatching('fabric.mod.json') { expand values }
+}
+
+// The one file players install.
+def bundle = tasks.register('bundle', Jar) {
+    group = 'build'
+    description = 'Builds the combined jar that players install.'
+    destinationDirectory = file("$rootDir/build/libs")
+    archiveBaseName = "industrialnexus-fabric-${minecraft_version}"
+    def nested = configurations.bundledMods
+    from(sourceSets.main.output) { exclude 'fabric.mod.json' }
+    into('META-INF/jars') {
+        from nested
+        rename { it.replaceFirst(/-[0-9].*\.jar$/, '.jar') }
+    }
+    from(["$rootDir/../LICENSE", "$rootDir/../THIRD_PARTY_NOTICES.md"]) { into 'META-INF' }
+    // Fabric only looks at the nested jars that this file names.
+    def json = layout.buildDirectory.file('bundle/fabric.mod.json')
+    inputs.files nested
+    doFirst {
+        def mod = new groovy.json.JsonSlurper().parse(new File(sourceSets.main.output.resourcesDir, 'fabric.mod.json'))
+        mod.jars = nested.files.collect { [file: 'META-INF/jars/' + it.name.replaceFirst(/-[0-9].*\.jar$/, '.jar')] }
+        json.get().asFile.parentFile.mkdirs()
+        json.get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
+    }
+    from json
+    dependsOn classes
+}
+tasks.named('assemble') { dependsOn bundle }

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "industrialnexus_compat",
+  "version": "${version}",
+  "name": "Industrial Nexus Compatibility Layer",
+  "description": "Lets modules of Industrial Nexus that were written for NeoForge run on Fabric. Contains code of NeoForge under LGPL-2.1.",
+  "license": "LGPL-2.1-only",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "industrialnexus.neo.fabric.FabricMain"
+    ],
+    "client": [
+      "industrialnexus.neo.fabric.client.FabricClient"
+    ]
+  },
+  "mixins": [
+    "industrialnexus-compat.mixins.json",
+    "industrialnexus-compat.fabric.mixins.json"
+  ],
+  "accessWidener": "industrialnexus-compat.classtweaker",
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "26.1.2",
+    "fabric-api": "*",
+    "java": ">=25"
+  },
+  "custom": {
+    "modmenu": {
+      "badges": [
+        "library"
+      ]
+    }
+  }
+}

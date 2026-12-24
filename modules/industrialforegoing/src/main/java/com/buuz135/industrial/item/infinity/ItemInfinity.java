@@ -324,7 +324,7 @@ public class ItemInfinity extends IFCustomItem implements MenuProvider, IButtonH
         if (player.isCrouching()) {
             if (player instanceof ServerPlayer) {
                 IndustrialForegoing.NETWORK.sendTo(new BackpackOpenedMessage(player.getInventory().getSelectedSlot(), PlayerInventoryFinder.MAIN), ((ServerPlayer) player));
-                player.openMenu(this, buffer ->
+                ((ServerPlayer) player).openMenu(this, buffer ->
                         LocatorFactory.writePacketBuffer(buffer, new HeldStackLocatorInstance(handIn == InteractionHand.MAIN_HAND)));
             }
             return InteractionResult.SUCCESS;

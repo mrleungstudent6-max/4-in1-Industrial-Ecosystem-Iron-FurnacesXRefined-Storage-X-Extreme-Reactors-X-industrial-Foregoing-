@@ -113,7 +113,7 @@ public class DeviceBlock extends PartBlock implements EntityBlock {
                     && level.getBlockEntity(pos) instanceof RedstonePortEntity port && port.givesSignal() ? 15 : 0;
         }
 
-        @Override
+        // Only NeoForge asks for it.
         public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
             return true;
         }

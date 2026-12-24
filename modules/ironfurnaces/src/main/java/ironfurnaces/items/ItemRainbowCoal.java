@@ -64,7 +64,7 @@ public class ItemRainbowCoal extends Item {
             return null;
         }
         DataComponentPatch patch = DataComponentPatch.builder().set(DataComponents.DAMAGE, damage + 1).build();
-        return new ItemStackTemplate(this, 1, patch);
+        return new ItemStackTemplate(this.builtInRegistryHolder(), 1, patch);
     }
 
     @Override

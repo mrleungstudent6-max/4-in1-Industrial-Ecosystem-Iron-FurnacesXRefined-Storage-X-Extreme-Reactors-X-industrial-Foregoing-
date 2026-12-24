@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "industrialnexus",
+  "version": "${version}",
+  "name": "Industrial Nexus",
+  "description": "Unofficial bundle of Refined Storage 2, Iron Furnaces and Industrial Foregoing, with an unofficial rewrite of Extreme Reactors 2 and an unofficial port of the library Titanium. Each module can be switched off on its own. Please do not report its problems to the authors of those mods.",
+  "authors": ["mrleungstudent6-max"],
+  "contributors": ["Refined Mods (Refined Storage 2)", "Qelifern (pizzaatime), XenoMustache, Astryxion (Iron Furnaces)", "Buuz135 (Industrial Foregoing)", "TheCodedOne, Buuz135 (Titanium, LGPL-3.0, modified)", "ZeroNoRyouki (assets and game values of Extreme Reactors 2)", "NeoForged (compatibility layer, LGPL-2.1, modified)"],
+  "license": "MIT",
+  "environment": "*",
+  "languageAdapters": { "industrialnexus": "industrialnexus.core.fabric.ModuleAdapter" },
+  "entrypoints": { "main": ["industrialnexus.core.fabric.IndustrialNexus"] },
+  "mixins": ["industrialnexus.mixins.json"],
+  "depends": { "fabricloader": ">=0.20.0", "fabric-api": ">=0.145.4", "minecraft": "26.1.2", "java": ">=25" }
+}

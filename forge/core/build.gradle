@@ -1,0 +1,43 @@
+version = nexus_version
+
+sourceSets {
+    // Runs before mods are loaded and decides which of the bundled ones are.
+    loader {
+        java.srcDir '../../loader/src/main/java'
+        java.exclude '**/NexusModuleLocator.java'
+        resources.srcDir '../../loader/src/main/resources'
+        resources.exclude 'META-INF/services/net.neoforged*'
+        compileClasspath += sourceSets.main.compileClasspath
+    }
+}
+
+configurations { bundledMods { canBeConsumed = false; transitive = false } }
+
+dependencies { ['compat', 'refinedstorage', 'ironfurnaces', 'titanium', 'industrialforegoing', 'extremereactors'].each { bundledMods project(":$it") } }
+
+processResources {
+    def values = [version: version.toString()]
+    inputs.properties values
+    filesMatching('META-INF/mods.toml') { expand values }
+}
+processLoaderResources {
+    def values = [titanium_min_version: '4.0.19-nexus.1', titanium_version: titanium_version]
+    inputs.properties values
+    filesMatching('META-INF/nexus-modules.properties') { expand values }
+}
+
+// The one file players install.
+def bundle = tasks.register('bundle', Jar) {
+    group = 'build'
+    description = 'Builds the combined jar that players install.'
+    destinationDirectory = file("$rootDir/build/libs")
+    archiveBaseName = "industrialnexus-forge-${minecraft_version}"
+    from sourceSets.loader.output
+    into('META-INF/nexus-modules') {
+        from configurations.bundledMods, tasks.named('jar')
+        rename { it.replaceFirst(/-[0-9].*\.jar$/, '.jar') }
+    }
+    from(["$rootDir/../LICENSE", "$rootDir/../THIRD_PARTY_NOTICES.md"]) { into 'META-INF' }
+    manifest.attributes('Automatic-Module-Name': 'industrialnexus.loader', 'Implementation-Title': 'Industrial Nexus', 'Implementation-Version': nexus_version)
+}
+tasks.named('assemble') { dependsOn bundle }

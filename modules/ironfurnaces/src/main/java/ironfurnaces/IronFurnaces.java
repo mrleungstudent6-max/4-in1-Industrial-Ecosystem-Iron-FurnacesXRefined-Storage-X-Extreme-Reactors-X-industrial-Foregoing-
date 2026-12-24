@@ -48,9 +48,9 @@ public class IronFurnaces
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
 
 
-        modEventBus.addListener(ModSetup::init);
-        modEventBus.addListener(this::registerCapabilities);
-        modEventBus.addListener(ClientSetup::init);
+        modEventBus.addListener(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.class, ModSetup::init);
+        modEventBus.addListener(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent.class, this::registerCapabilities);
+        modEventBus.addListener(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent.class, ClientSetup::init);
         modEventBus.register(Messages.class);
 
         Registration.init(modEventBus);
