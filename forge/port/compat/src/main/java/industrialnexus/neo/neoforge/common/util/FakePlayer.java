@@ -28,6 +28,9 @@ public class FakePlayer extends ServerPlayer {
     public FakePlayer(ServerLevel level, GameProfile name) {
         super(level.getServer(), level, name);
         this.connection = new Silent(level.getServer(), this);
+        // The game would tell this one what the real player with this name achieves.
+        ServerPlayer real = level.getServer().getPlayerList().getPlayer(getUUID());
+        if (real != null) getAdvancements().setPlayer(real);
     }
 
     public boolean isFakePlayer() { return true; }
