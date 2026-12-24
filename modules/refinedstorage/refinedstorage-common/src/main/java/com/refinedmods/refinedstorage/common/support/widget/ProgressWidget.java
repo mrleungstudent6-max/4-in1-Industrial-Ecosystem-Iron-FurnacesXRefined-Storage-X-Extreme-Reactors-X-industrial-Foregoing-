@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.widget;
 
 import java.util.List;
@@ -5,7 +6,7 @@ import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.sounds.SoundManager;
@@ -38,7 +39,7 @@ public class ProgressWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    protected void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                             final float partialTicks) {
         final int correctedHeight = (int) (progressSupplier.getAsDouble() * height);
         final int correctedY = getY() + height - correctedHeight;

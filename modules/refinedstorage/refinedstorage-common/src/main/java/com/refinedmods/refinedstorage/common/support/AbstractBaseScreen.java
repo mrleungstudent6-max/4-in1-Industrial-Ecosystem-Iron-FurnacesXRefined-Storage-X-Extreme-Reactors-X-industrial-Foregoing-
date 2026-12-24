@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -22,7 +23,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -74,7 +75,10 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
 
     protected AbstractBaseScreen(final T menu, final Inventory playerInventory, final TextMarquee title,
                                  final int width, final int height) {
-        super(menu, playerInventory, title.getText(), width, height);
+        super(menu, playerInventory, title.getText());
+        this.imageWidth = width;
+        this.imageHeight = height;
+        this.inventoryLabelY = height - 94;
         this.playerInventory = playerInventory;
         this.titleLabelX = 7;
         this.titleLabelY = 7;
@@ -106,30 +110,30 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
     protected abstract Identifier getTexture();
 
     @Override
-    protected void extractSlot(final GuiGraphicsExtractor graphics, final Slot slot, final int mouseX,
+    protected void renderSlot(final GuiGraphics graphics, final Slot slot, final int mouseX,
                                final int mouseY) {
         // This slot is already rendered somewhere else. Don't render items twice.
         if (slot instanceof ResourceSlot resourceSlot && resourceSlot.supportsItemSlotInteractions()) {
             return;
         }
-        super.extractSlot(graphics, slot, mouseX, mouseY);
+        super.renderSlot(graphics, slot, mouseX, mouseY);
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                   final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+        super.renderBackground(graphics, mouseX, mouseY, partialTicks);
         extractDefaultBackground(graphics);
     }
 
-    protected void extractDefaultBackground(final GuiGraphicsExtractor graphics) {
+    protected void extractDefaultBackground(final GuiGraphics graphics) {
         final int x = (width - imageWidth) / 2;
         final int y = (height - imageHeight) / 2;
         graphics.blit(GUI_TEXTURED, getTexture(), x, y, 0, 0, imageWidth, imageHeight, 256, 256);
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
+    protected void renderLabels(final GuiGraphics graphics, final int mouseX, final int mouseY) {
         final boolean hoveringOverTitle = isHovering(
             titleLabelX,
             titleLabelY,
@@ -143,17 +147,17 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
         renderPlayerInventoryTitle(graphics);
     }
 
-    protected final void renderPlayerInventoryTitle(final GuiGraphicsExtractor graphics) {
-        graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, -12566464, false);
+    protected final void renderPlayerInventoryTitle(final GuiGraphics graphics) {
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, -12566464, false);
     }
 
     @Override
-    protected void extractSlots(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
-        super.extractSlots(graphics, mouseX, mouseY);
+    protected void renderSlots(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+        super.renderSlots(graphics, mouseX, mouseY);
         renderResourceSlots(graphics);
     }
 
-    protected void renderResourceSlots(final GuiGraphicsExtractor graphics) {
+    protected void renderResourceSlots(final GuiGraphics graphics) {
         if (!(menu instanceof AbstractResourceContainerMenu resourceContainerMenu)) {
             return;
         }
@@ -176,26 +180,26 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
     }
 
     @Override
-    protected void extractTooltip(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    protected void renderTooltip(final GuiGraphics graphics, final int x, final int y) {
         if (hoveredSlot instanceof UpgradeSlot upgradeSlot) {
             final List<ClientTooltipComponent> tooltip = getUpgradeTooltip(menu.getCarried(), upgradeSlot);
             if (!tooltip.isEmpty()) {
-                graphics.tooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
+                graphics.renderTooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
                 return;
             }
         }
         if (hoveredSlot instanceof ResourceSlot resourceSlot && canInteractWithResourceSlot(resourceSlot, x, y)) {
             final List<ClientTooltipComponent> tooltip = getResourceSlotTooltip(menu.getCarried(), resourceSlot);
             if (!tooltip.isEmpty()) {
-                graphics.tooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
+                graphics.renderTooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
                 return;
             }
         }
         if (deferredTooltip != null) {
-            graphics.tooltip(font, deferredTooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
+            graphics.renderTooltip(font, deferredTooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
             deferredTooltip = null;
         }
-        super.extractTooltip(graphics, x, y);
+        super.renderTooltip(graphics, x, y);
     }
 
     public void setDeferredTooltip(@Nullable final List<ClientTooltipComponent> deferredTooltip) {
@@ -343,12 +347,23 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
     }
 
     @API(status = API.Status.INTERNAL)
-    public int getLeftPos() {
+    public int getGuiLeft() {
         return leftPos;
     }
 
     @API(status = API.Status.INTERNAL)
-    public int getTopPos() {
+    public int getGuiTop() {
         return topPos;
+    }
+
+    // Minecraft 1.21.11 has a separate method for the background and does not draw the slot tooltip by itself.
+    @Override
+    protected void renderBg(final GuiGraphics graphics, final float partialTicks, final int mouseX, final int mouseY) {
+    }
+
+    @Override
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        super.render(graphics, mouseX, mouseY, partialTicks);
+        renderTooltip(graphics, mouseX, mouseY);
     }
 }

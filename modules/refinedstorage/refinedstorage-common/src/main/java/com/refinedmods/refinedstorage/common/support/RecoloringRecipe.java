@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.common.content.RecipeSerializers;
@@ -29,7 +30,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -59,9 +59,9 @@ public class RecoloringRecipe extends ShapelessRecipe {
 
     private RecoloringRecipe(final Ingredient ingredient, final HolderSet<Item> dyes, final Holder<Item> result) {
         super(
-            new CommonInfo(false),
-            new CraftingBookInfo(CraftingBookCategory.MISC, ""),
-            new ItemStackTemplate(result.value()),
+            "",
+            CraftingBookCategory.MISC,
+            new ItemStack(result.value()),
             getIngredients(ingredient, dyes)
         );
         this.ingredient = ingredient;
@@ -89,7 +89,7 @@ public class RecoloringRecipe extends ShapelessRecipe {
     }
 
     @Override
-    public ItemStack assemble(final CraftingInput input) {
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
         for (int i = 0; i < input.size(); ++i) {
             final ItemStack stack = input.getItem(i);
             if (ingredient.test(stack)) {
@@ -115,8 +115,8 @@ public class RecoloringRecipe extends ShapelessRecipe {
         final HolderLookup.Provider registries
     ) {
         return new RecoloringRecipe(
-            Ingredient.of(registries.getOrThrow(ingredient)),
-            registries.getOrThrow(createTag(color)),
+            Ingredient.of(registries.lookupOrThrow(Registries.ITEM).getOrThrow(ingredient)),
+            registries.lookupOrThrow(Registries.ITEM).getOrThrow(createTag(color)),
             result.asItem().builtInRegistryHolder()
         );
     }

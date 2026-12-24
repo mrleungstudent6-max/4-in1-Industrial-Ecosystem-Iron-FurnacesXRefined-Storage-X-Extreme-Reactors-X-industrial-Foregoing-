@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.security;
 
 import com.refinedmods.refinedstorage.common.api.security.PlatformPermission;
@@ -8,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
@@ -163,7 +164,7 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
     }
 
     @Override
-    protected void renderRows(final GuiGraphicsExtractor graphics,
+    protected void renderRows(final GuiGraphics graphics,
                               final int x,
                               final int y,
                               final int topHeight,
@@ -176,7 +177,7 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
     }
 
     @Override
-    protected void renderStretchingBackground(final GuiGraphicsExtractor graphics, final int x, final int y,
+    protected void renderStretchingBackground(final GuiGraphics graphics, final int x, final int y,
                                               final int rows) {
         for (int row = 0; row < rows; ++row) {
             int textureY = 37;
@@ -216,9 +217,9 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
             resetButton.visible = visible;
         }
 
-        private void render(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
-            checkbox.extractRenderState(graphics, mouseX, mouseY, 0);
-            resetButton.extractRenderState(graphics, mouseX, mouseY, 0);
+        private void render(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+            checkbox.render(graphics, mouseX, mouseY, 0);
+            resetButton.render(graphics, mouseX, mouseY, 0);
         }
     }
 }

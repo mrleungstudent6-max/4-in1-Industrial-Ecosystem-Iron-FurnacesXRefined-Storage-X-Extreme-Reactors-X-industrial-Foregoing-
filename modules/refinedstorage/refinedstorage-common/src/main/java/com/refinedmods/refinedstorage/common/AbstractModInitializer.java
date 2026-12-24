@@ -1,5 +1,7 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common;
 
+import com.refinedmods.refinedstorage.common.support.SimpleRecipeSerializer;
 import com.refinedmods.refinedstorage.api.network.autocrafting.AutocraftingNetworkComponent;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyNetworkComponent;
 import com.refinedmods.refinedstorage.api.network.impl.energy.EnergyNetworkComponentImpl;
@@ -173,7 +175,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 
@@ -871,18 +873,18 @@ public abstract class AbstractModInitializer {
         ));
     }
 
-    protected final void registerLootFunctions(final RegistryCallback<MapCodec<? extends LootItemFunction>> callback) {
+    protected final void registerLootFunctions(final RegistryCallback<LootItemFunctionType<?>> callback) {
         LootFunctions.INSTANCE.setStorageBlock(callback.register(
             ContentIds.STORAGE_BLOCK,
-            () -> StorageBlockLootItemFunction.FUNCTION_CODEC
+            () -> new LootItemFunctionType<>(StorageBlockLootItemFunction.FUNCTION_CODEC)
         ));
         LootFunctions.INSTANCE.setPortableGrid(callback.register(
             ContentIds.PORTABLE_GRID,
-            () -> PortableGridLootItemFunction.FUNCTION_CODEC
+            () -> new LootItemFunctionType<>(PortableGridLootItemFunction.FUNCTION_CODEC)
         ));
         LootFunctions.INSTANCE.setEnergy(callback.register(
             EnergyLootItemFunction.NAME,
-            () -> EnergyLootItemFunction.FUNCTION_CODEC
+            () -> new LootItemFunctionType<>(EnergyLootItemFunction.FUNCTION_CODEC)
         ));
     }
 
@@ -896,21 +898,21 @@ public abstract class AbstractModInitializer {
     protected final void registerRecipeSerializers(final RegistryCallback<RecipeSerializer<?>> callback) {
         RecipeSerializers.INSTANCE.setUpgradeWithEnchantedBook(callback.register(
             createIdentifier("upgrade_with_enchanted_book"),
-            () -> new RecipeSerializer<>(
+            () -> new SimpleRecipeSerializer<>(
                 UpgradeWithEnchantedBookRecipe.CODEC,
                 UpgradeWithEnchantedBookRecipe.STREAM_CODEC
             )
         ));
         RecipeSerializers.INSTANCE.setStorageContainerUpgrade(callback.register(
             createIdentifier("storage_container_upgrade"),
-            () -> new RecipeSerializer<>(
+            () -> new SimpleRecipeSerializer<>(
                 StorageContainerUpgradeRecipe.CODEC,
                 StorageContainerUpgradeRecipe.STREAM_CODEC
             )
         ));
         RecipeSerializers.INSTANCE.setRecoloring(callback.register(
             createIdentifier("recoloring"),
-            () -> new RecipeSerializer<>(
+            () -> new SimpleRecipeSerializer<>(
                 RecoloringRecipe.CODEC,
                 RecoloringRecipe.STREAM_CODEC
             )

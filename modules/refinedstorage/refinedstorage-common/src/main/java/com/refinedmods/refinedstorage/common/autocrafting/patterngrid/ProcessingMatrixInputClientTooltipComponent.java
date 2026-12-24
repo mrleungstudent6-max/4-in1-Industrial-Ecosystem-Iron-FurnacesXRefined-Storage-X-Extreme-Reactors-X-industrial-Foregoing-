@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
@@ -12,7 +13,7 @@ import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
@@ -52,8 +53,8 @@ class ProcessingMatrixInputClientTooltipComponent implements ClientTooltipCompon
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
+    public void renderImage(final Font font, final int x, final int y, final int w, final int h,
+                             final GuiGraphics graphics) {
         final long now = System.currentTimeMillis();
         if (cycleStart == 0) {
             cycleStart = now;
@@ -63,7 +64,7 @@ class ProcessingMatrixInputClientTooltipComponent implements ClientTooltipCompon
             cycleStart = now;
         }
 
-        graphics.text(font, ALLOWED_ALTERNATIVES, x, y, 0xFFFFFFFF);
+        graphics.drawString(font, ALLOWED_ALTERNATIVES, x, y, 0xFFFFFFFF);
 
         for (int i = 0; i < allowedAlternatives.size(); i++) {
             final ResourceTag alternative = allowedAlternatives.get(i);
@@ -74,7 +75,7 @@ class ProcessingMatrixInputClientTooltipComponent implements ClientTooltipCompon
                 resource.getClass()
             );
             rendering.render(resource, graphics, x, y + 9 + PADDING + i * 18);
-            graphics.text(
+            graphics.drawString(
                 font,
                 names.get(i),
                 x + 18 + PADDING,

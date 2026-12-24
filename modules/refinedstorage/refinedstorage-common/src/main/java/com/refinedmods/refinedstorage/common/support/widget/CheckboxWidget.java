@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.widget;
 
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
@@ -7,7 +8,7 @@ import java.util.List;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -105,7 +106,7 @@ public class CheckboxWidget extends AbstractButton {
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
         final Minecraft minecraft = Minecraft.getInstance();
         if (isHovered && helpTooltip != null && minecraft.screen instanceof AbstractBaseScreen<?> screen) {

@@ -1,10 +1,11 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.support.widget.CustomButton;
 
 import java.util.function.Consumer;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.resources.Identifier;
@@ -46,11 +47,11 @@ class PatternTypeButton extends CustomButton {
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int x, final int y,
+    public void renderContents(final GuiGraphics graphics, final int x, final int y,
                                 final float partialTicks) {
         final Identifier location = sprites.get(isActive(), isHovered() || selected);
         graphics.blitSprite(GUI_TEXTURED, location, getX(), getY(), width, height);
-        graphics.item(icon, getX(), getY());
+        graphics.renderItem(icon, getX(), getY());
     }
 
     private static ItemStack getIcon(final PatternType type) {

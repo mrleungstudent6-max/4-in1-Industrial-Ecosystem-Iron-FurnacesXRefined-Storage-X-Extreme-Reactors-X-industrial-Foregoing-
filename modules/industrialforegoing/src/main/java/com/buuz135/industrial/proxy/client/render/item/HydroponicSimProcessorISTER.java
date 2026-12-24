@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.proxy.client.render.item;
 
 import com.buuz135.industrial.item.HydroponicSimulationProcessorItem;
@@ -15,7 +16,6 @@ import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-import org.joml.Matrix4fc;
 
 public record HydroponicSimProcessorISTER(ItemModel base) implements ItemModel {
 
@@ -41,7 +41,7 @@ public record HydroponicSimProcessorISTER(ItemModel base) implements ItemModel {
 
     private static class CropPreview implements net.minecraft.client.renderer.special.SpecialModelRenderer<ItemStackRenderState> {
         @Override
-        public void submit(ItemStackRenderState state, com.mojang.blaze3d.vertex.PoseStack pose,
+        public void submit(ItemStackRenderState state, ItemDisplayContext context, com.mojang.blaze3d.vertex.PoseStack pose,
                            net.minecraft.client.renderer.SubmitNodeCollector collector, int light, int overlay, boolean foil, int outlineColor) {
             if (state == null) return;
             pose.pushPose();
@@ -70,8 +70,8 @@ public record HydroponicSimProcessorISTER(ItemModel base) implements ItemModel {
         }
 
         @Override
-        public ItemModel bake(ItemModel.BakingContext context, Matrix4fc transform) {
-            return new HydroponicSimProcessorISTER(base.bake(context, transform));
+        public ItemModel bake(ItemModel.BakingContext context) {
+            return new HydroponicSimProcessorISTER(base.bake(context));
         }
 
         @Override

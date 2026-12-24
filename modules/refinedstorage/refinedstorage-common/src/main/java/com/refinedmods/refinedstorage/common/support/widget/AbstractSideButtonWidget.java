@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.widget;
 
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
@@ -9,7 +10,7 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -50,7 +51,7 @@ public abstract class AbstractSideButtonWidget extends Button {
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
         graphics.blitSprite(GUI_TEXTURED, isHovered ? HOVERED_SPRITE : SPRITE, getX(), getY(), SIZE, SIZE);
         graphics.blitSprite(
@@ -73,7 +74,7 @@ public abstract class AbstractSideButtonWidget extends Button {
         }
     }
 
-    private void renderWarning(final GuiGraphicsExtractor graphics) {
+    private void renderWarning(final GuiGraphics graphics) {
         graphics.blitSprite(
             GUI_TEXTURED,
             WARNING,

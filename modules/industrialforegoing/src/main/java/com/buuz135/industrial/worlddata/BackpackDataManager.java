@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.worlddata;
 
 import com.buuz135.industrial.utils.ItemStackUtils;
@@ -56,7 +57,7 @@ public class BackpackDataManager extends SavedData {
 
     public static final String NAME = "IFBackpack";
     private static final SavedDataType<BackpackDataManager> TYPE = new SavedDataType<>(
-            Identifier.fromNamespaceAndPath(Reference.MOD_ID, "backpack"), level -> new BackpackDataManager(),
+            NAME, level -> new BackpackDataManager(),
             level -> CompoundTag.CODEC.xmap(tag -> load(level.registryAccess(), tag),
                     data -> data.save(new CompoundTag(), level.registryAccess())));
 
@@ -106,18 +107,6 @@ public class BackpackDataManager extends SavedData {
             var storage = serverWorld.getDataStorage();
             BackpackDataManager data = storage.get(TYPE);
             if (data != null) return data;
-            var legacyFile = serverWorld.getServer().getWorldPath(LevelResource.ROOT).resolve("data").resolve(NAME + ".dat");
-            if (Files.isRegularFile(legacyFile)) {
-                try {
-                    var legacyData = storage.readTagFromDisk(legacyFile, null, SharedConstants.getCurrentVersion().dataVersion().version());
-                    data = load(serverWorld.registryAccess(), legacyData.getCompoundOrEmpty("data"));
-                    storage.set(TYPE, data);
-                    data.setDirty();
-                    return data;
-                } catch (IOException exception) {
-                    throw new UncheckedIOException("Failed to load " + legacyFile, exception);
-                }
-            }
             return storage.computeIfAbsent(TYPE);
         }
         return null;

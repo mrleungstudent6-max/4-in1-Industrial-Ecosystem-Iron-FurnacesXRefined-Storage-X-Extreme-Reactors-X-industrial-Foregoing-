@@ -10,7 +10,6 @@ import industrialnexus.neo.neoforge.event.TagsUpdatedEvent;
 import industrialnexus.neo.neoforge.event.entity.player.PlayerEvent;
 import industrialnexus.neo.neoforge.event.entity.player.PlayerInteractEvent;
 import industrialnexus.neo.neoforge.event.level.LevelEvent;
-import industrialnexus.neo.neoforge.event.level.block.BreakBlockEvent;
 import industrialnexus.neo.neoforge.event.server.ServerStartingEvent;
 import industrialnexus.neo.neoforge.event.server.ServerStoppedEvent;
 import industrialnexus.neo.neoforge.event.tick.LevelTickEvent;
@@ -99,8 +98,7 @@ public final class ForgeMain {
         TickEvent.LevelTickEvent.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new LevelTickEvent.Post(e.haveTimeSupplier(), e.level())); });
         net.minecraftforge.event.level.LevelEvent.Unload.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new LevelEvent.Unload(e.getLevel())); });
         net.minecraftforge.event.TagsUpdatedEvent.BUS.addListener(e -> {
-            NeoForge.EVENT_BUS.post(e.getUpdateCause() == net.minecraftforge.event.TagsUpdatedEvent.UpdateCause.CLIENT_PACKET_RECEIVED
-                    ? new TagsUpdatedEvent.ClientPacketReceived(e.getRegistryAccess(), ServerLifecycleHooks.getCurrentServer() != null) : new TagsUpdatedEvent.ServerDataLoad(null, e.getRegistryAccess()));
+            NeoForge.EVENT_BUS.post(new TagsUpdatedEvent(e.getRegistryAccess(), e.getUpdateCause() == net.minecraftforge.event.TagsUpdatedEvent.UpdateCause.CLIENT_PACKET_RECEIVED, ServerLifecycleHooks.getCurrentServer() != null));
         });
         net.minecraftforge.event.RegisterCommandsEvent.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new RegisterCommandsEvent(e.getDispatcher(), e.getCommandSelection(), e.getBuildContext())); });
         net.minecraftforge.event.BuildCreativeModeTabContentsEvent.BUS.addListener(e -> { ModLoader.post(new BuildCreativeModeTabContentsEvent(e.getTabKey(), e.getParameters(), e)); });
@@ -109,7 +107,7 @@ public final class ForgeMain {
     private static InteractionResult stopped(InteractionResult result) { return result == InteractionResult.PASS ? InteractionResult.FAIL : result; }
 
     private static void players() {
-        BlockEvent.BreakEvent.BUS.addListener(e -> e.getLevel() instanceof Level level && NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, e.getPos(), e.getState(), e.getPlayer())).isCanceled());
+        BlockEvent.BreakEvent.BUS.addListener(e -> e.getLevel() instanceof Level level && NeoForge.EVENT_BUS.post(new industrialnexus.neo.neoforge.event.level.BlockEvent.BreakEvent(level, e.getPos(), e.getState(), e.getPlayer())).isCanceled());
         net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock.BUS.addListener(e -> {
             var event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(e.getEntity(), e.getHand(), e.getPos(), e.getHitVec()));
             if (event.isCanceled()) e.setCancellationResult(stopped(event.getCancellationResult()));

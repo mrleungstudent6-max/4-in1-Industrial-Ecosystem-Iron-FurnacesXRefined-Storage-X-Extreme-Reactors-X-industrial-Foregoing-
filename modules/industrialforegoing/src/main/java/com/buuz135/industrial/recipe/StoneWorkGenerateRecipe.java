@@ -19,6 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.recipe;
 
 import com.buuz135.industrial.module.ModuleCore;
@@ -38,7 +39,6 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
@@ -52,28 +52,24 @@ import net.minecraft.world.level.block.Blocks;
 public class StoneWorkGenerateRecipe implements Recipe<CraftingInput> {
 
     public static final MapCodec<StoneWorkGenerateRecipe> CODEC = RecordCodecBuilder.mapCodec(in -> in.group(
-            ItemStackTemplate.CODEC.fieldOf("output").forGetter(o -> o.output),
+            ItemStack.CODEC.fieldOf("output").forGetter(o -> o.output),
             Codec.INT.fieldOf("waterNeed").forGetter(o -> o.waterNeed),
             Codec.INT.fieldOf("lavaNeed").forGetter(o -> o.lavaNeed),
             Codec.INT.fieldOf("waterConsume").forGetter(o -> o.waterConsume),
             Codec.INT.fieldOf("lavaConsume").forGetter(o -> o.lavaConsume)
     ).apply(in, StoneWorkGenerateRecipe::new));
-    private final ItemStackTemplate output;
+    private final ItemStack output;
     public int waterNeed;
     public int lavaNeed;
     public int waterConsume;
     public int lavaConsume;
 
-    private StoneWorkGenerateRecipe(ItemStackTemplate output, int waterNeed, int lavaNeed, int waterConsume, int lavaConsume) {
+    public StoneWorkGenerateRecipe(ItemStack output, int waterNeed, int lavaNeed, int waterConsume, int lavaConsume) {
         this.output = output;
         this.waterNeed = waterNeed;
         this.lavaNeed = lavaNeed;
         this.waterConsume = waterConsume;
         this.lavaConsume = lavaConsume;
-    }
-
-    public StoneWorkGenerateRecipe(ItemStack output, int waterNeed, int lavaNeed, int waterConsume, int lavaConsume) {
-        this(ItemStackTemplate.fromNonEmptyStack(output), waterNeed, lavaNeed, waterConsume, lavaConsume);
     }
 
     public static void createRecipe(RecipeOutput recipeOutput, String name, StoneWorkGenerateRecipe recipe) {
@@ -100,7 +96,7 @@ public class StoneWorkGenerateRecipe implements Recipe<CraftingInput> {
     }
 
     public ItemStack getOutput() {
-        return output.create();
+        return output.copy();
     }
 
     @Override
@@ -109,7 +105,7 @@ public class StoneWorkGenerateRecipe implements Recipe<CraftingInput> {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput craftingInput) {
+    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider registries) {
         return ItemStack.EMPTY;
     }
 

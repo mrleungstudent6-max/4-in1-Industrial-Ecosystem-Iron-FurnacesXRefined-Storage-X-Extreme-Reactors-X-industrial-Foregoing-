@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.plugin.emi.widget;
 
 import com.buuz135.industrial.plugin.emi.EmiDrawableWidget;
@@ -5,7 +6,7 @@ import com.hrznstudio.titanium.client.screen.addon.ProgressBarScreenAddon;
 import com.hrznstudio.titanium.client.screen.asset.DefaultAssetProvider;
 import dev.emi.emi.api.widget.Bounds;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 
@@ -30,7 +31,7 @@ public class ProgressBarEmiWidget extends EmiDrawableWidget {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics draw, int mouseX, int mouseY, float delta) {
         this.addon.drawBackgroundLayer(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 0, 0, 0, 0, 3);
     }
 

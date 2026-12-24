@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.fabric.support.containermenu;
 
 import com.refinedmods.refinedstorage.common.support.containermenu.ExtendedMenuProvider;
@@ -22,7 +23,7 @@ public class MenuOpenerImpl implements MenuOpener {
     }
 
     private <T> void openExtendedMenu(final ServerPlayer player, final ExtendedMenuProvider<T> extendedMenuProvider) {
-        player.openMenu(new net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider<>() {
+        player.openMenu(new net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory<>() {
             @Nullable
             @Override
             public AbstractContainerMenu createMenu(final int syncId, final Inventory inventory, final Player player) {

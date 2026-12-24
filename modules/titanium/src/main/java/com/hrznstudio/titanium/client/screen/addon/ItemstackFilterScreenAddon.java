@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.client.screen.addon;
 
 import com.hrznstudio.titanium.Titanium;
@@ -17,7 +18,7 @@ import com.hrznstudio.titanium.network.messages.ButtonClickNetworkMessage;
 import com.hrznstudio.titanium.util.AssetUtil;
 import com.hrznstudio.titanium.util.ItemStackSerialization;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.nbt.CompoundTag;
@@ -46,7 +47,7 @@ public class ItemstackFilterScreenAddon extends BasicScreenAddon {
     }
 
     @Override
-    public void drawBackgroundLayer(GuiGraphicsExtractor guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackgroundLayer(GuiGraphics guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
         for (FilterSlot<ItemStack> filterSlot : filter.getFilterSlots()) {
             if (filterSlot != null) {
                 Color color = new Color(filterSlot.getColor());
@@ -54,14 +55,14 @@ public class ItemstackFilterScreenAddon extends BasicScreenAddon {
                 guiGraphics.fill(guiX + filterSlot.getX() + 1, guiY + filterSlot.getY() + 1,
                     guiX + filterSlot.getX() + 17, guiY + filterSlot.getY() + 17, new Color(color.getRed(), color.getGreen(), color.getBlue(), 256 / 2).getRGB());
                 if (!filterSlot.getFilter().isEmpty()) {
-                    guiGraphics.item(filterSlot.getFilter(), filterSlot.getX() + guiX + 1, filterSlot.getY() + guiY + 1);
+                    guiGraphics.renderItem(filterSlot.getFilter(), filterSlot.getX() + guiX + 1, filterSlot.getY() + guiY + 1);
                 }
             }
         }
     }
 
     @Override
-    public void drawForegroundLayer(GuiGraphicsExtractor guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+    public void drawForegroundLayer(GuiGraphics guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
         for (FilterSlot<ItemStack> filterSlot : filter.getFilterSlots()) {
             if (filterSlot != null && mouseX > (guiX + filterSlot.getX() + 1) && mouseX < (guiX + filterSlot.getX() + 16) && mouseY > (guiY + filterSlot.getY() + 1) && mouseY < (guiY + filterSlot.getY() + 16)) {
                 //guiGraphics.translate(0, 0, 200);
@@ -81,8 +82,8 @@ public class ItemstackFilterScreenAddon extends BasicScreenAddon {
             if (!isMouseOver(mouseX, mouseY))
                 return false;
             ILocatable locatable = (ILocatable) ((AbstractContainerScreen) screen).getMenu();
-            mouseX -= abstractContainerScreen.getLeftPos();
-            mouseY -= abstractContainerScreen.getTopPos();
+            mouseX -= abstractContainerScreen.getGuiLeft();
+            mouseY -= abstractContainerScreen.getGuiTop();
             for (FilterSlot<ItemStack> filterSlot : filter.getFilterSlots()) {
                 if (filterSlot != null && mouseX > filterSlot.getX() + 1 && mouseX < filterSlot.getX() + 16 && mouseY > filterSlot.getY() + 1 && mouseY < +filterSlot.getY() + 16) {
                     CompoundTag compoundNBT = new CompoundTag();

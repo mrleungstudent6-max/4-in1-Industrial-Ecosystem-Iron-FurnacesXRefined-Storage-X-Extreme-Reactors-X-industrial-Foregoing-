@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.world.inventory;
 
 import net.minecraft.world.Container;
@@ -30,11 +30,8 @@ public abstract class StackCopySlot extends Slot {
     @Nullable
     private ItemStack cachedReturnedStack = null;
 
-    /**
-     * @param slot The slot in the underlying container, whatever it may be; zero if not applicable.
-     */
-    public StackCopySlot(int slot, int x, int y) {
-        super(emptyInventory, slot, x, y);
+    public StackCopySlot(int x, int y) {
+        super(emptyInventory, 0, x, y);
     }
 
     /**
@@ -73,17 +70,11 @@ public abstract class StackCopySlot extends Slot {
     }
 
     @Override
-    public ItemStack remove(int amount) {
+    public final ItemStack remove(int amount) {
         ItemStack stack = getStackCopy().copy();
         ItemStack ret = stack.split(amount);
         set(stack);
-        clearCachedReturnStack();
-        return ret;
-    }
-
-    /// Clears the current cached return stack to prevent a [#setChanged] call from potentially overriding the contents of this slot.
-    /// This is useful when the slot's backing inventory may have been modified directly.
-    protected void clearCachedReturnStack() {
         cachedReturnedStack = null;
+        return ret;
     }
 }

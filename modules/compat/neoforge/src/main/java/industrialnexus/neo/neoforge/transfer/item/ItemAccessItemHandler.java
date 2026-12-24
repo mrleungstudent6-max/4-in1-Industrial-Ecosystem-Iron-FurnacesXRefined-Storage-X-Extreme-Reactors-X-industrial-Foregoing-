@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.transfer.item;
 
 import com.google.common.base.Preconditions;
@@ -17,7 +17,6 @@ import industrialnexus.neo.neoforge.capabilities.RegisterCapabilitiesEvent;
 import industrialnexus.neo.neoforge.transfer.ItemAccessResourceHandler;
 import industrialnexus.neo.neoforge.transfer.ResourceHandler;
 import industrialnexus.neo.neoforge.transfer.access.ItemAccess;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Base implementation of an item {@link ResourceHandler} backed by an {@link ItemAccess}.
@@ -55,7 +54,7 @@ public class ItemAccessItemHandler extends ItemAccessResourceHandler<ItemResourc
      * @return a copy of the stack in the target slot
      */
     protected ItemStack getStackFromContents(ItemContainerContents contents, int slot) {
-        return contents.allItemsCopyStream().skip(slot).findFirst().orElse(ItemStack.EMPTY); // Industrial Nexus: through what vanilla has
+        return contents.stream().skip(slot).findFirst().orElse(ItemStack.EMPTY); // Industrial Nexus: through what vanilla has
     }
 
     @Override
@@ -77,11 +76,10 @@ public class ItemAccessItemHandler extends ItemAccessResourceHandler<ItemResourc
     }
 
     @Override
-    @Nullable
     protected ItemResource update(ItemResource accessResource, int index, ItemResource newResource, int newAmount) {
         var contents = getContents(accessResource);
         // Ensure we don't truncate any data by taking the max of the number of slots we need to fit, and our desired size
-        NonNullList<ItemStack> list = NonNullList.withSize(Math.max((int) contents.allItemsCopyStream().count(), size), ItemStack.EMPTY);
+        NonNullList<ItemStack> list = NonNullList.withSize(Math.max((int) contents.stream().count(), size), ItemStack.EMPTY);
         contents.copyInto(list);
         list.set(index, newResource.toStack(newAmount));
         return accessResource.with(this.component, ItemContainerContents.fromItems(list));

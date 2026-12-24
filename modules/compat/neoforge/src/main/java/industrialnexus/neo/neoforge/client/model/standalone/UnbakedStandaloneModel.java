@@ -3,12 +3,11 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.client.model.standalone;
 
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ResolvableModel;
 import industrialnexus.neo.neoforge.client.event.ModelEvent;
@@ -32,8 +31,7 @@ public interface UnbakedStandaloneModel<T> extends ResolvableModel {
      * Bake this model.
      *
      * @param baker The current model baker.
-     * @param name  The debug name of this model currently being baked.
      * @return The fully-baked model.
      */
-    T bake(ModelBaker baker, ModelDebugName name);
+    T bake(ModelBaker baker);
 }

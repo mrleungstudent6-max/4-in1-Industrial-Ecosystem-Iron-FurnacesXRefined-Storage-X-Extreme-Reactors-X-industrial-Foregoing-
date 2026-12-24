@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.proxy.client.event;
 
 import com.buuz135.industrial.block.tile.IndustrialMachineTile;
@@ -73,7 +74,7 @@ public class IFClientEvents {
         var camera = event.getCamera().position();
         var outline = event.getLevelRenderState().blockOutlineRenderState;
         int color = outline != null && outline.highContrast() ? 0xFF580061 : ARGB.black(89);
-        float width = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
+        float width = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
         event.addCustomRenderer((state, buffer, poses, translucent, levelState) -> {
             var lines = buffer.getBuffer(RenderTypes.lines());
             for (var entry : outlines) {

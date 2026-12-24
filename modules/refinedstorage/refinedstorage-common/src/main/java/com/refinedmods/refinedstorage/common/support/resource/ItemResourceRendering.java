@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.resource;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -12,7 +13,7 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemModelResolver;
@@ -87,13 +88,13 @@ public enum ItemResourceRendering implements ResourceRendering {
     }
 
     @Override
-    public void render(final ResourceKey resource, final GuiGraphicsExtractor graphics, final int x, final int y) {
+    public void render(final ResourceKey resource, final GuiGraphics graphics, final int x, final int y) {
         if (!(resource instanceof ItemResource itemResource)) {
             return;
         }
         final ItemStack stack = getStack(itemResource);
-        graphics.item(stack, x, y);
-        graphics.itemDecorations(Minecraft.getInstance().font, stack, x, y);
+        graphics.renderItem(stack, x, y);
+        graphics.renderItemDecorations(Minecraft.getInstance().font, stack, x, y);
     }
 
     @Override

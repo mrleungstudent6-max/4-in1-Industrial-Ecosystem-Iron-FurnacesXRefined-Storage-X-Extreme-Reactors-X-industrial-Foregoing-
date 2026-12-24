@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -7,13 +8,13 @@ import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 public final class ResourceSlotRendering {
     private ResourceSlotRendering() {
     }
 
-    public static void render(final GuiGraphicsExtractor graphics, final ResourceSlot slot) {
+    public static void render(final GuiGraphics graphics, final ResourceSlot slot) {
         final ResourceKey resource = slot.getResource();
         if (resource == null) {
             return;
@@ -21,7 +22,7 @@ public final class ResourceSlotRendering {
         render(graphics, slot.x, slot.y, resource, slot.getAmount(), slot.shouldRenderAmount());
     }
 
-    private static void render(final GuiGraphicsExtractor graphics,
+    private static void render(final GuiGraphics graphics,
                                final int x,
                                final int y,
                                final ResourceKey resource,
@@ -34,7 +35,7 @@ public final class ResourceSlotRendering {
         }
     }
 
-    public static void renderAmount(final GuiGraphicsExtractor graphics,
+    public static void renderAmount(final GuiGraphics graphics,
                                     final int x,
                                     final int y,
                                     final long amount,
@@ -51,7 +52,7 @@ public final class ResourceSlotRendering {
         );
     }
 
-    public static void renderAmount(final GuiGraphicsExtractor graphics,
+    public static void renderAmount(final GuiGraphics graphics,
                                     final int x,
                                     final int y,
                                     final String text,
@@ -64,7 +65,7 @@ public final class ResourceSlotRendering {
         if (!large) {
             graphics.pose().scale(0.5F, 0.5F);
         }
-        graphics.text(font, text, (large ? 16 : 30) - font.width(text), large ? 8 : 22, color, true);
+        graphics.drawString(font, text, (large ? 16 : 30) - font.width(text), large ? 8 : 22, color, true);
         graphics.pose().popMatrix();
     }
 }

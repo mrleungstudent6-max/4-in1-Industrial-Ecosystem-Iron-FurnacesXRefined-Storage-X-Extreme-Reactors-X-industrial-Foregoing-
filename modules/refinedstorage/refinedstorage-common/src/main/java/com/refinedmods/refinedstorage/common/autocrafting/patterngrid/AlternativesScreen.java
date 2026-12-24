@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -19,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -290,7 +291,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    protected void renderResourceSlots(final GuiGraphicsExtractor graphics) {
+    protected void renderResourceSlots(final GuiGraphics graphics) {
         ResourceSlotRendering.render(graphics, getMenu().getAmountSlot());
     }
 
@@ -307,18 +308,18 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        super.extractContents(graphics, mouseX, mouseY, partialTicks);
+        super.renderContents(graphics, mouseX, mouseY, partialTicks);
         if (scrollbar != null) {
-            scrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            scrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                   final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+        super.renderBackground(graphics, mouseX, mouseY, partialTicks);
         final int x = getInsetX();
         final int y = getInsetY();
         graphics.enableScissor(x, y, x + INSET_WIDTH, y + INSET_HEIGHT);
@@ -328,13 +329,13 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
             currentY += renderAlternativeBackground(graphics, mouseX, mouseY, i, y, x, currentY);
         }
         renderAlternativeMainSlots(graphics, mouseX, mouseY);
-        alternativeCheckboxes.forEach(c -> c.extractRenderState(graphics, mouseX, mouseY, partialTicks));
-        expandButtons.forEach(c -> c.extractRenderState(graphics, mouseX, mouseY, partialTicks));
+        alternativeCheckboxes.forEach(c -> c.render(graphics, mouseX, mouseY, partialTicks));
+        expandButtons.forEach(c -> c.render(graphics, mouseX, mouseY, partialTicks));
         graphics.disableScissor();
     }
 
     private int renderAlternativeBackground(
-        final GuiGraphicsExtractor graphics,
+        final GuiGraphics graphics,
         final int mouseX,
         final int mouseY,
         final int i,
@@ -373,7 +374,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     private void renderMainSlotsBackground(
-        final GuiGraphicsExtractor graphics,
+        final GuiGraphics graphics,
         final int startY,
         final int x,
         final int y,
@@ -387,7 +388,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
         }
     }
 
-    private int renderOverflowSlotsBackground(final GuiGraphicsExtractor graphics,
+    private int renderOverflowSlotsBackground(final GuiGraphics graphics,
                                               final int mouseX,
                                               final int mouseY,
                                               final int startY,
@@ -420,7 +421,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
         return height;
     }
 
-    private void renderAlternativeMainSlots(final GuiGraphicsExtractor graphics,
+    private void renderAlternativeMainSlots(final GuiGraphics graphics,
                                             final int mouseX,
                                             final int mouseY) {
         for (final Alternative alternative : getMenu().getAlternatives()) {
@@ -429,7 +430,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     private void renderSlots(final List<AlternativeSlot> slots,
-                             final GuiGraphicsExtractor graphics,
+                             final GuiGraphics graphics,
                              final int mouseX,
                              final int mouseY) {
         graphics.pose().pushMatrix();
@@ -440,7 +441,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
         graphics.pose().popMatrix();
     }
 
-    private void renderSlot(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    private void renderSlot(final GuiGraphics graphics, final int mouseX, final int mouseY,
                             final ResourceSlot resourceSlot) {
         if (!resourceSlot.isActive()) {
             return;
@@ -457,9 +458,9 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
-        graphics.text(font, ALTERNATIVES, 7, 96, -12566464, false);
+    protected void renderLabels(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+        super.renderLabels(graphics, mouseX, mouseY);
+        graphics.drawString(font, ALTERNATIVES, 7, 96, -12566464, false);
     }
 
     @Override

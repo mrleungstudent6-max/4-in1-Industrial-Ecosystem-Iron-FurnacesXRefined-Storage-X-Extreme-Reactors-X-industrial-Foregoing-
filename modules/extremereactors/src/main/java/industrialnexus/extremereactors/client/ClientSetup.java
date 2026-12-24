@@ -1,10 +1,17 @@
 package industrialnexus.extremereactors.client;
 
+import industrialnexus.extremereactors.block.InnerBlock;
+import industrialnexus.extremereactors.block.GlassBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import industrialnexus.extremereactors.Content;
 import industrialnexus.extremereactors.ExtremeReactors;
 import industrialnexus.extremereactors.PartType;
-import net.minecraft.client.renderer.block.FluidModel;
-import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -16,9 +23,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.EventPriority;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.fluid.FluidTintSources;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
@@ -30,7 +35,8 @@ public final class ClientSetup {
     public ClientSetup(IEventBus bus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         bus.addListener((RegisterMenuScreensEvent event) -> event.register(Content.MENU.get(), PartScreen::new));
-        bus.addListener(net.neoforged.neoforge.client.event.RegisterFluidModelsEvent.class, ClientSetup::fluids);
+        bus.addListener(RegisterClientExtensionsEvent.class, ClientSetup::fluids);
+        bus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(ClientSetup::renderLayers));
         bus.addListener(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class, ClientSetup::renderers);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent.class, Tooltips::add);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RecipesReceivedEvent event) -> recipes = event.getRecipeMap());
@@ -41,11 +47,39 @@ public final class ClientSetup {
         return recipes;
     }
 
-    private static void fluids(RegisterFluidModelsEvent event) {
+    private static void fluids(RegisterClientExtensionsEvent event) {
         for (Content.FluidSet fluid : Content.FLUID_SETS) {
-            event.register(new FluidModel.Unbaked(new Material(Identifier.withDefaultNamespace("block/water_still"), true),
-                    new Material(Identifier.withDefaultNamespace("block/water_flow"), true), null,
-                    FluidTintSources.constant(0xff000000 | fluid.color())), fluid.source(), fluid.flowing());
+            event.registerFluidType(new IClientFluidTypeExtensions() {
+                @Override
+                public Identifier getStillTexture() {
+                    return Identifier.withDefaultNamespace("block/water_still");
+                }
+
+                @Override
+                public Identifier getFlowingTexture() {
+                    return Identifier.withDefaultNamespace("block/water_flow");
+                }
+
+                @Override
+                public int getTintColor() {
+                    return 0xff000000 | fluid.color();
+                }
+            }, fluid.source().get().getFluidType());
+        }
+    }
+
+    // Minecraft 1.21.11 does not work out by itself which textures can be seen through.
+    private static void renderLayers() {
+        for (Content.FluidSet fluid : Content.FLUID_SETS) {
+            ItemBlockRenderTypes.setRenderLayer(fluid.source().get(), ChunkSectionLayer.TRANSLUCENT);
+            ItemBlockRenderTypes.setRenderLayer(fluid.flowing().get(), ChunkSectionLayer.TRANSLUCENT);
+        }
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (block instanceof GlassBlock) {
+                ItemBlockRenderTypes.setRenderLayer(block, ChunkSectionLayer.TRANSLUCENT);
+            } else if (block instanceof InnerBlock) {
+                ItemBlockRenderTypes.setRenderLayer(block, ChunkSectionLayer.CUTOUT);
+            }
         }
     }
 

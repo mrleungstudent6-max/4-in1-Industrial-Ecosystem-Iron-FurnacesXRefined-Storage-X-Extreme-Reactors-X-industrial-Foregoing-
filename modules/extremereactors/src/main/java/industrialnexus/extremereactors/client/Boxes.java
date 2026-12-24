@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.SpriteId;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 
@@ -18,7 +18,7 @@ final class Boxes {
     }
 
     static TextureAtlasSprite sprite(Identifier id) {
-        return Minecraft.getInstance().getAtlasManager().get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, id));
+        return Minecraft.getInstance().getAtlasManager().get(new Material(TextureAtlas.LOCATION_BLOCKS, id));
     }
 
     static void submit(PoseStack pose, SubmitNodeCollector collector, TextureAtlasSprite sprite, int argb, int light, boolean solid,

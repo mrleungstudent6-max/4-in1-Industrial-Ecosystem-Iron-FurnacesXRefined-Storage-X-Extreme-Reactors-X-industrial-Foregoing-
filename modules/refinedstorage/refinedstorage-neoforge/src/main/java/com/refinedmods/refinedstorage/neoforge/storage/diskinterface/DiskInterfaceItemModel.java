@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.neoforge.storage.diskinterface;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
@@ -10,16 +11,17 @@ import java.util.stream.Collectors;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvedModel;
-import net.minecraft.client.resources.model.cuboid.ItemTransform;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.DyeColor;
@@ -29,7 +31,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
@@ -72,6 +73,7 @@ public class DiskInterfaceItemModel implements ItemModel {
         renderState.appendModelIdentityElement(this);
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
+        layer.setRenderType(Sheets.translucentBlockItemSheet());
         layer.prepareQuadList().addAll(baseQuads);
         final TypedEntityData<BlockEntityType<?>> customData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (customData == null) {
@@ -98,7 +100,8 @@ public class DiskInterfaceItemModel implements ItemModel {
         }
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
-        layer.setItemTransform(diskTransforms.get(itemDisplayContext).get(idx));
+        layer.setRenderType(Sheets.translucentBlockItemSheet());
+        layer.setTransform(diskTransforms.get(itemDisplayContext).get(idx));
         layer.prepareQuadList().addAll(diskQuads);
         layer.prepareQuadList().addAll(ledQuads);
     }
@@ -146,7 +149,7 @@ public class DiskInterfaceItemModel implements ItemModel {
         }
 
         @Override
-        public ItemModel bake(final BakingContext bakingContext, final Matrix4fc matrix4fc) {
+        public ItemModel bake(final BakingContext bakingContext) {
             final ModelBaker baker = bakingContext.blockModelBaker();
             final ResolvedModel baseModel = baker.getModel(DiskInterfaceRenderingProperties.getActiveBaseModel(color));
             final List<BakedQuad> baseQuads = baseModel

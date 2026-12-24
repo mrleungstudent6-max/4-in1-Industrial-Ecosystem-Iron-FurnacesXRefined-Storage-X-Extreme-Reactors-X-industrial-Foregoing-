@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.slotreference;
 
 import com.refinedmods.refinedstorage.common.api.support.slotreference.PlayerSlotReference;
@@ -33,19 +34,19 @@ public class CompositePlayerSlotReferenceProvider implements PlayerSlotReference
                                                     final Set<Item> validItems) {
         final List<PlayerSlotReference> foundReferences = find(player, validItems);
         if (foundReferences.size() > 1) {
-            player.sendSystemMessage(createTranslation(
+            player.displayClientMessage(createTranslation(
                 "item",
                 "network_item.cannot_open_with_shortcut_due_to_duplicate",
                 referenceItem.getName(referenceItem.getDefaultInstance())
-            ).withStyle(ChatFormatting.RED));
+            ).withStyle(ChatFormatting.RED), false);
             return Optional.empty();
         }
         if (foundReferences.isEmpty()) {
-            player.sendSystemMessage(createTranslation(
+            player.displayClientMessage(createTranslation(
                 "item",
                 "network_item.cannot_open_because_not_found",
                 referenceItem.getName(referenceItem.getDefaultInstance())
-            ).withStyle(ChatFormatting.RED));
+            ).withStyle(ChatFormatting.RED), false);
             return Optional.empty();
         }
         return Optional.of(foundReferences.getFirst());

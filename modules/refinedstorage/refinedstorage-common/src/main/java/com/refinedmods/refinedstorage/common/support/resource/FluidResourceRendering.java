@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.resource;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -12,7 +13,7 @@ import java.util.List;
 import java.util.Locale;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
@@ -59,7 +60,7 @@ public class FluidResourceRendering implements ResourceRendering {
     }
 
     @Override
-    public void render(final ResourceKey resource, final GuiGraphicsExtractor graphics, final int x, final int y) {
+    public void render(final ResourceKey resource, final GuiGraphics graphics, final int x, final int y) {
         if (!(resource instanceof FluidResource fluidResource)) {
             return;
         }

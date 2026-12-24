@@ -12,11 +12,9 @@ import industrialnexus.neo.neoforge.client.event.InputEvent;
 import industrialnexus.neo.neoforge.client.event.RecipesReceivedEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterColorHandlersEvent;
-import industrialnexus.neo.neoforge.client.event.RegisterFluidModelsEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterKeyMappingsEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterParticleGroupsEvent;
 import industrialnexus.neo.neoforge.client.event.ScreenEvent;
-import industrialnexus.neo.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import industrialnexus.neo.neoforge.common.NeoForge;
 import industrialnexus.neo.neoforge.event.entity.player.ItemTooltipEvent;
 import industrialnexus.neo.neoforge.server.ServerLifecycleHooks;
@@ -24,19 +22,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleGroup;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.network.PacketProcessor;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.event.TickEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -51,16 +46,11 @@ public final class ForgeClient {
     public static void init() {
         net.minecraftforge.client.event.RegisterKeyMappingsEvent.BUS.addListener(e -> { ModLoader.post(new RegisterKeyMappingsEvent(e::register)); });
         net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent.BUS.addListener(e -> { ModLoader.post(new RegisterClientTooltipComponentFactoriesEvent(e)); });
-        net.minecraftforge.client.event.RegisterColorHandlersEvent.Block.BUS.addListener(e -> { ModLoader.post(new RegisterColorHandlersEvent.BlockTintSources(e::register)); });
+        net.minecraftforge.client.event.RegisterColorHandlersEvent.Block.BUS.addListener(e -> { ModLoader.post(new RegisterColorHandlersEvent.Block(e::register)); });
         net.minecraftforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(e -> { ModLoader.post(new EntityRenderersEvent.RegisterLayerDefinitions(e::registerLayerDefinition)); });
-        ModelEvent.BakeFluidModels.BUS.addListener(e -> {
-            BiConsumer<Fluid, FluidModel.Unbaked> output = (fluid, model) -> e.register(fluid, model.bake(e.materials(), () -> "fluid model of " + fluid));
-            ClientHooks.registerFluidModels(output);
-            ModLoader.post(new RegisterFluidModelsEvent(output));
-        });
         TickEvent.ClientTickEvent.Pre.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ClientTickEvent.Pre()); });
         TickEvent.ClientTickEvent.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ClientTickEvent.Post()); });
-        net.minecraftforge.event.entity.player.ItemTooltipEvent.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ItemTooltipEvent(e.getItemStack(), e.getEntity(), e.getToolTip(), e.getFlags(), e.getContext())); });
+        net.minecraftforge.event.entity.player.ItemTooltipEvent.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ItemTooltipEvent(e.getItemStack(), e.getEntity(), e.getToolTip(), e.getFlags(), Item.TooltipContext.of(Minecraft.getInstance().level))); });
         net.minecraftforge.client.event.ScreenEvent.Init.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ScreenEvent.Init.Post(e.getScreen(), new ArrayList<>(e.getListenersList()), e::addListener, e::removeListener)); });
         net.minecraftforge.client.event.InputEvent.Key.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new InputEvent.Key()); });
         net.minecraftforge.client.event.InputEvent.MouseButton.Pre.BUS.addListener(e -> {
@@ -78,7 +68,7 @@ public final class ForgeClient {
         ClientHooks.registerScreens();
         ModLoader.post(new EntityRenderersEvent.RegisterRenderers());
         ModLoader.post(new industrialnexus.neo.neoforge.client.event.RegisterBlockStateModels());
-        ModLoader.post(new RegisterClientExtensionsEvent());
+        ClientHooks.registerFluids();
     }
 
     public static void setup() {

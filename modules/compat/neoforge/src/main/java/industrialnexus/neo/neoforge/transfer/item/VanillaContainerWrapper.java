@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.transfer.item;
 
 import com.google.common.collect.MapMaker;
@@ -64,27 +64,16 @@ public class VanillaContainerWrapper implements ResourceHandler<ItemResource> {
         return internalOf(container);
     }
 
-    /// Wraps a vanilla container into a [ResourceHandler] of [ItemResource]s without caching the resource handler instance.
-    ///
-    /// In general [#of(Container)] should be used instead of this method. This method exists mostly for cases where a container is being created on the fly
-    /// and there is no reason to cache the wrapper for it; for example [industrialnexus.neo.neoforge.transfer.access.StackItemAccess].
-    public static ResourceHandler<ItemResource> ofUncached(Container container) {
-        VanillaContainerWrapper wrapper = createWrapper(container);
-        wrapper.resize();
-        return wrapper;
-    }
-
     static VanillaContainerWrapper internalOf(Container container) {
-        VanillaContainerWrapper wrapper = wrappers.computeIfAbsent(container, VanillaContainerWrapper::createWrapper);
+        VanillaContainerWrapper wrapper = wrappers.computeIfAbsent(container, cont -> {
+            if (cont instanceof Inventory inventory) {
+                return new PlayerInventoryWrapper(inventory);
+            } else {
+                return new VanillaContainerWrapper(cont);
+            }
+        });
         wrapper.resize();
         return wrapper;
-    }
-
-    private static VanillaContainerWrapper createWrapper(Container container) {
-        if (container instanceof Inventory inventory) {
-            return new PlayerInventoryWrapper(inventory);
-        }
-        return new VanillaContainerWrapper(container);
     }
 
     private final Container container;

@@ -7,7 +7,7 @@ import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapCodec;
 import industrialnexus.neo.neoforge.client.event.RegisterBlockStateModels;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.resources.Identifier;
 
 /** A model for a block state that the code of a mod makes. */

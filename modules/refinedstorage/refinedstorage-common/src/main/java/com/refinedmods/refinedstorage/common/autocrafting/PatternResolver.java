@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting;
 
 import com.refinedmods.refinedstorage.api.autocrafting.Ingredient;
@@ -51,7 +52,7 @@ public class PatternResolver {
         return Platform.INSTANCE.getClientRecipeProvider(level)
             .getRecipesFor(RecipeType.CRAFTING, craftingInput, level)
             .map(RecipeHolder::value)
-            .flatMap(recipe -> toCraftingPattern(recipe, craftingInput, state, patternState).stream())
+            .flatMap(recipe -> toCraftingPattern(level, recipe, craftingInput, state, patternState).stream())
             .findFirst();
     }
 
@@ -65,11 +66,12 @@ public class PatternResolver {
         return craftingMatrix;
     }
 
-    private Optional<ResolvedCraftingPattern> toCraftingPattern(final CraftingRecipe recipe,
+    private Optional<ResolvedCraftingPattern> toCraftingPattern(final Level level,
+                                                                final CraftingRecipe recipe,
                                                                 final CraftingInput craftingInput,
                                                                 final CraftingPatternState state,
                                                                 final PatternState patternState) {
-        return getOutput(recipe, craftingInput).map(output -> {
+        return getOutput(level, recipe, craftingInput).map(output -> {
             final List<List<ResourceKey>> inputs = getInputs(recipe, state);
             final List<ResourceAmount> byproducts = getByproducts(recipe, craftingInput);
             return new ResolvedCraftingPattern(patternState.id(), inputs, output, byproducts);
@@ -110,8 +112,9 @@ public class PatternResolver {
         return List.of(ItemResource.ofItemStack(input));
     }
 
-    private Optional<ResourceAmount> getOutput(final CraftingRecipe recipe, final CraftingInput craftingInput) {
-        final ItemStack outputStack = recipe.assemble(craftingInput);
+    private Optional<ResourceAmount> getOutput(final Level level, final CraftingRecipe recipe,
+                                               final CraftingInput craftingInput) {
+        final ItemStack outputStack = recipe.assemble(craftingInput, level.registryAccess());
         if (outputStack.isEmpty()) {
             return Optional.empty();
         }
@@ -154,7 +157,7 @@ public class PatternResolver {
         final var recipes = Platform.INSTANCE.getClientRecipeProvider(level).getRecipesFor(RecipeType.STONECUTTING,
             input, level);
         for (final var recipe : recipes.toList()) {
-            final ItemStack output = recipe.value().assemble(input);
+            final ItemStack output = recipe.value().assemble(input, level.registryAccess());
             if (ItemStack.isSameItemSameComponents(output, selectedOutput)) {
                 return Optional.of(new ResolvedStonecutterPattern(
                     patternState.id(),
@@ -192,7 +195,7 @@ public class PatternResolver {
                 state.template(),
                 state.base(),
                 state.addition(),
-                ItemResource.ofItemStack(recipe.value().assemble(input)))
+                ItemResource.ofItemStack(recipe.value().assemble(input, level.registryAccess())))
             );
     }
 

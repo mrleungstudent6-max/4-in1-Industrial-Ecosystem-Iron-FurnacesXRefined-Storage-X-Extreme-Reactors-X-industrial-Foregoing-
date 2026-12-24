@@ -36,7 +36,7 @@ public abstract class LevelMixin implements FreshBlockEntities {
 
     @Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/Level;updatePOIOnBlockStateChange(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)V", shift = At.Shift.AFTER))
-    private void nexus$changed(BlockPos pos, BlockState state, int flags, int limit, CallbackInfoReturnable<Boolean> info, @Local(name = "oldState") BlockState oldState) {
+    private void nexus$changed(BlockPos pos, BlockState state, int flags, int limit, CallbackInfoReturnable<Boolean> info, @Local(ordinal = 1) BlockState oldState) {
         state.getBlock().onBlockStateChange((Level) (Object) this, pos, oldState, state);
     }
 

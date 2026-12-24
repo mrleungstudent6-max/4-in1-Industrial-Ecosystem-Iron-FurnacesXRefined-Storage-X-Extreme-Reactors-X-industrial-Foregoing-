@@ -1,5 +1,7 @@
 package industrialnexus.extremereactors.client;
 
+import net.minecraft.data.AtlasIds;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import com.mojang.blaze3d.vertex.PoseStack;
 import industrialnexus.extremereactors.entity.PartEntity;
 import net.minecraft.client.Minecraft;
@@ -8,7 +10,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,9 +44,10 @@ final class FluidRenderer implements BlockEntityRenderer<PartEntity, FluidRender
         if (state.box != null) {
             state.level = entity.shown().getIntOr("level", 0) / 100f;
             var fluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(entity.shown().getStringOr("fluid", "minecraft:water")));
-            var model = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());
-            state.sprite = model.stillMaterial().sprite();
-            state.color = model.fluidTintSource() == null ? -1 : model.fluidTintSource().colorAsStack(new FluidStack(fluid, 1));
+            var stack = new FluidStack(fluid, 1);
+            var extensions = IClientFluidTypeExtensions.of(fluid);
+            state.sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(extensions.getStillTexture(stack));
+            state.color = extensions.getTintColor(stack);
         }
     }
 

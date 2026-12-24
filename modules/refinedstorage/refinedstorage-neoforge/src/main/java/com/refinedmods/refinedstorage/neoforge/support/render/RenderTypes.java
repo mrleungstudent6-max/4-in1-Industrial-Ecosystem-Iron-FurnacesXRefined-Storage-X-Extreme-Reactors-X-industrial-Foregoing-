@@ -1,6 +1,6 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.neoforge.support.render;
 
-import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -14,7 +14,6 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createId
 public final class RenderTypes {
     private static final RenderPipeline DISK_LEDS_PIPELINE = RenderPipeline
         .builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
-        .withDepthStencilState(DepthStencilState.DEFAULT)
         .withLocation(createIdentifier("pipeline/disk_leds"))
         .withVertexShader("core/position_color")
         .withFragmentShader("core/position_color")

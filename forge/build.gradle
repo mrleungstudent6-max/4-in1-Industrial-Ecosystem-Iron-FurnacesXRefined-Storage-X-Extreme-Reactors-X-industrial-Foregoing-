@@ -2,7 +2,7 @@ def game = file('game/build')
 
 subprojects {
     apply plugin: 'java-library'
-    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
     tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '5000', '-Xlint:-removal', '-Xlint:-deprecation', '-proc:none'] }
     tasks.withType(AbstractArchiveTask).configureEach {
         preserveFileTimestamps = false
@@ -21,9 +21,10 @@ subprojects {
         compileOnly(fileTree(new File(game, 'libraries')) { builtBy ':game:libraries' })
     }
     // Without this file Forge does not load the data and the assets of a mod.
+    // Clients and servers count versions in another way and refuse the older form of this file for each other, so the numbers are those of data, like in the file of Forge itself.
     processResources {
         inputs.file "$rootDir/build.gradle"
-        def pack = groovy.json.JsonOutput.toJson([pack: [description: "$name resources".toString(), min_format: [84, 0], max_format: [101, 1]]])
+        def pack = groovy.json.JsonOutput.toJson([pack: [description: "$name resources".toString(), min_format: [82, 0], max_format: [94, 1]]])
         doLast { new File(destinationDir, 'pack.mcmeta').text = pack }
     }
 }

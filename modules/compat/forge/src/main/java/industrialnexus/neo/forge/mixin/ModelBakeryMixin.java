@@ -13,5 +13,5 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ModelBakery.class)
 public abstract class ModelBakeryMixin {
     @Inject(method = "bakeModels", at = @At("RETURN"))
-    private void nexus$bake(CallbackInfoReturnable<CompletableFuture<ModelBakery.BakingResult>> info, @Local(name = "baker") ModelBakery.ModelBakerImpl baker) { ExtraModels.bake(baker); }
+    private void nexus$bake(CallbackInfoReturnable<CompletableFuture<ModelBakery.BakingResult>> info, @Local ModelBakery.ModelBakerImpl baker) { ExtraModels.bake(baker); }
 }

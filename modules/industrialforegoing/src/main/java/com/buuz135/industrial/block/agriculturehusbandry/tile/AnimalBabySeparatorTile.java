@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
@@ -40,7 +41,7 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -73,9 +74,9 @@ public class AnimalBabySeparatorTile extends IndustrialAreaWorkingTile<AnimalBab
                     }
 
                     @Override
-                    public void drawBackgroundLayer(GuiGraphicsExtractor graphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+                    public void drawBackgroundLayer(GuiGraphics graphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
                         super.drawBackgroundLayer(graphics, screen, provider, guiX, guiY, mouseX, mouseY, partialTicks);
-                        graphics.item(new ItemStack(movingAdults ? Items.WHEAT : Items.WHEAT_SEEDS),
+                        graphics.renderItem(new ItemStack(movingAdults ? Items.WHEAT : Items.WHEAT_SEEDS),
                                 guiX + getPosX() + 1, guiY + getPosY() + 1);
                     }
                 });

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.api.support.resource;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -5,7 +6,7 @@ import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.network.chat.Component;
 import org.apiguardian.api.API;
@@ -22,7 +23,7 @@ public interface ResourceRendering {
 
     List<Component> getTooltip(ResourceKey resource);
 
-    void render(ResourceKey resource, GuiGraphicsExtractor graphics, int x, int y);
+    void render(ResourceKey resource, GuiGraphics graphics, int x, int y);
 
     void render(ResourceKey resource, PoseStack poseStack, SubmitNodeCollector nodes, int light, long seed);
 }

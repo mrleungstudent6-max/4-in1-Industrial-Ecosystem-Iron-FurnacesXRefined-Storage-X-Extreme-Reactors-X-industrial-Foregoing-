@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.block.generator.mycelial;
 
 import com.buuz135.industrial.plugin.jei.generator.MycelialGeneratorRecipe;
@@ -99,8 +100,8 @@ public class FurnaceGeneratorType implements IMycelialGeneratorType {
         if (inputs.length > 0 && inputs[0] instanceof SidedInventoryComponent && ((SidedInventoryComponent<?>) inputs[0]).getStackInSlot(0).getCount() > 0) {
             ItemStack itemstack = ((SidedInventoryComponent) inputs[0]).getStackInSlot(0);
             int burnTime = itemstack.getBurnTime(RecipeType.SMELTING, fuelValues());
-            if (itemstack.getCraftingRemainder() != null)
-                ((SidedInventoryComponent) inputs[0]).setStackInSlot(0, itemstack.getCraftingRemainder().create());
+            if (!itemstack.getCraftingRemainder().isEmpty())
+                ((SidedInventoryComponent) inputs[0]).setStackInSlot(0, itemstack.getCraftingRemainder().copy());
             else {
                 ((SidedInventoryComponent<?>) inputs[0]).extractItem(0, 1, false);
             }

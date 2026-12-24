@@ -19,6 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.block.misc.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
@@ -125,7 +126,7 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
     private static int drainAmount(int amount, ResourceHandler<FluidResource> capability, TransactionContext transaction) {
         for (int i = 0; i < capability.size() && amount > 0; i++) {
             var resource = capability.getResource(i);
-            if (!resource.isEmpty() && resource.typeHolder().is(IndustrialTags.Fluids.EXPERIENCE)) {
+            if (!resource.isEmpty() && resource.getHolder().is(IndustrialTags.Fluids.EXPERIENCE)) {
                 amount -= capability.extract(i, resource, amount, transaction);
             }
         }

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.neoforge.debug;
 
 import com.refinedmods.refinedstorage.common.support.network.AbstractBaseNetworkNodeContainerBlockEntity;
@@ -13,7 +14,7 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.sprite.SpriteId;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Brightness;
@@ -26,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 public final class NetworkDebugRenderer {
     private static final int FULL_BRIGHT = Brightness.FULL_BRIGHT.pack();
     @SuppressWarnings("deprecation")
-    private static final SpriteId BASE_SPRITE = new SpriteId(TextureAtlas.LOCATION_BLOCKS,
+    private static final Material BASE_SPRITE = new Material(TextureAtlas.LOCATION_BLOCKS,
         Identifier.parse("white_concrete"));
     private static final float MAX = 1.01F;
     private static final float MIN = -0.01F;

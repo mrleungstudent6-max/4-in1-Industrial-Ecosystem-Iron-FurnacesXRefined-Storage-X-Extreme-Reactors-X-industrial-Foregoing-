@@ -1,5 +1,6 @@
 package com.refinedmods.refinedstorage.neoforge;
 
+import com.refinedmods.refinedstorage.common.util.IdentifierUtil;
 import com.refinedmods.refinedstorage.common.AbstractClientModInitializer;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.support.HelpTooltipComponent;
@@ -38,6 +39,9 @@ import com.refinedmods.refinedstorage.neoforge.storage.portablegrid.PortableGrid
 import java.util.List;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
@@ -81,7 +85,14 @@ public final class ClientModInitializer extends AbstractClientModInitializer {
         registerBlockEntityRenderer();
         registerResourceRendering();
         registerAlternativeGridHints();
-        registerDiskModels();
+        e.enqueueWork(ClientModInitializer::registerRenderLayers);
+    }
+
+    // Minecraft 1.21.11 does not work out by itself which textures have holes; every block of ours may have some.
+    private static void registerRenderLayers() {
+        BuiltInRegistries.BLOCK.stream()
+            .filter(block -> BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(IdentifierUtil.MOD_ID))
+            .forEach(block -> ItemBlockRenderTypes.setRenderLayer(block, ChunkSectionLayer.CUTOUT));
     }
 
     @SubscribeEvent
@@ -96,6 +107,8 @@ public final class ClientModInitializer extends AbstractClientModInitializer {
 
     @SubscribeEvent
     public static void onRegisterItemModels(final RegisterItemModelsEvent e) {
+        // Modified for Industrial Nexus (2026-12): client setup runs next to the resource loading, which may be too late.
+        registerDiskModels();
         e.register(DISK_DRIVE, DiskDriveItemModel.Unbaked.CODEC);
         e.register(DISK_INTERFACE, DiskInterfaceItemModel.Unbaked.CODEC);
         e.register(PORTABLE_GRID, PortableGridItemModel.Unbaked.CODEC);

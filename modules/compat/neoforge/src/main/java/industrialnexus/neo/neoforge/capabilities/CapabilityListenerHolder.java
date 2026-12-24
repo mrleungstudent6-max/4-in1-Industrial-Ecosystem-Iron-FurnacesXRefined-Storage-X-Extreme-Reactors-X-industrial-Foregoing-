@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.capabilities;
 
 import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
@@ -40,7 +40,7 @@ public class CapabilityListenerHolder {
      */
     public void addListener(BlockPos pos, ICapabilityInvalidationListener listener) {
         pos = pos.immutable();
-        var chunkHolder = byChunkThenBlock.computeIfAbsent(ChunkPos.pack(pos), l -> new Long2ReferenceOpenHashMap<>());
+        var chunkHolder = byChunkThenBlock.computeIfAbsent(ChunkPos.asLong(pos), l -> new Long2ReferenceOpenHashMap<>());
         var listenersSet = chunkHolder.computeIfAbsent(pos.asLong(), l -> new ObjectOpenHashSet<>());
 
         var reference = new ListenerReference(queue, pos, listener);
@@ -54,7 +54,7 @@ public class CapabilityListenerHolder {
      * Invalidates listeners at a specific block position.
      */
     public void invalidatePos(BlockPos pos) {
-        var chunkHolder = byChunkThenBlock.get(ChunkPos.pack(pos));
+        var chunkHolder = byChunkThenBlock.get(ChunkPos.asLong(pos));
         if (chunkHolder != null) {
             var caches = chunkHolder.get(pos.asLong());
             if (caches != null)
@@ -66,7 +66,7 @@ public class CapabilityListenerHolder {
      * Invalidates listeners at a specific chunk position.
      */
     public void invalidateChunk(ChunkPos chunkPos) {
-        var chunkHolder = byChunkThenBlock.get(chunkPos.pack());
+        var chunkHolder = byChunkThenBlock.get(chunkPos.toLong());
         if (chunkHolder != null) {
             for (var caches : chunkHolder.values())
                 invalidateList(caches);
@@ -89,7 +89,7 @@ public class CapabilityListenerHolder {
             if (ref == null)
                 return;
 
-            var chunkHolder = byChunkThenBlock.get(ChunkPos.pack(ref.pos));
+            var chunkHolder = byChunkThenBlock.get(ChunkPos.asLong(ref.pos));
             if (chunkHolder == null)
                 continue;
 
@@ -104,7 +104,7 @@ public class CapabilityListenerHolder {
             if (removed && set.isEmpty()) {
                 chunkHolder.remove(ref.pos.asLong());
                 if (chunkHolder.isEmpty()) {
-                    byChunkThenBlock.remove(ChunkPos.pack(ref.pos));
+                    byChunkThenBlock.remove(ChunkPos.asLong(ref.pos));
                 }
             }
         }

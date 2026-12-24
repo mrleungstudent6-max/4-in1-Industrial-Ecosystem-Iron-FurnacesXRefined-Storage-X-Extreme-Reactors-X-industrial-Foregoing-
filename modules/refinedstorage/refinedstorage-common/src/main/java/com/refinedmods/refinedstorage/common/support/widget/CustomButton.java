@@ -1,8 +1,9 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.widget;
 
 import java.util.function.Consumer;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
@@ -29,7 +30,7 @@ public class CustomButton extends Button {
     }
 
     @Override
-    protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                    final float partialTicks) {
         // only takes isHovered in account, not isFocused
         final Identifier location = sprites.get(isActive(), isHovered());

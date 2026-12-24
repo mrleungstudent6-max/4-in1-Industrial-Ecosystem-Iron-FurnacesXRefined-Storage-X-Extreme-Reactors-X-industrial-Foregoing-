@@ -1,5 +1,6 @@
 package industrialnexus.extremereactors;
 
+import industrialnexus.extremereactors.recipe.SimpleRecipeSerializer;
 import industrialnexus.extremereactors.block.CasingBlock;
 import industrialnexus.extremereactors.block.DeviceBlock;
 import industrialnexus.extremereactors.block.GlassBlock;
@@ -342,13 +343,13 @@ public final class Content {
     public static final Supplier<RecipeType<FluidizerRecipe.SolidMix>> FLUIDIZER_SOLID_MIX_RECIPE = recipe("fluidizersolidmixing");
     public static final Supplier<RecipeType<FluidizerRecipe.FluidMix>> FLUIDIZER_FLUID_MIX_RECIPE = recipe("fluidizerfluidmixing");
     public static final Supplier<RecipeSerializer<ReprocessorRecipe>> REPROCESSOR_SERIALIZER =
-            SERIALIZERS.register("reprocessor", () -> new RecipeSerializer<>(ReprocessorRecipe.CODEC, ReprocessorRecipe.STREAM));
+            SERIALIZERS.register("reprocessor", () -> new SimpleRecipeSerializer<>(ReprocessorRecipe.CODEC, ReprocessorRecipe.STREAM));
     public static final Supplier<RecipeSerializer<FluidizerRecipe.Solid>> FLUIDIZER_SOLID_SERIALIZER =
-            SERIALIZERS.register("fluidizersolid", () -> new RecipeSerializer<>(FluidizerRecipe.Solid.CODEC, FluidizerRecipe.Solid.STREAM));
+            SERIALIZERS.register("fluidizersolid", () -> new SimpleRecipeSerializer<>(FluidizerRecipe.Solid.CODEC, FluidizerRecipe.Solid.STREAM));
     public static final Supplier<RecipeSerializer<FluidizerRecipe.SolidMix>> FLUIDIZER_SOLID_MIX_SERIALIZER =
-            SERIALIZERS.register("fluidizersolidmixing", () -> new RecipeSerializer<>(FluidizerRecipe.SolidMix.CODEC, FluidizerRecipe.SolidMix.STREAM));
+            SERIALIZERS.register("fluidizersolidmixing", () -> new SimpleRecipeSerializer<>(FluidizerRecipe.SolidMix.CODEC, FluidizerRecipe.SolidMix.STREAM));
     public static final Supplier<RecipeSerializer<FluidizerRecipe.FluidMix>> FLUIDIZER_FLUID_MIX_SERIALIZER =
-            SERIALIZERS.register("fluidizerfluidmixing", () -> new RecipeSerializer<>(FluidizerRecipe.FluidMix.CODEC, FluidizerRecipe.FluidMix.STREAM));
+            SERIALIZERS.register("fluidizerfluidmixing", () -> new SimpleRecipeSerializer<>(FluidizerRecipe.FluidMix.CODEC, FluidizerRecipe.FluidMix.STREAM));
 
     private static <T extends Recipe<?>> Supplier<RecipeType<T>> recipe(String name) {
         return RECIPE_TYPES.register(name, () -> RecipeType.simple(ExtremeReactors.id(name)));

@@ -1,8 +1,8 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.fabric.support.render;
 
 import com.refinedmods.refinedstorage.common.support.render.FluidRenderer;
 import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
-import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 import com.refinedmods.refinedstorage.fabric.support.resource.VariantUtil;
 
 import java.util.List;
@@ -15,7 +15,7 @@ import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -52,10 +52,10 @@ public class FluidVariantFluidRenderer implements FluidRenderer {
     }
 
     @Override
-    public void render(final GuiGraphicsExtractor graphics, final int x, final int y,
+    public void render(final GuiGraphics graphics, final int x, final int y,
                        final FluidResource resource) {
         final FluidVariant variant = getVariant(resource);
-        final TextureAtlasSprite sprite = ClientPlatformUtil.getFluidSprite(resource);
+        final TextureAtlasSprite sprite = FluidVariantRendering.getSprite(variant);
         final int tint = getTint(variant);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16, tint);
     }
@@ -64,7 +64,7 @@ public class FluidVariantFluidRenderer implements FluidRenderer {
     public void render(final PoseStack poseStack, final SubmitNodeCollector nodes, final int light, final long seed,
                        final FluidResource resource) {
         final FluidVariant variant = getVariant(resource);
-        final TextureAtlasSprite sprite = ClientPlatformUtil.getFluidSprite(resource);
+        final TextureAtlasSprite sprite = FluidVariantRendering.getSprite(variant);
         final int tint = getTint(variant);
         nodes.submitCustomGeometry(poseStack, RenderTypes.entitySolid(sprite.atlasLocation()), (pose, buffer) -> {
             final float scale = 0.3F;

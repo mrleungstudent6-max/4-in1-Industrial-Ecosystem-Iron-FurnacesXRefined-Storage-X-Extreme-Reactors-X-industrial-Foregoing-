@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -9,7 +10,7 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 
@@ -95,8 +96,8 @@ class ProcessingPatternClientTooltipComponent implements ClientTooltipComponent 
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
+    public void renderImage(final Font font, final int x, final int y, final int w, final int h,
+                             final GuiGraphics graphics) {
         final long now = System.currentTimeMillis();
         if (cycleStart == 0) {
             cycleStart = now;
@@ -122,7 +123,7 @@ class ProcessingPatternClientTooltipComponent implements ClientTooltipComponent 
     private void renderMatrixSlots(final int x,
                                    final int y,
                                    final boolean input,
-                                   final GuiGraphicsExtractor graphics) {
+                                   final GuiGraphics graphics) {
         final int maxSize = input ? inputs.size() : outputs.size();
         for (int row = 0; row < rows; ++row) {
             for (int column = 0; column < 3; ++column) {
@@ -143,7 +144,7 @@ class ProcessingPatternClientTooltipComponent implements ClientTooltipComponent 
     }
 
     private void renderMatrixSlot(
-        final GuiGraphicsExtractor graphics,
+        final GuiGraphics graphics,
         final int slotX,
         final int slotY,
         final List<ResourceAmount> possibilities
@@ -160,9 +161,9 @@ class ProcessingPatternClientTooltipComponent implements ClientTooltipComponent 
         ResourceSlotRendering.renderAmount(graphics, slotX + 1, slotY + 1, resourceAmount.amount(), rendering);
     }
 
-    private void renderOutputText(final Font font, final int x, final int y, final GuiGraphicsExtractor graphics) {
+    private void renderOutputText(final Font font, final int x, final int y, final GuiGraphics graphics) {
         for (int i = 0; i < outputTexts.size(); ++i) {
-            graphics.text(
+            graphics.drawString(
                 font,
                 outputTexts.get(i),
                 x,

@@ -11,7 +11,7 @@ package com.hrznstudio.titanium;
 import com.hrznstudio.titanium._impl.test.tile.TwentyFourTestTile;
 import com.hrznstudio.titanium.block.BasicBlock;
 import com.hrznstudio.titanium.block.tile.BasicTile;
-import com.hrznstudio.titanium.client.fluid.TitaniumFluidModelRegistrar;
+import com.hrznstudio.titanium.fluid.TitaniumFluidInstance;
 import com.hrznstudio.titanium.client.screen.addon.WidgetScreenAddon;
 import com.hrznstudio.titanium.client.screen.container.BasicAddonScreen;
 import com.hrznstudio.titanium.container.BasicAddonContainer;
@@ -26,7 +26,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
+import net.minecraft.client.renderer.state.BlockOutlineRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
@@ -39,7 +39,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
-import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
@@ -57,8 +56,8 @@ public class TitaniumClient {
                 new EditBox(Minecraft.getInstance().font, 0, 0, 120, 20, Component.literal(""))
             ))
         );
-        bus.addListener((RegisterFluidModelsEvent event) -> TitaniumFluidModelRegistrar.registerModels(event));
-        bus.addListener((RegisterClientExtensionsEvent event) -> TitaniumFluidModelRegistrar.registerClientExtensions(event));
+        bus.addListener((RegisterClientExtensionsEvent event) -> TitaniumFluidInstance.getInstances().forEach(
+            instance -> event.registerFluidType(instance.getRenderProperties(), instance.getFluidType())));
         bus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, this::clientSetup);
         bus.addListener((final RegisterMenuScreensEvent event) -> {
             event.register((MenuType<? extends BasicAddonContainer>) BasicAddonContainer.TYPE.get(), BasicAddonScreen::new);
@@ -86,7 +85,7 @@ public class TitaniumClient {
                 event.addCustomRenderer((renderState, buffer, stack, translucentPass, levelRenderState) -> {
                     VertexConsumer builder = buffer.getBuffer(RenderTypes.lines());
                     ShapeRenderer.renderShape(stack, builder, shape, blockpos.getX() - d0,
-                        blockpos.getY() - d1, blockpos.getZ() - d2, outlineColor, Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth);
+                        blockpos.getY() - d1, blockpos.getZ() - d2, outlineColor, Minecraft.getInstance().getWindow().getAppropriateLineWidth());
                     return true;
                 });
             }

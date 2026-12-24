@@ -20,8 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.proxy.client.render;
 
+import net.minecraft.client.renderer.Sheets;
 import com.buuz135.industrial.proxy.client.ClientProxy;
 import com.buuz135.industrial.utils.Reference;
 import com.hrznstudio.titanium.reward.storage.ClientRewardStorage;
@@ -30,7 +32,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -70,7 +72,7 @@ public class ContributorsCatEarsRender extends RenderLayer<AvatarRenderState, Pl
         boolean snowy = variant.equalsIgnoreCase("snowy") || variant.equalsIgnoreCase("normal") && month == Calendar.DECEMBER;
         if (spooky || snowy) {
             var block = snowy ? Blocks.CAKE : state.ageInTicks % 200 < 100 ? Blocks.CARVED_PUMPKIN : Blocks.JACK_O_LANTERN;
-            var model = manager.getBlockStateModelSet().get(block.defaultBlockState());
+            var model = manager.getBlockModelShaper().getBlockModel(block.defaultBlockState());
             pose.mulPose(Axis.YN.rotationDegrees(90));
             pose.translate(0.08F, 0.485F, -0.1F);
             pose.scale(0.125F, 0.125F, 0.125F);
@@ -85,8 +87,6 @@ public class ContributorsCatEarsRender extends RenderLayer<AvatarRenderState, Pl
     }
 
     private void submitModel(BlockStateModel model, PoseStack pose, SubmitNodeCollector collector, int light) {
-        var parts = new java.util.ArrayList<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart>();
-        model.collectParts(RandomSource.create(0), parts);
-        collector.submitBlockModel(pose, RenderTypes.itemCutout(TextureAtlas.LOCATION_BLOCKS), parts, new int[0], light, OverlayTexture.NO_OVERLAY, 0);
+        collector.submitBlockModel(pose, Sheets.cutoutBlockSheet(), model, 1F, 1F, 1F, light, OverlayTexture.NO_OVERLAY, 0);
     }
 }

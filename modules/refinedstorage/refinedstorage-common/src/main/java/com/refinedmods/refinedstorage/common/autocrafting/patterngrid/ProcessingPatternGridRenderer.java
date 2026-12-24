@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -12,7 +13,7 @@ import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 import java.util.function.Consumer;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.MutableComponent;
@@ -153,12 +154,12 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
     }
 
     @Override
-    public void render(final GuiGraphicsExtractor graphics,
+    public void render(final GuiGraphics graphics,
                        final int mouseX,
                        final int mouseY,
                        final float partialTicks) {
         if (scrollbar != null) {
-            scrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            scrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
     }
 
@@ -173,7 +174,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
     }
 
     @Override
-    public void renderBackground(final GuiGraphicsExtractor graphics,
+    public void renderBackground(final GuiGraphics graphics,
                                  final float partialTicks,
                                  final int mouseX,
                                  final int mouseY) {
@@ -197,7 +198,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
         );
     }
 
-    private void renderMatrix(final GuiGraphicsExtractor graphics,
+    private void renderMatrix(final GuiGraphics graphics,
                               final int startX,
                               final int endX,
                               final int mouseX,
@@ -212,7 +213,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
         graphics.disableScissor();
     }
 
-    private void renderMatrix(final GuiGraphicsExtractor graphics, final boolean input) {
+    private void renderMatrix(final GuiGraphics graphics, final boolean input) {
         final int xx = x + INSET_PADDING + (!input ? INDIVIDUAL_PROCESSING_MATRIX_SIZE + 2 : 0);
         final int startY = y + PROCESSING_INSET_Y_PADDING - INDIVIDUAL_PROCESSING_MATRIX_SIZE;
         final int endY = y + PROCESSING_INSET_Y_PADDING + 4 + INDIVIDUAL_PROCESSING_MATRIX_SIZE;
@@ -238,7 +239,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
         }
     }
 
-    private void renderMatrixSlots(final GuiGraphicsExtractor graphics,
+    private void renderMatrixSlots(final GuiGraphics graphics,
                                    final int mouseX,
                                    final int mouseY,
                                    final boolean input) {
@@ -254,7 +255,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
         graphics.pose().popMatrix();
     }
 
-    private void renderMatrixSlot(final GuiGraphicsExtractor graphics,
+    private void renderMatrixSlot(final GuiGraphics graphics,
                                   final int mouseX,
                                   final int mouseY,
                                   final ResourceSlot resourceSlot,
@@ -299,12 +300,12 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
     }
 
     @Override
-    public void extractLabels(final GuiGraphicsExtractor graphics, final Font font, final int mouseX,
+    public void renderLabels(final GuiGraphics graphics, final Font font, final int mouseX,
                               final int mouseY) {
         final int xx = x - leftPos + INSET_PADDING;
         final int yy = y - topPos - 1 + INSET_PADDING;
-        graphics.text(font, INPUTS, xx, yy, -12566464, false);
-        graphics.text(font, OUTPUTS, xx + 56, yy, -12566464, false);
+        graphics.drawString(font, INPUTS, xx, yy, -12566464, false);
+        graphics.drawString(font, OUTPUTS, xx + 56, yy, -12566464, false);
     }
 
     @Override

@@ -29,7 +29,7 @@ public abstract class EntityRenderDispatcherMixin {
     private Map<PlayerModelType, AvatarRenderer<ClientMannequin>> mannequinRenderers;
 
     @Inject(method = "onResourceManagerReload", at = @At("TAIL"))
-    private void nexus$layers(ResourceManager resources, CallbackInfo info, @Local(name = "context") EntityRendererProvider.Context context) {
+    private void nexus$layers(ResourceManager resources, CallbackInfo info, @Local EntityRendererProvider.Context context) {
         ModLoader.post(new EntityRenderersEvent.AddLayers(renderers, playerRenderers, mannequinRenderers, context));
     }
 }

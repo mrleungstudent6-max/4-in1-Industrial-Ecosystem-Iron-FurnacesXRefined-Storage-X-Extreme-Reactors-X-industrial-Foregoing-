@@ -19,8 +19,10 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.fluid;
 
+import com.hrznstudio.titanium.fluid.ClientFluidTypeExtensions;
 import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.util.TagUtil;
@@ -35,8 +37,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.material.FluidState;
-import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 
@@ -101,15 +101,14 @@ public class OreTitaniumFluidType extends FluidType {
         return bucket;
     }
 
-    public static class Client implements FluidTintSource {
+    public static class Client extends ClientFluidTypeExtensions {
 
-        @Override
-        public int color(FluidState state) {
-            return -1;
+        public Client(Identifier still, Identifier flow) {
+            super(still, flow);
         }
 
         @Override
-        public int colorAsStack(FluidStack stack) {
+        public int getTintColor(FluidStack stack) {
             if (Minecraft.getInstance().level != null && stack.has(IFAttachments.ORE_FLUID_TAG)) {
                 String tag = stack.get(IFAttachments.ORE_FLUID_TAG);
                 List<Item> items = TagUtil.getAllEntries(BuiltInRegistries.ITEM, TagUtil.getItemTag(Identifier.parse(tag.replace("c:raw_materials/", "c:dusts/")))).stream().toList();

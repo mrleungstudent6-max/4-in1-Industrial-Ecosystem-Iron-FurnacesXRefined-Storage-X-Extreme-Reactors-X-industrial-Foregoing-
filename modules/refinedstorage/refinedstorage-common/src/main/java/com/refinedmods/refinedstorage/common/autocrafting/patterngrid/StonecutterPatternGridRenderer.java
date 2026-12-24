@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
@@ -9,7 +10,7 @@ import java.util.function.Consumer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -98,12 +99,12 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
     }
 
     @Override
-    public void render(final GuiGraphicsExtractor graphics,
+    public void render(final GuiGraphics graphics,
                        final int mouseX,
                        final int mouseY,
                        final float partialTicks) {
         if (scrollbar != null) {
-            scrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            scrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
     }
 
@@ -118,7 +119,7 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
     }
 
     @Override
-    public void renderBackground(final GuiGraphicsExtractor graphics,
+    public void renderBackground(final GuiGraphics graphics,
                                  final float partialTicks,
                                  final int mouseX,
                                  final int mouseY) {
@@ -136,7 +137,7 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
         graphics.disableScissor();
     }
 
-    private void renderButton(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final int i,
+    private void renderButton(final GuiGraphics graphics, final int mouseX, final int mouseY, final int i,
                               final boolean isOverArea, final ContextMap context) {
         final SelectableRecipe.SingleInputEntry<StonecutterRecipe> recipe =
             menu.getStonecutterRecipes().entries().get(i);
@@ -157,15 +158,15 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
         }
         graphics.blitSprite(GUI_TEXTURED, buttonSprite, xx, yy, 16, 18);
         final ItemStack output = recipe.recipe().optionDisplay().resolveForFirstStack(context);
-        graphics.item(output, xx, yy + 1);
-        ResourceSlotRendering.renderAmount(graphics, xx - 1, yy + 1, output.count(),
+        graphics.renderItem(output, xx, yy + 1);
+        ResourceSlotRendering.renderAmount(graphics, xx - 1, yy + 1, output.getCount(),
             RefinedStorageClientApi.INSTANCE.getResourceRendering(ItemResource.class));
     }
 
     @Override
     public void renderTooltip(final Font font,
                               @Nullable final Slot hoveredSlot,
-                              final GuiGraphicsExtractor graphics,
+                              final GuiGraphics graphics,
                               final int mouseX,
                               final int mouseY) {
         final Level level = Minecraft.getInstance().level;

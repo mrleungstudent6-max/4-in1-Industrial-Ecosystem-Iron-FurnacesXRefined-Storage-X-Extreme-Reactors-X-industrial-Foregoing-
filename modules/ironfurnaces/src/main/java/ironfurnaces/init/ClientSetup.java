@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package ironfurnaces.init;
 
 import ironfurnaces.gui.BlockWirelessEnergyHeaterScreen;
@@ -21,9 +22,15 @@ import ironfurnaces.gui.furnaces.*;
 import ironfurnaces.gui.furnaces.other.BlockAllthemodiumFurnaceScreen;
 import ironfurnaces.gui.furnaces.other.BlockUnobtainiumFurnaceScreen;
 import ironfurnaces.gui.furnaces.other.BlockVibraniumFurnaceScreen;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 public class ClientSetup {
+
+    public static void renderLayers() {
+        ItemBlockRenderTypes.setRenderLayer(Registration.CRYSTAL_FURNACE.get(),
+                net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+    }
 
     public static void init(final RegisterMenuScreensEvent event) {
             event.register(Registration.IRON_FURNACE_CONTAINER.get(), BlockIronFurnaceScreen::new);

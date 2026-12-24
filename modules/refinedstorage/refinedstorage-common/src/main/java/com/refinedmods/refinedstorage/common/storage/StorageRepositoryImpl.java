@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.storage;
 
 import com.refinedmods.refinedstorage.api.core.CoreValidations;
@@ -19,12 +20,11 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
-import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 
 public class StorageRepositoryImpl extends SavedData implements StorageRepository {
     @SuppressWarnings("ConstantConditions") // Data fix type is null safe
     public static final SavedDataType<StorageRepositoryImpl> TYPE = new SavedDataType<>(
-        createIdentifier("storages"),
+        "refinedstorage_storages",
         StorageRepositoryImpl::new,
         createCodec(),
         null

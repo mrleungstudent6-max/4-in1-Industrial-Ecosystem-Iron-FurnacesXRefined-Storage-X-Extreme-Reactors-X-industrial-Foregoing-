@@ -1,6 +1,7 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.networking;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -41,7 +42,7 @@ class TransmittingIcon {
         }
     }
 
-    void render(final GuiGraphicsExtractor graphics, final int x3, final int y3) {
+    void render(final GuiGraphics graphics, final int x3, final int y3) {
         if (!active) {
             graphics.blitSprite(GUI_TEXTURED, NOT_TRANSMITTING, x3, y3 + 4, WIDTH_0, 4);
             return;

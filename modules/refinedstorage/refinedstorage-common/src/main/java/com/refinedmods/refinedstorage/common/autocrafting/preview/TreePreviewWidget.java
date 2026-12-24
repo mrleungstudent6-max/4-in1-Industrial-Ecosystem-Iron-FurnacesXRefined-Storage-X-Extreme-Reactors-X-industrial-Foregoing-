@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.preview;
 
 import com.refinedmods.refinedstorage.api.autocrafting.preview.TreePreview;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Set;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -129,7 +130,7 @@ class TreePreviewWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    protected void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                             final float partialTicks) {
         if (!visible) {
             return;
@@ -152,11 +153,11 @@ class TreePreviewWidget extends AbstractWidget {
         graphics.pose().popMatrix();
     }
 
-    private void renderBackground(final GuiGraphicsExtractor graphics) {
+    private void renderBackground(final GuiGraphics graphics) {
         graphics.blitSprite(GUI_TEXTURED, BACKGROUND, 0, 0, width, height);
     }
 
-    private boolean renderNode(final GuiGraphicsExtractor graphics, final TreePreviewNode node,
+    private boolean renderNode(final GuiGraphics graphics, final TreePreviewNode node,
                                final int mouseX, final int mouseY) {
         if (tree == null) {
             return false;
@@ -177,7 +178,7 @@ class TreePreviewWidget extends AbstractWidget {
         return anyHovering;
     }
 
-    private boolean renderNode(final GuiGraphicsExtractor graphics, final TreePreviewNode node,
+    private boolean renderNode(final GuiGraphics graphics, final TreePreviewNode node,
                                final Rectangle2D.Double bounds,
                                final ResourceRendering rendering, final double mouseX, final double mouseY) {
         final double worldMouseX = (mouseX - getX() - translateX) / zoom;
@@ -250,7 +251,7 @@ class TreePreviewWidget extends AbstractWidget {
         return tooltip;
     }
 
-    private void renderEdges(final GuiGraphicsExtractor graphics, final TreePreviewNode node) {
+    private void renderEdges(final GuiGraphics graphics, final TreePreviewNode node) {
         if (tree == null || tree.getTree().isLeaf(node)) {
             return;
         }
@@ -274,7 +275,7 @@ class TreePreviewWidget extends AbstractWidget {
         }
     }
 
-    private void drawLine(final GuiGraphicsExtractor graphics, final int x1, final int y1, final int x2, final int y2,
+    private void drawLine(final GuiGraphics graphics, final int x1, final int y1, final int x2, final int y2,
                           final int color) {
         final int dx = Math.abs(x2 - x1);
         final int dy = Math.abs(y2 - y1);
@@ -284,7 +285,7 @@ class TreePreviewWidget extends AbstractWidget {
         int yy = y1;
         int err = dx - dy;
         while (true) {
-            graphics.horizontalLine(xx, xx, yy, color);
+            graphics.hLine(xx, xx, yy, color);
             if (xx == x2 && yy == y2) {
                 break;
             }

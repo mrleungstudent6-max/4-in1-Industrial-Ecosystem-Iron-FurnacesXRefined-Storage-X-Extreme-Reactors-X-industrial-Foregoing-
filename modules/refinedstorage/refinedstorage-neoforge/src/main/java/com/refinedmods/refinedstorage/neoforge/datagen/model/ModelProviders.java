@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.neoforge.datagen.model;
 
 import com.refinedmods.refinedstorage.common.autocrafting.PatternTypeItemModelProperty;
@@ -57,7 +58,6 @@ import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.RangeSelectItemModel;
-import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.data.PackOutput;
@@ -1179,7 +1179,7 @@ public class ModelProviders extends ModelProvider {
             ItemModelUtils.plainModel(fallbackSecurityCardModel));
     }
 
-    private static Material texture(final Identifier location) {
-        return new Material(location);
+    private static Identifier texture(final Identifier location) {
+        return location;
     }
 }

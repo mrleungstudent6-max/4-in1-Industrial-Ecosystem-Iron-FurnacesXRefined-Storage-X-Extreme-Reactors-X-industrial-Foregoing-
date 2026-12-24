@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.fabric;
 
 import com.refinedmods.refinedstorage.common.AbstractModInitializer;
@@ -134,14 +135,14 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -370,7 +371,7 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
             public <T extends AbstractContainerMenu, D> MenuType<T> create(final MenuSupplier<T, D> supplier,
                                                                            final StreamCodec<RegistryFriendlyByteBuf, D>
                                                                                streamCodec) {
-                return new ExtendedMenuType<>(supplier::create, streamCodec);
+                return new ExtendedScreenHandlerType<>(supplier::create, streamCodec);
             }
         });
         registerLootFunctions(new DirectRegistryCallback<>(BuiltInRegistries.LOOT_FUNCTION_TYPE));
@@ -507,215 +508,215 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
     }
 
     private void registerServerToClientPackets() {
-        PayloadTypeRegistry.clientboundPlay().register(EnergyInfoPacket.PACKET_TYPE, EnergyInfoPacket.STREAM_CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(EnergyInfoPacket.PACKET_TYPE, EnergyInfoPacket.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(
             WirelessTransmitterDataPacket.PACKET_TYPE,
             WirelessTransmitterDataPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(GridActivePacket.PACKET_TYPE, GridActivePacket.STREAM_CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(GridActivePacket.PACKET_TYPE, GridActivePacket.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(
             AutocrafterManagerActivePacket.PACKET_TYPE,
             AutocrafterManagerActivePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(GridClearPacket.PACKET_TYPE, GridClearPacket.STREAM_CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(GridUpdatePacket.PACKET_TYPE, GridUpdatePacket.STREAM_CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(GridClearPacket.PACKET_TYPE, GridClearPacket.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(GridUpdatePacket.PACKET_TYPE, GridUpdatePacket.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(
             NetworkTransmitterStatusPacket.PACKET_TYPE,
             NetworkTransmitterStatusPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             MessagePacket.PACKET_TYPE,
             MessagePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             ResourceSlotUpdatePacket.PACKET_TYPE,
             ResourceSlotUpdatePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             StorageInfoResponsePacket.PACKET_TYPE,
             StorageInfoResponsePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             PatternGridAllowedAlternativesUpdatePacket.PACKET_TYPE,
             PatternGridAllowedAlternativesUpdatePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocrafterNameUpdatePacket.PACKET_TYPE,
             AutocrafterNameUpdatePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocrafterLockedUpdatePacket.PACKET_TYPE,
             AutocrafterLockedUpdatePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingPreviewResponsePacket.PACKET_TYPE,
             AutocraftingPreviewResponsePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingTreePreviewResponsePacket.PACKET_TYPE,
             AutocraftingTreePreviewResponsePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingPreviewCancelResponsePacket.PACKET_TYPE,
             AutocraftingPreviewCancelResponsePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingPreviewMaxAmountResponsePacket.PACKET_TYPE,
             AutocraftingPreviewMaxAmountResponsePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingResponsePacket.PACKET_TYPE,
             AutocraftingResponsePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingMonitorTaskAddedPacket.PACKET_TYPE,
             AutocraftingMonitorTaskAddedPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingMonitorTaskRemovedPacket.PACKET_TYPE,
             AutocraftingMonitorTaskRemovedPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingMonitorTaskStatusChangedPacket.PACKET_TYPE,
             AutocraftingMonitorTaskStatusChangedPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingMonitorActivePacket.PACKET_TYPE,
             AutocraftingMonitorActivePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             AutocraftingTaskCompletedPacket.PACKET_TYPE,
             AutocraftingTaskCompletedPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             ExportingIndicatorUpdatePacket.PACKET_TYPE,
             ExportingIndicatorUpdatePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             GridAutocraftingTaskAddedPacket.PACKET_TYPE,
             GridAutocraftingTaskAddedPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             GridAutocraftingTaskRemovedPacket.PACKET_TYPE,
             GridAutocraftingTaskRemovedPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.clientboundPlay().register(
+        PayloadTypeRegistry.playS2C().register(
             GridAutocraftingTasksUpdatePacket.PACKET_TYPE,
             GridAutocraftingTasksUpdatePacket.STREAM_CODEC
         );
     }
 
     private void registerClientToServerPackets() {
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             CraftingGridClearPacket.PACKET_TYPE,
             CraftingGridClearPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridClearPacket.PACKET_TYPE,
             PatternGridClearPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridCreatePatternPacket.PACKET_TYPE,
             PatternGridCreatePatternPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             CraftingGridRecipeTransferPacket.PACKET_TYPE,
             CraftingGridRecipeTransferPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(GridExtractPacket.PACKET_TYPE, GridExtractPacket.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(GridInsertPacket.PACKET_TYPE, GridInsertPacket.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(GridScrollPacket.PACKET_TYPE, GridScrollPacket.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay()
+        PayloadTypeRegistry.playC2S().register(GridExtractPacket.PACKET_TYPE, GridExtractPacket.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(GridInsertPacket.PACKET_TYPE, GridInsertPacket.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(GridScrollPacket.PACKET_TYPE, GridScrollPacket.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S()
             .register(PropertyChangePacket.PACKET_TYPE, PropertyChangePacket.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             ResourceFilterSlotChangePacket.PACKET_TYPE,
             ResourceFilterSlotChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             ResourceSlotAmountChangePacket.PACKET_TYPE,
             ResourceSlotAmountChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             ResourceSlotChangePacket.PACKET_TYPE,
             ResourceSlotChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             FilterSlotChangePacket.PACKET_TYPE,
             FilterSlotChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             SecurityCardBoundPlayerPacket.PACKET_TYPE,
             SecurityCardBoundPlayerPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             SecurityCardPermissionPacket.PACKET_TYPE,
             SecurityCardPermissionPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             SecurityCardResetPermissionPacket.PACKET_TYPE,
             SecurityCardResetPermissionPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             SingleAmountChangePacket.PACKET_TYPE,
             SingleAmountChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             StorageInfoRequestPacket.PACKET_TYPE,
             StorageInfoRequestPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             UseSlotReferencedItemPacket.PACKET_TYPE,
             UseSlotReferencedItemPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridAllowedAlternativesChangePacket.PACKET_TYPE,
             PatternGridAllowedAlternativesChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridCraftingRecipeTransferPacket.PACKET_TYPE,
             PatternGridCraftingRecipeTransferPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridProcessingRecipeTransferPacket.PACKET_TYPE,
             PatternGridProcessingRecipeTransferPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridStonecutterRecipeTransferPacket.PACKET_TYPE,
             PatternGridStonecutterRecipeTransferPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             PatternGridSmithingTableRecipeTransferPacket.PACKET_TYPE,
             PatternGridSmithingTableRecipeTransferPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocrafterNameChangePacket.PACKET_TYPE,
             AutocrafterNameChangePacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocraftingPreviewRequestPacket.PACKET_TYPE,
             AutocraftingPreviewRequestPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocraftingPreviewCancelRequestPacket.PACKET_TYPE,
             AutocraftingPreviewCancelRequestPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocraftingPreviewMaxAmountRequestPacket.PACKET_TYPE,
             AutocraftingPreviewMaxAmountRequestPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocraftingRequestPacket.PACKET_TYPE,
             AutocraftingRequestPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocraftingMonitorCancelPacket.PACKET_TYPE,
             AutocraftingMonitorCancelPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             AutocraftingMonitorCancelAllPacket.PACKET_TYPE,
             AutocraftingMonitorCancelAllPacket.STREAM_CODEC
         );
-        PayloadTypeRegistry.serverboundPlay().register(
+        PayloadTypeRegistry.playC2S().register(
             GridAutocraftingTasksSubscriptionPacket.PACKET_TYPE,
             GridAutocraftingTasksSubscriptionPacket.STREAM_CODEC
         );
@@ -916,7 +917,7 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
             BlockEntities.INSTANCE.getPatternGrid()
         );
         ItemStorage.SIDED.registerForBlockEntity((blockEntity, context) -> {
-            final ContainerStorage storage = ContainerStorage.of(blockEntity.getDiskInventory(), context);
+            final InventoryStorage storage = InventoryStorage.of(blockEntity.getDiskInventory(), context);
             final List<Storage<ItemVariant>> parts = new ArrayList<>();
             for (int i = 0; i < AbstractDiskInterfaceBlockEntity.AMOUNT_OF_DISKS; ++i) {
                 final var slot = storage.getSlot(i);
@@ -948,7 +949,7 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
         ItemStorage.SIDED.registerForBlockEntities((blockEntity, context) -> {
             if (test.test(blockEntity)) {
                 final T casted = caster.apply(blockEntity);
-                return ContainerStorage.of(containerSupplier.apply(casted), context);
+                return InventoryStorage.of(containerSupplier.apply(casted), context);
             }
             return null;
         }, type);

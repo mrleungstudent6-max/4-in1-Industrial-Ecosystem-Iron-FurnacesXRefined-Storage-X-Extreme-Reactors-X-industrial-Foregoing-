@@ -3,14 +3,13 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.client.event;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.MapCodec;
-import java.util.List;
+import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -28,7 +27,7 @@ import org.jetbrains.annotations.ApiStatus;
  *
  * <p>These events are fired on the mod-specific event bus, only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
  *
- * @see BlockTintSources
+ * @see RegisterColorHandlersEvent.Block
  * @see RegisterColorHandlersEvent.ItemTintSources
  * @see RegisterColorHandlersEvent.ColorResolvers
  */
@@ -43,16 +42,40 @@ public abstract class RegisterColorHandlersEvent extends Event implements IModBu
      *
      * <p>This event is fired on the mod-specific event bus, only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
      */
-    public static class BlockTintSources extends RegisterColorHandlersEvent {
-        private final java.util.function.BiConsumer<List<BlockTintSource>, net.minecraft.world.level.block.Block[]> output;
+    public static class Block extends RegisterColorHandlersEvent {
+        // Industrial Nexus: loaders have their own way to register these.
+        private final java.util.function.BiConsumer<BlockColor, net.minecraft.world.level.block.Block[]> output;
 
         @ApiStatus.Internal
-        public BlockTintSources(java.util.function.BiConsumer<List<BlockTintSource>, net.minecraft.world.level.block.Block[]> output) {
+        public Block(java.util.function.BiConsumer<BlockColor, net.minecraft.world.level.block.Block[]> output) {
             this.output = output;
         }
 
-        public void register(List<BlockTintSource> tintSources, net.minecraft.world.level.block.Block... blocks) {
-            output.accept(tintSources, blocks);
+        /**
+         * Registers a {@link BlockColor} instance for a set of blocks.
+         *
+         * @param blockColor The color provider
+         * @param blocks     The blocks
+         */
+        public void register(BlockColor blockColor, net.minecraft.world.level.block.Block... blocks) {
+            output.accept(blockColor, blocks);
+        }
+    }
+
+    /**
+     * Allows registration of custom {@link ColorResolver} implementations to be used with
+     * {@link net.minecraft.world.level.BlockAndTintGetter#getBlockTint(BlockPos, ColorResolver)}.
+     */
+    public static class ColorResolvers extends RegisterColorHandlersEvent {
+        private final ImmutableList.Builder<ColorResolver> builder;
+
+        @ApiStatus.Internal
+        public ColorResolvers(ImmutableList.Builder<ColorResolver> builder) {
+            this.builder = builder;
+        }
+
+        public void register(ColorResolver resolver) {
+            this.builder.add(resolver);
         }
     }
 

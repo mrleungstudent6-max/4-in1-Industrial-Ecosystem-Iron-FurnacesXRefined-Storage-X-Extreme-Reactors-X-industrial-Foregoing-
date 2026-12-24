@@ -1,7 +1,8 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.mojang.math.Transformation;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
+import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.Direction;
 import org.joml.Matrix4fc;
 

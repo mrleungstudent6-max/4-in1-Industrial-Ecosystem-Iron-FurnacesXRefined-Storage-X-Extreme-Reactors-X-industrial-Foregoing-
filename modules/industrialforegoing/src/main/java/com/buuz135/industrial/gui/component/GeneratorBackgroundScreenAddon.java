@@ -20,13 +20,14 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.gui.component;
 
 import com.buuz135.industrial.block.generator.mycelial.IMycelialGeneratorType;
 import com.hrznstudio.titanium.client.screen.addon.BasicScreenAddon;
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.world.item.ItemStack;
@@ -51,11 +52,11 @@ public class GeneratorBackgroundScreenAddon extends BasicScreenAddon {
     }
 
     @Override
-    public void drawBackgroundLayer(GuiGraphicsExtractor guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackgroundLayer(GuiGraphics guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
         float scale = 4;
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().scale(scale, scale);
-        guiGraphics.item(new ItemStack(type.getDisplay()), guiX + getPosX(), guiY + getPosY());
+        guiGraphics.renderItem(new ItemStack(type.getDisplay()), guiX + getPosX(), guiY + getPosY());
         guiGraphics.pose().scale(1 / scale, 1 / scale);
         guiGraphics.nextStratum();
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IAssetProvider.DEFAULT_LOCATION, guiX + getPosX() - 24, guiY + this.getPosY() - 24, 4, 4, 64, 64, 256, 256, 0x99FFFFFF);
@@ -63,7 +64,7 @@ public class GeneratorBackgroundScreenAddon extends BasicScreenAddon {
     }
 
     @Override
-    public void drawForegroundLayer(GuiGraphicsExtractor guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+    public void drawForegroundLayer(GuiGraphics guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
 
     }
 }

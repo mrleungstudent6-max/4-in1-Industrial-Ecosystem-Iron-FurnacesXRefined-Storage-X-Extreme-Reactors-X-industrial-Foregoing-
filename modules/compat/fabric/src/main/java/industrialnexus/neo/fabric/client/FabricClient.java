@@ -1,5 +1,9 @@
 package industrialnexus.neo.fabric.client;
 
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.core.registries.BuiltInRegistries;
+import industrialnexus.neo.ext.IFluidExt;
+import industrialnexus.neo.ext.Overrides;
 import industrialnexus.neo.ext.client.ClientHooks;
 import industrialnexus.neo.fabric.ConfigPayload;
 import industrialnexus.neo.fml.ModLoader;
@@ -11,11 +15,9 @@ import industrialnexus.neo.neoforge.client.event.EntityRenderersEvent;
 import industrialnexus.neo.neoforge.client.event.ModelEvent;
 import industrialnexus.neo.neoforge.client.event.RecipesReceivedEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterColorHandlersEvent;
-import industrialnexus.neo.neoforge.client.event.RegisterFluidModelsEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterKeyMappingsEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterParticleGroupsEvent;
 import industrialnexus.neo.neoforge.client.event.ScreenEvent;
-import industrialnexus.neo.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import industrialnexus.neo.neoforge.client.model.standalone.StandaloneModelKey;
 import industrialnexus.neo.neoforge.client.model.standalone.UnbakedStandaloneModel;
 import industrialnexus.neo.neoforge.common.NeoForge;
@@ -31,16 +33,16 @@ import java.util.stream.Collectors;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedExtraModel;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.particle.v1.ParticleGroupRegistry;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleRendererRegistry;
 import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEvent;
-import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
@@ -55,15 +57,20 @@ public final class FabricClient implements ClientModInitializer {
         ClientHooks.registerContent();
         ClientHooks.registerScreens();
         ModLoader.post(new EntityRenderersEvent.RegisterRenderers());
-        ModLoader.post(new RegisterKeyMappingsEvent(KeyMappingHelper::registerKeyMapping));
-        ClientHooks.registerFluidModels(FluidRenderingRegistry::register);
-        ModLoader.post(new RegisterFluidModelsEvent(FluidRenderingRegistry::register));
-        ModLoader.post(new RegisterClientExtensionsEvent());
-        ModLoader.post(new RegisterColorHandlersEvent.BlockTintSources(BlockColorRegistry::register));
-        ModLoader.post(new EntityRenderersEvent.RegisterLayerDefinitions((layer, definition) -> ModelLayerRegistry.registerModelLayer(layer, definition::get)));
+        ModLoader.post(new RegisterKeyMappingsEvent(KeyBindingHelper::registerKeyBinding));
+        ClientHooks.registerFluids();
+        // Other fluids get a type by their tags, which are not there yet, and have their look from elsewhere.
+        Overrides typed = new Overrides(IFluidExt.class, "getFluidType");
+        for (Fluid fluid : BuiltInRegistries.FLUID) {
+            if (!typed.in(fluid)) continue;
+            var look = ClientHooks.FLUID_TYPES.get(fluid.getFluidType());
+            if (look != null) FluidRenderHandlerRegistry.INSTANCE.register(fluid, new FluidLook(look));
+        }
+        ModLoader.post(new RegisterColorHandlersEvent.Block(ColorProviderRegistry.BLOCK::register));
+        ModLoader.post(new EntityRenderersEvent.RegisterLayerDefinitions((layer, definition) -> EntityModelLayerRegistry.registerModelLayer(layer, definition::get)));
         Map<net.minecraft.client.particle.ParticleRenderType, java.util.function.Function<net.minecraft.client.particle.ParticleEngine, net.minecraft.client.particle.ParticleGroup<?>>> groups = new LinkedHashMap<>();
         ModLoader.post(new RegisterParticleGroupsEvent(groups, new ArrayList<>()));
-        groups.forEach(ParticleGroupRegistry::register);
+        groups.forEach(ParticleRendererRegistry::register);
         ModelLoadingPlugin.register(context -> {
             Map<StandaloneModelKey<?>, UnbakedStandaloneModel<?>> models = new HashMap<>();
             ModLoader.post(new ModelEvent.RegisterStandalone(models));
@@ -78,7 +85,7 @@ public final class FabricClient implements ClientModInitializer {
         UnbakedStandaloneModel<T> unbaked = (UnbakedStandaloneModel<T>) model;
         context.addModel(FabricClientPlatform.key(key), new UnbakedExtraModel<T>() {
             @Override
-            public T bake(ModelBaker baker) { return unbaked.bake(baker, key::toString); }
+            public T bake(ModelBaker baker) { return unbaked.bake(baker); }
 
             @Override
             public void resolveDependencies(ResolvableModel.Resolver resolver) { unbaked.resolveDependencies(resolver); }
@@ -90,7 +97,7 @@ public final class FabricClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> NeoForge.EVENT_BUS.post(new ClientTickEvent.Post()));
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> NeoForge.EVENT_BUS.post(new ItemTooltipEvent(stack, Minecraft.getInstance().player, lines, flag, context)));
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            List<AbstractWidget> widgets = Screens.getWidgets(screen);
+            List<AbstractWidget> widgets = Screens.getButtons(screen);
             NeoForge.EVENT_BUS.post(new ScreenEvent.Init.Post(screen, new ArrayList<>(widgets), added -> { if (added instanceof AbstractWidget widget) widgets.add(widget); }, removed -> { if (removed instanceof AbstractWidget widget) widgets.remove(widget); }));
         });
         ClientRecipeSynchronizedEvent.EVENT.register((client, recipes) -> {

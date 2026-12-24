@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.utils;
 
 import com.buuz135.industrial.IndustrialForegoing;
@@ -39,7 +40,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent.BreakEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -112,7 +113,7 @@ public class BlockUtils {
     }
 
     public static boolean canBlockBeBroken(Level world, BlockPos pos, String uuid) {
-        BreakBlockEvent event = new BreakBlockEvent(world, pos, world.getBlockState(pos), IndustrialForegoing.getFakePlayer(world, pos, uuid));
+        BreakEvent event = new BreakEvent(world, pos, world.getBlockState(pos), IndustrialForegoing.getFakePlayer(world, pos, uuid));
         NeoForge.EVENT_BUS.post(event);
         return !event.isCanceled();
     }

@@ -8,11 +8,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.enchantment.Enchantment;
-import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -25,7 +22,7 @@ public abstract class ItemMixin implements FabricItem {
     private static final Overrides NEXUS$SWAP = new Overrides(IItemExt.class, "shouldCauseReequipAnimation", ItemStack.class, ItemStack.class, boolean.class);
 
     @Override
-    public @Nullable ItemStackTemplate getCraftingRemainder(ItemStack stack) { return ((IItemExt) this).getCraftingRemainder((ItemInstance) stack); }
+    public ItemStack getRecipeRemainder(ItemStack stack) { return ((IItemExt) this).getCraftingRemainder(stack); }
 
     @Override
     public boolean canBeEnchantedWith(ItemStack stack, Holder<Enchantment> enchantment, EnchantingContext context) {

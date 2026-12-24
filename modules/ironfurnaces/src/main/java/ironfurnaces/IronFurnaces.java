@@ -51,6 +51,8 @@ public class IronFurnaces
         modEventBus.addListener(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.class, ModSetup::init);
         modEventBus.addListener(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent.class, this::registerCapabilities);
         modEventBus.addListener(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent.class, ClientSetup::init);
+        // Modified for Industrial Nexus (2026-12): 1.21.11 needs the render layer of the see-through furnace.
+        modEventBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, event -> event.enqueueWork(() -> ClientSetup.renderLayers()));
         modEventBus.register(Messages.class);
 
         Registration.init(modEventBus);

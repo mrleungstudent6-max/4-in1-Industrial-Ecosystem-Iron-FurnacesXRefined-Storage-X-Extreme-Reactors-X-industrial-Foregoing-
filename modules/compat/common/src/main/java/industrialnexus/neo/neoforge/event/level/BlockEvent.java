@@ -2,8 +2,10 @@ package industrialnexus.neo.neoforge.event.level;
 
 import industrialnexus.neo.bus.api.Event;
 import industrialnexus.neo.bus.api.ICancellableEvent;
+import industrialnexus.neo.bus.api.ICancellableEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -36,5 +38,17 @@ public abstract class BlockEvent extends Event {
         }
 
         public EnumSet<Direction> getNotifiedSides() { return sides; }
+    }
+
+    /** A player is about to break a block. */
+    public static class BreakEvent extends BlockEvent implements ICancellableEvent {
+        private final Player player;
+
+        public BreakEvent(LevelAccessor level, BlockPos pos, BlockState state, Player player) {
+            super(level, pos, state);
+            this.player = player;
+        }
+
+        public Player getPlayer() { return player; }
     }
 }

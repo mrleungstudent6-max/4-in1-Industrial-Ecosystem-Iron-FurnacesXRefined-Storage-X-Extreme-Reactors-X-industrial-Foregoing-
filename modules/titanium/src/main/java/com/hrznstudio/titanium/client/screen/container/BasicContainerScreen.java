@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.client.screen.container;
 
 import com.hrznstudio.titanium.api.client.AssetTypes;
@@ -17,7 +18,7 @@ import com.hrznstudio.titanium.container.BasicAddonContainer;
 import com.hrznstudio.titanium.util.AssetUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -45,9 +46,10 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
     private boolean isMouseDragging;
 
     public BasicContainerScreen(T container, Inventory inventory, Component title) {
-        super(container, inventory, title,
-            IAssetProvider.getAsset(IAssetProvider.DEFAULT_PROVIDER, AssetTypes.BACKGROUND).getArea().width,
-            IAssetProvider.getAsset(IAssetProvider.DEFAULT_PROVIDER, AssetTypes.BACKGROUND).getArea().height);
+        super(container, inventory, title);
+        this.imageWidth = IAssetProvider.getAsset(IAssetProvider.DEFAULT_PROVIDER, AssetTypes.BACKGROUND).getArea().width;
+        this.imageHeight = IAssetProvider.getAsset(IAssetProvider.DEFAULT_PROVIDER, AssetTypes.BACKGROUND).getArea().height;
+        this.inventoryLabelY = this.imageHeight - 94;
         this.container = container;
         this.title = title;
         this.assetProvider = IAssetProvider.DEFAULT_PROVIDER;
@@ -56,9 +58,10 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
     }
 
     public BasicContainerScreen(T container, Inventory inventory, Component title, IAssetProvider provider) {
-        super(container, inventory, title,
-            IAssetProvider.getAsset(provider, AssetTypes.BACKGROUND).getArea().width,
-            IAssetProvider.getAsset(provider, AssetTypes.BACKGROUND).getArea().height);
+        super(container, inventory, title);
+        this.imageWidth = IAssetProvider.getAsset(provider, AssetTypes.BACKGROUND).getArea().width;
+        this.imageHeight = IAssetProvider.getAsset(provider, AssetTypes.BACKGROUND).getArea().height;
+        this.inventoryLabelY = this.imageHeight - 94;
         this.container = container;
         this.title = title;
         this.assetProvider = provider;
@@ -73,15 +76,15 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
         // Width
         xCenter = (width - imageWidth) / 2;
         // Height
         yCenter = (height - imageHeight) / 2;
         //BG RENDERING
         AssetUtil.blit(guiGraphics, IAssetProvider.getAsset(assetProvider, AssetTypes.BACKGROUND).getIdentifier(), xCenter, yCenter, 0, 0, imageWidth, imageHeight);
-        guiGraphics.text(this.font, title.getString(), (int) getTitleX(xCenter), (int) getTitleY(yCenter), getTitleColor(), false);
+        guiGraphics.drawString(this.font, title.getString(), (int) getTitleX(xCenter), (int) getTitleY(yCenter), getTitleColor(), false);
         addons.stream().filter(IScreenAddon::isBackground).forEach(iGuiAddon -> {
             iGuiAddon.drawBackgroundLayer(guiGraphics, this, assetProvider, xCenter, yCenter, mouseX, mouseY, partialTicks);
         });
@@ -91,7 +94,7 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         addons.forEach(iGuiAddon -> {
             if (iGuiAddon instanceof AssetScreenAddon assetGuiAddon) {
                 if (!assetGuiAddon.isBackground()) {
@@ -213,5 +216,16 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
             return addonContainer.getTitleYPos(font.width(title.getString()), width, height, imageWidth, imageHeight);
         }
         return yCenter / 2 + 6;
+    }
+
+    // Minecraft 1.21.11 has a separate method for the background and does not draw the slot tooltip by itself.
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        super.render(graphics, mouseX, mouseY, partialTicks);
+        renderTooltip(graphics, mouseX, mouseY);
     }
 }

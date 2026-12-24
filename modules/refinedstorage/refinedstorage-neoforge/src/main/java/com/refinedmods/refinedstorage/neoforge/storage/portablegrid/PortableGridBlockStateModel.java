@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.neoforge.storage.portablegrid;
 
 import com.refinedmods.refinedstorage.api.storage.StorageState;
@@ -14,15 +15,14 @@ import java.util.List;
 
 import com.mojang.math.OctahedralGroup;
 import com.mojang.math.Transformation;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.SimpleModelWrapper;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -35,17 +35,17 @@ class PortableGridBlockStateModel implements BlockStateModel {
     private static final Disk NO_DISK = new Disk(null, StorageState.NONE);
     private static final Vector3f MOVE_TO_DISK_LOCATION = new Vector3f(0, -12 / 16F, 9 / 16F);
 
-    private final Material.Baked particleMaterial;
+    private final TextureAtlasSprite particleMaterial;
     private final ModelBaker modelBaker;
 
-    PortableGridBlockStateModel(final Material.Baked particleMaterial, final ModelBaker modelBaker) {
+    PortableGridBlockStateModel(final TextureAtlasSprite particleMaterial, final ModelBaker modelBaker) {
         this.particleMaterial = particleMaterial;
         this.modelBaker = modelBaker;
     }
 
     @Override
     public void collectParts(final BlockAndTintGetter level, final BlockPos pos, final BlockState state,
-                             final RandomSource random, final List<BlockStateModelPart> parts) {
+                             final RandomSource random, final List<BlockModelPart> parts) {
         final EnumProperty<OrientedDirection> property = OrientedDirectionType.INSTANCE.getProperty();
         if (!state.hasProperty(property)) {
             return;
@@ -63,32 +63,26 @@ class PortableGridBlockStateModel implements BlockStateModel {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void collectParts(final RandomSource randomSource, final List<BlockStateModelPart> list) {
+    public void collectParts(final RandomSource randomSource, final List<BlockModelPart> list) {
         // no op
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public Material.Baked particleMaterial() {
+    public TextureAtlasSprite particleIcon() {
         return particleMaterial;
     }
 
-    @Override
-    @SuppressWarnings("deprecation")
-    public @BakedQuad.MaterialFlags int materialFlags() {
-        return 0;
-    }
-
     private record PortableGridOperationKey(OrientedDirection direction, boolean active, Disk disk)
-        implements ModelBaker.SharedOperationKey<List<BlockStateModelPart>> {
+        implements ModelBaker.SharedOperationKey<List<BlockModelPart>> {
         @Override
-        public List<BlockStateModelPart> compute(final ModelBaker modelBaker) {
-            final List<BlockStateModelPart> parts = new ArrayList<>();
+        public List<BlockModelPart> compute(final ModelBaker modelBaker) {
+            final List<BlockModelPart> parts = new ArrayList<>();
             final Identifier model = active
                 ? PortableGridRenderingProperties.ACTIVE_MODEL
                 : PortableGridRenderingProperties.INACTIVE_MODEL;
             parts.add(SimpleModelWrapper.bake(modelBaker, model, ClientPlatformUtil.getRotation(direction)));
-            final BlockStateModelPart diskPart = getDisk(modelBaker);
+            final BlockModelPart diskPart = getDisk(modelBaker);
             if (diskPart != null) {
                 parts.add(diskPart);
             }
@@ -96,7 +90,7 @@ class PortableGridBlockStateModel implements BlockStateModel {
         }
 
         @Nullable
-        private BlockStateModelPart getDisk(final ModelBaker modelBaker) {
+        private BlockModelPart getDisk(final ModelBaker modelBaker) {
             if (disk.state() == StorageState.NONE) {
                 return null;
             }

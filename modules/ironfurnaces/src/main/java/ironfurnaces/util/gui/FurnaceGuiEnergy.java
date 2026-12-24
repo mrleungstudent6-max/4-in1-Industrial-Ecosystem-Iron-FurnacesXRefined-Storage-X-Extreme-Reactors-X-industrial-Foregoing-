@@ -14,12 +14,13 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package ironfurnaces.util.gui;
 
 import ironfurnaces.IronFurnaces;
 import ironfurnaces.util.StringHelper;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -63,7 +64,7 @@ public class FurnaceGuiEnergy {
     }
 
 
-    public void render(GuiGraphicsExtractor matrix, int scaled) {
+    public void render(GuiGraphics matrix, int scaled) {
         matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_ENERGY, left + x, top + y + 42 - scaled, u, v + height - scaled, width, scaled, 256, 256);
     }
 
@@ -71,7 +72,7 @@ public class FurnaceGuiEnergy {
         return mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height;
     }
 
-    public void renderTooltip(Font font, GuiGraphicsExtractor graphics, int tooltipX, int tooltipY, int guiMouseX, int guiMouseY, int energy, int capacity, boolean condition) {
+    public void renderTooltip(Font font, GuiGraphics graphics, int tooltipX, int tooltipY, int guiMouseX, int guiMouseY, int energy, int capacity, boolean condition) {
         if (condition)
             if (hovering(guiMouseX, guiMouseY))
                 graphics.setTooltipForNextFrame(font, Component.literal(StringHelper.displayEnergy(energy, capacity).get(0)), tooltipX, tooltipY);

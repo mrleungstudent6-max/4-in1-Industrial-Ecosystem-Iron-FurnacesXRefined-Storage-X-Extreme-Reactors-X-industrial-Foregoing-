@@ -8,10 +8,10 @@ import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.subtypes.UidContext;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.sprite.SpriteId;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.TooltipFlag;
@@ -77,9 +77,9 @@ final class ReactantType implements IIngredientType<Reactant>, IIngredientHelper
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, Reactant reactant) {
+    public void render(GuiGraphics graphics, Reactant reactant) {
         var sprite = net.minecraft.client.Minecraft.getInstance().getAtlasManager()
-                .get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, ExtremeReactors.id("fluid/fluid.fuelcolumn.still")));
+                .get(new Material(TextureAtlas.LOCATION_BLOCKS, ExtremeReactors.id("fluid/fluid.fuelcolumn.still")));
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 0, 0, 16, 16, 0xff000000 | reactant.color);
     }
 

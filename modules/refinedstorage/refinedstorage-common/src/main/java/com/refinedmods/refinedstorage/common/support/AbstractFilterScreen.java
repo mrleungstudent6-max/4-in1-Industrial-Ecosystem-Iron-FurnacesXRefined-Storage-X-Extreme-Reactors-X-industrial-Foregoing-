@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.common.support.containermenu.PropertyTypes;
@@ -8,7 +9,7 @@ import java.util.List;
 import java.util.function.IntFunction;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.network.chat.Component;
@@ -42,7 +43,7 @@ public abstract class AbstractFilterScreen<T extends AbstractBaseContainerMenu> 
     }
 
     public static boolean renderExportingIndicators(final Font font,
-                                                    final GuiGraphicsExtractor graphics,
+                                                    final GuiGraphics graphics,
                                                     final int leftPos,
                                                     final int topPos,
                                                     final int mouseX,
@@ -60,7 +61,7 @@ public abstract class AbstractFilterScreen<T extends AbstractBaseContainerMenu> 
             final boolean hovering =
                 mouseX >= xx && mouseX <= xx + WARNING_SIZE && mouseY >= yy && mouseY <= yy + WARNING_SIZE;
             if (indicator != ExportingIndicator.NONE && hovering) {
-                graphics.tooltip(
+                graphics.renderTooltip(
                     font,
                     List.of(ClientTooltipComponent.create(indicator.getTooltip().getVisualOrderText())),
                     mouseX,

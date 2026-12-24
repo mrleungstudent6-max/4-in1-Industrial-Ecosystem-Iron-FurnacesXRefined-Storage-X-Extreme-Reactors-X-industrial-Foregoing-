@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package ironfurnaces.gui.furnaces;
 
 import com.google.common.collect.Lists;
@@ -30,7 +31,7 @@ import ironfurnaces.util.gui.FurnaceGuiButton;
 import ironfurnaces.util.gui.FurnaceGuiEnergy;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -97,8 +98,8 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
     @Override
     protected void init() {
         super.init();
-        int left = getLeftPos();
-        int top = getTopPos();
+        int left = getGuiLeft();
+        int top = getGuiTop();
         energyBar = new FurnaceGuiEnergy(left, top, 109, 22, 14, 42, 0, 0);
         autoSplitButton = new FurnaceGuiButton(left, top, 9, 56, 14, 14,70, 132);
         augmentButton = new FurnaceGuiButton(left, top, 161, 4, 11, 11);
@@ -132,9 +133,9 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
     }
 
     @Override
-    public void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int actualMouseX = mouseX - ((this.width - this.getImageWidth()) / 2);
-        int actualMouseY = mouseY - ((this.height - this.getImageHeight()) / 2);
+    public void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        int actualMouseX = mouseX - ((this.width - this.getXSize()) / 2);
+        int actualMouseY = mouseY - ((this.height - this.getYSize()) / 2);
         if (this.getMenu().isRainbowFurnace())
         {
             timer++;
@@ -156,30 +157,30 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
 
         if (this.getMenu().isRainbowFurnace())
         {
-            graphics.text(font, name, this.getImageWidth() / 2 - this.minecraft.font.width(name.getString()) / 2, -10, -1, false);
+            graphics.drawString(font, name, this.getXSize() / 2 - this.minecraft.font.width(name.getString()) / 2, -10, -1, false);
         }
         else
         {
             if (this.getMenu().getIsFactory()) {
-                graphics.text(font, name, this.getImageWidth() / 2 - this.minecraft.font.width(name.getString()) / 2, -10, -1, false);
+                graphics.drawString(font, name, this.getXSize() / 2 - this.minecraft.font.width(name.getString()) / 2, -10, -1, false);
             }
             else {
-                graphics.text(font, name, this.getMenu().getIsFurnace() ? 7 + this.getImageWidth() / 2 - this.minecraft.font.width(name.getString()) / 2 : this.getImageWidth() / 2 - this.minecraft.font.width(name.getString()) / 2, 6, -12566464, false);
+                graphics.drawString(font, name, this.getMenu().getIsFurnace() ? 7 + this.getXSize() / 2 - this.minecraft.font.width(name.getString()) / 2 : this.getXSize() / 2 - this.minecraft.font.width(name.getString()) / 2, 6, -12566464, false);
             }
         }
 
 
 
-        graphics.text(font, this.playerInventoryTitle, 8, imageHeight - 93, -12566464, false);
+        graphics.drawString(font, this.playerInventoryTitle, 8, imageHeight - 93, -12566464, false);
 
 
 
         this.addTooltips(graphics, actualMouseX, actualMouseY);
     }
 
-    private void addTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int tooltipX = getLeftPos() + mouseX;
-        int tooltipY = getTopPos() + mouseY;
+    private void addTooltips(GuiGraphics graphics, int mouseX, int mouseY) {
+        int tooltipX = getGuiLeft() + mouseX;
+        int tooltipY = getGuiTop() + mouseY;
 
         augmentButton.renderTooltip(font, graphics, Component.translatable("tooltip." + IronFurnaces.MOD_ID + ".gui_open_augments"), tooltipX, tooltipY, mouseX, mouseY, !getMenu().getAugmentGUI());
         augmentButton.renderTooltip(font, graphics, Component.translatable("tooltip." + IronFurnaces.MOD_ID + ".gui_open_furnace"), tooltipX, tooltipY, mouseX, mouseY, getMenu().getAugmentGUI());
@@ -244,34 +245,34 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
         }
     }
 
-    private void bg(GuiGraphicsExtractor matrix, int relX, int relY)
+    private void bg(GuiGraphics matrix, int relX, int relY)
     {
         if (!this.getMenu().getAugmentGUI())
         {
             if (this.getMenu().getIsFactory())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, relX, relY, 0, 0, this.getXSize(), this.getYSize(), 256, 256);
 
             }
             if (this.getMenu().getIsGenerator())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_GENERATOR, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_GENERATOR, relX, relY, 0, 0, this.getXSize(), this.getYSize(), 256, 256);
 
             }
             if (!getMenu().getIsGenerator() && !getMenu().getIsFactory())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI, relX, relY, 0, 0, this.getXSize(), this.getYSize(), 256, 256);
             }
 
         }
         else
         {
-            matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_AUGMENTS, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
+            matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_AUGMENTS, relX, relY, 0, 0, this.getXSize(), this.getYSize(), 256, 256);
 
         }
     }
 
-    protected void renderFurnaceBg(GuiGraphicsExtractor matrix)
+    protected void renderFurnaceBg(GuiGraphics matrix)
     {
         if (getMenu().getIsFurnace() && !getMenu().getAugmentGUI())
         {
@@ -279,28 +280,28 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
             int i;
             if (this.getMenu().isBurning()) {
                 i = this.getMenu().getBurnLeftScaled(13);
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI, getLeftPos() + 56, getTopPos() + 36 + 12 - i, 176, 12 - i, 14, i + 1, 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI, getGuiLeft() + 56, getGuiTop() + 36 + 12 - i, 176, 12 - i, 14, i + 1, 256, 256);
             }
 
             i = this.getMenu().getCookScaled(24);
-            matrix.blit(RenderPipelines.GUI_TEXTURED, GUI, getLeftPos() + 79, getTopPos() + 34, 176, 14, i + 1, 16, 256, 256);
+            matrix.blit(RenderPipelines.GUI_TEXTURED, GUI, getGuiLeft() + 79, getGuiTop() + 34, 176, 14, i + 1, 16, 256, 256);
         }
     }
 
-    protected void renderGeneratorBg(GuiGraphicsExtractor matrix)
+    protected void renderGeneratorBg(GuiGraphics matrix)
     {
         if (getMenu().getIsGenerator() && !getMenu().getAugmentGUI())
         {
             int i;
             if (this.getMenu().isGeneratorBurning()) {
                 i = this.getMenu().getGeneratorBurnScaled(13);
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_GENERATOR, getLeftPos() + 56, getTopPos() + 23 + 12 - i, 176, 12 - i, 14, i + 1, 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_GENERATOR, getGuiLeft() + 56, getGuiTop() + 23 + 12 - i, 176, 12 - i, 14, i + 1, 256, 256);
             }
             energyBar.render(matrix, getMenu().getEnergyScaled(42));
         }
     }
 
-    protected void renderFactoryBg(GuiGraphicsExtractor matrix)
+    protected void renderFactoryBg(GuiGraphics matrix)
     {
         if (getMenu().getIsFactory() && !getMenu().getAugmentGUI())
         {
@@ -312,41 +313,41 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
             for (int j = 0; j < getMenu().getFactoryCooktimeSize(); j++)
             {
                 i = this.getMenu().getFactoryCookScaled(j, 22);
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getLeftPos() + 29 + (21 * j), getTopPos() + 27, 176, 0, 15, i + 1, 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getGuiLeft() + 29 + (21 * j), getGuiTop() + 27, 176, 0, 15, i + 1, 256, 256);
             }
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor matrix, int mouseX, int mouseY, float partialTicks) {
+    public void renderBackground(GuiGraphics matrix, int mouseX, int mouseY, float partialTicks) {
 
-        super.extractBackground(matrix, mouseX, mouseY, partialTicks);
+        super.renderBackground(matrix, mouseX, mouseY, partialTicks);
 
-        int relX = (this.width - this.getImageWidth()) / 2;
-        int relY = (this.height - this.getImageHeight()) / 2;
+        int relX = (this.width - this.getXSize()) / 2;
+        int relY = (this.height - this.getYSize()) / 2;
         bg(matrix, relX, relY);
         renderFurnaceBg(matrix);
         renderGeneratorBg(matrix);
         renderFactoryBg(matrix);
-        int actualMouseX = mouseX - ((this.width - this.getImageWidth()) / 2);
-        int actualMouseY = mouseY - ((this.height - this.getImageHeight()) / 2);
+        int actualMouseX = mouseX - ((this.width - this.getXSize()) / 2);
+        int actualMouseY = mouseY - ((this.height - this.getYSize()) / 2);
         this.addFactoryButtons(matrix, actualMouseX, actualMouseY);
         this.addInventoryButtons(matrix, actualMouseX, actualMouseY);
         this.addRedstoneButtons(matrix, actualMouseX, actualMouseY);
     }
 
-    protected void addSlots(GuiGraphicsExtractor matrix, int amount)
+    protected void addSlots(GuiGraphics matrix, int amount)
     {
         if (this.getMenu().getIsFactory())
         {
             if (amount > 0)
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getLeftPos() + 48, getTopPos() + 5, 176, 64, 18, 67, 256, 256);
-                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getLeftPos() + 111, getTopPos() + 5, 176, 64, 18, 67, 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getGuiLeft() + 48, getGuiTop() + 5, 176, 64, 18, 67, 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getGuiLeft() + 111, getGuiTop() + 5, 176, 64, 18, 67, 256, 256);
                 if (amount == 2)
                 {
-                    matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getLeftPos() + 27, getTopPos() + 5, 176, 64, 18, 67, 256, 256);
-                    matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getLeftPos() + 132, getTopPos() + 5, 176, 64, 18, 67, 256, 256);
+                    matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getGuiLeft() + 27, getGuiTop() + 5, 176, 64, 18, 67, 256, 256);
+                    matrix.blit(RenderPipelines.GUI_TEXTURED, GUI_FACTORY, getGuiLeft() + 132, getGuiTop() + 5, 176, 64, 18, 67, 256, 256);
                 }
             }
 
@@ -355,7 +356,7 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
     }
 
 
-    private void addFactoryButtons(GuiGraphicsExtractor matrix, int mouseX, int mouseY)
+    private void addFactoryButtons(GuiGraphics matrix, int mouseX, int mouseY)
     {
         if (getMenu().getIsFactory() && !getMenu().getAugmentGUI())
         {
@@ -364,7 +365,7 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
     }
 
 
-    private void addRedstoneButtons(GuiGraphicsExtractor matrix, int mouseX, int mouseY) {
+    private void addRedstoneButtons(GuiGraphics matrix, int mouseX, int mouseY) {
         if (showInventoryButtons()) {
             int setting = this.getMenu().getRedstoneMode();
             redstoneIgnoredButton.render(WIDGETS, matrix, mouseX, mouseY, setting == FurnaceSettings.REDSTONE_IGNORED);
@@ -373,11 +374,11 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
         }
     }
 
-    private void addInventoryButtons(GuiGraphicsExtractor matrix, int mouseX, int mouseY) {
+    private void addInventoryButtons(GuiGraphics matrix, int mouseX, int mouseY) {
         if (!showInventoryButtons()) {
-            matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() - 13, getTopPos() + 2, 0, 0, 12, 13, 256, 256);
+            matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() - 13, getGuiTop() + 2, 0, 0, 12, 13, 256, 256);
         } else if (showInventoryButtons()) {
-            matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() - 56, getTopPos(), 0, 13, 60, 91, 256, 256);
+            matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() - 56, getGuiTop(), 0, 13, 60, 91, 256, 256);
             autoInputButton.render(WIDGETS, matrix, mouseX, mouseY, getMenu().getAutoInput());
             autoOutputButton.render(WIDGETS, matrix, mouseX, mouseY, getMenu().getAutoOutput());
             this.blitIO(matrix, mouseX, mouseY);
@@ -386,7 +387,7 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
 
     }
 
-    private void blitIO(GuiGraphicsExtractor matrix, int mouseX, int mouseY) {
+    private void blitIO(GuiGraphics matrix, int mouseX, int mouseY) {
         int[] settings = new int[]{
                 getMenu().getSettingBottom(),
                 getMenu().getSettingTop(),
@@ -429,20 +430,20 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
         if (input || both) {
             if (getMenu().getIsFurnace())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 55, getTopPos() + 16, 0, 114, 18, 18, 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 55, getGuiTop() + 16, 0, 114, 18, 18, 256, 256);
             }
             if (getMenu().getIsFactory())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 69, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 90, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 69, getGuiTop() + 5, 0, 114, 18, 18, 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 90, getGuiTop() + 5, 0, 114, 18, 18, 256, 256);
                 if (getMenu().getTier() > 0)
                 {
-                    matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 48, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
-                    matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 111, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
+                    matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 48, getGuiTop() + 5, 0, 114, 18, 18, 256, 256);
+                    matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 111, getGuiTop() + 5, 0, 114, 18, 18, 256, 256);
                     if (getMenu().getTier() > 1)
                     {
-                        matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 27, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
-                        matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 132, getTopPos() + 5, 0, 114, 18, 18, 256, 256);
+                        matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 27, getGuiTop() + 5, 0, 114, 18, 18, 256, 256);
+                        matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 132, getGuiTop() + 5, 0, 114, 18, 18, 256, 256);
                     }
                 }
             }
@@ -452,20 +453,20 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
         if (output || both) {
             if (getMenu().getIsFurnace())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 111, getTopPos() + 30, 0, 146, 26, 26, 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 111, getGuiTop() + 30, 0, 146, 26, 26, 256, 256);
             }
             if (getMenu().getIsFactory())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 69, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 90, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 69, getGuiTop() + 54, 36, 114, 18, 18, 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 90, getGuiTop() + 54, 36, 114, 18, 18, 256, 256);
                 if (getMenu().getTier() > 0)
                 {
-                    matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 48, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
-                    matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 111, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
+                    matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 48, getGuiTop() + 54, 36, 114, 18, 18, 256, 256);
+                    matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 111, getGuiTop() + 54, 36, 114, 18, 18, 256, 256);
                     if (getMenu().getTier() > 1)
                     {
-                        matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 27, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
-                        matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 132, getTopPos() + 54, 36, 114, 18, 18, 256, 256);
+                        matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 27, getGuiTop() + 54, 36, 114, 18, 18, 256, 256);
+                        matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 132, getGuiTop() + 54, 36, 114, 18, 18, 256, 256);
                     }
                 }
             }
@@ -473,11 +474,11 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
         if (fuel) {
             if (getMenu().getIsFurnace())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 55, getTopPos() + 52, 18, 114, 18, 18, 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 55, getGuiTop() + 52, 18, 114, 18, 18, 256, 256);
             }
             if (getMenu().getIsGenerator())
             {
-                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getLeftPos() + 55, getTopPos() + 39, 18, 114, 18, 18, 256, 256);
+                matrix.blit(RenderPipelines.GUI_TEXTURED, WIDGETS, getGuiLeft() + 55, getGuiTop() + 39, 18, 114, 18, 18, 256, 256);
             }
         }
     }
@@ -487,8 +488,8 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
         double mouseX = event.x();
         double mouseY = event.y();
         int button = event.button();
-        double actualMouseX = mouseX - (((double) this.width - (double) this.getImageWidth()) / 2);
-        double actualMouseY = mouseY - (((double) this.height - (double) this.getImageHeight()) / 2);
+        double actualMouseX = mouseX - (((double) this.width - (double) this.getXSize()) / 2);
+        double actualMouseY = mouseY - (((double) this.height - (double) this.getYSize()) / 2);
         this.mouseClickedRedstoneButtons(actualMouseX, actualMouseY, button);
         this.mouseClickedInventoryButtons(button, actualMouseX, actualMouseY);
         this.mouseClickedAugmentButton(actualMouseX, actualMouseY, button);
@@ -702,5 +703,16 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
             }
         }
         return false;
+    }
+
+    // Minecraft 1.21.11 has a separate method for the background and does not draw the slot tooltip by itself.
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        super.render(graphics, mouseX, mouseY, partialTicks);
+        renderTooltip(graphics, mouseX, mouseY);
     }
 }

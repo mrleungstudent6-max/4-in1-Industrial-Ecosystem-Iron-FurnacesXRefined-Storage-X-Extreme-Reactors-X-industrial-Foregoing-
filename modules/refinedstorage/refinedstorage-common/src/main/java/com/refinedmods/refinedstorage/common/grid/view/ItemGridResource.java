@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.grid.view;
 
 import com.refinedmods.refinedstorage.api.network.node.grid.GridExtractMode;
@@ -23,7 +24,7 @@ import java.util.function.Function;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
@@ -124,11 +125,11 @@ public class ItemGridResource extends AbstractGridResource<ItemResource> {
     }
 
     @Override
-    public void render(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    public void render(final GuiGraphics graphics, final int x, final int y) {
         final Font font = Minecraft.getInstance().font;
         try {
-            graphics.item(itemStack, x, y);
-            graphics.itemDecorations(font, itemStack, x, y, null);
+            graphics.renderItem(itemStack, x, y);
+            graphics.renderItemDecorations(font, itemStack, x, y, null);
         } catch (final Throwable t) {
             LOGGER.warn("Failed to render item {}", itemStack, t);
         }

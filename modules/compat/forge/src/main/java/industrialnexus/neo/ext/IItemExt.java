@@ -5,9 +5,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -20,9 +18,7 @@ public interface IItemExt {
     /** @return ticks, or -1 to leave it to vanilla */
     default int getBurnTime(ItemStack stack, net.minecraft.world.item.crafting.@Nullable RecipeType<?> type, net.minecraft.world.level.block.entity.FuelValues fuels) { return -1; }
 
-    default @Nullable ItemStackTemplate getCraftingRemainder(ItemInstance instance) { return ((Item) this).getCraftingRemainder(); }
-
-    default boolean canPerformAction(ItemInstance stack, ItemAbility ability) { return false; }
+    default boolean canPerformAction(ItemStack stack, ItemAbility ability) { return false; }
 
     /** @return true to keep the arm still */
     default boolean onEntitySwing(ItemStack stack, LivingEntity entity, InteractionHand hand) { return false; }

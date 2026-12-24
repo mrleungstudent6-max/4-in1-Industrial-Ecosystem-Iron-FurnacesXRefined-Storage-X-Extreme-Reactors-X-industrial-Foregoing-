@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.block.core.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
@@ -104,7 +105,7 @@ public class FluidExtractorTile extends IndustrialAreaWorkingTile<FluidExtractor
         if (FluidUtils.insertForced(tank, output, false) == 0) return new WorkAction(1, 0);
         if (extractionProgress == null) {
             chunkProgress = EXTRACTION.computeIfAbsent(this.level.dimension(), dimension -> new HashMap<>())
-                    .computeIfAbsent(ChunkPos.containing(pos), chunkPos -> new HashMap<>());
+                    .computeIfAbsent(new ChunkPos(pos), chunkPos -> new HashMap<>());
             extractionProgress = new FluidExtractionProgress(this.level, target.getBlock());
             chunkProgress.put(pos, extractionProgress);
         }
@@ -140,7 +141,7 @@ public class FluidExtractorTile extends IndustrialAreaWorkingTile<FluidExtractor
     @Nullable
     private HashMap<BlockPos, FluidExtractionProgress> getChunkProgress(BlockPos pos) {
         var dimensionProgress = EXTRACTION.get(this.level.dimension());
-        return dimensionProgress == null ? null : dimensionProgress.get(ChunkPos.containing(pos));
+        return dimensionProgress == null ? null : dimensionProgress.get(new ChunkPos(pos));
     }
 
     private void resetProgress(BlockPos pos, HashMap<BlockPos, FluidExtractionProgress> chunkProgress) {

@@ -12,7 +12,7 @@ import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.api.client.IScreenAddonProvider;
 import com.hrznstudio.titanium.container.BasicAddonContainer;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -29,9 +29,9 @@ public class BasicAddonScreen extends BasicContainerScreen<BasicAddonContainer> 
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         this.getMenu().update();
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+        super.renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
     }
 
     @Override

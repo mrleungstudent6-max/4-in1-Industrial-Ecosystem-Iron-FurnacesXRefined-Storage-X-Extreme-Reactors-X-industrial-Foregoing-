@@ -5,7 +5,7 @@ endorsed it. Please do not report problems with it to them.
 
 From Extreme Reactors 2, https://github.com/ZeroNoRyouki/ExtremeReactors2 (branch 1.21, version 2.4.27), whose metadata
 declares the MIT license:
-  - textures, models, translations, loot tables, tags, recipes and world generation data, converted to Minecraft 26.1.2
+  - textures, models, translations, loot tables, tags, recipes and world generation data, converted to Minecraft 1.21.11
     by tools/convert_resources.py (Traditional Chinese was converted from the Simplified Chinese translation);
   - the English text of the handbook, converted by tools/book.py, which also lists the statements that were corrected
     because they do not hold for this rewrite;
@@ -23,5 +23,4 @@ ZeroCore 2 is "All Rights Reserved". Neither its code nor its assets were used, 
 The handbook is shown by Patchouli and the computer ports are used by CC: Tweaked. Both are optional, are not included and
 have to be installed separately.
 
-The port for Mekanism is compiled against declarations written after the Mekanism API (src/mekanismApi, MIT license, Copyright
-(c) 2017-2025 Aidan C. Brady), which are not part of the jar. Mekanism is optional and not included.
+There is no Mekanism for Minecraft 1.21.11, so its port is not in this version.

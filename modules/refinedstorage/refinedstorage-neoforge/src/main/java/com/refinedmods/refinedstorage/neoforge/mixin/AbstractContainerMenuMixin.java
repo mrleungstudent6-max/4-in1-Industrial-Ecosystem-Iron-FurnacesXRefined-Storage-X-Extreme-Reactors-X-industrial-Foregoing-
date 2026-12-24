@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.neoforge.mixin;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
@@ -6,7 +7,7 @@ import com.refinedmods.refinedstorage.common.api.storage.StorageContainerItemHel
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
@@ -35,10 +36,10 @@ public abstract class AbstractContainerMenuMixin {
     @Inject(method = "doClick", at = @At("HEAD"), cancellable = true)
     public void doClick(final int slotId,
                         final int button,
-                        final ContainerInput input,
+                        final ClickType input,
                         final Player player,
                         final CallbackInfo ci) {
-        if (input != ContainerInput.CLONE
+        if (input != ClickType.CLONE
             || !player.hasInfiniteMaterials()
             || !this.getCarried().isEmpty()
             || slotId < 0) {

@@ -53,7 +53,7 @@ public class MycelialDataManager extends SavedData {
 
     public static final String NAME = "IFMycelial";
     private static SavedDataType<MycelialDataManager> type(ServerLevel serverLevel) { return industrialnexus.neo.Shims.savedData(
-            Identifier.fromNamespaceAndPath(Reference.MOD_ID, "mycelial"), serverLevel, level -> new MycelialDataManager(),
+            NAME, serverLevel, level -> new MycelialDataManager(),
             level -> CompoundTag.CODEC.xmap(tag -> load(level.registryAccess(), tag),
                     data -> data.save(new CompoundTag(), level.registryAccess()))); }
 
@@ -135,18 +135,6 @@ public class MycelialDataManager extends SavedData {
             var storage = serverWorld.getDataStorage();
             MycelialDataManager data = storage.get(type(serverWorld));
             if (data != null) return data;
-            var legacyFile = serverWorld.getServer().getWorldPath(LevelResource.ROOT).resolve("data").resolve(NAME + ".dat");
-            if (Files.isRegularFile(legacyFile)) {
-                try {
-                    var legacyData = storage.readTagFromDisk(legacyFile, null, SharedConstants.getCurrentVersion().dataVersion().version());
-                    data = load(serverWorld.registryAccess(), legacyData.getCompoundOrEmpty("data"));
-                    storage.set(type(serverWorld), data);
-                    data.setDirty();
-                    return data;
-                } catch (IOException exception) {
-                    throw new UncheckedIOException("Failed to load " + legacyFile, exception);
-                }
-            }
             return storage.computeIfAbsent(type(serverWorld));
         }
         return null;

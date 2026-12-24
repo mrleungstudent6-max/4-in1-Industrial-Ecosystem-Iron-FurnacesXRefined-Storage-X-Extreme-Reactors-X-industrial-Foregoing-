@@ -24,7 +24,7 @@ import java.util.UUID;
 public class RewardWorldStorage extends SavedData {
     public static String NAME = "TitaniumReward";
     private static SavedDataType<RewardWorldStorage> type(net.minecraft.server.level.ServerLevel serverLevel) { return industrialnexus.neo.Shims.savedData(
-        Identifier.fromNamespaceAndPath("titanium", "rewards"), serverLevel,
+        NAME, serverLevel,
         level -> new RewardWorldStorage(),
         level -> CompoundTag.CODEC.xmap(
             tag -> new RewardWorldStorage().load(tag, level.registryAccess()),

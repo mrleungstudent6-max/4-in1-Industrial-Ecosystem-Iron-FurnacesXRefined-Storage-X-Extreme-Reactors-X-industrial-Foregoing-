@@ -30,7 +30,7 @@ public abstract class ServerPlayerMixin {
 
     /** Menus of the bundled mods may need data on the client. */
     @Inject(method = "openMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"))
-    private void nexus$menuData(MenuProvider provider, CallbackInfoReturnable<OptionalInt> info, @Local(name = "menu") AbstractContainerMenu menu) {
+    private void nexus$menuData(MenuProvider provider, CallbackInfoReturnable<OptionalInt> info, @Local AbstractContainerMenu menu) {
         if (menu.getType() instanceof DataMenuType<?>) PacketDistributor.sendToPlayer((ServerPlayer) (Object) this, MenuDataPayload.of((ServerPlayer) (Object) this, provider, menu));
     }
 }

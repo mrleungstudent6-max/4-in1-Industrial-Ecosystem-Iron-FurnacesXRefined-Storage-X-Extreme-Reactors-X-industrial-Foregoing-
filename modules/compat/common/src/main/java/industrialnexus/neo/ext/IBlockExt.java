@@ -25,7 +25,7 @@ public interface IBlockExt {
     default TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos soilPosition, Direction facing, BlockState plant) { return TriState.DEFAULT; }
 
     /** @return true if a tree must not turn this block into dirt */
-    default boolean onTreeGrow(BlockState state, WorldGenLevel level, BiConsumer<BlockPos, BlockState> placeFunction, RandomSource random, BlockPos pos, net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration tree) { return false; }
+    default boolean onTreeGrow(BlockState state, LevelReader level, BiConsumer<BlockPos, BlockState> placeFunction, RandomSource random, BlockPos pos, net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration tree) { return false; }
 
     default int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) { return state.getLightEmission(); }
 

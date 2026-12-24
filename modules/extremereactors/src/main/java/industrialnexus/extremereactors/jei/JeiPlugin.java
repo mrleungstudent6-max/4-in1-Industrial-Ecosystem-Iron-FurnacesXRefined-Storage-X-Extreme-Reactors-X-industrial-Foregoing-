@@ -33,7 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
-import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import java.util.ArrayList;
@@ -164,9 +164,9 @@ public final class JeiPlugin implements IModPlugin {
         ingredient.ingredient().fluids().forEach(fluid -> slot.addFluidStack(fluid.value(), ingredient.amount()));
     }
 
-    private static void output(IRecipeLayoutBuilder builder, FluidStackTemplate result) {
-        builder.addOutputSlot(96, 9).setStandardSlotBackground().setFluidRenderer(result.amount(), false, 16, 16)
-                .addFluidStack(result.fluid().value(), result.amount());
+    private static void output(IRecipeLayoutBuilder builder, FluidStack result) {
+        builder.addOutputSlot(96, 9).setStandardSlotBackground().setFluidRenderer(result.getAmount(), false, 16, 16)
+                .addFluidStack(result.getFluid(), result.getAmount());
     }
 
     @Override
@@ -181,7 +181,7 @@ public final class JeiPlugin implements IModPlugin {
                 new Category<>(gui, Content.REPROCESSOR_RECIPE.get(), "reprocessor", "title", r -> ReprocessorRecipe.TICKS, (builder, recipe) -> {
                     input(builder, 6, recipe.waste());
                     input(builder, 28, recipe.fluid());
-                    builder.addOutputSlot(96, 9).setStandardSlotBackground().add(recipe.result().create());
+                    builder.addOutputSlot(96, 9).setStandardSlotBackground().add(recipe.result().copy());
                 }),
                 new Category<>(gui, Content.FLUIDIZER_SOLID_RECIPE.get(), "fluidizer", "solid.title", FluidizerRecipe::ticks, (builder, recipe) -> {
                     input(builder, 28, recipe.ingredient());

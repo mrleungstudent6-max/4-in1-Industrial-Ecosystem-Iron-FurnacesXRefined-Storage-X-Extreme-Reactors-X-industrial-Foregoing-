@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
@@ -7,7 +8,7 @@ import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 
@@ -28,9 +29,9 @@ class SmithingTablePatternClientTooltipComponent implements ClientTooltipCompone
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
-        graphics.text(font, outputText, x, y, 0xFFAAAAAA);
+    public void renderImage(final Font font, final int x, final int y, final int w, final int h,
+                             final GuiGraphics graphics) {
+        graphics.drawString(font, outputText, x, y, 0xFFAAAAAA);
         final int slotsY = y + 9 + 2;
         graphics.blitSprite(GUI_TEXTURED, Sprites.SLOT, x, slotsY, 18, 18);
         final ResourceRendering rendering = RefinedStorageClientApi.INSTANCE.getResourceRendering(ItemResource.class);

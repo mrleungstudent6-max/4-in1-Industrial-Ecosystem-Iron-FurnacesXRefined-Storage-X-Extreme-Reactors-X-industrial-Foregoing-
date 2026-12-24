@@ -1,9 +1,10 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.grid.screen;
 
 import com.refinedmods.refinedstorage.common.support.tooltip.SmallText;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -35,7 +36,7 @@ class PinClientTooltipComponent implements ClientTooltipComponent {
     }
 
     @Override
-    public void extractText(final GuiGraphicsExtractor graphics, final Font font, final int x, final int y) {
+    public void renderText(final GuiGraphics graphics, final Font font, final int x, final int y) {
         final int yOffset = SmallText.isSmall() ? 5 : 0;
         SmallText.render(
             graphics,
@@ -50,8 +51,8 @@ class PinClientTooltipComponent implements ClientTooltipComponent {
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
+    public void renderImage(final Font font, final int x, final int y, final int w, final int h,
+                             final GuiGraphics graphics) {
         graphics.blitSprite(GUI_TEXTURED, ICON, x - 2, y, ICON_SIZE, ICON_SIZE);
     }
 }

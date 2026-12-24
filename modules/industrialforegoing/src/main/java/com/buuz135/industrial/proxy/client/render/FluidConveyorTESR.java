@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.proxy.client.render;
 
 import com.buuz135.industrial.block.transportstorage.tile.ConveyorTile;
@@ -33,7 +34,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
@@ -62,9 +63,8 @@ public class FluidConveyorTESR implements BlockEntityRenderer<ConveyorTile, Flui
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         if (state.fluid.isEmpty()) return;
-        var model = FluidUtils.getFluidModel(state.fluid.getFluid());
-        var sprite = model.flowingMaterial().sprite();
-        int color = model.fluidTintSource() == null ? -1 : ARGB.opaque(model.fluidTintSource().colorAsStack(state.fluid));
+        var sprite = FluidUtils.getFlowingSprite(state.fluid);
+        int color = ARGB.opaque(FluidUtils.getTint(state.fluid));
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot()));

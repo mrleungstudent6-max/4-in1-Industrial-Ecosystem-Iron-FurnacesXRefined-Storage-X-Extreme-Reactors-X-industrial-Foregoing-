@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.autocrafter;
 
 import com.refinedmods.refinedstorage.common.api.autocrafting.PatternOutputRenderingScreen;
@@ -13,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -95,9 +96,9 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                   final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+        super.renderBackground(graphics, mouseX, mouseY, partialTicks);
         if (editName) {
             graphics.blitSprite(GUI_TEXTURED, NAME_BACKGROUND, leftPos + 7, topPos + 5, 162, 12);
         }
@@ -168,23 +169,23 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        super.extractContents(graphics, mouseX, mouseY, partialTicks);
+        super.renderContents(graphics, mouseX, mouseY, partialTicks);
         if (nameField != null && editName) {
-            nameField.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            nameField.render(graphics, mouseX, mouseY, partialTicks);
         }
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
+    protected void renderLabels(final GuiGraphics graphics, final int mouseX, final int mouseY) {
         if (editName) {
             renderPlayerInventoryTitle(graphics);
             return;
         }
-        super.extractLabels(graphics, mouseX, mouseY);
+        super.renderLabels(graphics, mouseX, mouseY);
         final Component title = getChainingTitle(menu);
-        graphics.text(font, title, getChainingTitleX(title), titleLabelY, -12566464, false);
+        graphics.drawString(font, title, getChainingTitleX(title), titleLabelY, -12566464, false);
     }
 
     private int getChainingTitleX(final Component title) {
@@ -226,11 +227,11 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     }
 
     @Override
-    protected void extractTooltip(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    protected void renderTooltip(final GuiGraphics graphics, final int x, final int y) {
         if (hoveredSlot instanceof PatternSlot patternSlot
             && !patternSlot.hasItem()
             && getMenu().getCarried().isEmpty()) {
-            graphics.tooltip(font, EMPTY_PATTERN_SLOT, x, y, DefaultTooltipPositioner.INSTANCE, null);
+            graphics.renderTooltip(font, EMPTY_PATTERN_SLOT, x, y, DefaultTooltipPositioner.INSTANCE, null);
             return;
         }
         final Component chainingTitle = getChainingTitle(getMenu());
@@ -238,7 +239,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
         if (isHovering(chainingTitleX, titleLabelY, font.width(chainingTitle), font.lineHeight, x, y)
             && nameField != null && !nameField.isFocused()) {
             final Component chainingTooltip = getChainingTooltip();
-            graphics.tooltip(
+            graphics.renderTooltip(
                 font,
                 List.of(HelpClientTooltipComponent.createAlwaysDisplayed(chainingTooltip)),
                 x,
@@ -248,7 +249,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
             );
             return;
         }
-        super.extractTooltip(graphics, x, y);
+        super.renderTooltip(graphics, x, y);
     }
 
     @Override

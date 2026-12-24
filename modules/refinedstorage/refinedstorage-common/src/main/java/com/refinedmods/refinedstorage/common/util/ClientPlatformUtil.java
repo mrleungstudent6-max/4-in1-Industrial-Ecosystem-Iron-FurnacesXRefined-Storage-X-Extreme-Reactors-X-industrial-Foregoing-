@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.util;
 
 import com.refinedmods.refinedstorage.api.autocrafting.preview.Preview;
@@ -8,7 +9,6 @@ import com.refinedmods.refinedstorage.common.autocrafting.TaskCompletedToast;
 import com.refinedmods.refinedstorage.common.autocrafting.preview.AutocraftingPreviewScreen;
 import com.refinedmods.refinedstorage.common.autocrafting.preview.AutocraftingRequest;
 import com.refinedmods.refinedstorage.common.support.direction.OrientedDirection;
-import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,16 +17,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.math.OctahedralGroup;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.block.FluidModel;
-import net.minecraft.client.renderer.block.FluidStateModelSet;
-import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.ModelManager;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -104,11 +99,11 @@ public final class ClientPlatformUtil {
         Minecraft.getInstance().getToastManager().addToast(new TaskCompletedToast(resource, amount));
     }
 
-    public static void renderSlotHighlightBack(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    public static void renderSlotHighlightBack(final GuiGraphics graphics, final int x, final int y) {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, x - 4, y - 4, 24, 24);
     }
 
-    public static void renderSlotHighlightFront(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    public static void renderSlotHighlightFront(final GuiGraphics graphics, final int x, final int y) {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, x - 4, y - 4, 24, 24);
     }
 
@@ -127,18 +122,6 @@ public final class ClientPlatformUtil {
             case DOWN_SOUTH -> BlockModelRotation.get(OctahedralGroup.ROT_180_EDGE_YZ_POS);
             case DOWN_WEST -> BlockModelRotation.get(OctahedralGroup.ROT_120_NPP);
         };
-    }
-
-    public static TextureAtlasSprite getFluidSprite(final FluidResource fluidResource) {
-        final ModelManager modelManager = Minecraft.getInstance().getModelManager();
-        final FluidStateModelSet fluidStateModelSet = modelManager.getFluidStateModelSet();
-        final FluidModel fluidModel = fluidStateModelSet.get(fluidResource.fluid().defaultFluidState());
-        return getFluidSprite(fluidModel);
-    }
-
-    public static TextureAtlasSprite getFluidSprite(final FluidModel fluidModel) {
-        final Material.Baked stillMaterial = fluidModel.stillMaterial();
-        return stillMaterial.sprite();
     }
 
     @Nullable

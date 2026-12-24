@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.gui.component;
 
 import com.buuz135.industrial.IndustrialForegoing;
@@ -7,7 +8,7 @@ import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
 import com.hrznstudio.titanium.client.screen.container.BasicAddonScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -37,7 +38,7 @@ public class DonationGuiAddon extends BasicScreenAddon {
     }
 
     @Override
-    public void drawBackgroundLayer(GuiGraphicsExtractor guiGraphics, Screen screen, IAssetProvider iAssetProvider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackgroundLayer(GuiGraphics guiGraphics, Screen screen, IAssetProvider iAssetProvider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
         var rl = Identifier.fromNamespaceAndPath("titanium", "textures/gui/background_alt.png");
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, rl, getPosX() + guiX, getPosY() + guiY, 0, 0, 22, 22, 256, 256);
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, rl, getPosX() + guiX, getPosY() + guiY + 22, 0, 81, 22, 3, 256, 256);
@@ -47,7 +48,7 @@ public class DonationGuiAddon extends BasicScreenAddon {
     }
 
     @Override
-    public void drawForegroundLayer(GuiGraphicsExtractor guiGraphics, Screen screen, IAssetProvider iAssetProvider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+    public void drawForegroundLayer(GuiGraphics guiGraphics, Screen screen, IAssetProvider iAssetProvider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
 
     }
 

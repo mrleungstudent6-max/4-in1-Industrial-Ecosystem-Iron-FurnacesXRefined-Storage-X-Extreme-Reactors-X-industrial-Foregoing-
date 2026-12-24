@@ -26,7 +26,7 @@ ext.nexusReplace = [
      onRegister: 'registries.RegisterEvent', onRegisterKeyMappings: 'client.event.RegisterKeyMappingsEvent', onRegisterTooltipFactories: 'client.event.RegisterClientTooltipComponentFactoriesEvent',
      onRecipesReceived: 'client.event.RecipesReceivedEvent', onCommonSetup: 'fml.event.lifecycle.FMLCommonSetupEvent', registerPackets: 'network.event.RegisterPayloadHandlersEvent',
      registerCapabilities: 'capabilities.RegisterCapabilitiesEvent', registerWrenchingEvent: 'event.entity.player.PlayerInteractEvent.RightClickBlock', registerRecipeSync: 'event.OnDatapackSyncEvent',
-     registerSecurityBlockBreakEvent: 'event.level.block.BreakBlockEvent', onServerTick: 'event.tick.ServerTickEvent.Pre', onServerStarting: 'event.server.ServerStartingEvent',
+     registerSecurityBlockBreakEvent: 'event.level.BlockEvent.BreakEvent', onServerTick: 'event.tick.ServerTickEvent.Pre', onServerStarting: 'event.server.ServerStartingEvent',
      onServerStopped: 'event.server.ServerStoppedEvent'].collectMany { method, type ->
     def name = type.startsWith('fml.') ? "industrialnexus.neo.$type" : "industrialnexus.neo.neoforge.$type"
     ['this', 'ClientModInitializer'].collect { ["addListener($it::$method)".toString(), "addListener(${name}.class, $it::$method)".toString()] }

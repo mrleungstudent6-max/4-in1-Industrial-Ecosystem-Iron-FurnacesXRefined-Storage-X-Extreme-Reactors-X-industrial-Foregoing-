@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.neoforge.datagen.recipe;
 
 import com.refinedmods.refinedstorage.common.content.Blocks;
@@ -28,8 +29,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.crafting.CookingBookCategory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
@@ -411,7 +411,6 @@ public class MainRecipeProvider extends RecipeProvider {
         SimpleCookingRecipeBuilder.smelting(
                 Ingredient.of(Items.INSTANCE.getProcessor(ProcessorItem.Type.RAW_BASIC)),
                 RecipeCategory.MISC,
-                CookingBookCategory.MISC,
                 Items.INSTANCE.getProcessor(ProcessorItem.Type.BASIC),
                 0.5F,
                 200
@@ -421,7 +420,6 @@ public class MainRecipeProvider extends RecipeProvider {
         SimpleCookingRecipeBuilder.smelting(
                 Ingredient.of(Items.INSTANCE.getProcessor(ProcessorItem.Type.RAW_IMPROVED)),
                 RecipeCategory.MISC,
-                CookingBookCategory.MISC,
                 Items.INSTANCE.getProcessor(ProcessorItem.Type.IMPROVED),
                 0.5F,
                 200
@@ -431,7 +429,6 @@ public class MainRecipeProvider extends RecipeProvider {
         SimpleCookingRecipeBuilder.smelting(
                 Ingredient.of(Items.INSTANCE.getProcessor(ProcessorItem.Type.RAW_ADVANCED)),
                 RecipeCategory.MISC,
-                CookingBookCategory.MISC,
                 Items.INSTANCE.getProcessor(ProcessorItem.Type.ADVANCED),
                 0.5F,
                 200
@@ -919,7 +916,6 @@ public class MainRecipeProvider extends RecipeProvider {
         SimpleCookingRecipeBuilder.smelting(
                 tag(Tags.Items.GEMS_QUARTZ),
                 RecipeCategory.MISC,
-                CookingBookCategory.MISC,
                 Items.INSTANCE.getSilicon(),
                 0.5F,
                 200)
@@ -930,16 +926,16 @@ public class MainRecipeProvider extends RecipeProvider {
     private void enchantedBookUpgrades() {
         output.accept(ResourceKey.create(Registries.RECIPE, ContentIds.FORTUNE_1_UPGRADE),
             new UpgradeWithEnchantedBookRecipe(this.registries.holderOrThrow(Enchantments.FORTUNE), 1,
-                new ItemStackTemplate(Items.INSTANCE.getFortune1Upgrade())), null);
+                new ItemStack(Items.INSTANCE.getFortune1Upgrade())), null);
         output.accept(ResourceKey.create(Registries.RECIPE, ContentIds.FORTUNE_2_UPGRADE),
             new UpgradeWithEnchantedBookRecipe(this.registries.holderOrThrow(Enchantments.FORTUNE), 2,
-                new ItemStackTemplate(Items.INSTANCE.getFortune2Upgrade())), null);
+                new ItemStack(Items.INSTANCE.getFortune2Upgrade())), null);
         output.accept(ResourceKey.create(Registries.RECIPE, ContentIds.FORTUNE_3_UPGRADE),
             new UpgradeWithEnchantedBookRecipe(this.registries.holderOrThrow(Enchantments.FORTUNE), 3,
-                new ItemStackTemplate(Items.INSTANCE.getFortune3Upgrade())), null);
+                new ItemStack(Items.INSTANCE.getFortune3Upgrade())), null);
         output.accept(ResourceKey.create(Registries.RECIPE, ContentIds.SILK_TOUCH_UPGRADE),
             new UpgradeWithEnchantedBookRecipe(this.registries.holderOrThrow(Enchantments.SILK_TOUCH), 0,
-                new ItemStackTemplate(Items.INSTANCE.getSilkTouchUpgrade())), null);
+                new ItemStack(Items.INSTANCE.getSilkTouchUpgrade())), null);
     }
 
     public static final class Runner extends RecipeProvider.Runner {

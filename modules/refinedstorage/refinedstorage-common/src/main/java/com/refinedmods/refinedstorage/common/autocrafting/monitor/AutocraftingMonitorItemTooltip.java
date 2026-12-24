@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.monitor;
 
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
@@ -7,7 +8,7 @@ import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.Autocrafte
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -40,10 +41,10 @@ class AutocraftingMonitorItemTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
+    public void renderImage(final Font font, final int x, final int y, final int w, final int h,
+                             final GuiGraphics graphics) {
         int yy = y;
-        graphics.text(
+        graphics.drawString(
             font,
             rendering.getDisplayName(item.resource()),
             x,
@@ -52,7 +53,7 @@ class AutocraftingMonitorItemTooltip implements ClientTooltipComponent {
         );
         yy += 9 + SPACING;
         if (item.type() != TaskStatus.ItemType.NORMAL) {
-            graphics.text(
+            graphics.drawString(
                 font,
                 getErrorTooltip(item.type()),
                 x,
@@ -62,8 +63,8 @@ class AutocraftingMonitorItemTooltip implements ClientTooltipComponent {
             yy += 9 + SPACING;
         }
         if (item.details() instanceof AutocrafterExternalPatternSinkDetails(String name, ItemStack stack)) {
-            graphics.item(stack, x, yy);
-            graphics.text(font, name, x + 18 + SPACING, yy + 4, 0xFFAAAAAA);
+            graphics.renderItem(stack, x, yy);
+            graphics.drawString(font, name, x + 18 + SPACING, yy + 4, 0xFFAAAAAA);
         }
     }
 

@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.entity.client;
 
 import com.buuz135.industrial.entity.InfinityNukeEntity;
@@ -33,7 +34,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
@@ -81,7 +82,7 @@ public class InfinityNukeRenderer extends EntityRenderer<InfinityNukeEntity, Inf
             float wobble = state.ageInTicks * 3.0F;
             pose.translate(Math.sin(wobble) * 0.06, 0, Math.cos(wobble) * 0.06);
         }
-        collector.submitModel(state.armed ? nukeModelArmed : nukeModel, Unit.INSTANCE, pose, NUKE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        collector.submitModel(state.armed ? nukeModelArmed : nukeModel, Unit.INSTANCE, pose, (state.armed ? nukeModelArmed : nukeModel).renderType(NUKE), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
         if (state.exploding) {
             float offset = (state.ageInTicks + 10) * state.ticksExploding / 50000.0F;
             var swirl = RenderTypes.energySwirl(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial_clean.png"), offset, offset);

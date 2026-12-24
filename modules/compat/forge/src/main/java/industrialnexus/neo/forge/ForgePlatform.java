@@ -64,7 +64,7 @@ public final class ForgePlatform implements Platform {
     public List<ModInfo> mods() {
         Map<String, ModInfo> sorted = new LinkedHashMap<>();
         Map<String, IModInfo> all = new LinkedHashMap<>();
-        for (IModInfo mod : LoadingModList.getMods()) all.put(mod.getModId(), mod);
+        for (IModInfo mod : LoadingModList.get().getMods()) all.put(mod.getModId(), mod);
         all.values().forEach(mod -> add(mod, all, sorted));
         return List.copyOf(sorted.values());
     }
@@ -82,7 +82,7 @@ public final class ForgePlatform implements Platform {
     }
 
     @Override
-    public boolean isModLoaded(String id) { return LoadingModList.getModFileById(id) != null; }
+    public boolean isModLoaded(String id) { return LoadingModList.get().getModFileById(id) != null; }
 
     @Override
     public <T extends CustomPacketPayload> void registerPayload(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec,

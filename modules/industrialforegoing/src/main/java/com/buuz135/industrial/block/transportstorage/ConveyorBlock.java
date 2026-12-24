@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.block.transportstorage;
 
 import com.buuz135.industrial.api.conveyor.ConveyorUpgrade;
@@ -276,8 +277,8 @@ public class ConveyorBlock extends BasicTileBlock<ConveyorTile> implements Simpl
                         handStack.shrink(1);
                         return InteractionResult.SUCCESS;
                     }
-                    if (handStack.getItem() instanceof DyeItem) {
-                        ((ConveyorTile) tileEntity).setColor(handStack.get(DataComponents.DYE));
+                    if (handStack.getItem() instanceof DyeItem dye) {
+                        ((ConveyorTile) tileEntity).setColor(dye.getDyeColor());
                         return InteractionResult.SUCCESS;
                     }
                 } else {

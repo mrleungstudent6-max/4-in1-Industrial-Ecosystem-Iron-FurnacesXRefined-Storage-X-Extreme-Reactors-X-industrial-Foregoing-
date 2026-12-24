@@ -17,10 +17,10 @@ public final class ExtractBlockOutlineRenderStateEvent extends Event implements 
     private final BlockHitResult hit;
     private final Camera camera;
     private final boolean translucent;
-    private final net.minecraft.client.renderer.state.level.LevelRenderState levelState;
+    private final net.minecraft.client.renderer.state.LevelRenderState levelState;
     private final List<CustomBlockOutlineRenderer> renderers = new ArrayList<>();
 
-    public ExtractBlockOutlineRenderStateEvent(ClientLevel level, BlockHitResult hit, Camera camera, boolean translucent, net.minecraft.client.renderer.state.level.LevelRenderState levelState) {
+    public ExtractBlockOutlineRenderStateEvent(ClientLevel level, BlockHitResult hit, Camera camera, boolean translucent, net.minecraft.client.renderer.state.LevelRenderState levelState) {
         this.translucent = translucent;
         this.levelState = levelState;
         this.level = level;
@@ -40,7 +40,7 @@ public final class ExtractBlockOutlineRenderStateEvent extends Event implements 
 
     public boolean isInTranslucentPass() { return translucent; }
 
-    public net.minecraft.client.renderer.state.level.LevelRenderState getLevelRenderState() { return levelState; }
+    public net.minecraft.client.renderer.state.LevelRenderState getLevelRenderState() { return levelState; }
 
     public Camera getCamera() { return camera; }
 

@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.recipe.serializer;
 
 import com.mojang.serialization.MapCodec;
@@ -23,7 +24,7 @@ public final class CodecRecipeSerializer {
 
     public static <T extends Recipe<?>> RecipeSerializer<T> create(Class<T> recipeClass, Supplier<RecipeType<?>> recipeTypeSupplier, MapCodec<T> codec) {
         StreamCodec<RegistryFriendlyByteBuf, T> streamCodec = ByteBufCodecs.fromCodecWithRegistries(codec.codec());
-        return new RecipeSerializer<>(codec, streamCodec);
+        return new SimpleRecipeSerializer<>(codec, streamCodec);
     }
 }
 

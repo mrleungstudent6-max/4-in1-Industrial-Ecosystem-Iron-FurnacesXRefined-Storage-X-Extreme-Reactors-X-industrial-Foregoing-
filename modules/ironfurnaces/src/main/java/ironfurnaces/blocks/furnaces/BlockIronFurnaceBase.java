@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package ironfurnaces.blocks.furnaces;
 
 import ironfurnaces.Config;
@@ -151,7 +152,7 @@ public abstract class BlockIronFurnaceBase extends Block implements EntityBlock 
         stack.set(ironfurnaces.init.Registration.FURNACE_SETTINGS.get(), CustomData.of(newTag));
 
         ((BlockIronFurnaceTileBase)te).onUpdateSent();
-        player.sendSystemMessage(Component.literal("Settings copied"));
+        player.displayClientMessage(Component.literal("Settings copied"), false);
         return InteractionResult.SUCCESS;
     }
     private InteractionResult interactAugment(Level world, BlockPos pos, Player player) {

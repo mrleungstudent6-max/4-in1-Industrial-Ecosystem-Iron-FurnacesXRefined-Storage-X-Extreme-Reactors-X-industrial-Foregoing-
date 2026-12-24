@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.block.resourceproduction.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
@@ -103,7 +104,7 @@ public class ResourcefulFurnaceTile extends IndustrialProcessingTile<Resourceful
         for (int slot = 0; slot < recipes.length; slot++) {
             var recipe = recipes[slot];
             if (recipe != null && ItemStackUtils.insertForced(output,
-                    recipe.assemble(new SingleRecipeInput(input.getStackInSlot(slot))), true).isEmpty())
+                    recipe.assemble(new SingleRecipeInput(input.getStackInSlot(slot)), level.registryAccess()), true).isEmpty())
                 return true;
         }
         return false;
@@ -115,7 +116,7 @@ public class ResourcefulFurnaceTile extends IndustrialProcessingTile<Resourceful
             for (int slot = 0; slot < recipes.length; slot++) {
                 var recipe = recipes[slot];
                 if (recipe == null) continue;
-                var result = recipe.assemble(new SingleRecipeInput(input.getStackInSlot(slot)));
+                var result = recipe.assemble(new SingleRecipeInput(input.getStackInSlot(slot)), level.registryAccess());
                 try (var transaction = Transaction.openRoot()) {
                     if (!ItemStackUtils.insertForced(output, result, transaction).isEmpty()) continue;
                     if (ItemStackUtils.extractForced(input, slot, 1, transaction).isEmpty()) continue;

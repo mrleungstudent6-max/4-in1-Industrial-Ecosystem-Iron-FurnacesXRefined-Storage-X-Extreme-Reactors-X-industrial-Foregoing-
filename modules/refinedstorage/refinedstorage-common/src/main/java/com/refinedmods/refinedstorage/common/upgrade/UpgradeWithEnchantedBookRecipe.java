@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.upgrade;
 
 import com.refinedmods.refinedstorage.common.content.Items;
@@ -14,7 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -35,7 +36,7 @@ public class UpgradeWithEnchantedBookRecipe extends ShapedRecipe {
                 .forGetter(UpgradeWithEnchantedBookRecipe::getEnchantment),
             Codec.INT.fieldOf("level").orElse(1)
                 .forGetter(UpgradeWithEnchantedBookRecipe::getEnchantmentLevel),
-            ItemStackTemplate.CODEC.fieldOf("result")
+            ItemStack.CODEC.fieldOf("result")
                 .forGetter(UpgradeWithEnchantedBookRecipe::getResultItem)
         ).apply(instance, UpgradeWithEnchantedBookRecipe::new)
     );
@@ -43,20 +44,20 @@ public class UpgradeWithEnchantedBookRecipe extends ShapedRecipe {
         StreamCodec.composite(
             ByteBufCodecs.holderRegistry(Registries.ENCHANTMENT), UpgradeWithEnchantedBookRecipe::getEnchantment,
             ByteBufCodecs.INT, UpgradeWithEnchantedBookRecipe::getEnchantmentLevel,
-            ItemStackTemplate.STREAM_CODEC, UpgradeWithEnchantedBookRecipe::getResultItem,
+            ItemStack.STREAM_CODEC, UpgradeWithEnchantedBookRecipe::getResultItem,
             UpgradeWithEnchantedBookRecipe::new
         );
 
     private final Holder<Enchantment> enchantment;
     private final int level;
-    private final ItemStackTemplate resultItem;
+    private final ItemStack resultItem;
 
     public UpgradeWithEnchantedBookRecipe(final Holder<Enchantment> enchantment,
                                           final int level,
-                                          final ItemStackTemplate resultItem) {
+                                          final ItemStack resultItem) {
         super(
-            new Recipe.CommonInfo(false),
-            new CraftingBookInfo(CraftingBookCategory.MISC, ""),
+            "",
+            CraftingBookCategory.MISC,
             new ShapedRecipePattern(3, 3, List.of(
                 Optional.of(Ingredient.of(Items.INSTANCE.getQuartzEnrichedIron())),
                 Optional.of(Ingredient.of(net.minecraft.world.item.Items.ENCHANTED_BOOK)),
@@ -75,7 +76,7 @@ public class UpgradeWithEnchantedBookRecipe extends ShapedRecipe {
         this.resultItem = resultItem;
     }
 
-    ItemStackTemplate getResultItem() {
+    ItemStack getResultItem() {
         return resultItem;
     }
 

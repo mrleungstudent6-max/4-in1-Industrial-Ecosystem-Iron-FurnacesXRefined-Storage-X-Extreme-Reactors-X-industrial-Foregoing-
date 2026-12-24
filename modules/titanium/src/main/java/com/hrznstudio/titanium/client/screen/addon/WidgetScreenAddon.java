@@ -5,10 +5,11 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.client.screen.addon;
 
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
@@ -33,14 +34,14 @@ public class WidgetScreenAddon extends BasicScreenAddon {
     }
 
     @Override
-    public void drawBackgroundLayer(GuiGraphicsExtractor guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackgroundLayer(GuiGraphics guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
     }
 
     @Override
-    public void drawForegroundLayer(GuiGraphicsExtractor guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+    public void drawForegroundLayer(GuiGraphics guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
         widget.setX(getPosX());
         widget.setY(getPosY());
-        widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        widget.render(guiGraphics, mouseX, mouseY, partialTicks);
         widget.setX(guiX + getPosX());
         widget.setY(guiY + getPosY());
     }
@@ -92,7 +93,7 @@ public class WidgetScreenAddon extends BasicScreenAddon {
 
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
-        return widget.charTyped(new CharacterEvent(codePoint));
+        return widget.charTyped(new CharacterEvent(codePoint, 0));
     }
 
     @Override

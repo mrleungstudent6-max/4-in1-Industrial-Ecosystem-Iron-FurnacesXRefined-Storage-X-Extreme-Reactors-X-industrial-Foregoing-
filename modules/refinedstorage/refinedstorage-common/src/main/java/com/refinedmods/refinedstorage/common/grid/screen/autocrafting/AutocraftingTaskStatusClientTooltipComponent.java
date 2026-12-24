@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.grid.screen.autocrafting;
 
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
@@ -14,7 +15,7 @@ import java.util.Locale;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -45,8 +46,8 @@ public class AutocraftingTaskStatusClientTooltipComponent implements ClientToolt
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
+    public void renderImage(final Font font, final int x, final int y, final int w, final int h,
+                             final GuiGraphics graphics) {
         int yy = y;
         for (final TaskStatus status : statuses) {
             renderStatus(graphics, x, yy, status);
@@ -58,14 +59,14 @@ public class AutocraftingTaskStatusClientTooltipComponent implements ClientToolt
         }
     }
 
-    private void renderStatus(final GuiGraphicsExtractor graphics, final int x, final int y, final TaskStatus status) {
+    private void renderStatus(final GuiGraphics graphics, final int x, final int y, final TaskStatus status) {
         final ResourceKey resource = status.info().resource();
         final ResourceRendering rendering = RefinedStorageClientApi.INSTANCE.getResourceRendering(resource.getClass());
         renderResourceIcon(graphics, x, y, status, rendering, resource);
         renderStatusText(graphics, x, y, status, rendering, resource);
     }
 
-    private static void renderResourceIcon(final GuiGraphicsExtractor graphics, final int x, final int y,
+    private static void renderResourceIcon(final GuiGraphics graphics, final int x, final int y,
                                            final TaskStatus status, final ResourceRendering rendering,
                                            final ResourceKey resource) {
         final int resourceX = x + 1;
@@ -73,7 +74,7 @@ public class AutocraftingTaskStatusClientTooltipComponent implements ClientToolt
         ResourceSlotRendering.renderAmount(graphics, resourceX, y, status.info().amount(), rendering);
     }
 
-    private static void renderStatusText(final GuiGraphicsExtractor graphics, final int x, final int y,
+    private static void renderStatusText(final GuiGraphics graphics, final int x, final int y,
                                          final TaskStatus status, final ResourceRendering rendering,
                                          final ResourceKey resource) {
         final int yOffset = SmallText.isSmall() ? 2 : -1;
@@ -84,7 +85,7 @@ public class AutocraftingTaskStatusClientTooltipComponent implements ClientToolt
         renderStatusRunningTime(graphics, status, textX, textY + ySpacing);
     }
 
-    private static void renderStatusNameAndState(final GuiGraphicsExtractor graphics, final TaskStatus status,
+    private static void renderStatusNameAndState(final GuiGraphics graphics, final TaskStatus status,
                                                  final ResourceRendering rendering, final ResourceKey resource,
                                                  final int textX, final int textY) {
         final Component nameAndState = rendering.getDisplayName(resource)
@@ -94,7 +95,7 @@ public class AutocraftingTaskStatusClientTooltipComponent implements ClientToolt
             textX, textY, 0xFFFFFFFF, true, SmallText.DEFAULT_SCALE);
     }
 
-    private static void renderStatusRunningTime(final GuiGraphicsExtractor graphics, final TaskStatus status,
+    private static void renderStatusRunningTime(final GuiGraphics graphics, final TaskStatus status,
                                                 final int textX,
                                                 final int textY) {
         final long percentageCompleted = Math.round(status.percentageCompleted() * 100);
@@ -120,7 +121,7 @@ public class AutocraftingTaskStatusClientTooltipComponent implements ClientToolt
         return runningTime;
     }
 
-    private void renderRow(final GuiGraphicsExtractor graphics,
+    private void renderRow(final GuiGraphics graphics,
                            final int x,
                            final int y,
                            final int i) {

@@ -1,7 +1,8 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.tooltip;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 
@@ -13,7 +14,7 @@ public class SmallTextClientTooltipComponent implements ClientTooltipComponent {
     }
 
     @Override
-    public void extractText(final GuiGraphicsExtractor graphics, final Font font, final int x, final int y) {
+    public void renderText(final GuiGraphics graphics, final Font font, final int x, final int y) {
         SmallText.render(graphics, font, text.getVisualOrderText(), x, y, -1, true, SmallText.TOOLTIP_SCALE);
     }
 

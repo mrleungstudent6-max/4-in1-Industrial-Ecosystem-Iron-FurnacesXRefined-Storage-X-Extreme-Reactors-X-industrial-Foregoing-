@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.fabric;
 
 import com.refinedmods.refinedstorage.api.core.Action;
@@ -45,14 +46,14 @@ import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
-import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -189,7 +190,7 @@ public final class PlatformImpl extends AbstractPlatform {
                                     final long amount,
                                     final Action action) {
         try (Transaction tx = Transaction.openOuter()) {
-            final long inserted = ContainerStorage.of(container, null).insert(toItemVariant(itemResource), amount, tx);
+            final long inserted = InventoryStorage.of(container, null).insert(toItemVariant(itemResource), amount, tx);
             if (action == Action.EXECUTE) {
                 tx.commit();
             }
@@ -330,7 +331,7 @@ public final class PlatformImpl extends AbstractPlatform {
 
     @Override
     public List<ClientTooltipComponent> processTooltipComponents(final ItemStack stack,
-                                                                 final GuiGraphicsExtractor graphics,
+                                                                 final GuiGraphics graphics,
                                                                  final int mouseX,
                                                                  final Optional<TooltipComponent> imageComponent,
                                                                  final List<Component> components) {

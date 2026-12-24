@@ -37,16 +37,16 @@ public final class Shims {
     }
 
     /** Vanilla makes such data without telling for which level. */
-    public static <T extends SavedData> SavedDataType<T> savedData(Identifier id, net.minecraft.server.level.ServerLevel level, java.util.function.Function<net.minecraft.server.level.ServerLevel, T> factory, java.util.function.Function<net.minecraft.server.level.ServerLevel, Codec<T>> codec) {
+    public static <T extends SavedData> SavedDataType<T> savedData(String id, net.minecraft.server.level.ServerLevel level, java.util.function.Function<net.minecraft.server.level.ServerLevel, T> factory, java.util.function.Function<net.minecraft.server.level.ServerLevel, Codec<T>> codec) {
         return savedData(id, () -> factory.apply(level), codec.apply(level));
     }
 
     /** Vanilla asks for a data fixer type; this one has no fixes for unknown data. */
-    public static <T extends SavedData> SavedDataType<T> savedData(Identifier id, Supplier<T> factory, Codec<T> codec) {
+    public static <T extends SavedData> SavedDataType<T> savedData(String id, Supplier<T> factory, Codec<T> codec) {
         return new SavedDataType<>(id, factory, codec, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
     }
 
-    public static <T extends SavedData> SavedDataType<T> savedData(Identifier id, Supplier<T> factory, Codec<T> codec, @org.jspecify.annotations.Nullable DataFixTypes fixes) { return savedData(id, factory, codec); }
+    public static <T extends SavedData> SavedDataType<T> savedData(String id, Supplier<T> factory, Codec<T> codec, @org.jspecify.annotations.Nullable DataFixTypes fixes) { return savedData(id, factory, codec); }
 
     public static net.minecraft.tags.TagKey<net.minecraft.world.item.Item> itemTag(Identifier id) { return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, id); }
 }

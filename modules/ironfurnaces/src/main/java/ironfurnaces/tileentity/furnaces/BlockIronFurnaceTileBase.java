@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package ironfurnaces.tileentity.furnaces;
 
 import com.google.common.collect.Maps;
@@ -55,7 +56,6 @@ import net.minecraft.world.inventory.RecipeCraftingHolder;
 import net.minecraft.world.inventory.StackedContentsCompatible;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
@@ -154,10 +154,10 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     }
 
     private static ItemStack getAbstractCookingRecipeOutput(RecipeHolder<?> recipe, ItemStack input, @Nullable Level level) {
-        if (recipe == null || !(recipe.value() instanceof AbstractCookingRecipe cookingRecipe)) {
+        if (recipe == null || level == null || !(recipe.value() instanceof AbstractCookingRecipe cookingRecipe)) {
             return ItemStack.EMPTY;
         }
-        return cookingRecipe.assemble(new SingleRecipeInput(input));
+        return cookingRecipe.assemble(new SingleRecipeInput(input), level.registryAccess());
     }
 
     public int getEnergy() {
@@ -1004,14 +1004,14 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                         {
                             e.generatorBurn = e.getGeneratorBurn();
                             e.generatorRecentRecipeRF = (int) e.generatorBurn;
-                            ItemStackTemplate genRem = e.getItem(GENERATOR_FUEL).getCraftingRemainder();
-                            if (genRem != null) {
-                                e.setItem(GENERATOR_FUEL, genRem.create());
+                            ItemStack genRem = e.getItem(GENERATOR_FUEL).getCraftingRemainder();
+                            if (!genRem.isEmpty()) {
+                                e.setItem(GENERATOR_FUEL, genRem.copy());
                             } else if (!e.getItem(GENERATOR_FUEL).isEmpty()) {
                                 e.getItem(GENERATOR_FUEL).shrink(1);
                                 if (e.getItem(GENERATOR_FUEL).isEmpty()) {
-                                    ItemStackTemplate genRem2 = e.getItem(GENERATOR_FUEL).getCraftingRemainder();
-                                    e.setItem(GENERATOR_FUEL, genRem2 != null ? genRem2.create() : ItemStack.EMPTY);
+                                    ItemStack genRem2 = e.getItem(GENERATOR_FUEL).getCraftingRemainder();
+                                    e.setItem(GENERATOR_FUEL, !genRem2.isEmpty() ? genRem2.copy() : ItemStack.EMPTY);
                                 }
                             }
                         }
@@ -1162,14 +1162,14 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                         if (e.isBurning()) {
                             flag1 = true;
                             if (!(itemstack.getItem() instanceof ItemHeater)) {
-                                ItemStackTemplate fuelRem = itemstack.getCraftingRemainder();
-                                if (fuelRem != null) {
-                                    e.setItem(FUEL, fuelRem.create());
+                                ItemStack fuelRem = itemstack.getCraftingRemainder();
+                                if (!fuelRem.isEmpty()) {
+                                    e.setItem(FUEL, fuelRem.copy());
                                 } else if (!itemstack.isEmpty()) {
                                     itemstack.shrink(1);
                                     if (itemstack.isEmpty()) {
-                                        ItemStackTemplate fuelRem2 = itemstack.getCraftingRemainder();
-                                        e.setItem(FUEL, fuelRem2 != null ? fuelRem2.create() : ItemStack.EMPTY);
+                                        ItemStack fuelRem2 = itemstack.getCraftingRemainder();
+                                        e.setItem(FUEL, !fuelRem2.isEmpty() ? fuelRem2.copy() : ItemStack.EMPTY);
                                     }
                                 }
                             }
@@ -1448,7 +1448,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                                     }
                                     if (isItemGeneratorFuel(stack) && getItem(GENERATOR_FUEL).isEmpty() || ItemStack.isSameItemSameComponents(getItem(GENERATOR_FUEL), stack)) {
                                         int count = resourceStack(other, i).getMaxStackSize() - this.getItem(GENERATOR_FUEL).getCount();
-                                        if (stack.getCraftingRemainder() != null)
+                                        if (!stack.getCraftingRemainder().isEmpty())
                                         {
                                             if (!getItem(GENERATOR_FUEL).isEmpty())
                                             {

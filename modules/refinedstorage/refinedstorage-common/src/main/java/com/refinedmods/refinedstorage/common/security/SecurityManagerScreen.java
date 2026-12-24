@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.security;
 
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
@@ -7,7 +8,7 @@ import com.refinedmods.refinedstorage.common.support.widget.RedstoneModeSideButt
 
 import java.util.List;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.network.chat.Component;
@@ -37,9 +38,9 @@ public class SecurityManagerScreen extends AbstractBaseScreen<SecurityManagerCon
     }
 
     @Override
-    protected void extractTooltip(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    protected void renderTooltip(final GuiGraphics graphics, final int x, final int y) {
         if (hoveredSlot != null && hoveredSlot == menu.getFallbackSecurityCardSlot() && !hoveredSlot.hasItem()) {
-            graphics.tooltip(font, List.of(
+            graphics.renderTooltip(font, List.of(
                 ClientTooltipComponent.create(
                     createTranslation("gui", "security_manager.fallback_security_card_slot_hint").getVisualOrderText()
                 ),
@@ -49,7 +50,7 @@ public class SecurityManagerScreen extends AbstractBaseScreen<SecurityManagerCon
             ), x, y, DefaultTooltipPositioner.INSTANCE, null);
             return;
         }
-        super.extractTooltip(graphics, x, y);
+        super.renderTooltip(graphics, x, y);
     }
 
     @Override

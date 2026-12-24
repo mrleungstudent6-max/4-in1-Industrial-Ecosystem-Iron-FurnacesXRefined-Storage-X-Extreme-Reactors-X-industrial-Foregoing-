@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.entity.client;
 
 import com.buuz135.industrial.entity.InfinityTridentEntity;
@@ -32,8 +33,8 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
-import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
@@ -68,9 +69,9 @@ public class InfinityTridentRenderer extends EntityRenderer<InfinityTridentEntit
         pose.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
         pose.mulPose(Axis.ZP.rotationDegrees(state.xRot + 90.0F));
         pose.translate(0.5, -0.5, -0.5);
-        collector.submitModel(tridentModel, Unit.INSTANCE, pose, TRIDENT, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        collector.submitModel(tridentModel, Unit.INSTANCE, pose, tridentModel.renderType(TRIDENT), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
         if (state.isFoil) {
-            var glint = ItemFeatureRenderer.getFoilRenderType(tridentModel.renderType(TRIDENT), false);
+            var glint = ItemRenderer.getFoilRenderTypes(tridentModel.renderType(TRIDENT), false, true).getLast();
             collector.order(1).submitModel(tridentModel, Unit.INSTANCE, pose, glint, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
         }
         pose.popPose();

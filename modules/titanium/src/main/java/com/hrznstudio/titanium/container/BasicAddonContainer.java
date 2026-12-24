@@ -27,7 +27,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
@@ -98,7 +98,7 @@ public class BasicAddonContainer extends BasicInventoryContainer implements IObj
     }
 
     @Override
-    public void clicked(int slotId, int dragType, ContainerInput clickTypeIn, Player player) {
+    public void clicked(int slotId, int dragType, ClickType clickTypeIn, Player player) {
         if (locatorInstance instanceof InventoryStackLocatorInstance) {
             int slot = ((InventoryStackLocatorInstance) locatorInstance).getInventorySlot();
             if (slot < 9){

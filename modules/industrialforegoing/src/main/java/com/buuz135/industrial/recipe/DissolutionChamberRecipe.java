@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.recipe;
 
 import com.buuz135.industrial.module.ModuleCore;
@@ -44,7 +45,6 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
@@ -60,7 +60,6 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.RegisteredCondition;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.display.FluidStackSlotDisplay;
@@ -72,19 +71,19 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
     public static final MapCodec<DissolutionChamberRecipe> CODEC = RecordCodecBuilder.mapCodec(in -> in.group(
             Ingredient.CODEC.listOf(0, 8).fieldOf("input").forGetter(o -> o.input),
             SizedFluidIngredient.CODEC.fieldOf("inputFluid").forGetter(o -> o.inputFluid),
-            ItemStackTemplate.CODEC.optionalFieldOf("output").forGetter(o -> o.output),
-            FluidStackTemplate.CODEC.optionalFieldOf("outputFluid").forGetter(o -> o.outputFluid),
+            ItemStack.CODEC.optionalFieldOf("output").forGetter(o -> o.output),
+            FluidStack.CODEC.optionalFieldOf("outputFluid").forGetter(o -> o.outputFluid),
             Codec.INT.fieldOf("processingTime").forGetter(o -> o.processingTime)
     ).apply(in, DissolutionChamberRecipe::new));
 
     public List<Ingredient> input;
     public SizedFluidIngredient inputFluid;
     public int processingTime;
-    private final Optional<ItemStackTemplate> output;
-    private final Optional<FluidStackTemplate> outputFluid;
+    private final Optional<ItemStack> output;
+    private final Optional<FluidStack> outputFluid;
 
-    private DissolutionChamberRecipe(List<Ingredient> input, SizedFluidIngredient inputFluid, Optional<ItemStackTemplate> output,
-                                     Optional<FluidStackTemplate> outputFluid, int processingTime) {
+    private DissolutionChamberRecipe(List<Ingredient> input, SizedFluidIngredient inputFluid, Optional<ItemStack> output,
+                                     Optional<FluidStack> outputFluid, int processingTime) {
         this.input = input;
         this.inputFluid = inputFluid;
         this.processingTime = processingTime;
@@ -94,8 +93,8 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
 
     public DissolutionChamberRecipe(List<Ingredient> input, SizedFluidIngredient inputFluid, int processingTime,
                                     Optional<ItemStack> output, Optional<FluidStack> outputFluid) {
-        this(input, inputFluid, output.map(ItemStackTemplate::fromNonEmptyStack),
-                outputFluid.map(FluidStackTemplate::fromNonEmptyStack), processingTime);
+        this(input, inputFluid, output.map(ItemStack::copy),
+                outputFluid.map(FluidStack::copy), processingTime);
     }
 
     public DissolutionChamberRecipe(List<Ingredient> input, FluidStack inputFluid, int processingTime, Optional<ItemStack> output, Optional<FluidStack> outputFluid) {
@@ -111,7 +110,7 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
         List<ICondition> conditions = new ArrayList<>();
         if (recipe.output.isPresent())
-            conditions.add(new RegisteredCondition<>(recipe.output.get().typeHolder().unwrapKey().orElseThrow()));
+            conditions.add(new RegisteredCondition<>(recipe.output.get().getItemHolder().unwrapKey().orElseThrow()));
         recipeOutput.accept(key, recipe, advancementHolder, conditions.toArray(new ICondition[conditions.size()]));
     }
 
@@ -137,7 +136,7 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput craftingInput) {
+    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider registries) {
         return ItemStack.EMPTY;
     }
 
@@ -147,11 +146,11 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
     }
 
     public ItemStack getItemOutput() {
-        return output.map(ItemStackTemplate::create).orElse(ItemStack.EMPTY);
+        return output.map(ItemStack::copy).orElse(ItemStack.EMPTY);
     }
 
     public FluidStack getFluidOutput() {
-        return outputFluid.map(FluidStackTemplate::create).orElse(FluidStack.EMPTY);
+        return outputFluid.map(FluidStack::copy).orElse(FluidStack.EMPTY);
     }
 
     @Override

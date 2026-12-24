@@ -3,14 +3,13 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.transfer.resource;
 
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Helper interface for resources backed by a registry entry and which also hold data component values.
@@ -42,7 +41,7 @@ public interface DataComponentHolderResource<T> extends RegisteredResource<T>, D
      * @param data the data to set
      * @param <D>  the type of data component
      */
-    <D> DataComponentHolderResource<T> with(DataComponentType<D> type, @Nullable D data);
+    <D> DataComponentHolderResource<T> with(DataComponentType<D> type, D data);
 
     /**
      * {@return a resource without the data component, i.e. with the data component explicitly removed}
@@ -63,7 +62,7 @@ public interface DataComponentHolderResource<T> extends RegisteredResource<T>, D
      * @param data the data to set
      * @param <D>  the type of data component
      */
-    default <D> DataComponentHolderResource<T> with(Supplier<? extends DataComponentType<D>> type, @Nullable D data) {
+    default <D> DataComponentHolderResource<T> with(Supplier<? extends DataComponentType<D>> type, D data) {
         return with(type.get(), data);
     }
 

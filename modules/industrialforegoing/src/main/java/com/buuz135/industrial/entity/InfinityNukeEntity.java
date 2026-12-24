@@ -19,6 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.entity;
 
 import com.buuz135.industrial.item.infinity.item.ItemInfinityNuke;
@@ -96,7 +97,7 @@ public class InfinityNukeEntity extends Entity {
                 ExplosionTickHandler.processExplosionList.add(explosionHelper);
             }
             setTicksExploding(this.getTicksExploding() + 1);
-            this.updateFluidInteraction();
+            this.updateInWaterStateAndDoFluidPushing();
         }
         if (this.level().isClientSide() && this.getEntityData().get(EXPLODING)) {
             if (this.level().isClientSide()) {
@@ -115,7 +116,7 @@ public class InfinityNukeEntity extends Entity {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+    public InteractionResult interact(Player player, InteractionHand hand) {
         if (this.isExploding()) return InteractionResult.SUCCESS;
         if (player.level().isClientSide() && hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty()) {
             ClientSounds.arm(this);
@@ -139,7 +140,7 @@ public class InfinityNukeEntity extends Entity {
                 return InteractionResult.SUCCESS;
             }
         }
-        return super.interact(player, hand, location);
+        return super.interact(player, hand);
     }
 
 

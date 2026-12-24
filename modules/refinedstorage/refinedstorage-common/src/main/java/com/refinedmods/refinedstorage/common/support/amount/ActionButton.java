@@ -1,7 +1,8 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.amount;
 
 import net.minecraft.client.gui.ActiveTextCollector;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
@@ -23,17 +24,17 @@ public class ActionButton extends Button {
     }
 
     @Override
-    protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                    final float partialTicks) {
-        extractDefaultSprite(graphics);
+        renderDefaultSprite(graphics);
         if (icon != null) {
             graphics.blitSprite(GUI_TEXTURED, icon.getSprite(), getX() + 4, getY() + 4, ICON_SIZE, ICON_SIZE);
         }
-        extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
+        renderDefaultLabel(graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
     }
 
     @Override
-    public void extractScrollingStringOverContents(final ActiveTextCollector output, final Component message,
+    public void renderScrollingStringOverContents(final ActiveTextCollector output, final Component message,
                                                    final int margin) {
         final int offset = icon != null ? (ICON_SIZE - 6) : 0;
         final int left = this.getX() + margin + offset;

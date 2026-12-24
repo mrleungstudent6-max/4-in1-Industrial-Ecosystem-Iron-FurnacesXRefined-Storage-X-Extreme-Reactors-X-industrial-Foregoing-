@@ -20,15 +20,17 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.gui.component;
 
+import com.buuz135.industrial.utils.FluidUtils;
 import com.hrznstudio.titanium.api.client.assets.types.ITankAsset;
 import com.hrznstudio.titanium.client.screen.addon.BasicScreenAddon;
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
 import com.hrznstudio.titanium.util.AssetUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Direction;
@@ -61,7 +63,7 @@ public class ItemStackTankScreenAddon extends BasicScreenAddon {
     }
 
     @Override
-    public void drawBackgroundLayer(GuiGraphicsExtractor guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackgroundLayer(GuiGraphics guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
         asset = IAssetProvider.getAsset(provider, type.getAssetType());
         Rectangle area = asset.getArea();
         FluidStack fluidStack = FluidUtil.getStack(tank, tankSlot);
@@ -70,10 +72,9 @@ public class ItemStackTankScreenAddon extends BasicScreenAddon {
             int padding = asset.getFluidRenderPadding(Direction.UP) + asset.getFluidRenderPadding(Direction.DOWN);
             int height = area.height - padding;
             int filledHeight = capacity > 0 ? (int) (height * fluidStack.getAmount() / capacity) : 0;
-            var model = screen.getMinecraft().getModelManager().getFluidStateModelSet().get(fluidStack.getFluid().defaultFluidState());
-            int color = model.fluidTintSource() == null ? -1 : model.fluidTintSource().colorAsStack(fluidStack);
+            int color = FluidUtils.getTint(fluidStack);
             int top = fluidStack.getFluid().is(Tags.Fluids.GASEOUS) ? 0 : height - filledHeight;
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, model.stillMaterial().sprite(),
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, FluidUtils.getStillSprite(fluidStack),
                     guiX + getPosX() + asset.getFluidRenderPadding(Direction.WEST),
                     guiY + getPosY() + asset.getFluidRenderPadding(Direction.UP) + top,
                     area.width - asset.getFluidRenderPadding(Direction.WEST) - asset.getFluidRenderPadding(Direction.EAST),
@@ -84,7 +85,7 @@ public class ItemStackTankScreenAddon extends BasicScreenAddon {
     }
 
     @Override
-    public void drawForegroundLayer(GuiGraphicsExtractor stack, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
+    public void drawForegroundLayer(GuiGraphics stack, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
 
     }
 

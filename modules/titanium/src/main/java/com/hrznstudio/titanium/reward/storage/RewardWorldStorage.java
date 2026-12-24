@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.reward.storage;
 
 import com.hrznstudio.titanium.reward.RewardManager;
@@ -23,7 +24,7 @@ import java.util.UUID;
 public class RewardWorldStorage extends SavedData {
     public static String NAME = "TitaniumReward";
     public static final SavedDataType<RewardWorldStorage> TYPE = new SavedDataType<>(
-        Identifier.fromNamespaceAndPath("titanium", "rewards"),
+        NAME,
         level -> new RewardWorldStorage(),
         level -> CompoundTag.CODEC.xmap(
             tag -> new RewardWorldStorage().load(tag, level.registryAccess()),

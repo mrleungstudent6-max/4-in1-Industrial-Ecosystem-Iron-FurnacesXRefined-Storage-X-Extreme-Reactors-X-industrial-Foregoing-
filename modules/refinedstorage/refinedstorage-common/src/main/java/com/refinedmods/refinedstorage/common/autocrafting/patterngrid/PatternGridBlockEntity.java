@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.api.network.autocrafting.AutocraftingNetworkComponent;
@@ -377,7 +378,7 @@ public class PatternGridBlockEntity extends AbstractGridBlockEntity
             return null;
         }
         return recipes.get(selectedRecipe).recipe().recipe().map(holder -> {
-            final ItemStack selectedOutput = holder.value().assemble(new SingleRecipeInput(input));
+            final ItemStack selectedOutput = holder.value().assemble(new SingleRecipeInput(input), level.registryAccess());
             if (selectedOutput.isEmpty()) {
                 return null;
             }

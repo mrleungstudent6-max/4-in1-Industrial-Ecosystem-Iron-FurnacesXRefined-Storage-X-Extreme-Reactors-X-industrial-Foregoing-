@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -100,7 +101,7 @@ public class RecipeMatrix<T extends Recipe<I>, I extends RecipeInput> {
         if (currentRecipe == null) {
             setResult(null, ItemStack.EMPTY);
         } else {
-            setResult(currentRecipe, currentRecipe.value().assemble(input));
+            setResult(currentRecipe, currentRecipe.value().assemble(input, level.registryAccess()));
         }
     }
 
@@ -142,7 +143,7 @@ public class RecipeMatrix<T extends Recipe<I>, I extends RecipeInput> {
     }
 
     public void load(final ItemContainerContents contents) {
-        final List<ItemStack> items = contents.allItemsCopyStream().toList();
+        final List<ItemStack> items = contents.stream().map(ItemStack::copy).toList();
         for (int i = 0; i < items.size(); ++i) {
             matrix.setItem(i, items.get(i));
         }

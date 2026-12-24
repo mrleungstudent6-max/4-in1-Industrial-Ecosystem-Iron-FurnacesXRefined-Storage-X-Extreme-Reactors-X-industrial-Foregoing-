@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.fabric.networking;
 
 import com.refinedmods.refinedstorage.common.networking.CableConnections;
@@ -7,15 +8,14 @@ import java.util.List;
 import java.util.function.Predicate;
 
 import com.mojang.math.OctahedralGroup;
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.SimpleModelWrapper;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -27,13 +27,13 @@ import org.jspecify.annotations.Nullable;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 
 class CableBlockStateModel implements BlockStateModel {
-    private final Material.Baked particleMaterial;
+    private final TextureAtlasSprite particleMaterial;
     private final ModelBaker modelBaker;
     private final DyeColor color;
     @Nullable
     private final CablePart part;
 
-    CableBlockStateModel(final Material.Baked particleMaterial, final ModelBaker modelBaker,
+    CableBlockStateModel(final TextureAtlasSprite particleMaterial, final ModelBaker modelBaker,
                          final DyeColor color, @Nullable final CablePart part) {
         this.particleMaterial = particleMaterial;
         this.modelBaker = modelBaker;
@@ -52,7 +52,7 @@ class CableBlockStateModel implements BlockStateModel {
         modelBaker.compute(new SharedOperationKey(color, connections))
             .forEach(p -> p.emitQuads(emitter, cullTest));
         if (part != null) {
-            final ModelBaker.SharedOperationKey<BlockStateModelPart> partKey = part.getKey(state);
+            final ModelBaker.SharedOperationKey<BlockModelPart> partKey = part.getKey(state);
             if (partKey != null) {
                 modelBaker.compute(partKey).emitQuads(emitter, cullTest);
             }
@@ -61,20 +61,14 @@ class CableBlockStateModel implements BlockStateModel {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void collectParts(final RandomSource randomSource, final List<BlockStateModelPart> parts) {
+    public void collectParts(final RandomSource randomSource, final List<BlockModelPart> parts) {
         // no op
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public Material.Baked particleMaterial() {
+    public TextureAtlasSprite particleIcon() {
         return particleMaterial;
-    }
-
-    @Override
-    @SuppressWarnings("deprecation")
-    public @BakedQuad.MaterialFlags int materialFlags() {
-        return 0;
     }
 
     private void collectCorePart(final QuadEmitter emitter, final Predicate<@Nullable Direction> cullTest) {
@@ -93,10 +87,10 @@ class CableBlockStateModel implements BlockStateModel {
     }
 
     private record SharedOperationKey(DyeColor color, CableConnections connections)
-        implements ModelBaker.SharedOperationKey<List<BlockStateModelPart>> {
+        implements ModelBaker.SharedOperationKey<List<BlockModelPart>> {
         @Override
-        public List<BlockStateModelPart> compute(final ModelBaker modelBaker) {
-            final List<BlockStateModelPart> parts = new ArrayList<>();
+        public List<BlockModelPart> compute(final ModelBaker modelBaker) {
+            final List<BlockModelPart> parts = new ArrayList<>();
             parts.add(modelBaker.compute(new CoreSharedOperationKey(color)));
             final Identifier extensionModel = createIdentifier("block/cable/extension/" + color.getName());
             for (final Direction direction : Direction.values()) {
@@ -109,9 +103,9 @@ class CableBlockStateModel implements BlockStateModel {
     }
 
     private record CoreSharedOperationKey(DyeColor color)
-        implements ModelBaker.SharedOperationKey<BlockStateModelPart> {
+        implements ModelBaker.SharedOperationKey<BlockModelPart> {
         @Override
-        public BlockStateModelPart compute(final ModelBaker modelBaker) {
+        public BlockModelPart compute(final ModelBaker modelBaker) {
             return SimpleModelWrapper.bake(modelBaker, createIdentifier("block/cable/core/" + color.getName()),
                 BlockModelRotation.IDENTITY);
         }

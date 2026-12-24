@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.component.progress;
 
 import com.google.common.collect.Lists;
@@ -21,7 +22,7 @@ import com.hrznstudio.titanium.container.addon.IntArrayReferenceHolderAddon;
 import com.hrznstudio.titanium.container.referenceholder.ProgressBarReferenceHolder;
 import com.hrznstudio.titanium.nbthandler.INBTSerializable;
 import com.hrznstudio.titanium.util.AssetUtil;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -382,7 +383,7 @@ public class ProgressBarComponent<T extends IComponentHarness> implements INBTSe
     public enum BarDirection {
         VERTICAL_UP {
             @Override
-            public <T extends IComponentHarness> void render(GuiGraphicsExtractor guiGraphics, Screen screen, int guiX, int guiY, IAssetProvider provider, ProgressBarScreenAddon<T> addon) {
+            public <T extends IComponentHarness> void render(GuiGraphics guiGraphics, Screen screen, int guiX, int guiY, IAssetProvider provider, ProgressBarScreenAddon<T> addon) {
                 IAsset assetBorder = IAssetProvider.getAsset(provider, AssetTypes.PROGRESS_BAR_BORDER_VERTICAL);
                 Point offset = assetBorder.getOffset();
                 Rectangle area = assetBorder.getArea();
@@ -419,7 +420,7 @@ public class ProgressBarComponent<T extends IComponentHarness> implements INBTSe
         },
         ARROW_RIGHT {
             @Override
-            public <T extends IComponentHarness> void render(GuiGraphicsExtractor guiGraphics, Screen screen, int guiX, int guiY, IAssetProvider provider, ProgressBarScreenAddon<T> addon) {
+            public <T extends IComponentHarness> void render(GuiGraphics guiGraphics, Screen screen, int guiX, int guiY, IAssetProvider provider, ProgressBarScreenAddon<T> addon) {
                 AssetUtil.drawAsset(guiGraphics, screen, IAssetProvider.getAsset(provider, AssetTypes.PROGRESS_BAR_BACKGROUND_ARROW_HORIZONTAL), addon.getPosX() + guiX, addon.getPosY() + guiY);
                 IAsset asset = IAssetProvider.getAsset(provider, AssetTypes.PROGRESS_BAR_ARROW_HORIZONTAL);
                 Point offset = asset.getOffset();
@@ -445,7 +446,7 @@ public class ProgressBarComponent<T extends IComponentHarness> implements INBTSe
 
         ARROW_DOWN {
             @Override
-            public <T extends IComponentHarness> void render(GuiGraphicsExtractor guiGraphics, Screen screen, int guiX, int guiY, IAssetProvider provider, ProgressBarScreenAddon<T> addon) {
+            public <T extends IComponentHarness> void render(GuiGraphics guiGraphics, Screen screen, int guiX, int guiY, IAssetProvider provider, ProgressBarScreenAddon<T> addon) {
                 AssetUtil.drawAsset(guiGraphics, screen, IAssetProvider.getAsset(provider, AssetTypes.PROGRESS_BAR_BACKGROUND_ARROW_DOWN), addon.getPosX() + guiX, addon.getPosY() + guiY);
                 IAsset asset = IAssetProvider.getAsset(provider, AssetTypes.PROGRESS_BAR_ARROW_DOWN);
                 Point offset = asset.getOffset();
@@ -469,7 +470,7 @@ public class ProgressBarComponent<T extends IComponentHarness> implements INBTSe
             }
         };
 
-        public abstract <T extends IComponentHarness> void render(GuiGraphicsExtractor guiGraphics, Screen screen, int guiX, int guiY, IAssetProvider provider, ProgressBarScreenAddon<T> addon);
+        public abstract <T extends IComponentHarness> void render(GuiGraphics guiGraphics, Screen screen, int guiX, int guiY, IAssetProvider provider, ProgressBarScreenAddon<T> addon);
 
         public abstract int getXSize(IAssetProvider provider);
 

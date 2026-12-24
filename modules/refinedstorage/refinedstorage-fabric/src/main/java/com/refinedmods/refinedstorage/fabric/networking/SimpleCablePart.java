@@ -1,10 +1,11 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.fabric.networking;
 
 import com.refinedmods.refinedstorage.common.support.AbstractDirectionalBlock;
 
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,7 +19,7 @@ class SimpleCablePart implements CablePart {
     }
 
     @Override
-    public ModelBaker.@Nullable SharedOperationKey<BlockStateModelPart> getKey(final BlockState state) {
+    public ModelBaker.@Nullable SharedOperationKey<BlockModelPart> getKey(final BlockState state) {
         if (state.getBlock() instanceof AbstractDirectionalBlock<?> directionalBlock
             && directionalBlock.getDirection(state) instanceof Direction direction) {
             return new OperationKey(direction, model);
@@ -27,9 +28,9 @@ class SimpleCablePart implements CablePart {
     }
 
     private record OperationKey(Direction direction, Identifier model)
-        implements ModelBaker.SharedOperationKey<BlockStateModelPart> {
+        implements ModelBaker.SharedOperationKey<BlockModelPart> {
         @Override
-        public BlockStateModelPart compute(final ModelBaker modelBaker) {
+        public BlockModelPart compute(final ModelBaker modelBaker) {
             return SimpleModelWrapper.bake(modelBaker, model, CableBlockStateModel.getRotation(direction));
         }
     }

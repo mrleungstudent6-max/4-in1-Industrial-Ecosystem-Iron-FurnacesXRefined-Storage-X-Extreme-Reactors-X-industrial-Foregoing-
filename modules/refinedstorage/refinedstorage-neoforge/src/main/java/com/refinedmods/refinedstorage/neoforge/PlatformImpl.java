@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.neoforge;
 
 import com.refinedmods.refinedstorage.api.core.Action;
@@ -37,7 +38,7 @@ import java.util.UUID;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -80,7 +81,7 @@ import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent.BreakEvent;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -230,7 +231,7 @@ public final class PlatformImpl extends AbstractPlatform {
 
     @Override
     public boolean canBreakBlock(final Level level, final BlockPos pos, final BlockState state, final Player player) {
-        final BreakBlockEvent e = new BreakBlockEvent(level, pos, state, player);
+        final BreakEvent e = new BreakEvent(level, pos, state, player);
         return !NeoForge.EVENT_BUS.post(e).isCanceled();
     }
 
@@ -292,7 +293,7 @@ public final class PlatformImpl extends AbstractPlatform {
     @Override
     public List<ClientTooltipComponent> processTooltipComponents(
         final ItemStack stack,
-        final GuiGraphicsExtractor graphics,
+        final GuiGraphics graphics,
         final int mouseX,
         final Optional<TooltipComponent> imageComponent,
         final List<Component> components

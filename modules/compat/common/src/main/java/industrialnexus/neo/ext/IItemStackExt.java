@@ -19,5 +19,7 @@ public interface IItemStackExt {
         return stack.isEmpty() ? 0 : fuels.burnDuration(stack);
     }
 
+    default ItemStack getCraftingRemainder() { return ((ItemStack) this).getItem().getCraftingRemainder((ItemStack) this); }
+
     default boolean supportsEnchantment(net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment) { return ((ItemStack) this).getItem().supportsEnchantment((ItemStack) this, enchantment); }
 }

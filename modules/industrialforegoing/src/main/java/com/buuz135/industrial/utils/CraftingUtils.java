@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.utils;
 
 import com.buuz135.industrial.module.ModuleCore;
@@ -71,7 +72,7 @@ public class CraftingUtils {
         for (int i = 0; i < size * size; i++) inputs.add(input.copyWithCount(1));
         var craftingInput = CraftingInput.of(size, size, inputs);
         for (CraftingRecipe recipe : getRecipesWithSize(size, world)) {
-            if (recipe.matches(craftingInput, world)) return recipe.assemble(craftingInput);
+            if (recipe.matches(craftingInput, world)) return recipe.assemble(craftingInput, world.registryAccess());
         }
         return ItemStack.EMPTY;
     }
@@ -118,7 +119,7 @@ public class CraftingUtils {
     public static ItemStack getSmeltOutput(Level world, ItemStack stack) {
         var input = new SingleRecipeInput(stack);
         return getRecipeMap(world).getRecipesFor(RecipeType.SMELTING, input, world)
-                .findFirst().map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+                .findFirst().map(recipe -> recipe.value().assemble(input, world.registryAccess())).orElse(ItemStack.EMPTY);
     }
 
     public static ItemStack getCrushOutput(Level world, ItemStack stack) {

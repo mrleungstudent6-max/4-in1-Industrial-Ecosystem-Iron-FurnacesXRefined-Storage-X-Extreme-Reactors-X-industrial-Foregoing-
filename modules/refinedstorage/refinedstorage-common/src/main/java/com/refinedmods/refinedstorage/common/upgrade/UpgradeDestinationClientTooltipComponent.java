@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.upgrade;
 
 import com.refinedmods.refinedstorage.common.api.upgrade.UpgradeMapping;
@@ -5,7 +6,7 @@ import com.refinedmods.refinedstorage.common.api.upgrade.UpgradeMapping;
 import java.util.Set;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -24,8 +25,8 @@ public class UpgradeDestinationClientTooltipComponent implements ClientTooltipCo
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
+    public void renderImage(final Font font, final int x, final int y, final int w, final int h,
+                             final GuiGraphics graphics) {
         int yy = y;
         for (final UpgradeMapping mapping : mappings) {
             renderMapping(font, x, yy, graphics, mapping);
@@ -36,13 +37,13 @@ public class UpgradeDestinationClientTooltipComponent implements ClientTooltipCo
     private void renderMapping(final Font font,
                                final int x,
                                final int y,
-                               final GuiGraphicsExtractor graphics,
+                               final GuiGraphics graphics,
                                final UpgradeMapping mapping) {
         final ItemStack destinationStack = mapping.destination().getStackRepresentation();
-        graphics.item(destinationStack, x, y);
-        graphics.itemDecorations(font, destinationStack, x, y);
+        graphics.renderItem(destinationStack, x, y);
+        graphics.renderItemDecorations(font, destinationStack, x, y);
         final Component destinationDisplayName = getDestinationDisplayName(mapping);
-        graphics.text(
+        graphics.drawString(
             font,
             destinationDisplayName,
             x + 16 + 4,

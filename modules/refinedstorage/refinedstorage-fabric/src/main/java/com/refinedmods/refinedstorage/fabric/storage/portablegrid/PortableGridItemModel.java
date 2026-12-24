@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.fabric.storage.portablegrid;
 
 import com.refinedmods.refinedstorage.api.storage.StorageState;
@@ -14,23 +15,23 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvedModel;
-import net.minecraft.client.resources.model.cuboid.ItemTransform;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
@@ -71,6 +72,7 @@ public class PortableGridItemModel implements ItemModel {
         renderState.appendModelIdentityElement(this);
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
+        layer.setRenderType(Sheets.translucentBlockItemSheet());
         final PortableGridBlockItemRenderInfo renderInfo = PortableGridBlockItem.getRenderInfo(stack);
         renderState.appendModelIdentityElement(renderInfo);
         layer.prepareQuadList().addAll(renderInfo.active() ? activeBaseQuads : inactiveBaseQuads);
@@ -88,7 +90,8 @@ public class PortableGridItemModel implements ItemModel {
         }
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
-        layer.setItemTransform(diskTransforms.get(itemDisplayContext));
+        layer.setRenderType(Sheets.translucentBlockItemSheet());
+        layer.setTransform(diskTransforms.get(itemDisplayContext));
         layer.prepareQuadList().addAll(diskQuads);
         layer.prepareQuadList().addAll(ledQuadsByState.get(disk.state()));
     }
@@ -121,7 +124,7 @@ public class PortableGridItemModel implements ItemModel {
         }
 
         @Override
-        public ItemModel bake(final BakingContext bakingContext, final Matrix4fc matrix4fc) {
+        public ItemModel bake(final BakingContext bakingContext) {
             final ModelBaker baker = bakingContext.blockModelBaker();
             final ResolvedModel activeBaseModel = baker.getModel(PortableGridRenderingProperties.ACTIVE_MODEL);
             final List<BakedQuad> activeBaseQuads = activeBaseModel

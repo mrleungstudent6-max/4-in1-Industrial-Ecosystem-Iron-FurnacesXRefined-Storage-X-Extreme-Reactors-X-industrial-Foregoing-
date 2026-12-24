@@ -1,9 +1,10 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.widget;
 
 import com.refinedmods.refinedstorage.common.support.tooltip.SmallText;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 public class TextMarquee {
@@ -37,7 +38,7 @@ public class TextMarquee {
         return Math.min(maxWidth, font.width(text));
     }
 
-    public void render(final GuiGraphicsExtractor graphics, final int x, final int y, final Font font,
+    public void render(final GuiGraphics graphics, final int x, final int y, final Font font,
                        final boolean hovering, final float partialTicks) {
         if (!hovering) {
             offset = 0;
@@ -63,7 +64,7 @@ public class TextMarquee {
                     SmallText.DEFAULT_SCALE
                 );
             } else {
-                graphics.text(font, text, x + (int) offset, y, color, dropShadow);
+                graphics.drawString(font, text, x + (int) offset, y, color, dropShadow);
             }
             graphics.disableScissor();
         } else {
@@ -79,7 +80,7 @@ public class TextMarquee {
                     SmallText.DEFAULT_SCALE
                 );
             } else {
-                graphics.text(font, text, x, y, color, dropShadow);
+                graphics.drawString(font, text, x, y, color, dropShadow);
             }
         }
     }

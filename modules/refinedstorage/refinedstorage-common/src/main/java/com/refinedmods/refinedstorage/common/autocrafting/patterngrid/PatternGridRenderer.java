@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
@@ -5,7 +6,7 @@ import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
 import java.util.function.Consumer;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.inventory.Slot;
@@ -21,7 +22,7 @@ interface PatternGridRenderer {
         // no op
     }
 
-    default void render(final GuiGraphicsExtractor graphics,
+    default void render(final GuiGraphics graphics,
                         final int mouseX,
                         final int mouseY,
                         final float partialTicks) {
@@ -32,20 +33,20 @@ interface PatternGridRenderer {
 
     int getClearButtonY();
 
-    void renderBackground(GuiGraphicsExtractor graphics,
+    void renderBackground(GuiGraphics graphics,
                           float partialTicks,
                           int mouseX,
                           int mouseY);
 
     default void renderTooltip(final Font font,
                                @Nullable final Slot hoveredSlot,
-                               final GuiGraphicsExtractor graphics,
+                               final GuiGraphics graphics,
                                final int mouseX,
                                final int mouseY) {
         // no op
     }
 
-    default void extractLabels(final GuiGraphicsExtractor graphics,
+    default void renderLabels(final GuiGraphics graphics,
                                final Font font,
                                final int mouseX,
                                final int mouseY) {

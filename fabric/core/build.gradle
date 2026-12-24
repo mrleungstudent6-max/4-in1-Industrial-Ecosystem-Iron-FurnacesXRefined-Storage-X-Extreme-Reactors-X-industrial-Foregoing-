@@ -21,7 +21,10 @@ def bundle = tasks.register('bundle', Jar) {
     destinationDirectory = file("$rootDir/build/libs")
     archiveBaseName = "industrialnexus-fabric-${minecraft_version}"
     def nested = configurations.bundledMods
-    from(sourceSets.main.output) { exclude 'fabric.mod.json' }
+    // The game's own names are only there while developing.
+    def own = tasks.named('remapJar')
+    from({ zipTree(own.get().archiveFile) }) { exclude 'fabric.mod.json', 'META-INF/MANIFEST.MF' }
+    dependsOn own
     into('META-INF/jars') {
         from nested
         rename { it.replaceFirst(/-[0-9].*\.jar$/, '.jar') }

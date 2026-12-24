@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package ironfurnaces.recipes;
 
 import com.mojang.serialization.Codec;
@@ -62,7 +63,7 @@ public class GeneratorRecipe implements Recipe<SingleRecipeInput> {
             }
     );
 
-    public static final RecipeSerializer<GeneratorRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
+    public static final RecipeSerializer<GeneratorRecipe> SERIALIZER = new SimpleRecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
 
     public int getEnergy() {
         return energy;
@@ -74,7 +75,7 @@ public class GeneratorRecipe implements Recipe<SingleRecipeInput> {
     }
 
     @Override
-    public ItemStack assemble(SingleRecipeInput input) {
+    public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
         return ItemStack.EMPTY;
     }
 

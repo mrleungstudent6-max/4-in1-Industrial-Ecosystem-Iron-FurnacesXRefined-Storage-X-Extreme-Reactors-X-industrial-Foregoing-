@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.neoforge.storage.diskinterface;
 
 import com.refinedmods.refinedstorage.api.storage.StorageState;
@@ -15,14 +16,13 @@ import java.util.List;
 import java.util.Objects;
 
 import com.mojang.math.Transformation;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.SimpleModelWrapper;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -34,11 +34,11 @@ import org.jspecify.annotations.Nullable;
 class DiskInterfaceBlockStateModel implements BlockStateModel {
     private static final Disk[] NO_DISKS = new Disk[0];
 
-    private final Material.Baked particleMaterial;
+    private final TextureAtlasSprite particleMaterial;
     private final ModelBaker modelBaker;
     private final DyeColor color;
 
-    DiskInterfaceBlockStateModel(final Material.Baked particleMaterial,
+    DiskInterfaceBlockStateModel(final TextureAtlasSprite particleMaterial,
                                  final ModelBaker modelBaker,
                                  final DyeColor color) {
         this.particleMaterial = particleMaterial;
@@ -48,7 +48,7 @@ class DiskInterfaceBlockStateModel implements BlockStateModel {
 
     @Override
     public void collectParts(final BlockAndTintGetter level, final BlockPos pos, final BlockState state,
-                             final RandomSource random, final List<BlockStateModelPart> parts) {
+                             final RandomSource random, final List<BlockModelPart> parts) {
         final boolean active = state.hasProperty(AbstractActiveColoredDirectionalBlock.ACTIVE)
             && state.getValue(AbstractActiveColoredDirectionalBlock.ACTIVE);
         final EnumProperty<OrientedDirection> property = OrientedDirectionType.INSTANCE.getProperty();
@@ -66,33 +66,27 @@ class DiskInterfaceBlockStateModel implements BlockStateModel {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void collectParts(final RandomSource randomSource, final List<BlockStateModelPart> list) {
+    public void collectParts(final RandomSource randomSource, final List<BlockModelPart> list) {
         // no op
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public Material.Baked particleMaterial() {
+    public TextureAtlasSprite particleIcon() {
         return particleMaterial;
     }
 
-    @Override
-    @SuppressWarnings("deprecation")
-    public @BakedQuad.MaterialFlags int materialFlags() {
-        return 0;
-    }
-
     private record DiskInterfaceOperationKey(boolean active, DyeColor color, OrientedDirection direction, Disk[] disks)
-        implements ModelBaker.SharedOperationKey<List<BlockStateModelPart>> {
+        implements ModelBaker.SharedOperationKey<List<BlockModelPart>> {
         @Override
-        public List<BlockStateModelPart> compute(final ModelBaker modelBaker) {
-            final List<BlockStateModelPart> parts = new ArrayList<>();
+        public List<BlockModelPart> compute(final ModelBaker modelBaker) {
+            final List<BlockModelPart> parts = new ArrayList<>();
             final Identifier baseModel = active
                 ? DiskInterfaceRenderingProperties.getActiveBaseModel(color)
                 : DiskInterfaceRenderingProperties.INACTIVE_BASE_MODEL;
             parts.add(SimpleModelWrapper.bake(modelBaker, baseModel, ClientPlatformUtil.getRotation(direction)));
             for (int i = 0; i < disks.length; ++i) {
-                final BlockStateModelPart diskPart = getDisk(modelBaker, i);
+                final BlockModelPart diskPart = getDisk(modelBaker, i);
                 if (diskPart != null) {
                     parts.add(diskPart);
                 }
@@ -101,7 +95,7 @@ class DiskInterfaceBlockStateModel implements BlockStateModel {
         }
 
         @Nullable
-        private BlockStateModelPart getDisk(final ModelBaker modelBaker, final int i) {
+        private BlockModelPart getDisk(final ModelBaker modelBaker, final int i) {
             if (disks[i].state() == StorageState.NONE) {
                 return null;
             }

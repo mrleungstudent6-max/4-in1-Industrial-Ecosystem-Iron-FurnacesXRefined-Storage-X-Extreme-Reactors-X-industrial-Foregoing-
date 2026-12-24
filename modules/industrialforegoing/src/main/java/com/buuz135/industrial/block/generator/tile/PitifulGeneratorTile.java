@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.block.generator.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialGeneratorTile;
@@ -55,8 +56,8 @@ public class PitifulGeneratorTile extends IndustrialGeneratorTile<PitifulGenerat
     @Override
     public int consumeFuel() {
         int time = fuel.getStackInSlot(0).getBurnTime(RecipeType.SMELTING, this.level.fuelValues());
-        if (fuel.getStackInSlot(0).getCraftingRemainder() != null) {
-            fuel.setStackInSlot(0, fuel.getStackInSlot(0).getCraftingRemainder().create());
+        if (!fuel.getStackInSlot(0).getCraftingRemainder().isEmpty()) {
+            fuel.setStackInSlot(0, fuel.getStackInSlot(0).getCraftingRemainder().copy());
         } else {
             fuel.extractItem(0, 1, false);
         }

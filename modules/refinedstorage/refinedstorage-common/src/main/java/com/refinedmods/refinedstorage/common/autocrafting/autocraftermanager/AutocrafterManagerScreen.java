@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.autocraftermanager;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -17,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -127,11 +128,11 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        super.extractContents(graphics, mouseX, mouseY, partialTicks);
+        super.renderContents(graphics, mouseX, mouseY, partialTicks);
         if (searchField != null) {
-            searchField.extractRenderState(graphics, 0, 0, 0);
+            searchField.render(graphics, 0, 0, 0);
         }
     }
 
@@ -152,7 +153,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
     }
 
     @Override
-    protected void renderRows(final GuiGraphicsExtractor graphics,
+    protected void renderRows(final GuiGraphics graphics,
                               final int x,
                               final int y,
                               final int topHeight,
@@ -173,7 +174,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
         renderSlotContents(graphics, mouseX, mouseY, y, topHeight, rows);
     }
 
-    private void renderGroups(final GuiGraphicsExtractor graphics,
+    private void renderGroups(final GuiGraphics graphics,
                               final int x,
                               final int y,
                               final int topHeight,
@@ -186,14 +187,14 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
             }
             if (!isOutOfFrame(y, topHeight, rows, rowY)) {
                 graphics.blitSprite(GUI_TEXTURED, AUTOCRAFTER_NAME, rowX, rowY, 162, ROW_SIZE);
-                graphics.text(font, group.getName(), rowX + 4, rowY + 6, -12566464, false);
+                graphics.drawString(font, group.getName(), rowX + 4, rowY + 6, -12566464, false);
             }
             renderGroup(graphics, y, topHeight, rows, group, rowX, rowY);
             rowY += (group.getVisibleRows() + 1) * ROW_SIZE;
         }
     }
 
-    private static void renderGroup(final GuiGraphicsExtractor graphics,
+    private static void renderGroup(final GuiGraphics graphics,
                                     final int y,
                                     final int topHeight,
                                     final int rows,
@@ -213,7 +214,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
         }
     }
 
-    private void renderSlotContents(final GuiGraphicsExtractor graphics,
+    private void renderSlotContents(final GuiGraphics graphics,
                                     final int mouseX,
                                     final int mouseY,
                                     final int y,
@@ -232,7 +233,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
             if (slot.isActive() && hovering) {
                 ClientPlatformUtil.renderSlotHighlightBack(graphics, slot.x, slot.y);
             }
-            super.extractSlot(graphics, slot, mouseX, mouseY);
+            super.renderSlot(graphics, slot, mouseX, mouseY);
             if (slot.isActive() && hovering) {
                 ClientPlatformUtil.renderSlotHighlightFront(graphics, slot.x, slot.y);
             }
@@ -241,12 +242,12 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
     }
 
     @Override
-    protected void extractSlot(final GuiGraphicsExtractor graphics, final Slot slot, final int mouseX,
+    protected void renderSlot(final GuiGraphics graphics, final Slot slot, final int mouseX,
                                final int mouseY) {
         if (slot instanceof AutocrafterManagerSlot) {
             return;
         }
-        super.extractSlot(graphics, slot, mouseX, mouseY);
+        super.renderSlot(graphics, slot, mouseX, mouseY);
     }
 
     private static boolean isOutOfFrame(final int y,
@@ -258,7 +259,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
     }
 
     @Override
-    protected void renderStretchingBackground(final GuiGraphicsExtractor graphics, final int x, final int y,
+    protected void renderStretchingBackground(final GuiGraphics graphics, final int x, final int y,
                                               final int rows) {
         for (int row = 0; row < rows; ++row) {
             int textureY = 37;

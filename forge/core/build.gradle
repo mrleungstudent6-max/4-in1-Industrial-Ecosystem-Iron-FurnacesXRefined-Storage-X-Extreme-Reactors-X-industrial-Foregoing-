@@ -21,7 +21,7 @@ processResources {
     filesMatching('META-INF/mods.toml') { expand values }
 }
 processLoaderResources {
-    def values = [titanium_min_version: '4.0.19-nexus.1', titanium_version: titanium_version]
+    def values = [titanium_min_version: '4.0.19-nexus.4', titanium_version: titanium_version]
     inputs.properties values
     filesMatching('META-INF/nexus-modules.properties') { expand values }
 }

@@ -46,7 +46,7 @@ public class NetworkManager extends SavedData {
 
     public static NetworkManager get(ServerLevel level) {
         SavedDataType<NetworkManager> type = industrialnexus.neo.Shims.savedData(
-            Identifier.fromNamespaceAndPath("titanium", NAME), level,
+            NAME, level,
             ignored -> new NetworkManager(level),
             ignored -> CompoundTag.CODEC.xmap(tag -> {
                 NetworkManager manager = new NetworkManager(level);

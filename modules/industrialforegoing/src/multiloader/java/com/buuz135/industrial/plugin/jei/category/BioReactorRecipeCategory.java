@@ -35,7 +35,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -78,7 +78,7 @@ public class BioReactorRecipeCategory implements IRecipeCategory<BioReactorRecip
     }
 
     @Override
-    public void draw(BioReactorRecipeCategory.ReactorRecipeWrapper recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
+    public void draw(BioReactorRecipeCategory.ReactorRecipeWrapper recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
         getBackground().draw(graphics);
     }
 

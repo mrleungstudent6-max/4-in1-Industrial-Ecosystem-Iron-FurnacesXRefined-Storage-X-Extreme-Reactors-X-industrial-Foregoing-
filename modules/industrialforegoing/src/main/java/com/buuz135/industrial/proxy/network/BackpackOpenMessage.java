@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.proxy.network;
 
 import com.buuz135.industrial.IndustrialForegoing;
@@ -65,22 +66,22 @@ public class BackpackOpenMessage extends Message {
                     String id = stack.get(IFAttachments.INFINITY_BACKPACK_ID);
                     if (forceDisable) {
                         ItemInfinityBackpack.setPickUpMode(stack, 3);
-                        entity.sendOverlayMessage(Component.translatable("tooltip.industrialforegoing.backpack.pickup_disabled").withStyle(ChatFormatting.RED));
+                        entity.displayClientMessage(Component.translatable("tooltip.industrialforegoing.backpack.pickup_disabled").withStyle(ChatFormatting.RED), true);
                     } else if (entity.isShiftKeyDown()) {
                         int mode = (ItemInfinityBackpack.getPickUpMode(stack) + 1) % 4;
                         ItemInfinityBackpack.setPickUpMode(stack, mode);
                         switch (mode) {
                             case 0:
-                                entity.sendOverlayMessage(Component.translatable("tooltip.industrialforegoing.backpack.pickup_all").withStyle(ChatFormatting.GREEN));
+                                entity.displayClientMessage(Component.translatable("tooltip.industrialforegoing.backpack.pickup_all").withStyle(ChatFormatting.GREEN), true);
                                 return;
                             case 1:
-                                entity.sendOverlayMessage(Component.translatable("tooltip.industrialforegoing.backpack.item_pickup_enabled").withStyle(ChatFormatting.GREEN));
+                                entity.displayClientMessage(Component.translatable("tooltip.industrialforegoing.backpack.item_pickup_enabled").withStyle(ChatFormatting.GREEN), true);
                                 return;
                             case 2:
-                                entity.sendOverlayMessage(Component.translatable("tooltip.industrialforegoing.backpack.xp_pickup_enabled").withStyle(ChatFormatting.GREEN));
+                                entity.displayClientMessage(Component.translatable("tooltip.industrialforegoing.backpack.xp_pickup_enabled").withStyle(ChatFormatting.GREEN), true);
                                 return;
                             default:
-                                entity.sendOverlayMessage(Component.translatable("tooltip.industrialforegoing.backpack.pickup_disabled").withStyle(ChatFormatting.RED));
+                                entity.displayClientMessage(Component.translatable("tooltip.industrialforegoing.backpack.pickup_disabled").withStyle(ChatFormatting.RED), true);
                         }
                     } else {
                         ItemInfinityBackpack.sync(entity.level(), id, serverPlayer);

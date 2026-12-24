@@ -10,23 +10,23 @@ repositories {
     }
 }
 
-// Declarations of the few parts of the Mekanism API that are used; see src/mekanismApi/README.txt.
-sourceSets { mekanismApi }
-
-neoForge {
-    version = neo_version
-    addModdingDependenciesTo(sourceSets.mekanismApi)
+// There is no Mekanism for Minecraft 1.21.11, so the port for it is left out, as on Fabric and Forge.
+def mekanism = file('src/main/java/industrialnexus/extremereactors/mekanism')
+sourceSets.main.java {
+    srcDir 'src/multiloader/java'
+    exclude { it.file == new File(mekanism, 'Mekanism.java') || it.file == new File(mekanism, 'Chemicals.java') }
 }
 
+neoForge { version = neo_version }
+
 dependencies {
-    compileOnly sourceSets.mekanismApi.output
     compileOnly "maven.modrinth:cc-tweaked:${cctweaked_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 }
 
 processResources {
-    def props = [version: project.version, minecraft_version: minecraft_version, neo_version: neo_version]
+    def props = [version: project.version, minecraft_version: minecraft_version, neo_version: '21.11.42']
     inputs.properties props
     filesMatching('META-INF/neoforge.mods.toml') { expand props }
 }

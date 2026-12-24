@@ -1,4 +1,4 @@
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 /*
  * Copyright (c) Forge Development LLC and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
@@ -28,7 +28,7 @@ import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.level.BlockAndLightGetter;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -296,32 +296,15 @@ public class FluidType {
     /**
      * Performs how an entity moves when within the fluid. If using custom
      * movement logic, the method should return {@code true}. Otherwise, the
-     * movement logic will default to water if {@link #getIsWaterLike()} returns
-     * {@code true} or no movement if it returns {@code false}.
+     * movement logic will default to water.
      *
      * @param state          the state of the fluid
      * @param entity         the entity moving within the fluid
      * @param movementVector the velocity of how the entity wants to move
      * @param gravity        the gravity to apply to the entity
      * @return {@code true} if custom movement logic is performed, {@code false} otherwise
-     *
-     * @deprecated Use {@link #move(LivingEntity, Vec3, double)} instead
      */
-    @Deprecated(forRemoval = true, since = "26.1")
     public boolean move(FluidState state, LivingEntity entity, Vec3 movementVector, double gravity) {
-        return move(entity, movementVector, gravity);
-    }
-
-    /// Performs how an entity moves when within the fluid. If using custom
-    /// movement logic, the method should return `true`. Otherwise, the
-    /// movement logic will default to water if [#getIsWaterLike()] returns
-    /// `true` or no movement if it returns `false`.
-    ///
-    /// @param entity         the entity moving within the fluid
-    /// @param movementVector the velocity of how the entity wants to move
-    /// @param gravity        the gravity to apply to the entity
-    /// @return `true` if custom movement logic is performed, `false` otherwise
-    public boolean move(LivingEntity entity, Vec3 movementVector, double gravity) {
         return false;
     }
 
@@ -341,7 +324,8 @@ public class FluidType {
      * @param entity the item in the fluid
      */
     public void setItemMovement(ItemEntity entity) {
-        entity.setFluidMovement(.99F);
+        Vec3 vec3 = entity.getDeltaMovement();
+        entity.setDeltaMovement(vec3.x * (double) 0.99F, vec3.y + (double) (vec3.y < (double) 0.06F ? 5.0E-4F : 0.0F), vec3.z * (double) 0.99F);
     }
 
     /**
@@ -513,7 +497,7 @@ public class FluidType {
      * @param pos    the position of the fluid
      * @return the light level emitted by the fluid
      */
-    public int getLightLevel(FluidState state, BlockAndLightGetter getter, BlockPos pos) {
+    public int getLightLevel(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
         return this.getLightLevel();
     }
 
@@ -529,7 +513,7 @@ public class FluidType {
      * @param pos    the position of the fluid
      * @return the density of the fluid
      */
-    public int getDensity(FluidState state, BlockAndLightGetter getter, BlockPos pos) {
+    public int getDensity(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
         return this.getDensity();
     }
 
@@ -545,7 +529,7 @@ public class FluidType {
      * @param pos    the position of the fluid
      * @return the temperature of the fluid
      */
-    public int getTemperature(FluidState state, BlockAndLightGetter getter, BlockPos pos) {
+    public int getTemperature(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
         return this.getTemperature();
     }
 
@@ -562,7 +546,7 @@ public class FluidType {
      * @param pos    the position of the fluid
      * @return the viscosity of the fluid
      */
-    public int getViscosity(FluidState state, BlockAndLightGetter getter, BlockPos pos) {
+    public int getViscosity(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
         return this.getViscosity();
     }
 
@@ -769,7 +753,7 @@ public class FluidType {
      * @param state  the state of the fluid
      * @return the {@link BlockState} of a fluid
      */
-    public BlockState getBlockForFluidState(BlockAndLightGetter getter, BlockPos pos, FluidState state) {
+    public BlockState getBlockForFluidState(BlockAndTintGetter getter, BlockPos pos, FluidState state) {
         return state.createLegacyBlock();
     }
 
@@ -782,7 +766,7 @@ public class FluidType {
      * @param stack  the stack holding the fluid
      * @return the {@link FluidState} being placed
      */
-    public FluidState getStateForPlacement(BlockAndLightGetter getter, BlockPos pos, FluidStack stack) {
+    public FluidState getStateForPlacement(BlockAndTintGetter getter, BlockPos pos, FluidStack stack) {
         return stack.getFluid().defaultFluidState();
     }
 
@@ -794,7 +778,7 @@ public class FluidType {
      * @param state  the state of the fluid being placed
      * @return {@code true} if the fluid can be placed, {@code false} otherwise
      */
-    public final boolean canBePlacedInLevel(BlockAndLightGetter getter, BlockPos pos, FluidState state) {
+    public final boolean canBePlacedInLevel(BlockAndTintGetter getter, BlockPos pos, FluidState state) {
         return !this.getBlockForFluidState(getter, pos, state).isAir();
     }
 
@@ -806,7 +790,7 @@ public class FluidType {
      * @param stack  the stack holding the fluid
      * @return {@code true} if the fluid can be placed, {@code false} otherwise
      */
-    public final boolean canBePlacedInLevel(BlockAndLightGetter getter, BlockPos pos, FluidStack stack) {
+    public final boolean canBePlacedInLevel(BlockAndTintGetter getter, BlockPos pos, FluidStack stack) {
         return this.canBePlacedInLevel(getter, pos, this.getStateForPlacement(getter, pos, stack));
     }
 
@@ -858,7 +842,7 @@ public class FluidType {
      */
     public void onVaporize(@Nullable LivingEntity entity, Level level, BlockPos pos, FluidStack stack) {
         SoundEvent sound = this.getSound(entity, level, pos, SoundActions.FLUID_VAPORIZE);
-        level.playSound(entity, pos, sound != null ? sound : SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.8F);
+        level.playSound(entity, pos, sound != null ? sound : SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F);
 
         for (int l = 0; l < 8; ++l)
             level.addAlwaysVisibleParticle(ParticleTypes.LARGE_SMOKE, (double) pos.getX() + Math.random(), (double) pos.getY() + Math.random(), (double) pos.getZ() + Math.random(), 0.0D, 0.0D, 0.0D);
@@ -877,7 +861,7 @@ public class FluidType {
      */
     public static final class Properties {
         private String descriptionId;
-        private double motionScale = Entity.WATER_FLOW_SCALE;
+        private double motionScale = 0.014D;
         private boolean canPushEntity = true;
         private boolean canSwim = true;
         private boolean canDrown = true;

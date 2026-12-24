@@ -29,7 +29,7 @@ public final class ExtraModels {
         Map<StandaloneModelKey<?>, Object> result = new HashMap<>();
         unbaked.forEach((key, model) -> {
             try {
-                result.put(key, model.bake(baker, key::toString));
+                result.put(key, model.bake(baker));
             } catch (RuntimeException e) {
                 LogUtils.getLogger().warn("Unable to bake {}", key, e);
             }

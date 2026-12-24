@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.monitor;
 
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
@@ -14,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
@@ -164,21 +165,21 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        super.extractContents(graphics, mouseX, mouseY, partialTicks);
+        super.renderContents(graphics, mouseX, mouseY, partialTicks);
         if (taskItemsScrollbar != null) {
-            taskItemsScrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            taskItemsScrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
         if (taskButtonsScrollbar != null) {
-            taskButtonsScrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            taskButtonsScrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                   final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+        super.renderBackground(graphics, mouseX, mouseY, partialTicks);
         graphics.blitSprite(GUI_TEXTURED, TASKS, leftPos - TASKS_WIDTH + 4, topPos, TASKS_WIDTH, TASKS_HEIGHT);
         final List<TaskStatus.Item> items = getMenu().getCurrentItems();
         if (items.isEmpty() || taskItemsScrollbar == null || !getMenu().isActive()) {
@@ -206,12 +207,12 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
             tasksInnerY + TASKS_INNER_HEIGHT
         );
         for (final AutocraftingTaskButton taskButton : taskButtons) {
-            taskButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            taskButton.render(graphics, mouseX, mouseY, partialTicks);
         }
         graphics.disableScissor();
     }
 
-    private void renderRow(final GuiGraphicsExtractor graphics,
+    private void renderRow(final GuiGraphics graphics,
                            final int x,
                            final int y,
                            final int i,
@@ -246,7 +247,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         return ITEM_COLOR;
     }
 
-    private void renderItem(final GuiGraphicsExtractor graphics,
+    private void renderItem(final GuiGraphics graphics,
                             final int x,
                             final int y,
                             final TaskStatus.Item item,
@@ -260,7 +261,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         }
     }
 
-    public static void renderItem(final GuiGraphicsExtractor graphics,
+    public static void renderItem(final GuiGraphics graphics,
                                   final int x,
                                   final int y,
                                   final TaskStatus.Item item,
@@ -285,7 +286,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         renderItemText(graphics, item, rendering, xx, yy);
     }
 
-    private static void renderItemErrorIcon(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    private static void renderItemErrorIcon(final GuiGraphics graphics, final int x, final int y) {
         graphics.blitSprite(
             GUI_TEXTURED,
             ERROR,
@@ -296,7 +297,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         );
     }
 
-    private static void renderItemText(final GuiGraphicsExtractor graphics,
+    private static void renderItemText(final GuiGraphics graphics,
                                        final TaskStatus.Item item,
                                        final ResourceRendering rendering,
                                        final int x,
@@ -323,7 +324,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         }
     }
 
-    private static void renderItemText(final GuiGraphicsExtractor graphics,
+    private static void renderItemText(final GuiGraphics graphics,
                                        final String type,
                                        final ResourceRendering rendering,
                                        final int x,
@@ -406,8 +407,8 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     }
 
     @Override
-    public void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
-        graphics.text(font, title, titleLabelX, titleLabelY, -12566464, false);
+    public void renderLabels(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+        graphics.drawString(font, title, titleLabelX, titleLabelY, -12566464, false);
     }
 
     @Override

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.transfer.fluid;
 
 import com.mojang.serialization.Codec;
@@ -15,19 +15,18 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import industrialnexus.neo.neoforge.fluids.FluidInstance;
 import industrialnexus.neo.neoforge.fluids.FluidStack;
-import industrialnexus.neo.neoforge.fluids.FluidStackTemplate;
 import industrialnexus.neo.neoforge.fluids.FluidType;
 import industrialnexus.neo.neoforge.transfer.TransferPreconditions;
 import industrialnexus.neo.neoforge.transfer.resource.DataComponentHolderResource;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Immutable combination of a {@link Fluid} and data components.
@@ -59,7 +58,7 @@ public final class FluidResource implements DataComponentHolderResource<Fluid> {
      * Stream codec for a fluid resource. Accepts empty resources.
      */
     public static final StreamCodec<RegistryFriendlyByteBuf, FluidResource> STREAM_CODEC = StreamCodec.composite(
-            FluidInstance.FLUID_HOLDER_STREAM_CODEC, FluidResource::typeHolder,
+            ByteBufCodecs.holderRegistry(Registries.FLUID), FluidResource::getHolder,
             DataComponentPatch.STREAM_CODEC, FluidResource::getComponentsPatch,
             FluidResource::of);
 
@@ -74,24 +73,6 @@ public final class FluidResource implements DataComponentHolderResource<Fluid> {
             return of(stack.getFluid());
         }
         return new FluidResource(stack.copyWithAmount(FluidType.BUCKET_VOLUME));
-    }
-
-    /// Creates a FluidResource using the default or copy of the passed in fluid stack. Note the amount is lost.
-    ///
-    /// @param template stack to copy with a size of 1
-    /// @return If null was given, an empty resource is returned.
-    ///         If there were no patches on the stack's data components, the fluid's default resource will be returned, otherwise a new instance with the copied stack.
-    public static FluidResource of(@Nullable FluidStackTemplate template) {
-        if (template == null) {
-            return EMPTY;
-        }
-        if (template.components().isEmpty()) {
-            return of(template.fluid());
-        }
-
-        var stack = template.create();
-        stack.setAmount(FluidType.BUCKET_VOLUME);
-        return new FluidResource(stack);
     }
 
     /**
@@ -170,8 +151,8 @@ public final class FluidResource implements DataComponentHolderResource<Fluid> {
      * @return the fluid holder of this resource
      */
     @Override
-    public Holder<Fluid> typeHolder() {
-        return innerStack.typeHolder();
+    public Holder<Fluid> getHolder() {
+        return innerStack.getFluidHolder();
     }
 
     /**
@@ -202,7 +183,7 @@ public final class FluidResource implements DataComponentHolderResource<Fluid> {
     }
 
     @Override
-    public <D> FluidResource with(DataComponentType<D> type, @Nullable D data) {
+    public <D> FluidResource with(DataComponentType<D> type, D data) {
         if (isEmpty()) return FluidResource.EMPTY;
         if (Objects.equals(get(type), data)) return this;
 
@@ -213,7 +194,7 @@ public final class FluidResource implements DataComponentHolderResource<Fluid> {
 
     //This is overridden to return FluidResource to allow method chaining
     @Override
-    public <D> FluidResource with(Supplier<? extends DataComponentType<D>> type, @Nullable D data) {
+    public <D> FluidResource with(Supplier<? extends DataComponentType<D>> type, D data) {
         return with(type.get(), data);
     }
 
@@ -275,13 +256,6 @@ public final class FluidResource implements DataComponentHolderResource<Fluid> {
      */
     public boolean matches(FluidStack stack) {
         return FluidStack.isSameFluidSameComponents(stack, innerStack);
-    }
-
-    /// {@return true if this resource matches the fluid and components of the passed template}
-    ///
-    /// @param template the fluid stack template to check
-    public boolean matches(@Nullable FluidStackTemplate template) {
-        return FluidStack.isSameFluidSameComponents(innerStack, template);
     }
 
     /**

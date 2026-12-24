@@ -103,12 +103,12 @@ public final class FabricPlatform implements Platform {
     public <T extends CustomPacketPayload> void registerPayload(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
                                                                 @Nullable IPayloadHandler<T> onServer, @Nullable IPayloadHandler<T> onClient) {
         if (onServer != null) {
-            PayloadTypeRegistry.serverboundPlay().registerLarge(type, codec, MAX_PACKET);
+            PayloadTypeRegistry.playC2S().registerLarge(type, codec, MAX_PACKET);
             ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) ->
                     onServer.handle(payload, new Context(context.player(), PacketFlow.SERVERBOUND, context.responseSender()::sendPacket)));
         }
         if (onClient != null) {
-            PayloadTypeRegistry.clientboundPlay().registerLarge(type, codec, MAX_PACKET);
+            PayloadTypeRegistry.playS2C().registerLarge(type, codec, MAX_PACKET);
             if (isClient()) industrialnexus.neo.fabric.client.ClientNetwork.receive(type, onClient);
         }
     }

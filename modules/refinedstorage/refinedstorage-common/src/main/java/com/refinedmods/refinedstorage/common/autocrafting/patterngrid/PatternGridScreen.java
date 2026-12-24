@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.api.autocrafting.PatternOutputRenderingScreen;
@@ -13,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
@@ -160,33 +161,33 @@ public class PatternGridScreen extends AbstractGridScreen<PatternGridContainerMe
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
         if (renderer != null) {
             renderer.render(graphics, mouseX, mouseY, partialTicks);
         }
-        super.extractContents(graphics, mouseX, mouseY, partialTicks);
+        super.renderContents(graphics, mouseX, mouseY, partialTicks);
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                   final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+        super.renderBackground(graphics, mouseX, mouseY, partialTicks);
         if (renderer != null) {
             renderer.renderBackground(graphics, partialTicks, mouseX, mouseY);
         }
     }
 
     @Override
-    protected void extractTooltip(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        super.extractTooltip(graphics, x, y);
+    protected void renderTooltip(final GuiGraphics graphics, final int x, final int y) {
+        super.renderTooltip(graphics, x, y);
         if (renderer != null) {
             renderer.renderTooltip(font, hoveredSlot, graphics, x, y);
         }
     }
 
     @Override
-    protected void renderResourceSlots(final GuiGraphicsExtractor graphics) {
+    protected void renderResourceSlots(final GuiGraphics graphics) {
         // no op, we render them in the scissor rendering
     }
 
@@ -233,10 +234,10 @@ public class PatternGridScreen extends AbstractGridScreen<PatternGridContainerMe
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void renderLabels(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+        super.renderLabels(graphics, mouseX, mouseY);
         if (renderer != null) {
-            renderer.extractLabels(graphics, font, mouseX, mouseY);
+            renderer.renderLabels(graphics, font, mouseX, mouseY);
         }
     }
 

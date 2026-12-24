@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.entity.client;
 
 import com.buuz135.industrial.entity.InfinityLauncherProjectileEntity;
@@ -32,7 +33,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
@@ -66,7 +67,7 @@ public class InfinityLauncherProjectileRenderer extends EntityRenderer<InfinityL
         pose.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
         pose.mulPose(Axis.ZP.rotationDegrees(state.xRot + 90.0F));
         pose.translate(0, -0.8, 0);
-        collector.submitModel(projectileModel, Unit.INSTANCE, pose, PROJECTILE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        collector.submitModel(projectileModel, Unit.INSTANCE, pose, projectileModel.renderType(PROJECTILE), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
         pose.popPose();
         super.submit(state, pose, collector, camera);
     }

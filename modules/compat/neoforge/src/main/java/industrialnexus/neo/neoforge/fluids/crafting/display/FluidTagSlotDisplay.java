@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.fluids.crafting.display;
 
 import com.mojang.serialization.MapCodec;
@@ -30,8 +30,8 @@ import industrialnexus.neo.neoforge.common.NeoForgeMod;
  */
 public record FluidTagSlotDisplay(TagKey<Fluid> tag) implements SlotDisplay {
     public static final MapCodec<FluidTagSlotDisplay> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            i -> i.group(TagKey.codec(Registries.FLUID).fieldOf("tag").forGetter(FluidTagSlotDisplay::tag))
-                    .apply(i, FluidTagSlotDisplay::new));
+            p_379704_ -> p_379704_.group(TagKey.codec(Registries.FLUID).fieldOf("tag").forGetter(FluidTagSlotDisplay::tag))
+                    .apply(p_379704_, FluidTagSlotDisplay::new));
     public static final StreamCodec<RegistryFriendlyByteBuf, FluidTagSlotDisplay> STREAM_CODEC = StreamCodec.composite(
             TagKey.streamCodec(Registries.FLUID), FluidTagSlotDisplay::tag, FluidTagSlotDisplay::new);
 
@@ -47,9 +47,9 @@ public record FluidTagSlotDisplay(TagKey<Fluid> tag) implements SlotDisplay {
             if (registries != null) {
                 return registries.lookupOrThrow(Registries.FLUID)
                         .get(this.tag)
-                        .map(t -> t.stream().map(fluids::forStack))
+                        .map(p_380858_ -> p_380858_.stream().map(fluids::forStack))
                         .stream()
-                        .flatMap(s -> s);
+                        .flatMap(p_380859_ -> p_380859_);
             }
         }
 

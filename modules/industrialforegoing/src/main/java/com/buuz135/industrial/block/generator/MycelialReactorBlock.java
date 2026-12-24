@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.block.generator;
 
 import com.buuz135.industrial.block.IndustrialBlock;
@@ -78,11 +79,11 @@ public class MycelialReactorBlock extends IndustrialBlock<MycelialReactorTile> {
         if (player.isShiftKeyDown() && !worldIn.isClientSide() && tileEntity instanceof MycelialReactorTile) {
             List<String> available = MycelialDataManager.getReactorAvailable(((MycelialReactorTile) tileEntity).getOwner(), worldIn, false);
             if (available.size() != IMycelialGeneratorType.TYPES.size()) {
-                player.sendSystemMessage(Component.literal(Component.translatable("text.industrialforegoing.generators_not_running").getString()).withStyle(ChatFormatting.RED));
+                player.displayClientMessage(Component.literal(Component.translatable("text.industrialforegoing.generators_not_running").getString()).withStyle(ChatFormatting.RED), false);
             }
             for (IMycelialGeneratorType type : IMycelialGeneratorType.TYPES) {
                 if (!available.contains(type.getName())) {
-                    player.sendSystemMessage(Component.translatable("block.industrialforegoing.mycelial_" + type.getName()).withStyle(ChatFormatting.RED));
+                    player.displayClientMessage(Component.translatable("block.industrialforegoing.mycelial_" + type.getName()).withStyle(ChatFormatting.RED), false);
                 }
             }
         }
@@ -95,11 +96,11 @@ public class MycelialReactorBlock extends IndustrialBlock<MycelialReactorTile> {
         if (player.isShiftKeyDown() && !worldIn.isClientSide() && tileEntity instanceof MycelialReactorTile) {
             List<String> available = MycelialDataManager.getReactorAvailable(((MycelialReactorTile) tileEntity).getOwner(), worldIn, false);
             if (available.size() != IMycelialGeneratorType.TYPES.size()) {
-                player.sendSystemMessage(Component.literal(Component.translatable("text.industrialforegoing.generators_not_running").getString()).withStyle(ChatFormatting.RED));
+                player.displayClientMessage(Component.literal(Component.translatable("text.industrialforegoing.generators_not_running").getString()).withStyle(ChatFormatting.RED), false);
             }
             for (IMycelialGeneratorType type : IMycelialGeneratorType.TYPES) {
                 if (!available.contains(type.getName())) {
-                    player.sendSystemMessage(Component.translatable("block.industrialforegoing.mycelial_" + type.getName()).withStyle(ChatFormatting.RED));
+                    player.displayClientMessage(Component.translatable("block.industrialforegoing.mycelial_" + type.getName()).withStyle(ChatFormatting.RED), false);
                 }
             }
         }

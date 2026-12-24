@@ -1,11 +1,14 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.neoforge.networking;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
@@ -47,8 +50,8 @@ public class CablePartUnbakedBlockStateModel implements CustomUnbakedBlockStateM
     @SuppressWarnings("deprecation")
     public BlockStateModel bake(final ModelBaker modelBaker) {
         final ModelDebugName debugName = getClass()::toString;
-        final Material.Baked particleMaterial = modelBaker.materials().get(
-            new Material(createIdentifier("block/cable/" + color.getName())),
+        final TextureAtlasSprite particleMaterial = modelBaker.sprites().get(
+            new Material(TextureAtlas.LOCATION_BLOCKS, createIdentifier("block/cable/" + color.getName())),
             debugName
         );
         return new CableBlockStateModel(particleMaterial, modelBaker, color, new SimpleCablePart(partModel));

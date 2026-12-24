@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
@@ -8,7 +9,7 @@ import java.util.function.Consumer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -118,7 +119,7 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
     }
 
     @Override
-    public void renderBackground(final GuiGraphicsExtractor graphics,
+    public void renderBackground(final GuiGraphics graphics,
                                  final float partialTicks,
                                  final int mouseX,
                                  final int mouseY) {
@@ -129,21 +130,21 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
         final int y0 = y + 15;
         final int x1 = x + 106 + 40;
         final int y1 = y + 40 + 60;
-        graphics.entity(this.armorStandPreview, 20.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ANGLE,
+        graphics.submitEntityRenderState(this.armorStandPreview, 20.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ANGLE,
             null, x0, y0, x1, y1);
         graphics.disableScissor();
     }
 
-    private void renderIcons(final GuiGraphicsExtractor graphics, final float partialTicks) {
-        templateIcon.extractRenderState(menu, graphics, partialTicks, leftPos, topPos);
-        baseIcon.extractRenderState(menu, graphics, partialTicks, leftPos, topPos);
-        additionalIcon.extractRenderState(menu, graphics, partialTicks, leftPos, topPos);
+    private void renderIcons(final GuiGraphics graphics, final float partialTicks) {
+        templateIcon.render(menu, graphics, partialTicks, leftPos, topPos);
+        baseIcon.render(menu, graphics, partialTicks, leftPos, topPos);
+        additionalIcon.render(menu, graphics, partialTicks, leftPos, topPos);
     }
 
     @Override
     public void renderTooltip(final Font font,
                               @Nullable final Slot hoveredSlot,
-                              final GuiGraphicsExtractor graphics,
+                              final GuiGraphics graphics,
                               final int mouseX,
                               final int mouseY) {
         if (hoveredSlot == null || hoveredSlot.hasItem()) {
@@ -152,15 +153,15 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
         final int firstSlotIndex = menu.getFirstSmithingTableSlotIndex();
         menu.getSmithingTableTemplateItem().ifPresentOrElse(template -> {
             if (hoveredSlot.index == firstSlotIndex + 1) {
-                graphics.tooltip(font, split(font, template.getBaseSlotDescription()), mouseX, mouseY,
+                graphics.renderTooltip(font, split(font, template.getBaseSlotDescription()), mouseX, mouseY,
                     DefaultTooltipPositioner.INSTANCE, null);
             } else if (hoveredSlot.index == firstSlotIndex + 2) {
-                graphics.tooltip(font, split(font, template.getAdditionSlotDescription()), mouseX, mouseY,
+                graphics.renderTooltip(font, split(font, template.getAdditionSlotDescription()), mouseX, mouseY,
                     DefaultTooltipPositioner.INSTANCE, null);
             }
         }, () -> {
             if (hoveredSlot.index == firstSlotIndex) {
-                graphics.tooltip(font, split(font, MISSING_SMITHING_TEMPLATE_TOOLTIP), mouseX, mouseY,
+                graphics.renderTooltip(font, split(font, MISSING_SMITHING_TEMPLATE_TOOLTIP), mouseX, mouseY,
                     DefaultTooltipPositioner.INSTANCE, null);
             }
         });

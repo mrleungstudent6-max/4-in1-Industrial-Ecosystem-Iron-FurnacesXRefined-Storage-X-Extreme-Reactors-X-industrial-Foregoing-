@@ -77,6 +77,6 @@ side = "BOTH"
 [[dependencies."${mod_id}"]] #optional
 modId = "jei" #mandatory
 type = "optional"
-versionRange = "[29.47.0,)" #mandatory
+versionRange = "[27.55.0,)" #mandatory
 ordering = "NONE"
 side = "CLIENT"

@@ -60,7 +60,7 @@ public abstract class PartBlock extends Block {
     protected static void tellProblem(ServerLevel level, BlockPos pos, Player player) {
         var problem = MachineManager.get(level).diagnose(pos);
         if (problem != null) {
-            player.sendSystemMessage(problem.message().copy().withStyle(ChatFormatting.YELLOW));
+            player.displayClientMessage(problem.message().copy().withStyle(ChatFormatting.YELLOW), false);
         }
     }
 

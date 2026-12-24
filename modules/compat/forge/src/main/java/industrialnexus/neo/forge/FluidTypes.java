@@ -21,7 +21,10 @@ public final class FluidTypes {
             Identifier id = BuiltInRegistries.FLUID.getKey(fluid);
             if (!id.getNamespace().equals("industrialnexus") && ModList.get().getModFileById(id.getNamespace()) == null) continue;
             FluidType type = new FluidType(FluidType.Properties.create().descriptionId(fluid.nexusFluidType().getDescriptionId()).lightLevel(Math.max(fluid.nexusFluidType().getLightLevel(), fluid.defaultFluidState().createLegacyBlock().getLightEmission()))
-                    .canSwim(false).canDrown(false).canPushEntity(false).canExtinguish(false).canHydrate(false).canConvertToSource(false).supportsBoating(false).fallDistanceModifier(1).motionScale(0));
+                    .canSwim(false).canDrown(false).canPushEntity(false).canExtinguish(false).canHydrate(false).canConvertToSource(false).supportsBoating(false).fallDistanceModifier(1).motionScale(0)) {
+                @Override
+                public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions> output) { output.accept(industrialnexus.neo.forge.client.Looks.forge(fluid)); }
+            };
             ForgeRegistries.FLUID_TYPES.get().register(id, type);
             TYPES.put(fluid, type);
         }

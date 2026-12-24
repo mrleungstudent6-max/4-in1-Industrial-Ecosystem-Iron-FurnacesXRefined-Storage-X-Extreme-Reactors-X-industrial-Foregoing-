@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package ironfurnaces.items;
 
 import net.minecraft.core.Holder;
@@ -22,9 +23,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.FuelValues;
 import org.jspecify.annotations.Nullable;
@@ -57,14 +56,13 @@ public class ItemRainbowCoal extends Item {
     }
 
     @Override
-    public @Nullable ItemStackTemplate getCraftingRemainder(ItemInstance instance) {
-        ItemStack stack = (ItemStack) instance;
+    public ItemStack getCraftingRemainder(ItemStack stack) {
         int damage = stack.getDamageValue();
         if (damage + 1 >= 5120) {
-            return null;
+            return ItemStack.EMPTY;
         }
         DataComponentPatch patch = DataComponentPatch.builder().set(DataComponents.DAMAGE, damage + 1).build();
-        return new ItemStackTemplate(this.builtInRegistryHolder(), 1, patch);
+        return new ItemStack(this.builtInRegistryHolder(), 1, patch);
     }
 
     @Override

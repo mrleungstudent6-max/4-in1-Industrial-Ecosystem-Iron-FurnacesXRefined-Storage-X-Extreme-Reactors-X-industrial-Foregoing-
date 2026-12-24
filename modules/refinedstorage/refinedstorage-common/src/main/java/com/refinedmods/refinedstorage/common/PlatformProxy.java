@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common;
 
 import com.refinedmods.refinedstorage.api.core.Action;
@@ -22,7 +23,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -188,7 +189,7 @@ public class PlatformProxy implements Platform {
 
     @Override
     public List<ClientTooltipComponent> processTooltipComponents(final ItemStack stack,
-                                                                 final GuiGraphicsExtractor graphics,
+                                                                 final GuiGraphics graphics,
                                                                  final int mouseX,
                                                                  final Optional<TooltipComponent> imageComponent,
                                                                  final List<Component> components) {

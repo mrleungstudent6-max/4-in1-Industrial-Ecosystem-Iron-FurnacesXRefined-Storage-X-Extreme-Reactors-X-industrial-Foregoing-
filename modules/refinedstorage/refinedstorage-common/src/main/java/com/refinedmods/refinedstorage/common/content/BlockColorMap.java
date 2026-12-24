@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.content;
 
 import com.refinedmods.refinedstorage.common.support.BlockItemProvider;
@@ -7,7 +8,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -16,6 +16,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -45,7 +46,7 @@ public class BlockColorMap<T extends Block & BlockItemProvider<I>, I extends Blo
                                                    final Level level,
                                                    final BlockPos pos,
                                                    final Player player) {
-        final DyeColor color = heldItem.get(DataComponents.DYE);
+        final DyeColor color = heldItem.getItem() instanceof DyeItem dye ? dye.getDyeColor() : null;
         if (color == null || state.getBlock().equals(get(color))) {
             return Optional.empty();
         }

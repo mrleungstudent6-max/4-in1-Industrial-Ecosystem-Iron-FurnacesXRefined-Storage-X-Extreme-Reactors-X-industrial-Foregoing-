@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -8,7 +9,7 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -73,8 +74,8 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
+    public void renderImage(final Font font, final int x, final int y, final int w, final int h,
+                             final GuiGraphics graphics) {
         final long now = System.currentTimeMillis();
         if (cycleStart == 0) {
             cycleStart = now;
@@ -84,14 +85,14 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
             cycleStart = now;
         }
         if (outputText != null) {
-            graphics.text(font, outputText, x, y, 0xFFAAAAAA);
+            graphics.drawString(font, outputText, x, y, 0xFFAAAAAA);
         }
         renderInputSlots(x, y + 9 + 2, graphics);
         renderArrow(x, y + 9 + 2, graphics);
         renderResultSlot(font, x, y + 9 + 2, graphics);
     }
 
-    private void renderInputSlots(final int x, final int y, final GuiGraphicsExtractor graphics) {
+    private void renderInputSlots(final int x, final int y, final GuiGraphics graphics) {
         for (int sx = 0; sx < width; ++sx) {
             for (int sy = 0; sy < height; ++sy) {
                 renderInputSlot(x, y, graphics, sx, sy);
@@ -99,7 +100,7 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
         }
     }
 
-    private void renderInputSlot(final int x, final int y, final GuiGraphicsExtractor graphics, final int sx,
+    private void renderInputSlot(final int x, final int y, final GuiGraphics graphics, final int sx,
                                  final int sy) {
         graphics.blitSprite(GUI_TEXTURED, SLOT, x + sx * 18, y + sy * 18, 18, 18);
         final int index = sy * width + sx;
@@ -117,7 +118,7 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
         );
     }
 
-    private void renderArrow(final int x, final int y, final GuiGraphicsExtractor graphics) {
+    private void renderArrow(final int x, final int y, final GuiGraphics graphics) {
         graphics.blitSprite(
             GUI_TEXTURED,
             LIGHT_ARROW,
@@ -128,15 +129,15 @@ class CraftingPatternClientTooltipComponent implements ClientTooltipComponent {
         );
     }
 
-    private void renderResultSlot(final Font font, final int x, final int y, final GuiGraphicsExtractor graphics) {
+    private void renderResultSlot(final Font font, final int x, final int y, final GuiGraphics graphics) {
         final int slotX = x + width * 18 + ARROW_SPACING + LIGHT_ARROW_WIDTH + ARROW_SPACING;
         final int slotY = y + ((height * 18) / 2) - (LARGE_SLOT_HEIGHT / 2);
         graphics.blitSprite(GUI_TEXTURED, LARGE_SLOT, slotX, slotY, LARGE_SLOT_WIDTH, LARGE_SLOT_HEIGHT);
         if (outputStack != null) {
             final int stackX = slotX + 5;
             final int stackY = slotY + 5;
-            graphics.item(outputStack, stackX, stackY);
-            graphics.itemDecorations(font, outputStack, stackX, stackY);
+            graphics.renderItem(outputStack, stackX, stackY);
+            graphics.renderItemDecorations(font, outputStack, stackX, stackY);
         }
     }
 }

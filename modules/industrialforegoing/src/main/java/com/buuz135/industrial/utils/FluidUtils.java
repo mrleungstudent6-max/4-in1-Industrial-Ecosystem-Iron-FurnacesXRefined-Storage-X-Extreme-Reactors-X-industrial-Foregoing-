@@ -20,11 +20,14 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.utils;
 
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.data.AtlasIds;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.material.Fluid;
@@ -94,14 +97,25 @@ public class FluidUtils {
         }
     }
 
-    public static FluidModel getFluidModel(Fluid fluid) {
-        return Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());
+    public static TextureAtlasSprite getSprite(Identifier texture) {
+        return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(texture);
+    }
+
+    public static TextureAtlasSprite getStillSprite(FluidStack stack) {
+        return getSprite(IClientFluidTypeExtensions.of(stack.getFluid()).getStillTexture(stack));
+    }
+
+    public static TextureAtlasSprite getFlowingSprite(FluidStack stack) {
+        return getSprite(IClientFluidTypeExtensions.of(stack.getFluid()).getFlowingTexture(stack));
+    }
+
+    public static int getTint(FluidStack stack) {
+        return IClientFluidTypeExtensions.of(stack.getFluid()).getTintColor(stack);
     }
 
     public static int getFluidColor(FluidStack stack) {
-        var model = getFluidModel(stack.getFluid());
-        int tint = model.fluidTintSource() == null ? -1 : model.fluidTintSource().colorAsStack(stack);
-        var location = model.stillMaterial().sprite().contents().name().withPrefix("textures/").withSuffix(".png");
+        int tint = getTint(stack);
+        var location = getStillSprite(stack).contents().name().withPrefix("textures/").withSuffix(".png");
         return ARGB.multiply(colorCache.computeIfAbsent(location, ColorUtils::getColorFrom), tint);
     }
 

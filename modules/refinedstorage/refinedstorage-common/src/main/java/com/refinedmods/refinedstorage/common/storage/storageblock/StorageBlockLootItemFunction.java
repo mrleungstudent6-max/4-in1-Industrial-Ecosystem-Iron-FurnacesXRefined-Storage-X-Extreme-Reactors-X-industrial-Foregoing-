@@ -1,5 +1,8 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.storage.storageblock;
 
+import com.refinedmods.refinedstorage.common.content.LootFunctions;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.storage.StorageBlockEntity;
 
@@ -11,7 +14,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public class StorageBlockLootItemFunction implements LootItemFunction {
-    public static final MapCodec<? extends LootItemFunction> FUNCTION_CODEC =
+    public static final MapCodec<StorageBlockLootItemFunction> FUNCTION_CODEC =
         MapCodec.unit(StorageBlockLootItemFunction::new);
 
     @Override
@@ -24,7 +27,7 @@ public class StorageBlockLootItemFunction implements LootItemFunction {
     }
 
     @Override
-    public MapCodec<? extends LootItemFunction> codec() {
-        return FUNCTION_CODEC;
+    public LootItemFunctionType<? extends LootItemFunction> getType() {
+        return LootFunctions.INSTANCE.getStorageBlock();
     }
 }

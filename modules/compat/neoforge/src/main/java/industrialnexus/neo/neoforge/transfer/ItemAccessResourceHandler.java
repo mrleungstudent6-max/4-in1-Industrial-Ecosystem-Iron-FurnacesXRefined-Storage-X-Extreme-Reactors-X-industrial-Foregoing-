@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.transfer;
 
 import java.util.Objects;
@@ -11,7 +11,6 @@ import industrialnexus.neo.neoforge.transfer.access.ItemAccess;
 import industrialnexus.neo.neoforge.transfer.item.ItemResource;
 import industrialnexus.neo.neoforge.transfer.resource.Resource;
 import industrialnexus.neo.neoforge.transfer.transaction.TransactionContext;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Base implementation of a {@link ResourceHandler} backed by an {@link ItemAccess}.
@@ -57,12 +56,11 @@ public abstract class ItemAccessResourceHandler<T extends Resource> implements R
      * @param newResource    the new resource, <strong>never empty</strong>: empty is indicated by a 0 amount
      * @param newAmount      the new amount
      * @return {@code accessResource} updated with the new resource and amount,
-     *         or {@link ItemResource#EMPTY} if the new resource or amount cannot be stored,
-     *         or {@code null} if the container items should be consumed instead of replaced
+     *         or {@link ItemResource#EMPTY} if the new resource or amount cannot be stored
      * @implNote This function <strong>should not</strong> mutate the {@linkplain #itemAccess item access},
      *           that will be done by the calling code based on the results of this function.
      */
-    @Nullable
+    // TODO: we could allow returning null when the resource/amount should be deleted, to allow for "consumable" implementations with minimal effort
     protected abstract ItemResource update(ItemResource accessResource, int index, T newResource, int newAmount);
 
     /**
@@ -140,9 +138,7 @@ public abstract class ItemAccessResourceHandler<T extends Resource> implements R
             if (insertedPerItem > 0) {
                 ItemResource filledResource = update(accessResource, index, resource, insertedPerItem + currentAmountPerItem);
 
-                if (filledResource == null) {
-                    return insertedPerItem * itemAccess.extract(itemAccess.getResource(), accessAmount, transaction);
-                } else if (!filledResource.isEmpty()) {
+                if (!filledResource.isEmpty()) {
                     return insertedPerItem * itemAccess.exchange(filledResource, accessAmount, transaction);
                 }
             }
@@ -171,9 +167,7 @@ public abstract class ItemAccessResourceHandler<T extends Resource> implements R
             if (extractedPerItem > 0) {
                 ItemResource emptiedResource = update(accessResource, index, resource, currentAmountPerItem - extractedPerItem);
 
-                if (emptiedResource == null) {
-                    return extractedPerItem * itemAccess.extract(itemAccess.getResource(), accessAmount, transaction);
-                } else if (!emptiedResource.isEmpty()) {
+                if (!emptiedResource.isEmpty()) {
                     return extractedPerItem * itemAccess.exchange(emptiedResource, accessAmount, transaction);
                 }
             }

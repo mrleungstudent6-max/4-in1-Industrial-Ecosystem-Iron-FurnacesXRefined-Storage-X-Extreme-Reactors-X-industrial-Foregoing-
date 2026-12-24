@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.utils;
 
 import net.minecraft.client.Minecraft;
@@ -48,7 +49,7 @@ public class ColorUtils {
 
     public static int getColorFrom(TextureAtlasSprite sprite) {
         if (sprite == null) return -1;
-        if (sprite.contents().getUniqueFrames().isEmpty()) return -1;
+        if (sprite.contents().getUniqueFrames().findAny().isEmpty()) return -1;
         float total = 0, red = 0, blue = 0, green = 0;
         for (int x = 0; x < sprite.contents().width(); x++) {
             for (int y = 0; y < sprite.contents().height(); y++) {

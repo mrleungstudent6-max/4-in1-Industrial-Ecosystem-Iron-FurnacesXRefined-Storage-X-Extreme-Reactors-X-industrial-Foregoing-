@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.recipe.serializer;
 
 import com.hrznstudio.titanium.Titanium;
@@ -28,7 +29,7 @@ public final class GenericSerializer {
         StreamCodec<RegistryFriendlyByteBuf, T> streamCodec = StreamCodec.ofMember(
             (value, output) -> toNetwork(recipeClass, output, value),
             input -> fromNetwork(recipeClass, input));
-        return new RecipeSerializer<>(codec, streamCodec);
+        return new SimpleRecipeSerializer<>(codec, streamCodec);
     }
 
     // Reading from a packet buffer

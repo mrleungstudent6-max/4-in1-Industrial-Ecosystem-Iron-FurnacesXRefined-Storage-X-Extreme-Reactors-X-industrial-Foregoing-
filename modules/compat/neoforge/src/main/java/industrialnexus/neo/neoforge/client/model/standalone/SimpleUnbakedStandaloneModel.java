@@ -3,20 +3,20 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.client.model.standalone;
 
-import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.renderer.block.dispatch.SingleVariant;
+import java.util.function.BiFunction;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.block.model.SingleVariant;
+import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.resources.model.QuadCollection;
 import net.minecraft.client.resources.model.ResolvedModel;
-import net.minecraft.client.resources.model.SimpleModelWrapper;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -35,7 +35,7 @@ import net.minecraft.resources.Identifier;
  */
 public final class SimpleUnbakedStandaloneModel<T> implements UnbakedStandaloneModel<T> {
     private final Identifier modelId;
-    private final SimpleBaker<T> bake;
+    private final BiFunction<ResolvedModel, ModelBaker, T> bake;
 
     /**
      * Construct a new {@link SimpleUnbakedStandaloneModel}.
@@ -43,14 +43,14 @@ public final class SimpleUnbakedStandaloneModel<T> implements UnbakedStandaloneM
      * @param modelId The id of the model to load.
      * @param bake    The function to bake the model, converting a {@link ResolvedModel} into the required type.
      */
-    public SimpleUnbakedStandaloneModel(Identifier modelId, SimpleBaker<T> bake) {
+    public SimpleUnbakedStandaloneModel(Identifier modelId, BiFunction<ResolvedModel, ModelBaker, T> bake) {
         this.modelId = modelId;
         this.bake = bake;
     }
 
     @Override
-    public T bake(ModelBaker baker, ModelDebugName name) {
-        return bake.bake(baker.getModel(modelId), baker, name);
+    public T bake(ModelBaker baker) {
+        return bake.apply(baker.getModel(modelId), baker);
     }
 
     @Override
@@ -59,19 +59,19 @@ public final class SimpleUnbakedStandaloneModel<T> implements UnbakedStandaloneM
     }
 
     /**
-     * {@return an unbaked standalone model for a {@link BlockStateModelPart}, baked without additional transformations}
+     * {@return an unbaked standalone model for a {@link BlockModelPart}, baked without additional transformations}
      */
-    public static SimpleUnbakedStandaloneModel<BlockStateModelPart> simpleModelWrapper(Identifier modelId) {
+    public static SimpleUnbakedStandaloneModel<BlockModelPart> simpleModelWrapper(Identifier modelId) {
         return new SimpleUnbakedStandaloneModel<>(
-                modelId, (model, baker, _) -> SimpleModelWrapper.bake(baker, modelId, BlockModelRotation.IDENTITY));
+                modelId, (model, baker) -> SimpleModelWrapper.bake(baker, modelId, BlockModelRotation.IDENTITY));
     }
 
     /**
-     * {@return an unbaked standalone model for a {@link BlockStateModelPart}, baked with the provided {@link ModelState} transformations}
+     * {@return an unbaked standalone model for a {@link BlockModelPart}, baked with the provided {@link ModelState} transformations}
      */
-    public static SimpleUnbakedStandaloneModel<BlockStateModelPart> simpleModelWrapper(Identifier modelId, ModelState modelState) {
+    public static SimpleUnbakedStandaloneModel<BlockModelPart> simpleModelWrapper(Identifier modelId, ModelState modelState) {
         return new SimpleUnbakedStandaloneModel<>(
-                modelId, (model, baker, _) -> SimpleModelWrapper.bake(baker, modelId, modelState));
+                modelId, (model, baker) -> SimpleModelWrapper.bake(baker, modelId, modelState));
     }
 
     /**
@@ -79,7 +79,7 @@ public final class SimpleUnbakedStandaloneModel<T> implements UnbakedStandaloneM
      */
     public static SimpleUnbakedStandaloneModel<BlockStateModel> blockStateModel(Identifier modelId) {
         return new SimpleUnbakedStandaloneModel<>(
-                modelId, (model, baker, _) -> new SingleVariant(SimpleModelWrapper.bake(baker, modelId, BlockModelRotation.IDENTITY)));
+                modelId, (model, baker) -> new SingleVariant(SimpleModelWrapper.bake(baker, modelId, BlockModelRotation.IDENTITY)));
     }
 
     /**
@@ -87,7 +87,7 @@ public final class SimpleUnbakedStandaloneModel<T> implements UnbakedStandaloneM
      */
     public static SimpleUnbakedStandaloneModel<BlockStateModel> blockStateModel(Identifier modelId, ModelState modelState) {
         return new SimpleUnbakedStandaloneModel<>(
-                modelId, (model, baker, _) -> new SingleVariant(SimpleModelWrapper.bake(baker, modelId, modelState)));
+                modelId, (model, baker) -> new SingleVariant(SimpleModelWrapper.bake(baker, modelId, modelState)));
     }
 
     /**
@@ -95,7 +95,7 @@ public final class SimpleUnbakedStandaloneModel<T> implements UnbakedStandaloneM
      */
     public static SimpleUnbakedStandaloneModel<QuadCollection> quadCollection(Identifier modelId) {
         return new SimpleUnbakedStandaloneModel<>(
-                modelId, (model, baker, _) -> model.bakeTopGeometry(model.getTopTextureSlots(), baker, BlockModelRotation.IDENTITY));
+                modelId, (model, baker) -> model.bakeTopGeometry(model.getTopTextureSlots(), baker, BlockModelRotation.IDENTITY));
     }
 
     /**
@@ -103,11 +103,6 @@ public final class SimpleUnbakedStandaloneModel<T> implements UnbakedStandaloneM
      */
     public static SimpleUnbakedStandaloneModel<QuadCollection> quadCollection(Identifier modelId, ModelState modelState) {
         return new SimpleUnbakedStandaloneModel<>(
-                modelId, (model, baker, _) -> model.bakeTopGeometry(model.getTopTextureSlots(), baker, modelState));
-    }
-
-    @FunctionalInterface
-    public interface SimpleBaker<T> {
-        T bake(ResolvedModel model, ModelBaker baker, ModelDebugName name);
+                modelId, (model, baker) -> model.bakeTopGeometry(model.getTopTextureSlots(), baker, modelState));
     }
 }

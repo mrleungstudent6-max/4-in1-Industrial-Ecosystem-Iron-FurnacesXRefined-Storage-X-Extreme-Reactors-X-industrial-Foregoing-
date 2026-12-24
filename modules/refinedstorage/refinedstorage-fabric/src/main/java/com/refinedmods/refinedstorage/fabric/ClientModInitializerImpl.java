@@ -1,5 +1,10 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.fabric;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
+import com.refinedmods.refinedstorage.common.util.IdentifierUtil;
 import com.refinedmods.refinedstorage.common.AbstractClientModInitializer;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.support.HelpTooltipComponent;
@@ -68,11 +73,11 @@ import java.util.List;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEvent;
-import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
@@ -112,6 +117,14 @@ public class ClientModInitializerImpl extends AbstractClientModInitializer imple
         registerResourceRendering();
         registerAlternativeGridHints();
         registerItemProperties();
+        registerRenderLayers();
+    }
+
+    // Minecraft 1.21.11 does not work out by itself which textures have holes; every block of ours may have some.
+    private void registerRenderLayers() {
+        BuiltInRegistries.BLOCK.stream()
+            .filter(block -> BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(IdentifierUtil.MOD_ID))
+            .forEach(block -> BlockRenderLayerMap.putBlock(block, ChunkSectionLayer.CUTOUT));
     }
 
     private void registerPacketHandlers() {
@@ -272,7 +285,7 @@ public class ClientModInitializerImpl extends AbstractClientModInitializer imple
     }
 
     private void registerCustomTooltips() {
-        ClientTooltipComponentCallback.EVENT.register(d -> {
+        TooltipComponentCallback.EVENT.register(d -> {
             if (d instanceof AbstractUpgradeItem.UpgradeDestinationTooltipComponent(var destinations, var helpText)) {
                 return new CompositeClientTooltipComponent(List.of(
                     new UpgradeDestinationClientTooltipComponent(destinations),
@@ -281,13 +294,13 @@ public class ClientModInitializerImpl extends AbstractClientModInitializer imple
             }
             return null;
         });
-        ClientTooltipComponentCallback.EVENT.register(data -> {
+        TooltipComponentCallback.EVENT.register(data -> {
             if (data instanceof HelpTooltipComponent(Component text)) {
                 return HelpClientTooltipComponent.create(text);
             }
             return null;
         });
-        ClientTooltipComponentCallback.EVENT.register(d -> {
+        TooltipComponentCallback.EVENT.register(d -> {
             if (d instanceof RegulatorUpgradeItem.RegulatorTooltipComponent(var destinations, var helpText, var r)) {
                 return createRegulatorUpgradeClientTooltipComponent(
                     destinations,
@@ -297,7 +310,7 @@ public class ClientModInitializerImpl extends AbstractClientModInitializer imple
             }
             return null;
         });
-        ClientTooltipComponentCallback.EVENT.register(data -> switch (data) {
+        TooltipComponentCallback.EVENT.register(data -> switch (data) {
             case PatternItem.CraftingPatternTooltipComponent component -> PatternTooltipCache.getComponent(component);
             case PatternItem.ProcessingPatternTooltipComponent component -> PatternTooltipCache.getComponent(component);
             case PatternItem.StonecutterPatternTooltipComponent component ->
@@ -311,25 +324,25 @@ public class ClientModInitializerImpl extends AbstractClientModInitializer imple
     private void registerKeyMappings() {
         final KeyMapping.Category category = KeyMapping.Category.register(createIdentifier("keymappings"));
 
-        KeyMappings.INSTANCE.setFocusSearchBar(KeyMappingHelper.registerKeyMapping(new KeyMapping(
+        KeyMappings.INSTANCE.setFocusSearchBar(KeyBindingHelper.registerKeyBinding(new KeyMapping(
             ContentNames.FOCUS_SEARCH_BAR_TRANSLATION_KEY,
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_TAB,
             category
         )));
-        KeyMappings.INSTANCE.setOpenWirelessGrid(KeyMappingHelper.registerKeyMapping(new KeyMapping(
+        KeyMappings.INSTANCE.setOpenWirelessGrid(KeyBindingHelper.registerKeyBinding(new KeyMapping(
             ContentNames.OPEN_WIRELESS_GRID_TRANSLATION_KEY,
             InputConstants.Type.KEYSYM,
             InputConstants.UNKNOWN.getValue(),
             category
         )));
-        KeyMappings.INSTANCE.setOpenPortableGrid(KeyMappingHelper.registerKeyMapping(new KeyMapping(
+        KeyMappings.INSTANCE.setOpenPortableGrid(KeyBindingHelper.registerKeyBinding(new KeyMapping(
             ContentNames.OPEN_PORTABLE_GRID_TRANSLATION_KEY,
             InputConstants.Type.KEYSYM,
             InputConstants.UNKNOWN.getValue(),
             category
         )));
-        KeyMappings.INSTANCE.setOpenWirelessAutocraftingMonitor(KeyMappingHelper.registerKeyMapping(new KeyMapping(
+        KeyMappings.INSTANCE.setOpenWirelessAutocraftingMonitor(KeyBindingHelper.registerKeyBinding(new KeyMapping(
             ContentNames.OPEN_WIRELESS_AUTOCRAFTING_MONITOR_TRANSLATION_KEY,
             InputConstants.Type.KEYSYM,
             InputConstants.UNKNOWN.getValue(),

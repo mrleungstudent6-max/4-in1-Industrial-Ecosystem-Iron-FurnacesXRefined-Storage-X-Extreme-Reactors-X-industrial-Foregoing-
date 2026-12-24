@@ -2,8 +2,8 @@ package industrialnexus.neo.neoforge.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
-import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.client.renderer.state.BlockOutlineRenderState;
+import net.minecraft.client.renderer.state.LevelRenderState;
 
 /** Draws something with, or in place of, the outline of a block. */
 public interface CustomBlockOutlineRenderer {

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -5,7 +6,7 @@ import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceRendering;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.network.chat.Component;
@@ -53,10 +54,10 @@ public class TaskCompletedToast implements Toast {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final Font font, final long l) {
+    public void render(final GuiGraphics graphics, final Font font, final long l) {
         graphics.blitSprite(GUI_TEXTURED, SPRITE, 0, 0, width(), height());
         rendering.render(resource, graphics, 8, 8);
-        graphics.text(font, TITLE, 8 + 18 + MARGIN, 7, 0xFFFFA500);
-        graphics.text(font, resourceTitle, 8 + 18 + MARGIN, 7 + 2 + 9, 0xFFFFFFFF);
+        graphics.drawString(font, TITLE, 8 + 18 + MARGIN, 7, 0xFFFFA500);
+        graphics.drawString(font, resourceTitle, 8 + 18 + MARGIN, 7 + 2 + 9, 0xFFFFFFFF);
     }
 }

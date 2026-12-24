@@ -1,10 +1,11 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.tooltip;
 
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -55,7 +56,7 @@ public class HelpClientTooltipComponent implements ClientTooltipComponent {
     }
 
     @Override
-    public void extractText(final GuiGraphicsExtractor graphics, final Font font, final int x, final int y) {
+    public void renderText(final GuiGraphics graphics, final Font font, final int x, final int y) {
         final int xx = x + HELP_ICON_SIZE + HELP_ICON_MARGIN;
         int yy = y + paddingTop;
         for (final FormattedCharSequence line : lines) {
@@ -65,8 +66,8 @@ public class HelpClientTooltipComponent implements ClientTooltipComponent {
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
+    public void renderImage(final Font font, final int x, final int y, final int w, final int h,
+                             final GuiGraphics graphics) {
         graphics.blitSprite(GUI_TEXTURED, SPRITE, x, y + (paddingTop / 2), HELP_ICON_SIZE, HELP_ICON_SIZE);
     }
 

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "titanium",
   "version": "${version}",
-  "name": "Titanium (unofficial 26.1.2 port)",
-  "description": "UNOFFICIAL: changed by Industrial Nexus to run on Minecraft 26.1.2 and Fabric; its authors do not support this version. LGPL-3.0.",
+  "name": "Titanium (unofficial 1.21.11 port)",
+  "description": "UNOFFICIAL: changed by Industrial Nexus to run on Minecraft 1.21.11 and Fabric; its authors do not support this version. LGPL-3.0.",
   "authors": [
     "TheCodedOne",
     "Buuz135"
@@ -17,7 +17,7 @@
   },
   "depends": {
     "fabricloader": ">=0.20.0",
-    "minecraft": "26.1.2",
+    "minecraft": "1.21.11",
     "industrialnexus_compat": "*"
   }
 }

@@ -1,5 +1,6 @@
 package industrialnexus.extremereactors.recipe;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.PlacementInfo;
@@ -25,7 +26,7 @@ public interface MachineRecipe extends Recipe<CraftingInput> {
     }
 
     @Override
-    default ItemStack assemble(CraftingInput input) {
+    default ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         return ItemStack.EMPTY;
     }
 

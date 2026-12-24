@@ -1,5 +1,7 @@
 package industrialnexus.extremereactors.client;
 
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.minecraft.data.AtlasIds;
 import industrialnexus.extremereactors.ExtremeReactors;
 import industrialnexus.extremereactors.Kind;
 import industrialnexus.extremereactors.PartType;
@@ -8,7 +10,7 @@ import industrialnexus.extremereactors.entity.Sensor;
 import industrialnexus.extremereactors.net.PartMenu;
 import industrialnexus.extremereactors.net.Payloads;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -44,7 +46,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     private interface Painter {
-        void paint(GuiGraphicsExtractor graphics, int x, int y);
+        void paint(GuiGraphics graphics, int x, int y);
     }
 
     private final Identifier background;
@@ -59,7 +61,10 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     private int builtBehavior = -2;
 
     public PartScreen(PartMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, 224, 166);
+        super(menu, inventory, title);
+        imageWidth = 224;
+        imageHeight = 166;
+        inventoryLabelY = imageHeight - 94;
         kind = menu.missing() ? Kind.REACTOR : menu.entity.part.kind();
         type = menu.missing() ? PartType.CONTROLLER : menu.entity.type();
         background = ExtremeReactors.id("textures/gui/multiblock/" + (!menu.missing() && menu.entity.part.tier() == Tier.REINFORCED ? "reinforced" : "basic") + "_background.png");
@@ -371,13 +376,13 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     private void text(int x, int y, Supplier<Component> text) {
-        widgets.add(new Widget(x, y, 0, 0, (graphics, px, py) -> graphics.text(font, text.get(), px, py, TEXT, false), List::of));
+        widgets.add(new Widget(x, y, 0, 0, (graphics, px, py) -> graphics.drawString(font, text.get(), px, py, TEXT, false), List::of));
     }
 
     private void centered(int x, int y, Supplier<Component> text) {
         widgets.add(new Widget(x, y, 0, 0, (graphics, px, py) -> {
             Component line = text.get();
-            graphics.text(font, line, px - font.width(line) / 2, py, TEXT, false);
+            graphics.drawString(font, line, px - font.width(line) / 2, py, TEXT, false);
         }, List::of));
     }
 
@@ -387,8 +392,8 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         widgets.add(new Widget(x, y, 16, 16, (graphics, px, py) -> {
             if (state().contains(key)) {
                 slot(graphics, px, py);
-                graphics.item(stack.get(), px, py);
-                graphics.itemDecorations(font, stack.get(), px, py);
+                graphics.renderItem(stack.get(), px, py);
+                graphics.renderItemDecorations(font, stack.get(), px, py);
             }
         }, () -> stack.get().isEmpty() ? List.of() : List.of(stack.get().getHoverName())));
     }
@@ -460,12 +465,14 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         }));
     }
 
-    private void fluid(GuiGraphicsExtractor graphics, int x, int y, int height, Fluid fluid) {
-        var model = minecraft.getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());
-        int color = model.fluidTintSource() == null ? -1 : model.fluidTintSource().colorAsStack(new FluidStack(fluid, 1));
+    private void fluid(GuiGraphics graphics, int x, int y, int height, Fluid fluid) {
+        FluidStack stack = new FluidStack(fluid, 1);
+        IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(fluid);
+        var sprite = minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(extensions.getStillTexture(stack));
+        int color = extensions.getTintColor(stack);
         graphics.enableScissor(x, y, x + 16, y + height);
         for (int bottom = y + height; bottom > y; bottom -= 16) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, model.stillMaterial().sprite(), x, bottom - 16, 16, 16, color);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, bottom - 16, 16, 16, color);
         }
         graphics.disableScissor();
     }
@@ -539,15 +546,15 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         }
     }
 
-    private static void slot(GuiGraphicsExtractor graphics, int x, int y) {
+    private static void slot(GuiGraphics graphics, int x, int y) {
         graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xff373737);
         graphics.fill(x, y, x + 17, y + 17, 0xffffffff);
         graphics.fill(x, y, x + 16, y + 16, 0xff8b8b8b);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
-        super.extractBackground(graphics, mouseX, mouseY, partial);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
+        super.renderBackground(graphics, mouseX, mouseY, partial);
         graphics.blit(RenderPipelines.GUI_TEXTURED, background, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
         menu.slots.forEach(slot -> slot(graphics, leftPos + slot.x, topPos + slot.y));
         for (Widget widget : widgets) {
@@ -556,13 +563,13 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        graphics.text(font, title, titleLabelX, titleLabelY, TEXT, false);
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        graphics.drawString(font, title, titleLabelX, titleLabelY, TEXT, false);
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        super.renderTooltip(graphics, mouseX, mouseY);
         for (Widget widget : widgets) {
             if (widget.width > 0 && isHovering(widget.x, widget.y, widget.width, widget.height, mouseX, mouseY)) {
                 List<Component> lines = widget.tooltip.get();
@@ -582,5 +589,16 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
             }
         }
         return super.keyPressed(event);
+    }
+
+    // Minecraft 1.21.11 has a separate method for the background and does not draw the slot tooltip by itself.
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        super.render(graphics, mouseX, mouseY, partialTicks);
+        renderTooltip(graphics, mouseX, mouseY);
     }
 }

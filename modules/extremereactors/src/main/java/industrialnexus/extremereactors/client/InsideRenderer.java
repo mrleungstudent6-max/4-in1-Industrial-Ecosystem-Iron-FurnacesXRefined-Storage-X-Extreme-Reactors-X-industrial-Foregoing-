@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -126,8 +126,7 @@ final class InsideRenderer implements BlockEntityRenderer<PartEntity, InsideRend
         block.blockPos = pos;
         block.blockState = state.setValue(InnerBlock.Rotor.SPINNING, false);
         block.biome = level.getBiome(pos);
-        block.cardinalLighting = level.cardinalLighting();
-        block.lightEngine = level.getLightEngine();
+        block.level = level;
         found.add(block);
         return true;
     }

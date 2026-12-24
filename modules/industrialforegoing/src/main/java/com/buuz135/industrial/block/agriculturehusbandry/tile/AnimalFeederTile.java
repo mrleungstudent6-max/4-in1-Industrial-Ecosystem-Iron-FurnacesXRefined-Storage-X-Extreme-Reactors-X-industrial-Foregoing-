@@ -19,6 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
@@ -118,7 +119,7 @@ public class AnimalFeederTile extends IndustrialAreaWorkingTile<AnimalFeederTile
         } else {
             var useRemainder = food.get(DataComponents.USE_REMAINDER);
             var craftingRemainder = useRemainder != null ? useRemainder.convertInto() : food.getCraftingRemainder();
-            remainder = craftingRemainder == null ? ItemStack.EMPTY : craftingRemainder.create();
+            remainder = craftingRemainder.copy();
         }
         ItemStack overflow = ItemUtil.insertItemReturnRemaining(input, remainder, false, null);
         if (!overflow.isEmpty()) {

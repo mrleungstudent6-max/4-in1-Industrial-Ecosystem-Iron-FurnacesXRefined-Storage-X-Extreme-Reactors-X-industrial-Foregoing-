@@ -515,7 +515,7 @@ public abstract class BlockIronFurnaceContainerBase extends AbstractContainerMen
                     if (te.getItem(3).getItem() instanceof ItemAugmentSmoking)
                     {
                         if (te.getSmokingBurn(itemstack1) > 0) {
-                            if (itemstack1.getCraftingRemainder() != null)
+                            if (!itemstack1.getCraftingRemainder().isEmpty())
                             {
                                 if (te.getItem(6).isEmpty())
                                 {

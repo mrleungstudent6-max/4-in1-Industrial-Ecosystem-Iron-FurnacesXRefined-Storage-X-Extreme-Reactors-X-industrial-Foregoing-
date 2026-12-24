@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -17,7 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -111,7 +112,7 @@ public abstract class AbstractBaseContainerMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public void clicked(final int slotIndex, final int buttonNum, final ContainerInput containerInput,
+    public void clicked(final int slotIndex, final int buttonNum, final ClickType containerInput,
                         final Player player) {
         final Slot slot = slotIndex >= 0 ? getSlot(slotIndex) : null;
         if (isSwappingDisabledSlotWithNumberKeys(buttonNum, containerInput)) {
@@ -140,9 +141,9 @@ public abstract class AbstractBaseContainerMenu extends AbstractContainerMenu {
         return super.canTakeItemForPickAll(stack, slot);
     }
 
-    private boolean isSwappingDisabledSlotWithNumberKeys(final int buttonNum, final ContainerInput input) {
+    private boolean isSwappingDisabledSlotWithNumberKeys(final int buttonNum, final ClickType input) {
         return disabledSlot != null
-            && input == ContainerInput.SWAP
+            && input == ClickType.SWAP
             && disabledSlot.isDisabled(buttonNum);
     }
 

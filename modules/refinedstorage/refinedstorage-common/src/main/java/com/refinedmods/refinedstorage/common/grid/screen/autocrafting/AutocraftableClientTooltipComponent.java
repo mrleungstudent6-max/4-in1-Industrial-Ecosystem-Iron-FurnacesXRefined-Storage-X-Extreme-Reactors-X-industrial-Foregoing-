@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.grid.screen.autocrafting;
 
 import com.refinedmods.refinedstorage.common.grid.AutocraftableResourceHint;
@@ -5,7 +6,7 @@ import com.refinedmods.refinedstorage.common.support.tooltip.SmallText;
 import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -56,7 +57,7 @@ public class AutocraftableClientTooltipComponent implements ClientTooltipCompone
     }
 
     @Override
-    public void extractText(final GuiGraphicsExtractor graphics, final Font font, final int x, final int y) {
+    public void renderText(final GuiGraphics graphics, final Font font, final int x, final int y) {
         final int yOffset = SmallText.isSmall() ? 2 : 0;
         SmallText.render(
             graphics,
@@ -71,8 +72,8 @@ public class AutocraftableClientTooltipComponent implements ClientTooltipCompone
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
+    public void renderImage(final Font font, final int x, final int y, final int w, final int h,
+                             final GuiGraphics graphics) {
         graphics.blitSprite(GUI_TEXTURED, ICON, x, y, ICON_SIZE, ICON_SIZE);
     }
 }

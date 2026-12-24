@@ -14,7 +14,7 @@ import industrialnexus.neo.neoforge.event.TagsUpdatedEvent;
 import industrialnexus.neo.neoforge.event.entity.player.PlayerEvent;
 import industrialnexus.neo.neoforge.event.entity.player.PlayerInteractEvent;
 import industrialnexus.neo.neoforge.event.level.LevelEvent;
-import industrialnexus.neo.neoforge.event.level.block.BreakBlockEvent;
+import industrialnexus.neo.neoforge.event.level.BlockEvent;
 import industrialnexus.neo.neoforge.event.server.ServerStartingEvent;
 import industrialnexus.neo.neoforge.event.server.ServerStoppedEvent;
 import industrialnexus.neo.neoforge.event.tick.LevelTickEvent;
@@ -35,9 +35,9 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -79,16 +79,16 @@ public final class FabricMain implements ModInitializer {
     private static void world() {
         ServerTickEvents.START_SERVER_TICK.register(server -> NeoForge.EVENT_BUS.post(new ServerTickEvent.Pre(() -> true, server)));
         ServerTickEvents.END_SERVER_TICK.register(server -> NeoForge.EVENT_BUS.post(new ServerTickEvent.Post(() -> true, server)));
-        ServerTickEvents.START_LEVEL_TICK.register(level -> NeoForge.EVENT_BUS.post(new LevelTickEvent.Pre(() -> true, level)));
-        ServerTickEvents.END_LEVEL_TICK.register(level -> NeoForge.EVENT_BUS.post(new LevelTickEvent.Post(() -> true, level)));
-        ServerLevelEvents.UNLOAD.register((server, level) -> NeoForge.EVENT_BUS.post(new LevelEvent.Unload(level)));
-        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> NeoForge.EVENT_BUS.post(client ? new TagsUpdatedEvent.ClientPacketReceived(registries, ServerLifecycleHooks.getCurrentServer() != null) : new TagsUpdatedEvent.ServerDataLoad(null, registries)));
+        ServerTickEvents.START_WORLD_TICK.register(level -> NeoForge.EVENT_BUS.post(new LevelTickEvent.Pre(() -> true, level)));
+        ServerTickEvents.END_WORLD_TICK.register(level -> NeoForge.EVENT_BUS.post(new LevelTickEvent.Post(() -> true, level)));
+        ServerWorldEvents.UNLOAD.register((server, level) -> NeoForge.EVENT_BUS.post(new LevelEvent.Unload(level)));
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> NeoForge.EVENT_BUS.post(new TagsUpdatedEvent(registries, client, client && ServerLifecycleHooks.getCurrentServer() != null)));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> NeoForge.EVENT_BUS.post(new RegisterCommandsEvent(dispatcher, environment, context)));
-        CreativeModeTabEvents.MODIFY_OUTPUT_ALL.register((tab, output) -> BuiltInRegistries.CREATIVE_MODE_TAB.getResourceKey(tab).ifPresent(key -> ModLoader.post(new BuildCreativeModeTabContentsEvent(key, output.getContext(), output))));
+        ItemGroupEvents.MODIFY_ENTRIES_ALL.register((tab, output) -> BuiltInRegistries.CREATIVE_MODE_TAB.getResourceKey(tab).ifPresent(key -> ModLoader.post(new BuildCreativeModeTabContentsEvent(key, output.getContext(), output))));
     }
 
     private static void players() {
-        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> !NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, pos, state, player)).isCanceled());
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> !NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, state, player)).isCanceled());
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             var event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, hand, hit.getBlockPos(), hit));
             return event.isCanceled() ? stopped(event.getCancellationResult()) : InteractionResult.PASS;
@@ -104,7 +104,7 @@ public final class FabricMain implements ModInitializer {
     }
 
     private static void server() {
-        PayloadTypeRegistry.clientboundConfiguration().registerLarge(ConfigPayload.TYPE, ConfigPayload.CODEC, 1 << 20);
+        PayloadTypeRegistry.configurationS2C().registerLarge(ConfigPayload.TYPE, ConfigPayload.CODEC, 1 << 20);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             ServerLifecycleHooks.setCurrentServer(server);
             ModConfig.loadAll(ModConfig.Type.SERVER);

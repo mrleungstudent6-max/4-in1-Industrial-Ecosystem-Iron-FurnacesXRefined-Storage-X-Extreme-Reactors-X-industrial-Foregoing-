@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.client.event;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -11,7 +11,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -19,7 +19,6 @@ import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.PreeditEvent;
 import industrialnexus.neo.api.distmarker.Dist;
 import industrialnexus.neo.bus.api.Event;
 import industrialnexus.neo.bus.api.ICancellableEvent;
@@ -39,7 +38,6 @@ import org.lwjgl.glfw.GLFW;
  * @see Render
  * @see MouseInput
  * @see KeyInput
- * @see Preedit
  */
 public abstract class ScreenEvent extends Event {
     private final Screen screen;
@@ -141,21 +139,20 @@ public abstract class ScreenEvent extends Event {
 
     /**
      * Fired when a screen is being drawn.
-     * See the subclasses for the various rendering stages.
+     * See the two subclasses for listening before and after drawing.
      *
      * @see Render.Pre
      * @see Render.Background
-     * @see Render.Foreground
      * @see Render.Post
      */
     public static abstract class Render extends ScreenEvent {
-        private final GuiGraphicsExtractor guiGraphics;
+        private final GuiGraphics guiGraphics;
         private final int mouseX;
         private final int mouseY;
         private final float partialTick;
 
         @ApiStatus.Internal
-        protected Render(Screen screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected Render(Screen screen, GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             super(screen);
             this.guiGraphics = guiGraphics;
             this.mouseX = mouseX;
@@ -166,7 +163,7 @@ public abstract class ScreenEvent extends Event {
         /**
          * {@return the gui graphics used for rendering}
          */
-        public GuiGraphicsExtractor getGuiGraphics() {
+        public GuiGraphics getGuiGraphics() {
             return guiGraphics;
         }
 
@@ -202,7 +199,7 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Pre extends Render implements ICancellableEvent {
             @ApiStatus.Internal
-            public Pre(Screen screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+            public Pre(Screen screen, GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
                 super(screen, guiGraphics, mouseX, mouseY, partialTick);
             }
         }
@@ -220,20 +217,7 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Background extends ScreenEvent.Render {
             @ApiStatus.Internal
-            public Background(Screen screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-                super(screen, guiGraphics, mouseX, mouseY, partialTick);
-            }
-        }
-
-        /// Fired after the screen's main contents and before deferred elements (e.g. tooltips and the preedit overlay).
-        ///
-        /// This event is not [cancellable][ICancellableEvent].
-        ///
-        /// This event is fired on the [main NeoForge event bus][NeoForge#EVENT_BUS],
-        /// only on the [logical client][LogicalSide#CLIENT].
-        public static class Foreground extends Render {
-            @ApiStatus.Internal
-            public Foreground(Screen screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+            public Background(Screen screen, GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
                 super(screen, guiGraphics, mouseX, mouseY, partialTick);
             }
         }
@@ -248,7 +232,7 @@ public abstract class ScreenEvent extends Event {
          */
         public static class Post extends Render {
             @ApiStatus.Internal
-            public Post(Screen screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+            public Post(Screen screen, GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
                 super(screen, guiGraphics, mouseX, mouseY, partialTick);
             }
         }
@@ -934,6 +918,21 @@ public abstract class ScreenEvent extends Event {
         }
 
         /**
+         * {@return a bit field representing the active modifier keys}
+         *
+         * @see InputConstants#MOD_CONTROL CTRL modifier key bit
+         * @see GLFW#GLFW_MOD_SHIFT SHIFT modifier key bit
+         * @see GLFW#GLFW_MOD_ALT ALT modifier key bit
+         * @see GLFW#GLFW_MOD_SUPER SUPER modifier key bit
+         * @see GLFW#GLFW_KEY_CAPS_LOCK CAPS LOCK modifier key bit
+         * @see GLFW#GLFW_KEY_NUM_LOCK NUM LOCK modifier key bit
+         * @see <a href="https://www.glfw.org/docs/latest/group__mods.html" target="_top">the online GLFW documentation</a>
+         */
+        public int getModifiers() {
+            return this.charEvent.modifiers();
+        }
+
+        /**
          * Fired <b>before</b> the character input is handled by the screen.
          *
          * <p>This event is {@linkplain ICancellableEvent cancellable}.
@@ -968,58 +967,6 @@ public abstract class ScreenEvent extends Event {
         }
     }
 
-    /// Fired when an [Input Method Editor (IME) preedit event][PreeditEvent] is received by a screen.
-    ///
-    /// An IME lets users enter text that is not directly available from their keyboard, such as Chinese, Japanese,
-    /// and Korean characters. While input is being composed, the IME supplies temporary preedit text that can change
-    /// until the user commits it.
-    ///
-    /// @see Preedit.Pre
-    /// @see Preedit.Post
-    /// @see GuiEventListener#preeditUpdated(PreeditEvent)
-    public static abstract class Preedit extends ScreenEvent {
-        private final @Nullable PreeditEvent preeditEvent;
-
-        @ApiStatus.Internal
-        public Preedit(Screen screen, @Nullable PreeditEvent preeditEvent) {
-            super(screen);
-            this.preeditEvent = preeditEvent;
-        }
-
-        /// {@return the current preedit composition, or `null` if there is no active composition}
-        public @Nullable PreeditEvent getPreeditEvent() {
-            return preeditEvent;
-        }
-
-        /// Fired **before** the preedit event is received by the screen's preedit handler.
-        ///
-        /// This event is [cancellable][ICancellableEvent]. If this event is canceled, the screen's preedit handler will
-        /// be bypassed and the corresponding [Post][Preedit.Post] will not be fired.
-        ///
-        /// This event is fired on the [main NeoForge event bus][NeoForge#EVENT_BUS],
-        /// only on the [logical client][LogicalSide#CLIENT].
-        public static class Pre extends Preedit implements ICancellableEvent {
-            @ApiStatus.Internal
-            public Pre(Screen screen, @Nullable PreeditEvent preeditEvent) {
-                super(screen, preeditEvent);
-            }
-        }
-
-        /// Fired **after** the screen's preedit handler, only if the corresponding [Pre][Preedit.Pre] event is not
-        /// canceled and the screen's preedit handler returns `false`.
-        ///
-        /// This event is not [cancellable][ICancellableEvent].
-        ///
-        /// This event is fired on the [main NeoForge event bus][NeoForge#EVENT_BUS],
-        /// only on the [logical client][LogicalSide#CLIENT].
-        public static class Post extends Preedit {
-            @ApiStatus.Internal
-            public Post(Screen screen, @Nullable PreeditEvent preeditEvent) {
-                super(screen, preeditEvent);
-            }
-        }
-    }
-
     /**
      * Fired before any {@link Screen} is opened, to allow changing it or preventing it from being opened.
      * All screen layers on the screen are closed before this event is fired.
@@ -1035,7 +982,6 @@ public abstract class ScreenEvent extends Event {
     public static class Opening extends ScreenEvent implements ICancellableEvent {
         @Nullable
         private final Screen currentScreen;
-        @Nullable
         private Screen newScreen;
 
         @ApiStatus.Internal
@@ -1066,7 +1012,7 @@ public abstract class ScreenEvent extends Event {
         /**
          * Sets the new screen to be opened if the event is not cancelled. May be null.
          */
-        public void setNewScreen(@Nullable Screen newScreen) {
+        public void setNewScreen(Screen newScreen) {
             this.newScreen = newScreen;
         }
     }

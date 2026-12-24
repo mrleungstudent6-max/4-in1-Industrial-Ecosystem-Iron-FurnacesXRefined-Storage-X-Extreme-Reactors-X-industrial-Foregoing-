@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.gui.component.custom;
 
 import com.buuz135.industrial.api.conveyor.gui.PositionedGuiComponent;
@@ -30,7 +31,7 @@ import com.buuz135.industrial.utils.Reference;
 import com.hrznstudio.titanium.util.AssetUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.nbt.CompoundTag;
@@ -96,7 +97,7 @@ public abstract class RegulatorFilterGuiComponent extends PositionedGuiComponent
     }
 
     @Override
-    public void drawGuiBackgroundLayer(GuiGraphicsExtractor guiGraphics, int guiX, int guiY, double mouseX, double mouseY) {
+    public void drawGuiBackgroundLayer(GuiGraphics guiGraphics, int guiX, int guiY, double mouseX, double mouseY) {
         int pos = 0;
         for (int i = 0; i < getYSize(); i++) {
             for (int x = 0; x < getXSize(); x++) {
@@ -104,13 +105,13 @@ public abstract class RegulatorFilterGuiComponent extends PositionedGuiComponent
                 int posY = guiY + getXPos() + i * 18;
                 guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_TEXTURE, posX, posY, 176, 0, 18, 18, 256, 256); //blit
                 if (!getFilter().getFilterSlots()[pos].getStack().isEmpty()) {
-                    guiGraphics.item(getFilter().getFilterSlots()[pos].getStack(), posX + 1, posY + 1);
+                    guiGraphics.renderItem(getFilter().getFilterSlots()[pos].getStack(), posX + 1, posY + 1);
                     if (isRegulator()) {
                         guiGraphics.pose().pushMatrix();
                         guiGraphics.nextStratum();
                         guiGraphics.pose().scale(0.5f, 0.5f);
                         String amount = getFilter().getFilterSlots()[pos].getAmount() + "";
-                        guiGraphics.text(Minecraft.getInstance().font, ChatFormatting.WHITE + amount, (int) ((posX + 17 - Minecraft.getInstance().font.width(amount) / 2f) * 2), (posY + 13) * 2, 0xFFFFFF);
+                        guiGraphics.drawString(Minecraft.getInstance().font, ChatFormatting.WHITE + amount, (int) ((posX + 17 - Minecraft.getInstance().font.width(amount) / 2f) * 2), (posY + 13) * 2, 0xFFFFFF);
                         guiGraphics.pose().popMatrix();
                     }
                 }
@@ -120,7 +121,7 @@ public abstract class RegulatorFilterGuiComponent extends PositionedGuiComponent
     }
 
     @Override
-    public void drawGuiForegroundLayer(GuiGraphicsExtractor guiGraphics, int guiX, int guiY, double mouseX, double mouseY) {
+    public void drawGuiForegroundLayer(GuiGraphics guiGraphics, int guiX, int guiY, double mouseX, double mouseY) {
         for (int i = 0; i < getYSize(); i++) {
             for (int x = 0; x < getXSize(); x++) {
                 int posX = guiX + getXPos() + x * 18;

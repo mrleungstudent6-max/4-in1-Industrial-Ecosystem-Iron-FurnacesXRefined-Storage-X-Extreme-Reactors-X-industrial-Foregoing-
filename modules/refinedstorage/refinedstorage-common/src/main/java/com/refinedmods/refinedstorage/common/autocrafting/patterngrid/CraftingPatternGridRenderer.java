@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.support.widget.CheckboxWidget;
@@ -5,7 +6,7 @@ import com.refinedmods.refinedstorage.common.support.widget.CheckboxWidget;
 import java.util.function.Consumer;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -96,7 +97,7 @@ class CraftingPatternGridRenderer implements PatternGridRenderer {
     }
 
     @Override
-    public void renderBackground(final GuiGraphicsExtractor graphics,
+    public void renderBackground(final GuiGraphics graphics,
                                  final float partialTicks,
                                  final int mouseX,
                                  final int mouseY) {

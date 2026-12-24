@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.block_network;
 
 import com.hrznstudio.titanium.block_network.element.NetworkElement;
@@ -45,7 +46,7 @@ public class NetworkManager extends SavedData {
 
     public static NetworkManager get(ServerLevel level) {
         SavedDataType<NetworkManager> type = new SavedDataType<>(
-            Identifier.fromNamespaceAndPath("titanium", NAME),
+            NAME,
             ignored -> new NetworkManager(level),
             ignored -> CompoundTag.CODEC.xmap(tag -> {
                 NetworkManager manager = new NetworkManager(level);

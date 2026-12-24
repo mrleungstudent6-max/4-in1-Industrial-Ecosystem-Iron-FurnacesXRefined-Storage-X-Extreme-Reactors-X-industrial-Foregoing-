@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.containermenu;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -10,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -122,7 +123,7 @@ public abstract class AbstractResourceContainerMenu extends AbstractBaseContaine
     }
 
     @Override
-    public void clicked(final int slotIndex, final int buttonNum, final ContainerInput containerInput, final Player p) {
+    public void clicked(final int slotIndex, final int buttonNum, final ClickType containerInput, final Player p) {
         final Slot slot = slotIndex >= 0 ? getSlot(slotIndex) : null;
         if (slot instanceof ResourceSlot resourceSlot
             && resourceSlot.supportsItemSlotInteractions()

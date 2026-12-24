@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package ironfurnaces.container.slots;
 
 import ironfurnaces.items.ItemHeater;
@@ -45,7 +46,7 @@ public class SlotIronFurnaceInputGenerator extends Slot {
             }
             if (te.getItem(3).getItem() instanceof ItemAugmentSmoking)
             {
-                if (stack.getCraftingRemainder() != null)
+                if (!stack.getCraftingRemainder().isEmpty())
                 {
                     return te.getItem(6).isEmpty() && te.getSmokingBurn(stack) > 0;
                 }
@@ -62,7 +63,7 @@ public class SlotIronFurnaceInputGenerator extends Slot {
 
     @Override
     public ItemStack safeInsert(ItemStack stack, int increment) {
-        if (stack.getCraftingRemainder() != null)
+        if (!stack.getCraftingRemainder().isEmpty())
         {
             if (stack.getCount() > 1)
             {

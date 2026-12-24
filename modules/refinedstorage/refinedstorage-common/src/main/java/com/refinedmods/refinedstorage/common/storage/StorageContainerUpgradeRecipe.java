@@ -1,5 +1,7 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.storage;
 
+import net.minecraft.core.HolderLookup;
 import com.refinedmods.refinedstorage.common.content.RecipeSerializers;
 
 import java.util.ArrayList;
@@ -16,7 +18,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -48,9 +49,9 @@ public class StorageContainerUpgradeRecipe extends ShapelessRecipe {
     public StorageContainerUpgradeRecipe(final List<Holder<Item>> sources, final Holder<Item> part,
                                          final Holder<Item> result) {
         super(
-            new CommonInfo(false),
-            new CraftingBookInfo(CraftingBookCategory.MISC, ""),
-            new ItemStackTemplate(result.value()),
+            "",
+            CraftingBookCategory.MISC,
+            new ItemStack(result.value()),
             getIngredients(sources.stream().map(Holder::value).toList(), part.value())
         );
         this.sources = sources;
@@ -78,12 +79,12 @@ public class StorageContainerUpgradeRecipe extends ShapelessRecipe {
     }
 
     @Override
-    public ItemStack assemble(final CraftingInput input) {
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
         for (int i = 0; i < input.size(); ++i) {
             final ItemStack fromDisk = input.getItem(i);
             if (fromDisk.getItem() instanceof UpgradeableStorageContainer upgrader
-                && sources.contains(fromDisk.typeHolder())) {
-                final ItemStack toDisk = super.assemble(input);
+                && sources.contains(fromDisk.getItemHolder())) {
+                final ItemStack toDisk = super.assemble(input, registries);
                 upgrader.transferTo(fromDisk, toDisk);
                 return toDisk;
             }
@@ -97,9 +98,9 @@ public class StorageContainerUpgradeRecipe extends ShapelessRecipe {
         int validParts = 0;
         for (int i = 0; i < input.size(); ++i) {
             final ItemStack inputStack = input.getItem(i);
-            if (sources.contains(inputStack.typeHolder())) {
+            if (sources.contains(inputStack.getItemHolder())) {
                 validSources++;
-            } else if (inputStack.typeHolder() == part) {
+            } else if (inputStack.getItemHolder() == part) {
                 validParts++;
             }
         }
@@ -112,7 +113,7 @@ public class StorageContainerUpgradeRecipe extends ShapelessRecipe {
         for (int i = 0; i < input.size(); ++i) {
             final ItemStack stack = input.getItem(i);
             if (stack.getItem() instanceof UpgradeableStorageContainer upgrader
-                && sources.contains(stack.typeHolder())) {
+                && sources.contains(stack.getItemHolder())) {
                 final Item sourceStoragePart = upgrader.getVariant().getStoragePart();
                 if (sourceStoragePart != null) {
                     remainingItems.set(i, sourceStoragePart.getDefaultInstance());

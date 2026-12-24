@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.stretching;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -7,7 +8,7 @@ import com.refinedmods.refinedstorage.common.support.widget.ScrollbarWidget;
 import com.refinedmods.refinedstorage.common.support.widget.TextMarquee;
 import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -99,9 +100,9 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                   final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+        super.renderBackground(graphics, mouseX, mouseY, partialTicks);
         final int x = (width - imageWidth) / 2;
         final int y = (height - imageHeight) / 2;
         renderBackground(graphics, x, y);
@@ -109,11 +110,11 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
     }
 
     @Override
-    protected void extractDefaultBackground(final GuiGraphicsExtractor graphics) {
+    protected void extractDefaultBackground(final GuiGraphics graphics) {
         // no op
     }
 
-    private void renderBackground(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    private void renderBackground(final GuiGraphics graphics, final int x, final int y) {
         graphics.blit(GUI_TEXTURED, getTexture(), x, y, 0, 0, imageWidth, TOP_HEIGHT, 256, 256);
         renderStretchingBackground(graphics, x, y + TOP_HEIGHT, visibleRows);
         graphics.blit(
@@ -130,7 +131,7 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
         );
     }
 
-    private void renderRows(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final int x,
+    private void renderRows(final GuiGraphics graphics, final int mouseX, final int mouseY, final int x,
                             final int y) {
         final int topOffset = getTopOffset();
         graphics.enableScissor(
@@ -144,7 +145,7 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
     }
 
     protected abstract void renderRows(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         int x,
         int y,
         int topHeight,
@@ -153,14 +154,14 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
         int mouseY
     );
 
-    protected abstract void renderStretchingBackground(GuiGraphicsExtractor graphics, int x, int y, int rows);
+    protected abstract void renderStretchingBackground(GuiGraphics graphics, int x, int y, int rows);
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        super.extractContents(graphics, mouseX, mouseY, partialTicks);
+        super.renderContents(graphics, mouseX, mouseY, partialTicks);
         if (scrollbar != null) {
-            scrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            scrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
     }
 

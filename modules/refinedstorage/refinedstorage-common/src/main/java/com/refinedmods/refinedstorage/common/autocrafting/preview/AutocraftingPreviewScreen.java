@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.preview;
 
 import com.refinedmods.refinedstorage.api.autocrafting.preview.Preview;
@@ -23,7 +24,7 @@ import java.util.List;
 
 import com.google.common.util.concurrent.RateLimiter;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -398,14 +399,14 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     }
 
     @Override
-    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        super.extractContents(graphics, mouseX, mouseY, partialTicks);
+        super.renderContents(graphics, mouseX, mouseY, partialTicks);
         if (scrollbar != null) {
-            scrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            scrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
         if (requestButtonsScrollbar != null) {
-            requestButtonsScrollbar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            requestButtonsScrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
         if (requestsButtonsVisible) {
             final int requestsInnerX = getRequestButtonsInnerX();
@@ -417,13 +418,13 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
                 requestsInnerY + REQUESTS_INNER_HEIGHT
             );
             for (final AutocraftingRequestButton requestButton : requestButtons) {
-                requestButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+                requestButton.render(graphics, mouseX, mouseY, partialTicks);
             }
             graphics.disableScissor();
         }
     }
 
-    private void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    private void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                  final AutocraftingPreviewStyle style, final int x, final int y) {
         final Preview preview = getMenu().getCurrentRequest().getPreview();
         final TreePreview treePreview = getMenu().getCurrentRequest().getTreePreview();
@@ -438,9 +439,9 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                   final float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+        super.renderBackground(graphics, mouseX, mouseY, partialTicks);
         if (requestsButtonsVisible) {
             graphics.blitSprite(GUI_TEXTURED, CRAFTING_REQUESTS, leftPos - REQUESTS_WIDTH + 4, topPos, REQUESTS_WIDTH,
                 REQUESTS_HEIGHT);
@@ -454,11 +455,11 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
             : PREVIEW_AREA_CONTENTS_TREE_WIDTH;
         graphics.enableScissor(contentsX, contentsY, contentsX + contentsWidth,
             contentsY + PREVIEW_AREA_CONTENTS_HEIGHT);
-        extractContents(graphics, mouseX, mouseY, style, contentsX, contentsY);
+        renderContents(graphics, mouseX, mouseY, style, contentsX, contentsY);
         graphics.disableScissor();
     }
 
-    private void extractContentsBackground(final GuiGraphicsExtractor graphics, final AutocraftingPreviewStyle style,
+    private void extractContentsBackground(final GuiGraphics graphics, final AutocraftingPreviewStyle style,
                                            final int contentsX, final int contentsY) {
         if (style == AutocraftingPreviewStyle.LIST) {
             graphics.blitSprite(GUI_TEXTURED, LIST_PREVIEW, contentsX - 1, contentsY - 1, PREVIEW_AREA_WIDTH,
@@ -489,7 +490,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         return Collections.emptyList();
     }
 
-    private void renderError(final GuiGraphicsExtractor graphics, final PreviewType type, final int y, final int x,
+    private void renderError(final GuiGraphics graphics, final PreviewType type, final int y, final int x,
                              final List<ResourceAmount> outputsOfPatternWithCycle) {
         if (type == PreviewType.CYCLE_DETECTED) {
             renderCycleDetected(graphics, y, x, outputsOfPatternWithCycle);
@@ -502,7 +503,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         }
     }
 
-    private void renderCycleDetected(final GuiGraphicsExtractor graphics, final int y, final int x,
+    private void renderCycleDetected(final GuiGraphics graphics, final int y, final int x,
                                      final List<ResourceAmount> outputsOfPatternWithCycle) {
         int yy = y + 4;
         SmallText.render(
@@ -558,7 +559,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         );
     }
 
-    private void renderRequestTooLargeToHandle(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    private void renderRequestTooLargeToHandle(final GuiGraphics graphics, final int x, final int y) {
         SmallText.render(
             graphics,
             font,
@@ -581,7 +582,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         );
     }
 
-    private void renderCancelled(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    private void renderCancelled(final GuiGraphics graphics, final int x, final int y) {
         SmallText.render(
             graphics,
             font,
@@ -614,7 +615,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         );
     }
 
-    private void renderNotAvailable(final GuiGraphicsExtractor graphics, final int x, final int y) {
+    private void renderNotAvailable(final GuiGraphics graphics, final int x, final int y) {
         SmallText.render(
             graphics,
             font,
@@ -627,7 +628,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         );
     }
 
-    private void renderListPreview(final GuiGraphicsExtractor graphics,
+    private void renderListPreview(final GuiGraphics graphics,
                                    final int mouseX,
                                    final int mouseY,
                                    @Nullable final Preview preview,
@@ -654,7 +655,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
             : (int) scrollbar.getOffset() * ROW_HEIGHT);
     }
 
-    private void renderRow(final GuiGraphicsExtractor graphics,
+    private void renderRow(final GuiGraphics graphics,
                            final int x,
                            final int y,
                            final int i,
@@ -672,7 +673,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         }
     }
 
-    private void renderCell(final GuiGraphicsExtractor graphics,
+    private void renderCell(final GuiGraphics graphics,
                             final int x,
                             final int y,
                             final PreviewItem item,
@@ -708,7 +709,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         }
     }
 
-    private void renderCellBackground(final GuiGraphicsExtractor graphics, final int x, final int y,
+    private void renderCellBackground(final GuiGraphics graphics, final int x, final int y,
                                       final PreviewItem item, final double mouseX, final double mouseY) {
         final boolean hovering =
             isHovering(x + 1 - leftPos, y + 1 - topPos, CELL_WIDTH - 1, CELL_HEIGHT - 1, mouseX, mouseY);
@@ -719,7 +720,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         }
     }
 
-    private void renderCellText(final GuiGraphicsExtractor graphics,
+    private void renderCellText(final GuiGraphics graphics,
                                 final String type,
                                 final ResourceRendering rendering,
                                 final int x,
@@ -738,29 +739,29 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         );
     }
 
-    private void renderTreePreview(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final int x,
+    private void renderTreePreview(final GuiGraphics graphics, final int mouseX, final int mouseY, final int x,
                                    final int y) {
         if (tree == null) {
             return;
         }
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
-        tree.extractRenderState(graphics, mouseX, mouseY, 0);
+        tree.render(graphics, mouseX, mouseY, 0);
         graphics.pose().popMatrix();
         renderTreePreviewVignette(graphics, x, y);
     }
 
-    private void renderTreePreviewVignette(final GuiGraphicsExtractor graphics, final int contentsX,
+    private void renderTreePreviewVignette(final GuiGraphics graphics, final int contentsX,
                                            final int contentsY) {
         graphics.blitSprite(GUI_TEXTURED, TREE_PREVIEW_VIGNETTE, contentsX, contentsY, PREVIEW_AREA_CONTENTS_TREE_WIDTH,
             PREVIEW_AREA_CONTENTS_HEIGHT);
     }
 
     @Override
-    protected void extractTooltip(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        super.extractTooltip(graphics, x, y);
+    protected void renderTooltip(final GuiGraphics graphics, final int x, final int y) {
+        super.renderTooltip(graphics, x, y);
         if (maxButton != null && maxButton.isHovered()) {
-            graphics.tooltip(
+            graphics.renderTooltip(
                 font,
                 List.of(HelpClientTooltipComponent.createAlwaysDisplayed(MAX_HELP)),
                 x,

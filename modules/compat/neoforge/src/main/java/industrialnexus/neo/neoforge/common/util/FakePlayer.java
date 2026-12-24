@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge. Its advancements stay with the real player of the same name (December 2026).
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge. Its advancements stay with the real player of the same name (December 2026).
 package industrialnexus.neo.neoforge.common.util;
 
 import com.mojang.authlib.GameProfile;
@@ -65,7 +65,6 @@ import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
@@ -97,7 +96,7 @@ public class FakePlayer extends ServerPlayer {
     }
 
     @Override
-    public void sendSystemMessage(Component chatComponent, boolean actionBar) {}
+    public void displayClientMessage(Component chatComponent, boolean actionBar) {}
 
     @Override
     public void awardStat(Stat<?> stat, int amount) {}
@@ -114,7 +113,7 @@ public class FakePlayer extends ServerPlayer {
     public void tick() {}
 
     @Override
-    public void updateOptions(ClientInformation information) {}
+    public void updateOptions(ClientInformation p_301998_) {}
 
     @Override
     public OptionalInt openMenu(@Nullable MenuProvider menuProvider, @Nullable Consumer<RegistryFriendlyByteBuf> extraDataWriter) {
@@ -125,7 +124,7 @@ public class FakePlayer extends ServerPlayer {
     public void openHorseInventory(AbstractHorse horse, Container container) {}
 
     @Override
-    public boolean startRiding(Entity entityToRide, boolean force, boolean sendEventAndTriggers) {
+    public boolean startRiding(Entity p_277395_, boolean p_278062_, boolean p_434333_) {
         return false;
     }
 
@@ -222,7 +221,7 @@ public class FakePlayer extends ServerPlayer {
         public void handleTeleportToEntityPacket(ServerboundTeleportToEntityPacket packet) {}
 
         @Override
-        public void handleResourcePackResponse(ServerboundResourcePackPacket packet) {}
+        public void handleResourcePackResponse(ServerboundResourcePackPacket p_295695_) {}
 
         @Override
         public void handlePaddleBoat(ServerboundPaddleBoatPacket packet) {}
@@ -273,13 +272,13 @@ public class FakePlayer extends ServerPlayer {
         public void handleSignUpdate(ServerboundSignUpdatePacket packet) {}
 
         @Override
-        public void handleKeepAlive(ServerboundKeepAlivePacket packet) {}
+        public void handleKeepAlive(ServerboundKeepAlivePacket p_294627_) {}
 
         @Override
-        public void handleCustomPayload(ServerboundCustomPayloadPacket packet) {}
+        public void handleCustomPayload(ServerboundCustomPayloadPacket p_294276_) {}
 
         @Override
-        public void handleClientInformation(ServerboundClientInformationPacket packet) {}
+        public void handleClientInformation(ServerboundClientInformationPacket p_301979_) {}
 
         @Override
         public void handlePlayerAbilities(ServerboundPlayerAbilitiesPacket packet) {}
@@ -310,10 +309,6 @@ public class FakePlayer extends ServerPlayer {
 
         @Override
         public void handleChatSessionUpdate(ServerboundChatSessionUpdatePacket packet) {}
-
-        public boolean hasChannel(Identifier payloadId) {
-            return false;
-        }
     }
 
     private static final class FakeConnection extends net.minecraft.network.Connection {

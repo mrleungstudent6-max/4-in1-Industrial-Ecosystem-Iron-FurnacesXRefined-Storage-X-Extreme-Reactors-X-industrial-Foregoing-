@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.transfer.item;
 
 import net.minecraft.world.entity.player.Player;
@@ -23,11 +23,13 @@ import industrialnexus.neo.neoforge.world.inventory.StackCopySlot;
 public class ResourceHandlerSlot extends StackCopySlot {
     private final ResourceHandler<ItemResource> handler;
     private final IndexModifier<ItemResource> slotModifier;
+    private final int index;
 
-    public ResourceHandlerSlot(ResourceHandler<ItemResource> handler, IndexModifier<ItemResource> slotModifier, int handlerSlot, int xPosition, int yPosition) {
-        super(handlerSlot, xPosition, yPosition);
+    public ResourceHandlerSlot(ResourceHandler<ItemResource> handler, IndexModifier<ItemResource> slotModifier, int index, int xPosition, int yPosition) {
+        super(xPosition, yPosition);
         this.handler = handler;
         this.slotModifier = slotModifier;
+        this.index = index;
     }
 
     @Override
@@ -37,17 +39,17 @@ public class ResourceHandlerSlot extends StackCopySlot {
         // Use isValid as a reasonable estimate.
         // We can't try to insert as we don't want to check the current contents to allow swapping.
         // This method is left for mods to override if this is not sufficient.
-        return handler.isValid(this.getContainerSlot(), ItemResource.of(stack));
+        return handler.isValid(index, ItemResource.of(stack));
     }
 
     @Override
     protected ItemStack getStackCopy() {
-        return handler.getResource(this.getContainerSlot()).toStack(handler.getAmountAsInt(this.getContainerSlot()));
+        return handler.getResource(index).toStack(handler.getAmountAsInt(index));
     }
 
     @Override
     protected void setStackCopy(ItemStack stack) {
-        slotModifier.set(this.getContainerSlot(), ItemResource.of(stack), stack.getCount());
+        slotModifier.set(index, ItemResource.of(stack), stack.getCount());
     }
 
     @Override
@@ -55,23 +57,23 @@ public class ResourceHandlerSlot extends StackCopySlot {
 
     @Override
     public int getMaxStackSize() {
-        return handler.getCapacityAsInt(this.getContainerSlot(), ItemResource.EMPTY);
+        return handler.getCapacityAsInt(index, ItemResource.EMPTY);
     }
 
     @Override
     public int getMaxStackSize(ItemStack stack) {
-        return handler.getCapacityAsInt(this.getContainerSlot(), ItemResource.of(stack));
+        return handler.getCapacityAsInt(index, ItemResource.of(stack));
     }
 
     @Override
     public boolean mayPickup(Player player) {
-        var resource = handler.getResource(this.getContainerSlot());
+        var resource = handler.getResource(index);
         if (resource.isEmpty()) {
             return false;
         }
         try (var tx = Transaction.openRoot()) {
             // Simulated extraction
-            return handler.extract(this.getContainerSlot(), resource, 1, tx) == 1;
+            return handler.extract(index, resource, 1, tx) == 1;
         }
     }
 

@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package ironfurnaces.util.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -21,7 +22,7 @@ import ironfurnaces.network.Messages;
 import ironfurnaces.network.PacketFurnaceSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
@@ -97,7 +98,7 @@ public class FurnaceGuiButton {
         }
     }
 
-    public void render(Identifier location, GuiGraphicsExtractor matrix, int mouseX, int mouseY, boolean enabled) {
+    public void render(Identifier location, GuiGraphics matrix, int mouseX, int mouseY, boolean enabled) {
 
         if (!hovering(mouseX, mouseY) && hasUV())
             matrix.blit(RenderPipelines.GUI_TEXTURED, location, left + x, top + y, u, v, width, height, 256, 256);
@@ -115,13 +116,13 @@ public class FurnaceGuiButton {
         return mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height;
     }
 
-    public void renderTooltip(Font font, GuiGraphicsExtractor graphics, Component text, int tooltipX, int tooltipY, int guiMouseX, int guiMouseY, boolean condition) {
+    public void renderTooltip(Font font, GuiGraphics graphics, Component text, int tooltipX, int tooltipY, int guiMouseX, int guiMouseY, boolean condition) {
         if (condition)
             if (hovering(guiMouseX, guiMouseY))
                 graphics.setTooltipForNextFrame(font, text, tooltipX, tooltipY);
     }
 
-    public void renderComponentTooltip(Font font, GuiGraphicsExtractor graphics, List<Component> text, int tooltipX, int tooltipY, int guiMouseX, int guiMouseY, boolean condition) {
+    public void renderComponentTooltip(Font font, GuiGraphics graphics, List<Component> text, int tooltipX, int tooltipY, int guiMouseX, int guiMouseY, boolean condition) {
         if (condition)
             if (hovering(guiMouseX, guiMouseY))
                 graphics.setComponentTooltipForNextFrame(font, text, tooltipX, tooltipY);

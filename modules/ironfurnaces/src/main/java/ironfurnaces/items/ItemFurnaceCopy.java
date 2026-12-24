@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package ironfurnaces.items;
 
 import ironfurnaces.init.Registration;
@@ -110,7 +111,7 @@ public class ItemFurnaceCopy extends Item {
                 }
             }
             world.markAndNotifyBlock(pos, world.getChunkAt(pos), world.getBlockState(pos).getBlock().defaultBlockState(), world.getBlockState(pos), 3, 3);
-            ctx.getPlayer().sendSystemMessage(Component.literal("Settings applied"));
+            ctx.getPlayer().displayClientMessage(Component.literal("Settings applied"), false);
         }
 
         return super.useOn(ctx);

@@ -31,7 +31,7 @@ public final class IndustrialNexus {
     }
 
     private static Component status(String id, String name) {
-        var file = ModList.getModFileById(id);
+        var file = ModList.get().getModFileById(id);
         return file == null ? Component.literal(name + ": off (see the log for the reason)").withStyle(ChatFormatting.GRAY)
                 : Component.literal(name + ": " + file.versionString()).withStyle(ChatFormatting.GREEN);
     }

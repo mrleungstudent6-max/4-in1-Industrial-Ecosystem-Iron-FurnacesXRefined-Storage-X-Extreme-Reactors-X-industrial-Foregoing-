@@ -34,7 +34,7 @@ def relocate = tasks.register('relocateSources', Sync) {
                 .replace('BoneMealItem.applyBonemeal(itemstack, worldIn, pos, player)', 'BoneMealItem.growCrop(itemstack, worldIn, pos)')
                 .replaceAll(/^import .*client\.gui\.ConfigurationScreen;$/, '')
                 .replaceAll(/^.*ConfigurationScreen::new.*$/, '')
-                .replace('model.fluidTintSource()', 'industrialnexus.neo.ext.client.ClientHooks.fluidTint(model)')
+                .replace('ItemBlockRenderTypes.setRenderLayer(', 'industrialnexus.neo.platform.ClientPlatform.get().renderLayer(')
                 .replace('.withOptionalParameter(NeoForgeLootContextParams.QUERIED_STACK, stack)', '')
                 .replaceAll(/^\s*\.withTabsBefore\(.*\)\s*$/, '')
     }
@@ -77,7 +77,7 @@ processResources {
 loom.accessWidenerPath = file("../../modules/compat/common/src/main/resources/industrialnexus-compat.classtweaker")
 
 dependencies {
-    implementation project(':compat')
+    implementation project(path: ':compat', configuration: 'namedElements')
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     compileOnly 'org.jetbrains:annotations:26.0.2'
 }

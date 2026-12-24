@@ -20,8 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.proxy.client;
 
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
 import com.buuz135.industrial.api.transporter.TransporterTypeFactory;
@@ -54,27 +56,26 @@ import com.buuz135.industrial.proxy.client.render.item.HydroponicSimProcessorIST
 import com.buuz135.industrial.proxy.network.BackpackOpenMessage;
 import com.buuz135.industrial.utils.ItemStackUtils;
 import com.buuz135.industrial.utils.Reference;
-import com.buuz135.industrial.utils.data.IndustrialBlockstateProvider;
 import com.hrznstudio.titanium.event.handler.EventManager;
 import com.hrznstudio.titanium.fluid.ClientFluidTypeExtensions;
 import com.hrznstudio.titanium.module.BlockWithTile;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.FluidModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -98,13 +99,13 @@ import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
-import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
+import java.util.function.BiConsumer;
 import java.util.*;
 
 @EventBusSubscriber(Dist.CLIENT)
@@ -112,8 +113,8 @@ public class ClientProxy extends CommonProxy {
 
     public static final Identifier CAT_EARS_MODEL_ID = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/catears");
     public static final StandaloneModelKey<BlockStateModel> CAT_EARS_MODEL = new StandaloneModelKey<>(CAT_EARS_MODEL_ID::toString);
-    public static final Map<Identifier, StandaloneModelKey<BlockStateModelPart>> CONVEYOR_UPGRADES_CACHE = new HashMap<>();
-    public static final Map<Identifier, StandaloneModelKey<BlockStateModelPart>> TRANSPORTER_CACHE = new HashMap<>();
+    public static final Map<Identifier, StandaloneModelKey<BlockModelPart>> CONVEYOR_UPGRADES_CACHE = new HashMap<>();
+    public static final Map<Identifier, StandaloneModelKey<BlockModelPart>> TRANSPORTER_CACHE = new HashMap<>();
     public static final ContextKey<UUID> PLAYER_ID = new ContextKey<>(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "player_id"));
     public static Identifier GUI = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
 
@@ -122,6 +123,14 @@ public class ClientProxy extends CommonProxy {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> new ClientProxy().run());
+        event.enqueueWork(ClientProxy::registerRenderLayers);
+    }
+
+    // Minecraft 1.21.11 does not work out by itself which textures can be seen through.
+    private static void registerRenderLayers() {
+        ItemBlockRenderTypes.setRenderLayer(ModuleTransportStorage.CONVEYOR.getBlock(), ChunkSectionLayer.CUTOUT);
+        ItemBlockRenderTypes.setRenderLayer(ModuleTool.INFINITY_BACKPACK_BLOCK.getBlock(), ChunkSectionLayer.CUTOUT);
+        ItemBlockRenderTypes.setRenderLayer(ModuleCore.PINK_SLIME_BLOCK.get(), ChunkSectionLayer.TRANSLUCENT);
     }
 
     @SubscribeEvent
@@ -142,11 +151,6 @@ public class ClientProxy extends CommonProxy {
         if (OPEN_BACKPACK != null && OPEN_BACKPACK.consumeClick()) {
             IndustrialForegoing.NETWORK.sendToServer(new BackpackOpenMessage(Minecraft.getInstance().hasControlDown()));
         }
-    }
-
-    @SubscribeEvent
-    public static void addDatagenModels(GatherDataEvent.Client event) {
-        event.createProvider(output -> new IndustrialBlockstateProvider(output, Lazy.of(IndustrialForegoing::getDatagenBlocks)));
     }
 
     @SubscribeEvent
@@ -171,8 +175,8 @@ public class ClientProxy extends CommonProxy {
     }
 
     private static void registerTransportModel(ModelEvent.RegisterStandalone event,
-                                               Map<Identifier, StandaloneModelKey<BlockStateModelPart>> models, Identifier id) {
-        var key = new StandaloneModelKey<BlockStateModelPart>(id::toString);
+                                               Map<Identifier, StandaloneModelKey<BlockModelPart>> models, Identifier id) {
+        var key = new StandaloneModelKey<BlockModelPart>(id::toString);
         if (models.putIfAbsent(id, key) == null) {
             event.register(key, SimpleUnbakedStandaloneModel.simpleModelWrapper(id));
         }
@@ -188,13 +192,13 @@ public class ClientProxy extends CommonProxy {
     }
 
     @SubscribeEvent
+    @SuppressWarnings({"rawtypes", "unchecked"})
     public static void registerRenderStates(RegisterRenderStateModifiersEvent event) {
-        event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
-            @Override
-            public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
-                state.setRenderData(PLAYER_ID, avatar.getUUID());
-            }
-        });
+        event.registerEntityModifier((Class) AvatarRenderer.class, (BiConsumer<Avatar, AvatarRenderState>) ClientProxy::rememberPlayer);
+    }
+
+    private static void rememberPlayer(Avatar avatar, AvatarRenderState state) {
+        state.setRenderData(PLAYER_ID, avatar.getUUID());
     }
 
     @SubscribeEvent
@@ -260,10 +264,9 @@ public class ClientProxy extends CommonProxy {
     }
 
     @SubscribeEvent
-    public static void registerFluidModels(RegisterFluidModelsEvent event) {
+    public static void registerFluidExtensions(RegisterClientExtensionsEvent event) {
         for (var fluid : List.of(ModuleCore.RAW_ORE_MEAT, ModuleCore.FERMENTED_ORE_MEAT)) {
-            event.register(new FluidModel.Unbaked(new Material(fluid.getStillTexture()), new Material(fluid.getFlowingTexture()),
-                    null, new OreTitaniumFluidType.Client()), fluid.getSourceFluid(), fluid.getFlowingFluid());
+            event.registerFluidType(new OreTitaniumFluidType.Client(fluid.getStillTexture(), fluid.getFlowingTexture()), fluid.getFluidType().get());
         }
     }
 
@@ -287,18 +290,9 @@ public class ClientProxy extends CommonProxy {
     }
 
     @SubscribeEvent
-    public static void registerBlockTints(RegisterColorHandlersEvent.BlockTintSources event) {
-        event.register(java.util.List.of(new BlockTintSource() {
-            @Override
-            public int color(BlockState state) {
-                return -1;
-            }
-
-            @Override
-            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
-                return level.getBlockEntity(pos) instanceof ConveyorTile conveyor ? ARGB.opaque(conveyor.getColor()) : -1;
-            }
-        }), ModuleTransportStorage.CONVEYOR.getBlock());
+    public static void registerBlockTints(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, layer) -> layer == 0 && level != null && pos != null
+                && level.getBlockEntity(pos) instanceof ConveyorTile conveyor ? ARGB.opaque(conveyor.getColor()) : -1, ModuleTransportStorage.CONVEYOR.getBlock());
     }
 
     @SubscribeEvent
@@ -350,8 +344,8 @@ public class ClientProxy extends CommonProxy {
             if (entity == null) return 0xFF636363;
             if (layer == 3) return tool.isBlacklisted(entity) ? 0xFFDB201A : 0xFF636363;
             var egg = SpawnEggItem.byId(entity);
-            if (egg.isEmpty()) return 0xFF636363;
-            int color = ItemStackUtils.getColor(egg.get().value().getDefaultInstance());
+            if (egg == null) return 0xFF636363;
+            int color = ItemStackUtils.getColor(egg.getDefaultInstance());
             return layer == 1 ? color : ARGB.scaleRGB(color, 0.6F);
         }
 

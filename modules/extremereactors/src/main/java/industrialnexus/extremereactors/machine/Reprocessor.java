@@ -95,7 +95,7 @@ public class Reprocessor extends Machine {
             }
             making = null;
         } else {
-            ItemStack result = recipe.result().create();
+            ItemStack result = recipe.result().copy();
             making = result;
             if (output.fits(result) && energy.consume(ReprocessorRecipe.ENERGY) && ++progress >= ReprocessorRecipe.TICKS) {
                 progress = 0;

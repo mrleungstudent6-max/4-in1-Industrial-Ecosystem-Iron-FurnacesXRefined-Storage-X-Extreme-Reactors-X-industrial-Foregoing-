@@ -5,11 +5,11 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.fluid;
 
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.client.fluid.FluidTintSource;
 
 import javax.annotation.Nullable;
 
@@ -25,10 +25,6 @@ public interface TitaniumFluidRenderProperties extends IClientFluidTypeExtension
     Identifier getFlowingTexture();
 
     default @Nullable Identifier getOverlayTexture() {
-        return null;
-    }
-
-    default @Nullable FluidTintSource getTintSource() {
         return null;
     }
 }

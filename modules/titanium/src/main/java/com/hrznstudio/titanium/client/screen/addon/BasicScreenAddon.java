@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.client.screen.addon;
 
 import com.hrznstudio.titanium.api.client.IScreenAddon;
@@ -28,8 +29,8 @@ public abstract class BasicScreenAddon implements IScreenAddon {
     public boolean isMouseOver(double mouseX, double mouseY) {
         Screen screen = Minecraft.getInstance().screen;
         if (screen instanceof AbstractContainerScreen abstractContainerScreen) {
-            mouseX -= abstractContainerScreen.getLeftPos();
-            mouseY -= abstractContainerScreen.getTopPos();
+            mouseX -= abstractContainerScreen.getGuiLeft();
+            mouseY -= abstractContainerScreen.getGuiTop();
         }
         return mouseX >= this.getPosX() && mouseX <= this.getPosX() + getXSize() && mouseY >= this.getPosY() && mouseY <= this.getPosY() + getYSize();
     }

@@ -7,8 +7,11 @@ def layers = ['forge', 'common', 'neoforge'].collect { file("$root/$it/src/main/
 def sources = tasks.register('layerSources', Sync) {
     layers.each { from it }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude '**/TrunkPlacerMixin.java' // Forge asks blocks about trees itself.
     // Forge has aliases in a registry class of its own.
     filesMatching('**/DeferredRegister.java') { filter { it.replace('this.aliases.forEach(registry::addAlias);', 'this.aliases.forEach((from, to) -> ((net.minecraftforge.registries.ForgeRegistry<?>) net.minecraftforge.registries.RegistryManager.ACTIVE.getRegistry(this.registryKey.identifier())).addAlias(from, to));') } }
+    // Forge has this method itself.
+    filesMatching('**/IItemStackExt.java') { filter { it.contains('ItemStack getCraftingRemainder()') ? '' : it } }
     // Forge gives players a method like this one that returns nothing.
     filesMatching('**/FakePlayer.java') { filter { it.replace('public OptionalInt openMenu(@Nullable MenuProvider menuProvider, @Nullable Consumer<RegistryFriendlyByteBuf> extraDataWriter) {',
             'public void openMenu(MenuProvider provider, Consumer<net.minecraft.network.FriendlyByteBuf> data) {}\n\n    public OptionalInt nexusOpenMenu(@Nullable MenuProvider menuProvider, @Nullable Consumer<RegistryFriendlyByteBuf> extraDataWriter) {') } }

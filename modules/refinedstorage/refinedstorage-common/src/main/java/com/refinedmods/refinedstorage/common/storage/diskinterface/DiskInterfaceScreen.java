@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.storage.diskinterface;
 
 import com.refinedmods.refinedstorage.api.network.impl.node.storagetransfer.StorageTransferMode;
@@ -7,7 +8,7 @@ import com.refinedmods.refinedstorage.common.support.containermenu.PropertyTypes
 import com.refinedmods.refinedstorage.common.support.widget.FuzzyModeSideButtonWidget;
 import com.refinedmods.refinedstorage.common.support.widget.RedstoneModeSideButtonWidget;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -51,10 +52,10 @@ public class DiskInterfaceScreen extends AbstractBaseScreen<DiskInterfaceContain
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        super.extractLabels(graphics, x, y);
-        graphics.text(font, IN_TEXT, 43, 45, -12566464, false);
-        graphics.text(font, OUT_TEXT, 115, 45, -12566464, false);
+    protected void renderLabels(final GuiGraphics graphics, final int x, final int y) {
+        super.renderLabels(graphics, x, y);
+        graphics.drawString(font, IN_TEXT, 43, 45, -12566464, false);
+        graphics.drawString(font, OUT_TEXT, 115, 45, -12566464, false);
     }
 
     @Override

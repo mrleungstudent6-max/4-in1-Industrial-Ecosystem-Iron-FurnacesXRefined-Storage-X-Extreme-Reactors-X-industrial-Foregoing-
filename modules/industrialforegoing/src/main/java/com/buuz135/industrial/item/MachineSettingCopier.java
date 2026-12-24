@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.item;
 
 import com.buuz135.industrial.api.IMachineSettings;
@@ -66,7 +67,7 @@ public class MachineSettingCopier extends IFCustomItem {
                 if (!context.getLevel().isClientSide())
                     machineSettings.loadSettings(player, stack.get(IFAttachments.SETTINGS_COPIER));
                 player.playSound(SoundEvents.ANVIL_USE, 0.1F, 1.0F);
-                player.sendOverlayMessage(Component.translatable("text.industrialforegoing.machine_settings_copier.settings_stored"));
+                player.displayClientMessage(Component.translatable("text.industrialforegoing.machine_settings_copier.settings_stored"), true);
                 return InteractionResult.SUCCESS;
             } else {
                 if (!context.getLevel().isClientSide()) {
@@ -75,7 +76,7 @@ public class MachineSettingCopier extends IFCustomItem {
                     stack.set(IFAttachments.SETTINGS_COPIER, tag);
                 }
                 player.playSound(SoundEvents.ARROW_HIT_PLAYER, 0.5F, 1.0F);
-                player.sendOverlayMessage(Component.translatable("text.industrialforegoing.machine_settings_copier.settings_copied"));
+                player.displayClientMessage(Component.translatable("text.industrialforegoing.machine_settings_copier.settings_copied"), true);
                 return InteractionResult.SUCCESS;
             }
         }

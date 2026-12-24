@@ -20,7 +20,7 @@ package ironfurnaces.gui;
 import ironfurnaces.IronFurnaces;
 import ironfurnaces.container.BlockWirelessEnergyHeaterContainer;
 import ironfurnaces.util.StringHelper;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -41,7 +41,7 @@ public abstract class BlockWirelessEnergyHeaterScreenBase<T extends BlockWireles
         super(t, inv, name);
         playerInv = inv;
         this.name = name;
-        this.titleX = 49; //this.getImageWidth() / 2 - this.minecraft.font.width(name.getString()) / 2
+        this.titleX = 49; //this.getXSize() / 2 - this.minecraft.font.width(name.getString()) / 2
         this.titleY = 6;
     }
 
@@ -51,14 +51,14 @@ public abstract class BlockWirelessEnergyHeaterScreenBase<T extends BlockWireles
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
 
 
-        graphics.text(font, this.playerInventoryTitle, 8, imageHeight - 94, -12566464, false);
-        graphics.text(font, name, titleX, titleY, -12566464, false);
+        graphics.drawString(font, this.playerInventoryTitle, 8, imageHeight - 94, -12566464, false);
+        graphics.drawString(font, name, titleX, titleY, -12566464, false);
 
-        int actualMouseX = mouseX - ((this.width - this.getImageWidth()) / 2);
-        int actualMouseY = mouseY - ((this.height - this.getImageHeight()) / 2);
+        int actualMouseX = mouseX - ((this.width - this.getXSize()) / 2);
+        int actualMouseY = mouseY - ((this.height - this.getYSize()) / 2);
         if (actualMouseX >= 68 && actualMouseX <= 108 && actualMouseY >= 64 && actualMouseY <= 76) {
             int energy = ((BlockWirelessEnergyHeaterContainer) this.getMenu()).getEnergy();
             int capacity = ((BlockWirelessEnergyHeaterContainer) this.getMenu()).getMaxEnergy();
@@ -68,18 +68,28 @@ public abstract class BlockWirelessEnergyHeaterScreenBase<T extends BlockWireles
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
 
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+        super.renderBackground(graphics, mouseX, mouseY, partialTicks);
 
-        int relX = (this.width - this.getImageWidth()) / 2;
-        int relY = (this.height - this.getImageHeight()) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
+        int relX = (this.width - this.getXSize()) / 2;
+        int relY = (this.height - this.getYSize()) / 2;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, relX, relY, 0, 0, this.getXSize(), this.getYSize(), 256, 256);
 
         int i;
         i = ((BlockWirelessEnergyHeaterContainer) this.getMenu()).getEnergyScaled(42);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, getLeftPos() + 67, getTopPos() + 63, 176, 0, i + 1, 14, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, getGuiLeft() + 67, getGuiTop() + 63, 176, 0, i + 1, 14, 256, 256);
 
     }
 
+    // Minecraft 1.21.11 has a separate method for the background and does not draw the slot tooltip by itself.
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        super.render(graphics, mouseX, mouseY, partialTicks);
+        renderTooltip(graphics, mouseX, mouseY);
+    }
 }

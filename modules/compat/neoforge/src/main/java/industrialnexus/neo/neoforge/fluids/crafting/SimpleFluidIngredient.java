@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.fluids.crafting;
 
 import com.mojang.serialization.Codec;
@@ -20,7 +20,6 @@ import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import industrialnexus.neo.neoforge.common.NeoForgeMod;
-import industrialnexus.neo.neoforge.fluids.FluidInstance;
 import industrialnexus.neo.neoforge.fluids.FluidStack;
 import industrialnexus.neo.neoforge.fluids.crafting.display.FluidTagSlotDisplay;
 
@@ -33,7 +32,7 @@ import industrialnexus.neo.neoforge.fluids.crafting.display.FluidTagSlotDisplay;
  */
 public class SimpleFluidIngredient extends FluidIngredient {
     private static final Codec<HolderSet<Fluid>> HOLDER_SET_NO_EMPTY_FLUID = HolderSetCodec.create(
-            Registries.FLUID, FluidInstance.FLUID_HOLDER_CODEC, false);
+            Registries.FLUID, FluidStack.FLUID_NON_EMPTY_CODEC, false);
 
     public static final Codec<SimpleFluidIngredient> CODEC = ExtraCodecs.nonEmptyHolderSet(HOLDER_SET_NO_EMPTY_FLUID)
             .xmap(SimpleFluidIngredient::new, SimpleFluidIngredient::fluidSet);
@@ -44,21 +43,19 @@ public class SimpleFluidIngredient extends FluidIngredient {
     private final HolderSet<Fluid> values;
 
     public SimpleFluidIngredient(HolderSet<Fluid> values) {
-        if (values.unwrapKey().isEmpty()) {
-            values.unwrap().ifRight(list -> {
-                if (list.isEmpty()) {
-                    throw new UnsupportedOperationException("Fluid ingredients can't be empty!");
-                } else if (list.contains(Fluids.EMPTY.builtInRegistryHolder())) {
-                    throw new UnsupportedOperationException("Fluid ingredients can't contain the empty fluid");
-                }
-            });
-        }
+        values.unwrap().ifRight(list -> {
+            if (list.isEmpty()) {
+                throw new UnsupportedOperationException("Fluid ingredients can't be empty!");
+            } else if (list.contains(Fluids.EMPTY.builtInRegistryHolder())) {
+                throw new UnsupportedOperationException("Fluid ingredients can't contain the empty fluid");
+            }
+        });
         this.values = values;
     }
 
     @Override
     public boolean test(FluidStack fluidStack) {
-        return values.contains(fluidStack.typeHolder());
+        return values.contains(fluidStack.getFluidHolder());
     }
 
     @Override

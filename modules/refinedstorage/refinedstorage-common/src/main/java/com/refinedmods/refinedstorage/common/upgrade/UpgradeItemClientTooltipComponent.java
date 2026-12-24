@@ -1,10 +1,11 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.upgrade;
 
 
 import com.refinedmods.refinedstorage.common.api.upgrade.UpgradeMapping;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -33,11 +34,11 @@ public class UpgradeItemClientTooltipComponent implements ClientTooltipComponent
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
-        graphics.item(displayItemStack, x, y);
-        graphics.itemDecorations(font, displayItemStack, x, y);
-        graphics.text(
+    public void renderImage(final Font font, final int x, final int y, final int w, final int h,
+                             final GuiGraphics graphics) {
+        graphics.renderItem(displayItemStack, x, y);
+        graphics.renderItemDecorations(font, displayItemStack, x, y);
+        graphics.drawString(
             font,
             displayName,
             x + 16 + 4,

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.tooltip;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -7,7 +8,7 @@ import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -55,7 +56,7 @@ public class MouseClientTooltipComponent implements ClientTooltipComponent {
                                               @Nullable final String amount) {
         return new MouseClientTooltipComponent(
             type,
-            (graphics, x, y) -> graphics.item(stack, x, y),
+            (graphics, x, y) -> graphics.renderItem(stack, x, y),
             amount
         );
     }
@@ -66,8 +67,8 @@ public class MouseClientTooltipComponent implements ClientTooltipComponent {
         return new MouseClientTooltipComponent(
             type,
             (graphics, x, y) -> {
-                graphics.item(stack, x, y);
-                graphics.itemDecorations(Minecraft.getInstance().font, stack, x, y);
+                graphics.renderItem(stack, x, y);
+                graphics.renderItemDecorations(Minecraft.getInstance().font, stack, x, y);
             },
             amount
         );
@@ -81,11 +82,11 @@ public class MouseClientTooltipComponent implements ClientTooltipComponent {
             type,
             new IconRenderer() {
                 @Override
-                public void render(final GuiGraphicsExtractor graphics, final int x, final int y) {
-                    graphics.item(from, x, y);
+                public void render(final GuiGraphics graphics, final int x, final int y) {
+                    graphics.renderItem(from, x, y);
                     graphics.blitSprite(GUI_TEXTURED, LIGHT_ARROW, x + 16 + 2, y,
                         LIGHT_ARROW_WIDTH, LIGHT_ARROW_HEIGHT);
-                    graphics.item(to, x + 16 + 2 + 22 + 2, y);
+                    graphics.renderItem(to, x + 16 + 2 + 22 + 2, y);
                 }
 
                 @Override
@@ -119,17 +120,17 @@ public class MouseClientTooltipComponent implements ClientTooltipComponent {
     }
 
     @Override
-    public void extractImage(final Font font, final int x, final int y, final int w, final int h,
-                             final GuiGraphicsExtractor graphics) {
+    public void renderImage(final Font font, final int x, final int y, final int w, final int h,
+                             final GuiGraphics graphics) {
         graphics.blitSprite(GUI_TEXTURED, type.texture, x + type.leftPad, y, type.width, type.height);
         iconRenderer.render(graphics, x + 9 + PADDING, y);
         if (amount != null) {
-            graphics.text(font, amount, x + 9 + PADDING + 16 - font.width(amount), y + 9, 0xFFFFFFFF, true);
+            graphics.drawString(font, amount, x + 9 + PADDING + 16 - font.width(amount), y + 9, 0xFFFFFFFF, true);
         }
     }
 
     private interface IconRenderer {
-        void render(GuiGraphicsExtractor graphics, int x, int y);
+        void render(GuiGraphics graphics, int x, int y);
 
         default int getWidth() {
             return 16;

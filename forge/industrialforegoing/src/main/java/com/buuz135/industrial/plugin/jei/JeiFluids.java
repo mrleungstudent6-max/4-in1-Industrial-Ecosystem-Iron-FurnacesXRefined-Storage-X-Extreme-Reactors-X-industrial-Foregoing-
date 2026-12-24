@@ -6,7 +6,7 @@ import net.minecraft.world.level.material.Fluid;
 
 import java.util.List;
 
-/** Fluids in the form that JEI uses on this mod loader. There is no JEI for Forge 26.1.2, so its name for Forge's fluids is not used: nothing asks for this without JEI. */
+/** Fluids in the form that JEI uses on this mod loader. There is no JEI for Forge 1.21.11, so its name for Forge's fluids is not used: nothing asks for this without JEI. */
 public final class JeiFluids {
     public static final IIngredientTypeWithSubtypes<Fluid, FluidStack> TYPE = new IIngredientTypeWithSubtypes<>() {
         @Override

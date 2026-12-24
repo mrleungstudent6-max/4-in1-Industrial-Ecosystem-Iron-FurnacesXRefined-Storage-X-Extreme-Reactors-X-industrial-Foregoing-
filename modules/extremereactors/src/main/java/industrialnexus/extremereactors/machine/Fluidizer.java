@@ -124,7 +124,7 @@ public class Fluidizer extends Machine {
                 progress = 0;
             }
         } else {
-            FluidStack result = job.recipe.result().create();
+            FluidStack result = job.recipe.result().copy();
             ticks = job.recipe.ticks();
             boolean fits = output.space() >= result.getAmount() && (output.amount() == 0 || output.getResource(0).equals(FluidResource.of(result)));
             if (fits && energy.consume(job.recipe.energyPerTick()) && ++progress >= ticks) {

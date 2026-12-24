@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.utils;
 
 import com.hrznstudio.titanium.component.inventory.InventoryComponent;
@@ -55,7 +56,7 @@ public class ItemStackUtils {
 
     public static Identifier getOreTag(ItemStack stack) {
         Item item = stack.getItem();
-        for (Identifier resourceLocation : stack.typeHolder().tags().map(TagKey::location).toList()) {
+        for (Identifier resourceLocation : stack.getItemHolder().tags().map(TagKey::location).toList()) {
             if (resourceLocation.toString().startsWith("c:raw_materials/")) {
                 return resourceLocation;
             }
@@ -155,8 +156,8 @@ public class ItemStackUtils {
             var minecraft = Minecraft.getInstance();
             var renderState = new ItemStackRenderState();
             minecraft.getItemModelResolver().updateForTopItem(renderState, stack, ItemDisplayContext.GUI, minecraft.level, minecraft.player, 0);
-            var material = renderState.pickParticleMaterial(RandomSource.create());
-            return material == null ? -1 : ColorUtils.getColorFrom(material.sprite());
+            var sprite = renderState.pickParticleIcon(RandomSource.create());
+            return sprite == null ? -1 : ColorUtils.getColorFrom(sprite);
         }
     }
 }
