@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): smithing has no templates on Minecraft 1.19.2.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -335,7 +336,7 @@ public class PatternGridContainerMenu extends AbstractGridContainerMenu {
             addSlot(new FilterSlot(smithingTableMatrix, i, 13 + (i * 18), y) {
                 @Override
                 public boolean isActive() {
-                    return getPatternType() == PatternType.SMITHING_TABLE;
+                    return ii > 0 && getPatternType() == PatternType.SMITHING_TABLE;
                 }
 
                 @Override

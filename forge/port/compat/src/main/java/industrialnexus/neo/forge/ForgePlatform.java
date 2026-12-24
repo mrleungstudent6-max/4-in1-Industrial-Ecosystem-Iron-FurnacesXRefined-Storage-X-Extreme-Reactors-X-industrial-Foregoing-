@@ -95,7 +95,7 @@ public final class ForgePlatform implements Platform {
         synchronized (root) {
             root.unfreeze();
             root.register((ResourceKey) registry.key(), registry, Lifecycle.stable());
-            root.freeze();
+            // 1.19.2 locks this registry itself, after all mods are done.
         }
     }
 

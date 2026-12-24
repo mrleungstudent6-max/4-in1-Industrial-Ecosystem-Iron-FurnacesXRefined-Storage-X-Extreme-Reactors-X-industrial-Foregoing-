@@ -1,0 +1,2 @@
+# What only the modules for Forge need.
+accessible field net/minecraft/client/gui/components/EditBox canLoseFocus Z

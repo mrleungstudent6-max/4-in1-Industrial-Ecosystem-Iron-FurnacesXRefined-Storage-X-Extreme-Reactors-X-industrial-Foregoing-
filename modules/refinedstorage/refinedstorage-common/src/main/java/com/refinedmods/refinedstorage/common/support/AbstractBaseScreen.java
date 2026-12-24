@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): the place of the screen is not in this pose stack on Minecraft 1.19.2.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -114,7 +115,7 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
 
     @Override
     protected void renderLabels(final GuiGraphics graphics, final int mouseX, final int mouseY) {
-        graphics.pose().popPose();
+        graphics.pose().translate(-leftPos, -topPos, 0.0F);
         final boolean hoveringOverTitle = isHovering(
             titleLabelX,
             titleLabelY,
@@ -125,7 +126,6 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
         );
         titleMarquee.updateStateAndRender(graphics, leftPos + titleLabelX, topPos + titleLabelY, font,
             hoveringOverTitle, Minecraft.getInstance().getTimer().getGameTimeDeltaTicks());
-        graphics.pose().pushPose();
         graphics.pose().translate(leftPos, topPos, 0.0F);
         renderPlayerInventoryTitle(graphics);
     }

@@ -49,7 +49,7 @@ public final class Components {
         synchronized (root) {
             root.unfreeze();
             root.register((ResourceKey) KEY, made, Lifecycle.stable());
-            root.freeze();
+            // 1.19.2 locks this registry itself, after all mods are done.
         }
         return made;
     }

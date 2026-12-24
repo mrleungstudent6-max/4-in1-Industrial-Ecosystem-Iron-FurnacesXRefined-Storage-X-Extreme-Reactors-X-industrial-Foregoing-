@@ -3,9 +3,9 @@ version = nexus_version
 configurations { bundledMods { canBeConsumed = false; transitive = false } }
 
 dependencies {
-    ['back', 'compat', 'refinedstorage', 'ironfurnaces', 'titanium', 'industrialforegoing', 'extremereactors'].each { bundledMods project(":port-$it") }
+    ['base', 'back', 'compat', 'refinedstorage', 'ironfurnaces', 'titanium', 'industrialforegoing', 'extremereactors'].each { bundledMods project(":older-$it") }
     // Refined Storage needs it for its settings. It is included as its authors made it.
-    bundledMods "maven.modrinth:cloth-config:${port_cloth_config_version}"
+    bundledMods "maven.modrinth:cloth-config:${older_cloth_config_version}"
 }
 
 processResources {
@@ -19,7 +19,7 @@ def bundle = tasks.register('bundle', Jar) {
     group = 'build'
     description = 'Builds the combined jar that players install.'
     destinationDirectory = file("$rootDir/build/libs")
-    archiveBaseName = "industrialnexus-fabric-${port_minecraft_version}"
+    archiveBaseName = "industrialnexus-fabric-${older_minecraft_version}"
     def nested = configurations.bundledMods
     // The game's own names are only there while developing.
     def own = tasks.named('remapJar')
@@ -27,7 +27,7 @@ def bundle = tasks.register('bundle', Jar) {
     dependsOn own
     into('META-INF/jars') {
         from nested
-        rename { it.replaceFirst(/-[0-9].*\.jar$/, '.jar').replaceFirst(/^port-/, '') }
+        rename { it.replaceFirst(/-[0-9].*\.jar$/, '.jar').replaceFirst(/^older-/, '') }
     }
     from(["$rootDir/../LICENSE", "$rootDir/../THIRD_PARTY_NOTICES.md"]) { into 'META-INF' }
     // Fabric only looks at the nested jars that this file names.
@@ -35,7 +35,7 @@ def bundle = tasks.register('bundle', Jar) {
     inputs.files nested
     doFirst {
         def mod = new groovy.json.JsonSlurper().parse(new File(sourceSets.main.output.resourcesDir, 'fabric.mod.json'))
-        mod.jars = nested.files.collect { [file: 'META-INF/jars/' + it.name.replaceFirst(/-[0-9].*\.jar$/, '.jar').replaceFirst(/^port-/, '')] }
+        mod.jars = nested.files.collect { [file: 'META-INF/jars/' + it.name.replaceFirst(/-[0-9].*\.jar$/, '.jar').replaceFirst(/^older-/, '')] }
         json.get().asFile.parentFile.mkdirs()
         json.get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
     }

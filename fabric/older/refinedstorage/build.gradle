@@ -1,0 +1,5 @@
+apply from: '../module.gradle'
+dependencies {
+    modImplementation "maven.modrinth:cloth-config:${older_cloth_config_version}"
+    modCompileOnly "maven.modrinth:modmenu:${older_modmenu_version}"
+}

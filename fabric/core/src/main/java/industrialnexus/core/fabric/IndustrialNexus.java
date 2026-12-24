@@ -12,7 +12,7 @@ public final class IndustrialNexus implements ModInitializer {
     @Override
     public void onInitialize() {
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("industrialnexus").executes(command -> {
-            Modules.SWITCHES.forEach((id, name) -> command.getSource().sendSuccess(() -> status(id, name), false));
+            Modules.SWITCHES.forEach((id, name) -> command.getSource().sendSuccess(status(id, name), false));
             return 1;
         })));
     }

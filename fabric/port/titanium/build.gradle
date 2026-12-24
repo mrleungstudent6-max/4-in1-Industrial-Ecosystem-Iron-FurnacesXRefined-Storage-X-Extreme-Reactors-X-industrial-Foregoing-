@@ -4,4 +4,3 @@ dependencies {
     modCompileOnly "mezz.jei:jei-${port_minecraft_version}-common-api:${port_jei_version}"
 }
 
-apply from: 'standalone.gradle'

@@ -1,0 +1,4 @@
+# What only the port for Forge needs. The syntax is that of the tool's own rules.
+as net/minecraftforge/client/event/ModelEvent$ModifyBakingResult net/minecraftforge/client/event/ModelEvent$BakingCompleted
+mine net/minecraftforge/client/model/geometry/IUnbakedGeometry industrialnexus/older/ResolvedGeometry
+unused net/minecraftforge/client/model/geometry/IUnbakedGeometry resolveParents

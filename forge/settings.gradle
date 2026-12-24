@@ -12,6 +12,11 @@ include 'game', 'core', 'compat', 'refinedstorage', 'ironfurnaces', 'titanium', 
     include "port-$it"
     project(":port-$it").projectDir = file("port/$it")
 }
+// The same once more for 1.19.2.
+['game', 'base', 'back', 'compat', 'refinedstorage', 'ironfurnaces', 'titanium', 'extremereactors', 'industrialforegoing'].each {
+    include "older-$it"
+    project(":older-$it").projectDir = file("older/$it")
+}
 include 'port-tool'
 project(':port-tool').projectDir = file('../fabric/port/tool')
 // Tests that are not part of the release live outside of the repository.
@@ -23,7 +28,8 @@ if (nexusQa) {
 }
 def nexusQaPort = System.getenv('NEXUS_QA_PORT')
 if (nexusQaPort) {
-    include 'port-qa', 'port-qart'
-    project(':port-qa').projectDir = file(nexusQaPort)
-    project(':port-qart').projectDir = file("${nexusQaPort}/../pqart")
+    include 'qa', 'port-qa', 'older-qa'
+    project(':qa').projectDir = file("${nexusQaPort}/../qa21")
+    project(':port-qa').projectDir = file("${nexusQaPort}/../qa20")
+    project(':older-qa').projectDir = file(nexusQaPort)
 }

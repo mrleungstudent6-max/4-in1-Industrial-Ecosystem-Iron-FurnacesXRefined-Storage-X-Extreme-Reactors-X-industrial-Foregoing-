@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): smithing has no templates on Minecraft 1.19.2.
 package com.refinedmods.refinedstorage.common.autocrafting;
 
 import com.refinedmods.refinedstorage.api.autocrafting.Ingredient;
@@ -263,7 +264,7 @@ public class PatternResolver {
                                      final ItemResource addition,
                                      final ItemResource output) {
             this(template, base, addition, output, new Pattern(id, PatternLayout.internal(
-                List.of(single(template), single(base), single(addition)),
+                List.of(single(base), single(addition)),
                 List.of(new ResourceAmount(output, 1)),
                 List.of()
             )));

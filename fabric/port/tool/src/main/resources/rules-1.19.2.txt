@@ -1,0 +1,82 @@
+# From 1.20.1 to 1.19.2; the words are those of rules.txt.
+as org/joml/Vector3f com/mojang/math/Vector3f
+as org/joml/Vector3fc com/mojang/math/Vector3f
+as org/joml/Vector4f com/mojang/math/Vector4f
+as org/joml/Vector4fc com/mojang/math/Vector4f
+as org/joml/Quaternionf com/mojang/math/Quaternion
+as org/joml/Quaternionfc com/mojang/math/Quaternion
+as org/joml/Matrix3f com/mojang/math/Matrix3f
+as org/joml/Matrix3fc com/mojang/math/Matrix3f
+as org/joml/Matrix4f com/mojang/math/Matrix4f
+as org/joml/Matrix4fc com/mojang/math/Matrix4f
+class org/joml/Vector3f
+class org/joml/Vector3fc
+class org/joml/Vector4f
+class org/joml/Vector4fc
+class org/joml/Quaternionf
+class org/joml/Quaternionfc
+class org/joml/Matrix3f
+class org/joml/Matrix3fc
+class org/joml/Matrix4f
+class org/joml/Matrix4fc
+as net/minecraft/world/level/material/MapColor net/minecraft/world/level/material/MaterialColor
+as net/minecraft/world/item/ItemDisplayContext net/minecraft/client/renderer/block/model/ItemTransforms$TransformType
+as net/minecraft/world/item/crafting/SmithingRecipe net/minecraft/world/item/crafting/UpgradeRecipe
+as net/minecraft/client/resources/model/ModelBaker net/minecraft/client/resources/model/ModelBakery
+as net/minecraft/client/gui/components/Renderable net/minecraft/client/gui/components/Widget
+as net/minecraft/core/HolderLookup$Provider net/minecraft/core/RegistryAccess
+as net/minecraft/world/inventory/TransientCraftingContainer net/minecraft/world/inventory/CraftingContainer
+as net/minecraft/advancements/critereon/ItemUsedOnLocationTrigger net/minecraft/advancements/critereon/PlacedBlockTrigger
+as net/minecraft/world/level/block/BambooStalkBlock net/minecraft/world/level/block/BambooBlock
+class net/minecraft/core/HolderLookup$RegistryLookup
+unused net/minecraft/client/gui/components/events/GuiEventListener setFocused
+unused net/minecraft/client/gui/components/events/GuiEventListener isFocused
+unused net/minecraft/client/gui/components/AbstractWidget renderScrollingString
+unused net/minecraft/client/resources/model/UnbakedModel resolveParents
+unused net/minecraft/core/Holder canSerializeIn
+mine net/minecraft/world/inventory/Slot industrialnexus/older/SlotLook
+
+adapt net/minecraft/client/gui/components/Renderable render (Lnet/minecraft/client/gui/GuiGraphics;IIF)V render (Lcom/mojang/blaze3d/vertex/PoseStack;IIF)V | pose(0) 1 2 3 | graphics(0) 1 2 3
+adapt net/minecraft/client/gui/components/AbstractWidget renderWidget (Lnet/minecraft/client/gui/GuiGraphics;IIF)V renderButton (Lcom/mojang/blaze3d/vertex/PoseStack;IIF)V | pose(0) 1 2 3 | graphics(0) 1 2 3
+adapt net/minecraft/client/gui/components/AbstractWidget updateWidgetNarration (Lnet/minecraft/client/gui/narration/NarrationElementOutput;)V updateNarration (Lnet/minecraft/client/gui/narration/NarrationElementOutput;)V | 0 | 0
+adapt net/minecraft/client/gui/components/Button <init> (IIIILnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/Button$OnPress;Lnet/minecraft/client/gui/components/Button$CreateNarration;)V <init> (IIIILnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/Button$OnPress;)V | 0 1 2 3 4 5
+adapt net/minecraft/client/gui/screens/Screen renderBackground (Lnet/minecraft/client/gui/GuiGraphics;)V renderBackground (Lcom/mojang/blaze3d/vertex/PoseStack;)V | pose(0) | graphics(0)
+adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen renderBg (Lnet/minecraft/client/gui/GuiGraphics;FII)V renderBg (Lcom/mojang/blaze3d/vertex/PoseStack;FII)V | pose(0) 1 2 3 | graphics(0) 1 2 3
+adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen renderLabels (Lnet/minecraft/client/gui/GuiGraphics;II)V renderLabels (Lcom/mojang/blaze3d/vertex/PoseStack;II)V | pose(0) 1 2 | graphics(0) 1 2
+adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen renderTooltip (Lnet/minecraft/client/gui/GuiGraphics;II)V renderTooltip (Lcom/mojang/blaze3d/vertex/PoseStack;II)V | pose(0) 1 2 | graphics(0) 1 2
+adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen renderSlot (Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/inventory/Slot;)V renderSlot (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/inventory/Slot;)V | pose(0) 1 | graphics(0) 1
+adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen getTooltipFromContainerItem (Lnet/minecraft/world/item/ItemStack;)Ljava/util/List; getTooltipFromItem (Lnet/minecraft/world/item/ItemStack;)Ljava/util/List; | 0 | 0
+adapt net/minecraft/client/gui/components/toasts/Toast render (Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/components/toasts/ToastComponent;J)Lnet/minecraft/client/gui/components/toasts/Toast$Visibility; render (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/gui/components/toasts/ToastComponent;J)Lnet/minecraft/client/gui/components/toasts/Toast$Visibility; | pose(0) 1 2 | graphics(0) 1 2
+adapt net/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipComponent renderImage (Lnet/minecraft/client/gui/Font;IILnet/minecraft/client/gui/GuiGraphics;)V renderImage (Lnet/minecraft/client/gui/Font;IILcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/entity/ItemRenderer;I)V | 0 1 2 pose(3) items() height() | 0 1 2 graphics(3,5)
+
+adapt mezz/jei/api/gui/drawable/IDrawable draw (Lnet/minecraft/client/gui/GuiGraphics;II)V draw (Lcom/mojang/blaze3d/vertex/PoseStack;II)V | pose(0) 1 2 | graphics(0) 1 2
+adapt mezz/jei/api/recipe/category/IRecipeCategory draw (Ljava/lang/Object;Lmezz/jei/api/gui/ingredient/IRecipeSlotsView;Lnet/minecraft/client/gui/GuiGraphics;DD)V draw (Ljava/lang/Object;Lmezz/jei/api/gui/ingredient/IRecipeSlotsView;Lcom/mojang/blaze3d/vertex/PoseStack;DD)V | 0 1 pose(2) 3 4 | 0 1 graphics(2) 3 4
+adapt mezz/jei/api/ingredients/IIngredientRenderer render (Lnet/minecraft/client/gui/GuiGraphics;Ljava/lang/Object;)V render (Lcom/mojang/blaze3d/vertex/PoseStack;Ljava/lang/Object;)V | pose(0) 1 | graphics(0) 1
+adapt mezz/jei/api/gui/inputs/IJeiInputHandler getArea ()Lnet/minecraft/client/gui/navigation/ScreenRectangle; getArea ()Lnet/minecraft/client/renderer/Rect2i; | | | area | area
+adapt vazkii/patchouli/client/book/page/abstr/PageDoubleRecipe drawRecipe (Lnet/minecraft/client/gui/GuiGraphics;Ljava/lang/Object;IIIIZ)V drawRecipe (Lcom/mojang/blaze3d/vertex/PoseStack;Ljava/lang/Object;IIIIZ)V | pose(0) 1 2 3 4 5 6 | graphics(0) 1 2 3 4 5 6
+adapt vazkii/patchouli/client/book/page/abstr/PageDoubleRecipe getRecipeOutput (Lnet/minecraft/world/level/Level;Ljava/lang/Object;)Lnet/minecraft/world/item/ItemStack; getRecipeOutput (Ljava/lang/Object;)Lnet/minecraft/world/item/ItemStack; | 1 | here() 0
+adapt vazkii/patchouli/client/book/gui/GuiBook drawCenteredStringNoShadow (Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/util/FormattedCharSequence;III)V drawCenteredStringNoShadow (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/util/FormattedCharSequence;III)V | pose(0) 1 2 3 4 | -
+adapt vazkii/patchouli/client/book/gui/GuiBookEntry renderIngredient (Lnet/minecraft/client/gui/GuiGraphics;IIIILnet/minecraft/world/item/crafting/Ingredient;)V renderIngredient (Lcom/mojang/blaze3d/vertex/PoseStack;IIIILnet/minecraft/world/item/crafting/Ingredient;)V | pose(0) 1 2 3 4 5 | -
+adapt vazkii/patchouli/client/book/gui/GuiBookEntry renderItemStack (Lnet/minecraft/client/gui/GuiGraphics;IIIILnet/minecraft/world/item/ItemStack;)V renderItemStack (Lcom/mojang/blaze3d/vertex/PoseStack;IIIILnet/minecraft/world/item/ItemStack;)V | pose(0) 1 2 3 4 5 | -
+
+adapt net/minecraft/world/item/crafting/Recipe assemble (Lnet/minecraft/world/Container;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack; assemble (Lnet/minecraft/world/Container;)Lnet/minecraft/world/item/ItemStack; | 0 | 0 registries()
+adapt net/minecraft/world/item/crafting/Recipe getResultItem (Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack; getResultItem ()Lnet/minecraft/world/item/ItemStack; | | registries()
+adapt net/minecraft/world/item/crafting/ShapelessRecipe assemble (Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack; assemble (Lnet/minecraft/world/inventory/CraftingContainer;)Lnet/minecraft/world/item/ItemStack; | 0 | 0 registries()
+adapt net/minecraft/world/item/crafting/ShapedRecipe assemble (Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack; assemble (Lnet/minecraft/world/inventory/CraftingContainer;)Lnet/minecraft/world/item/ItemStack; | 0 | 0 registries()
+adapt net/minecraft/world/item/crafting/ShapedRecipe <init> (Lnet/minecraft/resources/ResourceLocation;Ljava/lang/String;Lnet/minecraft/world/item/crafting/CraftingBookCategory;IILnet/minecraft/core/NonNullList;Lnet/minecraft/world/item/ItemStack;)V <init> (Lnet/minecraft/resources/ResourceLocation;Ljava/lang/String;IILnet/minecraft/core/NonNullList;Lnet/minecraft/world/item/ItemStack;)V | 0 1 3 4 5 6
+adapt net/minecraft/world/item/crafting/ShapelessRecipe <init> (Lnet/minecraft/resources/ResourceLocation;Ljava/lang/String;Lnet/minecraft/world/item/crafting/CraftingBookCategory;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/NonNullList;)V <init> (Lnet/minecraft/resources/ResourceLocation;Ljava/lang/String;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/NonNullList;)V | 0 1 3 4
+adapt net/minecraft/data/recipes/ShapedRecipeBuilder <init> (Lnet/minecraft/data/recipes/RecipeCategory;Lnet/minecraft/world/level/ItemLike;I)V <init> (Lnet/minecraft/world/level/ItemLike;I)V | 1 2
+adapt net/minecraft/data/recipes/ShapelessRecipeBuilder <init> (Lnet/minecraft/data/recipes/RecipeCategory;Lnet/minecraft/world/level/ItemLike;I)V <init> (Lnet/minecraft/world/level/ItemLike;I)V | 1 2
+adapt net/minecraft/world/inventory/MenuType <init> (Lnet/minecraft/world/inventory/MenuType$MenuSupplier;Lnet/minecraft/world/flag/FeatureFlagSet;)V <init> (Lnet/minecraft/world/inventory/MenuType$MenuSupplier;)V | 0
+adapt net/minecraft/server/level/ServerPlayer <init> (Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/server/level/ServerLevel;Lcom/mojang/authlib/GameProfile;)V <init> (Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/server/level/ServerLevel;Lcom/mojang/authlib/GameProfile;Lnet/minecraft/world/entity/player/ProfilePublicKey;)V | 0 1 2 noKey()
+adapt net/minecraft/client/renderer/block/model/ItemOverrides <init> (Lnet/minecraft/client/resources/model/ModelBaker;Lnet/minecraft/client/renderer/block/model/BlockModel;Ljava/util/List;)V <init> (Lnet/minecraft/client/resources/model/ModelBakery;Lnet/minecraft/client/renderer/block/model/BlockModel;Ljava/util/function/Function;Ljava/util/List;)V | 0 1 models(0) 2
+
+adapt net/minecraft/world/level/material/FlowingFluid canConvertToSource (Lnet/minecraft/world/level/Level;)Z canConvertToSource ()Z | | noLevel()
+adapt net/minecraft/world/level/block/Block isPossibleToRespawnInThis (Lnet/minecraft/world/level/block/state/BlockState;)Z isPossibleToRespawnInThis ()Z | | state(self)
+adapt net/minecraft/world/level/block/state/BlockBehaviour getDrops (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/storage/loot/LootParams$Builder;)Ljava/util/List; getDrops (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/storage/loot/LootContext$Builder;)Ljava/util/List; | 0 loot(1) | 0 loot(1)
+as dan200/computercraft/api/lua/LuaTask dan200/computercraft/api/lua/ILuaTask
+game net/minecraft/client/resources/model/BakedModel net/fabricmc/fabric/api/renderer/v1/model/FabricBakedModel
+game net/minecraft/world/level/block/entity/BlockEntity industrialnexus/older/RenderDataBlockEntity
+never industrialnexus/back/RecipeOutput
+unused net/minecraft/world/inventory/CraftingContainer getItems
+as net/minecraft/client/resources/model/ModelBakery$ModelBakerImpl net/minecraft/client/resources/model/ModelBakery

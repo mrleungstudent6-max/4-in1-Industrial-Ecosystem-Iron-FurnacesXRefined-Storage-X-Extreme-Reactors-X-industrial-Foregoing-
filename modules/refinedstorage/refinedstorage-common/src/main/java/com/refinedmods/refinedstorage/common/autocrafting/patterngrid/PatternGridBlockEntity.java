@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): smithing has no templates on Minecraft 1.19.2.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.api.network.autocrafting.AutocraftingNetworkComponent;
@@ -563,7 +564,7 @@ public class PatternGridBlockEntity extends AbstractGridBlockEntity implements B
                                      final List<ItemResource> templates,
                                      final List<ItemResource> bases,
                                      final List<ItemResource> additions) {
-        if (templates.isEmpty() || bases.isEmpty() || additions.isEmpty()) {
+        if (bases.isEmpty() || additions.isEmpty()) {
             return;
         }
         final Comparator<ItemResource> sorter = ResourceSorters.create(
@@ -576,13 +577,11 @@ public class PatternGridBlockEntity extends AbstractGridBlockEntity implements B
             player.getInventory(),
             r -> r
         );
-        templates.sort(sorter);
         bases.sort(sorter);
         additions.sort(sorter);
-        final ItemResource template = templates.getFirst();
-        final ItemResource base = bases.getFirst();
+                final ItemResource base = bases.getFirst();
         final ItemResource addition = additions.getFirst();
-        setSmithingTableInput(template.toItemStack(), base.toItemStack(), addition.toItemStack());
+        setSmithingTableInput(ItemStack.EMPTY, base.toItemStack(), addition.toItemStack());
         setPatternType(PatternType.SMITHING_TABLE);
     }
 

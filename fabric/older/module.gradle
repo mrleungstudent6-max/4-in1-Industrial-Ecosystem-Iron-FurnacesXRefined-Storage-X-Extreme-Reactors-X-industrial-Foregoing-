@@ -1,0 +1,76 @@
+// Takes a module as it was made for 1.20.1 and makes the one for 1.19.2 of it.
+def module = project.name.replace('older-', '')
+def from20 = project(":port-$module")
+evaluationDependsOn(":port-$module")
+version = from20.version
+
+loom { accessWidenerPath = file("$rootDir/older/base/src/main/resources/industrialnexus-older.accesswidener") }
+def needs = ['back'] + (project.findProperty('needs') ?: []) - module
+configurations { portTool }
+dependencies {
+    portTool project(':port-tool')
+    implementation project(path: ':older-base', configuration: 'namedElements')
+    needs.each { implementation project(path: ":older-$it", configuration: 'namedElements') }
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    compileOnly 'org.apiguardian:apiguardian-api:1.1.2'
+}
+
+// The classes that were changed for 1.20.1, and those that were written for it.
+def classes20 = { Project p -> files(p.layout.buildDirectory.dir('changed'), p.sourceSets.main.output.classesDirs).filter { it.exists() } }
+def changed = layout.buildDirectory.dir('changed')
+
+def port = tasks.register('portClasses', JavaExec) {
+    classpath = configurations.portTool
+    mainClass = 'industrialnexus.port.Port'
+    systemProperty 'port.package', 'industrialnexus/older/'
+    systemProperty 'port.rules', '/rules-1.19.2.txt'
+    maxHeapSize = '2G'
+    def old = from20.sourceSets.main.compileClasspath
+    def now = configurations.compileClasspath
+    def mine = files(classes20(from20), needs.collect { classes20(project(":port-$it")) })
+    def first = classes20(from20)
+    def folder = projectDir
+    def out = changed
+    def report = providers.gradleProperty('portReport').getOrElse('strict')
+    inputs.files(old).withPropertyName('old'); inputs.files(now).withPropertyName('now'); inputs.files(mine).withPropertyName('mine')
+    inputs.files(fileTree('src/main/java').matching { include '**/*.java' }.collect { it.path }).withPropertyName('own')
+    inputs.files('left-out.txt').withPropertyName('left')
+    outputs.dir(changed)
+    dependsOn from20.tasks.named('classes'), needs.collect { ":port-$it:classes" }
+    doFirst { project.delete(changed) }
+    argumentProviders.add({ [old.asPath, now.asPath, mine.asPath, out.get().asFile.path, first.asPath, folder.path, report] } as CommandLineArgumentProvider)
+}
+compileJava {
+    dependsOn port
+    classpath += files(changed)
+}
+// Only the module itself: what replaces a class wins.
+jar { from(changed) }
+tasks.named('jar') { duplicatesStrategy = DuplicatesStrategy.FAIL; dependsOn port }
+
+// The resources of the module, in the way of 1.19.2.
+def data = tasks.register('portData', JavaExec) {
+    classpath = configurations.portTool
+    mainClass = 'industrialnexus.port.Data192'
+    def out = layout.buildDirectory.dir('data')
+    def resources = from20.tasks.named('processResources')
+    inputs.files(resources).withPropertyName('from')
+    outputs.dir(out)
+    doFirst { project.delete(out) }
+    argumentProviders.add({ [resources.get().destinationDir.path, out.get().asFile.path] } as CommandLineArgumentProvider)
+}
+processResources {
+    from(data)
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+// The licences that the module had before; those among its resources are already there.
+jar {
+    dependsOn from20.tasks.named('jar')
+    from({ zipTree(from20.tasks.named('jar').get().archiveFile) }) {
+        include 'LICENSE*', 'README-LICENSE*', 'NOTICE*', 'COPYING*', 'CHANGES*', 'META-INF/licenses/**'
+        exclude { file("${layout.buildDirectory.get().asFile}/resources/main/${it.path}").isFile() }
+        includeEmptyDirs = false
+    }
+}

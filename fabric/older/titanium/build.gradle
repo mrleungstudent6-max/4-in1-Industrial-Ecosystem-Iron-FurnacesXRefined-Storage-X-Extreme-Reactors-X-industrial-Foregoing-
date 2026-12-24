@@ -1,0 +1,8 @@
+ext.needs = ['compat']
+apply from: '../module.gradle'
+dependencies {
+    modCompileOnly "mezz.jei:jei-${older_minecraft_version}-common-api:${older_jei_version}"
+}
+
+
+apply from: 'standalone.gradle'

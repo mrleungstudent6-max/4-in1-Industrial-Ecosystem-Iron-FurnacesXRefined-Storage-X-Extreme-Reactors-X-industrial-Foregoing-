@@ -1,4 +1,4 @@
-// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge. Its advancements stay with the real player of the same name (December 2026).
 /*
  * Copyright (c) Forge Development LLC and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
@@ -98,6 +98,9 @@ public class FakePlayer extends ServerPlayer {
     public FakePlayer(ServerLevel level, GameProfile name) {
         super(level.getServer(), level, name, ClientInformation.createDefault());
         this.connection = new FakePlayerNetHandler(level.getServer(), this);
+        // The game would tell this one what the real player with this name achieves.
+        ServerPlayer real = level.getServer().getPlayerList().getPlayer(getUUID());
+        if (real != null) getAdvancements().setPlayer(real);
     }
 
     @Override

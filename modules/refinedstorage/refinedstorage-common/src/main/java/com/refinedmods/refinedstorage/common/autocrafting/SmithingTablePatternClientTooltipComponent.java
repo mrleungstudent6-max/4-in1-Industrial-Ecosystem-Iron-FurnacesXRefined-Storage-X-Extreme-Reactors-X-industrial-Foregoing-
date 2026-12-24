@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): smithing has no templates on Minecraft 1.19.2.
 package com.refinedmods.refinedstorage.common.autocrafting;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
@@ -30,21 +31,19 @@ class SmithingTablePatternClientTooltipComponent implements ClientTooltipCompone
     public void renderImage(final Font font, final int x, final int y, final GuiGraphics graphics) {
         graphics.drawString(font, outputText, x, y, 0xAAAAAA);
         final int slotsY = y + 9 + 2;
-        graphics.blitSprite(Sprites.SLOT, x, slotsY, 18, 18);
         final ResourceRendering rendering = RefinedStorageClientApi.INSTANCE.getResourceRendering(ItemResource.class);
-        rendering.render(pattern.template(), graphics, x + 1, slotsY + 1);
+        graphics.blitSprite(Sprites.SLOT, x, slotsY, 18, 18);
+        rendering.render(pattern.base(), graphics, x + 1, slotsY + 1);
         graphics.blitSprite(Sprites.SLOT, x + 18, slotsY, 18, 18);
-        rendering.render(pattern.base(), graphics, x + 18 + 1, slotsY + 1);
-        graphics.blitSprite(Sprites.SLOT, x + 18 + 18, slotsY, 18, 18);
-        rendering.render(pattern.addition(), graphics, x + 18 + 18 + 1, slotsY + 1);
+        rendering.render(pattern.addition(), graphics, x + 18 + 1, slotsY + 1);
         graphics.blitSprite(
             LIGHT_ARROW,
-            x + (18 * 3) + ARROW_SPACING,
+            x + (18 * 2) + ARROW_SPACING,
             y + 9 + 2 + (18 / 2) - (LIGHT_ARROW_HEIGHT / 2),
             LIGHT_ARROW_WIDTH,
             LIGHT_ARROW_HEIGHT
         );
-        final int lastSlotX = x + (18 * 3) + ARROW_SPACING + LIGHT_ARROW_WIDTH + ARROW_SPACING;
+        final int lastSlotX = x + (18 * 2) + ARROW_SPACING + LIGHT_ARROW_WIDTH + ARROW_SPACING;
         graphics.blitSprite(Sprites.SLOT, lastSlotX, slotsY, 18, 18);
         rendering.render(pattern.output(), graphics, lastSlotX + 1, slotsY + 1);
     }
@@ -58,7 +57,7 @@ class SmithingTablePatternClientTooltipComponent implements ClientTooltipCompone
     public int getWidth(final Font font) {
         return Math.max(
             font.width(outputText),
-            (18 * 3) + ARROW_SPACING + LIGHT_ARROW_WIDTH + ARROW_SPACING + 18
+            (18 * 2) + ARROW_SPACING + LIGHT_ARROW_WIDTH + ARROW_SPACING + 18
         );
     }
 

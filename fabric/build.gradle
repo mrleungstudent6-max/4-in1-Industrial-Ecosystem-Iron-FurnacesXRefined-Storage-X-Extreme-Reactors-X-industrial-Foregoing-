@@ -20,15 +20,18 @@ subprojects {
     apply plugin: 'java-library'
     if (name == 'port-tool') return
     apply plugin: 'net.fabricmc.fabric-loom-remap'
-    // The modules are compiled for 1.21.1 first. Then their classes are turned into ones for 1.20.1, which is what is released.
-    def isPort = name.startsWith('port-') || name == 'core'
-    ext.game = { String property -> project.property((isPort ? 'port_' : '') + property) }
+    // The modules are compiled for 1.21.1 first. Then their classes are turned into ones for 1.20.1, and those into ones for 1.19.2, which is what is released.
+    def isOlder = name.startsWith('older-') || name == 'core', isPort = isOlder || name.startsWith('port-')
+    ext.game = { String property -> project.property((isOlder ? 'older_' : isPort ? 'port_' : '') + property) }
     java.toolchain.languageVersion = JavaLanguageVersion.of(isPort ? 17 : 21)
     tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '5000', '-Xlint:-removal', '-Xlint:-deprecation'] }
     repositories {
         maven { url = 'https://maven.fabricmc.net/' }
+        if (isOlder) maven { url = 'https://repo1.maven.org/maven2/' }
         // Loom adds Maven Central under its other address, which limits the number of requests.
         configureEach { if (it instanceof MavenArtifactRepository && it.url.host == 'repo.maven.apache.org') it.url = 'https://repo1.maven.org/maven2/' }
+        // Some of the libraries of 1.19.2 are there without the file that they refer to.
+        if (isOlder) configureEach { if (it instanceof MavenArtifactRepository && it.url.host == 'libraries.minecraft.net') it.content { includeGroupByRegex 'com[.]mojang.*' } }
         exclusiveContent {
             forRepository { maven { url = 'https://maven.blamejared.com/' } }
             filter { includeGroup 'mezz.jei' }
@@ -45,9 +48,9 @@ subprojects {
         modImplementation "net.fabricmc.fabric-api:fabric-api:${game('fabric_api_version')}"
         modImplementation("teamreborn:energy:${game('energy_version')}") { transitive = false }
     }
-    if (name.replace('port-', '') in ['refinedstorage', 'ironfurnaces', 'titanium', 'industrialforegoing', 'extremereactors']) {
+    if (name.replaceFirst('(port|older)-', '') in ['refinedstorage', 'ironfurnaces', 'titanium', 'industrialforegoing', 'extremereactors']) {
         processResources {
-            if (!isPort) return
+            if (!isOlder) return
             inputs.file "$rootDir/build.gradle"
             doLast { asModule(destinationDir) }
         }

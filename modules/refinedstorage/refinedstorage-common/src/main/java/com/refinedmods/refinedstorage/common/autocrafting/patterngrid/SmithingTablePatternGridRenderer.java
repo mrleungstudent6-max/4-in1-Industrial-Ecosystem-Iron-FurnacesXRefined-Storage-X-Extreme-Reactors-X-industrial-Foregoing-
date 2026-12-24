@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): smithing has no templates on Minecraft 1.19.2.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.autocrafting.VanillaConstants;
@@ -37,7 +38,6 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
     private final int topPos;
     private final int x;
     private final int y;
-    private final CyclingSlotBackground templateIcon;
     private final CyclingSlotBackground baseIcon;
     private final CyclingSlotBackground additionalIcon;
 
@@ -55,7 +55,6 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
         this.topPos = topPos;
         this.x = x;
         this.y = y;
-        this.templateIcon = new CyclingSlotBackground(menu.getFirstSmithingTableSlotIndex());
         this.baseIcon = new CyclingSlotBackground(menu.getFirstSmithingTableSlotIndex() + 1);
         this.additionalIcon = new CyclingSlotBackground(menu.getFirstSmithingTableSlotIndex() + 2);
     }
@@ -86,7 +85,6 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
             updatePreview();
         }
         final Optional<SmithingTemplateItem> templateItem = menu.getSmithingTableTemplateItem();
-        templateIcon.tick(VanillaConstants.EMPTY_SLOT_SMITHING_TEMPLATES);
         baseIcon.tick(templateItem.map(SmithingTemplateItem::getBaseSlotEmptyIcons).orElse(List.of()));
         additionalIcon.tick(templateItem.map(SmithingTemplateItem::getAdditionalSlotEmptyIcons).orElse(List.of()));
     }
@@ -107,7 +105,10 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
                                  final int mouseX,
                                  final int mouseY) {
         graphics.enableScissor(x, y, x + INSET_WIDTH, y + INSET_HEIGHT);
+        // The first slot, for the template, stays hidden.
+        graphics.enableScissor(x + INSET_PADDING + 18, y, x + INSET_WIDTH, y + INSET_HEIGHT);
         graphics.blitSprite(SPRITE, x + INSET_PADDING, y + 26, 98, 18);
+        graphics.disableScissor();
         renderIcons(graphics, partialTicks);
         if (preview != null) {
             InventoryScreen.renderEntityInInventory(
@@ -125,7 +126,6 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
     }
 
     private void renderIcons(final GuiGraphics graphics, final float partialTicks) {
-        templateIcon.render(menu, graphics, partialTicks, leftPos, topPos);
         baseIcon.render(menu, graphics, partialTicks, leftPos, topPos);
         additionalIcon.render(menu, graphics, partialTicks, leftPos, topPos);
     }
@@ -140,20 +140,11 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
             return;
         }
         final int firstSlotIndex = menu.getFirstSmithingTableSlotIndex();
-        menu.getSmithingTableTemplateItem().ifPresentOrElse(template -> {
+        menu.getSmithingTableTemplateItem().ifPresent(template -> {
             if (hoveredSlot.index == firstSlotIndex + 1) {
                 graphics.renderTooltip(font, split(font, template.getBaseSlotDescription()), mouseX, mouseY);
             } else if (hoveredSlot.index == firstSlotIndex + 2) {
                 graphics.renderTooltip(font, split(font, template.getAdditionSlotDescription()), mouseX, mouseY);
-            }
-        }, () -> {
-            if (hoveredSlot.index == firstSlotIndex) {
-                graphics.renderTooltip(
-                    font,
-                    split(font, VanillaConstants.MISSING_SMITHING_TEMPLATE_TOOLTIP),
-                    mouseX,
-                    mouseY
-                );
             }
         });
     }

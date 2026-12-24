@@ -51,7 +51,8 @@ import org.objectweb.asm.tree.TypeInsnNode;
  * In the end every reference to the game, its libraries and Java is looked up; anything that is not there stops the build.
  */
 public final class Port {
-    private static final String BACK = "industrialnexus/back/";
+    /** Where the classes are that stand for missing ones; each older version has a package of its own. */
+    private static final String BACK = System.getProperty("port.package", "industrialnexus/back/");
     private static final String OF = BACK + "of/";
 
     private final Map<String, ClassNode> old;
@@ -80,18 +81,21 @@ public final class Port {
     };
 
     /** Arguments: classes of the old game, classes of the new one with the package back, own classes, folder of the result, folders with the classes to change,
-     * folder of a module: a class with a source file in src/main/java replaces the changed one, and those in left-out.txt are not needed. */
+     * folders of a module: a class with a source file in src/main/java replaces the changed one, and those in left-out.txt are not needed. */
     public static void main(String[] args) throws Exception {
-        Path more = Path.of(args[5]).resolve("../rules.txt");
+        String[] folders = args[5].split(File.pathSeparator);
+        Path more = Path.of(folders[0]).resolve("../rules.txt");
         Port port = new Port(load(args[0], false), load(args[1], false), load(args[2], true), Files.exists(more) ? Files.readString(more) : "");
         Path out = Path.of(args[3]);
         String[] sources = args[4].split(File.pathSeparator);
         boolean strict = args.length <= 6 || !args[6].equals("report");
-        Path own = Path.of(args[5]);
-        if (Files.isDirectory(own.resolve("src/main/java"))) try (var files = Files.walk(own.resolve("src/main/java"))) {
-            files.filter(f -> f.toString().endsWith(".java")).forEach(f -> port.left.add(own.resolve("src/main/java").relativize(f).toString().replace(File.separatorChar, '/').replace(".java", "")));
+        for (String folder : folders) {
+            Path own = Path.of(folder), java = own.resolve("src/main/java");
+            if (Files.isDirectory(java)) try (var files = Files.walk(java)) {
+                files.filter(f -> f.toString().endsWith(".java")).forEach(f -> port.left.add(java.relativize(f).toString().replace(File.separatorChar, '/').replace(".java", "")));
+            }
+            if (Files.exists(own.resolve("left-out.txt"))) port.left.addAll(Files.readAllLines(own.resolve("left-out.txt")));
         }
-        if (Files.exists(own.resolve("left-out.txt"))) port.left.addAll(Files.readAllLines(own.resolve("left-out.txt")));
         port.run(sources, out);
         port.problems.forEach((what, where) -> System.out.println("MISSING " + what + "  " + shorten(where)));
         port.notes.forEach((what, where) -> System.out.println("NOTE " + what + "  " + shorten(where)));
@@ -135,7 +139,7 @@ public final class Port {
         for (String name : mine.keySet()) old.remove(name);
         all = new HashMap<>(old);
         all.putAll(mine);
-        try (InputStream in = Port.class.getResourceAsStream("/rules.txt")) {
+        try (InputStream in = Port.class.getResourceAsStream(System.getProperty("port.rules", "/rules.txt"))) {
             for (String line : (new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8) + "\n" + ownRules).split("\n")) {
                 if (line.isBlank() || line.startsWith("#")) continue;
                 String[] p = line.strip().split(" +");
@@ -149,10 +153,30 @@ public final class Port {
                 else (p[0].equals("game") ? injected : added).computeIfAbsent(p[1], x -> new ArrayList<>()).add(p[2]);
             }
         }
+        // Classes that were ported before have nothing put into the game yet, so the mixins are asked.
+        if (!BACK.equals("industrialnexus/back/")) for (ClassNode c : mine.values()) for (String target : targets(c)) if (all.containsKey(target)) {
+            ClassNode before = all.get(target), after = now.get(gone(target) ? same.getOrDefault(target, target) : target);
+            for (String i : c.interfaces) {
+                if (!before.interfaces.contains(i)) before.interfaces.add(i);
+                String to = gone(i) ? same.getOrDefault(i, BACK + simple(i)) : i;
+                if (after != null && !after.interfaces.contains(to)) after.interfaces.add(to);
+            }
+            for (MethodNode m : c.methods) if (m.name.contains("$") && (m.access & Opcodes.ACC_PUBLIC) != 0 && (m.access & Opcodes.ACC_ABSTRACT) == 0) for (ClassNode n : after == null ? List.of(before) : List.of(before, after))
+                if (method(n, m.name, m.desc) == null) n.methods.add(new MethodNode(m.access, m.name, m.desc, m.signature, null));
+        }
         // The interfaces of the compatibility layer that its mixins add to the game are there in the old version already.
         for (ClassNode c : old.values()) if (now.containsKey(c.name)) for (String i : c.interfaces)
             if (mine.containsKey(i) && !now.get(c.name).interfaces.contains(i)) injected.computeIfAbsent(c.name, x -> new ArrayList<>()).add(i);
         injected.forEach((name, more) -> { ClassNode c = now.get(name); if (c != null) for (String i : more) if (!c.interfaces.contains(i)) c.interfaces.add(i); });
+    }
+
+    /** The classes that a mixin changes. */
+    private static List<String> targets(ClassNode c) {
+        List<String> found = new ArrayList<>();
+        if (c.invisibleAnnotations != null) for (var a : c.invisibleAnnotations) if (a.desc.equals("Lorg/spongepowered/asm/mixin/Mixin;"))
+            for (int i = 0; a.values != null && i < a.values.size(); i += 2) if (List.of("value", "targets").contains(a.values.get(i)))
+                for (Object o : (List<?>) a.values.get(i + 1)) found.add(o instanceof Type type ? type.getInternalName() : o.toString().replace('.', '/'));
+        return found;
     }
 
     // ------------------------------------------------------------------ looking things up
@@ -209,7 +233,7 @@ public final class Port {
 
     private static String simple(String name) { return name.substring(name.lastIndexOf('/') + 1); }
 
-    private boolean gone(String name) { return old.containsKey(name) && !now.containsKey(name) || name.equals("java/lang/MatchException") || forced.contains(name); }
+    private boolean gone(String name) { return old.containsKey(name) && !now.containsKey(name) || BACK.equals("industrialnexus/back/") && name.equals("java/lang/MatchException") || forced.contains(name); }
 
     private String rename(String name) {
         if (!gone(name)) return name;
@@ -282,7 +306,8 @@ public final class Port {
     /** Calls a method that has other parameters now. The names of this class are still those of the old game. */
     private String[] translated(ClassNode c, String owner, Adapted a, boolean isSuper) {
         String target = rename(owner), desc = names.mapMethodDesc(a.desc);
-        String name = (isSuper ? "super$" : "call$" + simple(owner) + "$") + a.name;
+        // What an earlier step made has other names.
+        String name = (isSuper ? "super$" : "call$" + simple(owner) + "$") + (BACK.equals("industrialnexus/back/") ? "" : simple(BACK.substring(0, BACK.length() - 1)) + "$") + a.name;
         String full = isSuper ? desc : "(L" + target + ";" + desc.substring(1);
         if (!extra.containsKey(name + full)) {
             MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_SYNTHETIC | (isSuper ? 0 : Opcodes.ACC_STATIC), name, full, null, null);
@@ -357,7 +382,7 @@ public final class Port {
         for (String source : sources) try (var walk = Files.walk(Path.of(source))) {
             walk.filter(f -> f.toString().endsWith(".class")).forEach(f -> files.put(Path.of(source).relativize(f).toString().replace(File.separatorChar, '/').replace(".class", ""), f));
         }
-        files.keySet().removeIf(f -> left.contains(nest(f)));
+        files.keySet().removeIf(f -> left.contains(nest(f)) || left.contains(f));
         Map<String, ClassNode> done = new TreeMap<>();
         for (String name : files.keySet()) {
             current = name;
@@ -415,6 +440,31 @@ public final class Port {
         Map<String, MethodNode> made = extra;
         ClassNode result = new ClassNode();
         source.accept(new ClassRemapper(result, names));
+        // Two types may have become one; then what the step before added for one of them has the same name as what it is for, which stands first.
+        Set<String> signatures = new HashSet<>();
+        result.methods.removeIf(m -> !signatures.add(m.name + m.desc));
+        Set<String> inner = new HashSet<>();
+        result.innerClasses.removeIf(i -> i.name.equals(i.outerName) || !inner.add(i.name));
+        // An interface can be a class in the other version.
+        for (MethodNode m : result.methods) for (var insn : m.instructions) if (insn instanceof MethodInsnNode n) {
+            ClassNode target = n.owner.startsWith("[") ? null : get(now, n.owner);
+            if (target == null || n.itf == ((target.access & Opcodes.ACC_INTERFACE) != 0)) continue;
+            n.itf = !n.itf;
+            if (n.getOpcode() == Opcodes.INVOKEINTERFACE) n.setOpcode(Opcodes.INVOKEVIRTUAL);
+            else if (n.getOpcode() == Opcodes.INVOKEVIRTUAL) n.setOpcode(Opcodes.INVOKEINTERFACE);
+        } else if (insn instanceof InvokeDynamicInsnNode n) for (int i = 0; i < n.bsmArgs.length; i++) if (n.bsmArgs[i] instanceof Handle h && h.getTag() >= Opcodes.H_INVOKEVIRTUAL) {
+            ClassNode target = get(now, h.getOwner());
+            if (target == null || h.isInterface() == ((target.access & Opcodes.ACC_INTERFACE) != 0)) continue;
+            int tag = h.getTag() == Opcodes.H_INVOKEINTERFACE ? Opcodes.H_INVOKEVIRTUAL : h.getTag() == Opcodes.H_INVOKEVIRTUAL ? Opcodes.H_INVOKEINTERFACE : h.getTag();
+            n.bsmArgs[i] = new Handle(tag, h.getOwner(), h.getName(), h.getDesc(), !h.isInterface());
+        }
+        // What a method reference keeps must have exactly the type that a static method takes.
+        for (MethodNode m : result.methods) for (var insn : m.instructions)
+            if (insn instanceof InvokeDynamicInsnNode n && n.bsm.getOwner().equals("java/lang/invoke/LambdaMetafactory") && n.bsmArgs[1] instanceof Handle h && h.getTag() == Opcodes.H_INVOKESTATIC) {
+                Type[] kept = Type.getArgumentTypes(n.desc), taken = Type.getArgumentTypes(h.getDesc());
+                for (int i = 0; i < kept.length; i++) if (kept[i].getSort() >= Type.ARRAY && taken[i].getSort() >= Type.ARRAY) kept[i] = taken[i];
+                n.desc = Type.getMethodDescriptor(Type.getReturnType(n.desc), kept);
+            }
         for (String i : more) if (!result.interfaces.contains(i)) result.interfaces.add(i);
         made.forEach((key, m) -> { if (method(result, m.name, m.desc) == null) result.methods.add(sized(m)); });
         result.version = Math.min(result.version, Opcodes.V17);
@@ -573,6 +623,9 @@ public final class Port {
     // ------------------------------------------------------------------ checking the result
 
     private void check(ClassNode c) {
+        ClassNode parent = get(now, c.superName);
+        if (parent != null && (parent.access & Opcodes.ACC_INTERFACE) != 0) problem("a class to extend: " + c.superName);
+        for (String i : c.interfaces) if (get(now, i) != null && (get(now, i).access & Opcodes.ACC_INTERFACE) == 0) problem("an interface to implement: " + i);
         overrides(c);
         for (MethodNode m : c.methods) for (AbstractInsnNode insn : m.instructions) {
             if (insn instanceof MethodInsnNode n) called(c, n.owner, n.name, n.desc, n.itf, n.getOpcode() == Opcodes.INVOKESTATIC);

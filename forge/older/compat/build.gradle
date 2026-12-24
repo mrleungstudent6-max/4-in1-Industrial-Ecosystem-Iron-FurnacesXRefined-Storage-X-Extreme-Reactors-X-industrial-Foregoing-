@@ -1,0 +1,17 @@
+evaluationDependsOn(':older-base')
+evaluationDependsOn(':older-back')
+apply from: '../shared.gradle'
+apply from: '../module.gradle'
+
+// Forge gives every jar a module of its own, which this layer and what it needs in older versions share.
+processResources {
+    from(project(':older-base').tasks.named('processResources')) { exclude 'pack.mcmeta' }
+    from("$rootDir/older/game/build/tweaked/accesstransformer.cfg") { into 'META-INF' }
+    dependsOn ':older-game:tweak'
+}
+jar {
+    from project(':older-base').sourceSets.main.output.classesDirs
+    from project(':older-back').layout.buildDirectory.dir('changed'), project(':older-back').sourceSets.main.output.classesDirs
+    dependsOn ':older-base:classes', ':older-back:classes'
+}
+afterEvaluate { jar.manifest.attributes 'MixinConfigs': jar.manifest.attributes['MixinConfigs'] + ',industrialnexus-older.mixins.json' }
