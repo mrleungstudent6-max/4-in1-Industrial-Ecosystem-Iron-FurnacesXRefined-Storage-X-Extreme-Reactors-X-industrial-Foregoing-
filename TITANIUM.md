@@ -19,6 +19,8 @@
 | 26.1.2 | 4.0.19-nexus.1 | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/titanium/titanium-unofficial-neoforge-26.1.2-4.0.19-nexus.1.jar) | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/titanium/titanium-unofficial-fabric-26.1.2-4.0.19-nexus.1.jar) | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/titanium/titanium-unofficial-forge-26.1.2-4.0.19-nexus.1.jar) | [原始碼和修改清單](modules/titanium/CHANGES-26.1.2.md) |
 | 1.21.1 | 4.0.57-nexus.2 | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/titanium/titanium-unofficial-neoforge-1.21.1-4.0.57-nexus.2.jar) | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/titanium/titanium-unofficial-fabric-1.21.1-4.0.57-nexus.2.jar) | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/titanium/titanium-unofficial-forge-1.21.1-4.0.57-nexus.2.jar) | [原始碼和修改清單](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/blob/1.21.1/modules/titanium/CHANGES-1.21.1.md) |
 | 1.20.1 | 4.0.57-nexus.2 | — | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.20.1/downloads/titanium/titanium-unofficial-fabric-1.20.1-4.0.57-nexus.2.jar) | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.20.1/downloads/titanium/titanium-unofficial-forge-1.20.1-4.0.57-nexus.2.jar) | [原始碼和修改清單](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/blob/1.20.1/modules/titanium/CHANGES-1.20.1.md) |
+| 1.19.2 | 4.0.57-nexus.3 | — | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.19.2/downloads/titanium/titanium-unofficial-fabric-1.19.2-4.0.57-nexus.3.jar) | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.19.2/downloads/titanium/titanium-unofficial-forge-1.19.2-4.0.57-nexus.3.jar) | [原始碼和修改清單](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/blob/1.19.2/modules/titanium/CHANGES-1.19.2.md) |
+| 1.18.2 | 4.0.57-nexus.4 | — | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.18.2/downloads/titanium/titanium-unofficial-fabric-1.18.2-4.0.57-nexus.4.jar) | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.18.2/downloads/titanium/titanium-unofficial-forge-1.18.2-4.0.57-nexus.4.jar) | [原始碼和修改清單](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/blob/1.18.2/modules/titanium/CHANGES-1.18.2.md) |
 
 把**一個** JAR 放進 `mods` 資料夾。Fabric 版還需要 [Fabric API](https://modrinth.com/mod/fabric-api)。
 
@@ -28,7 +30,7 @@
 - **NeoForge 1.21.1：** 和官方 4.0.57 只差一個修正：客戶端沒有那個方塊時，畫面會自己關閉，不會斷線。可以代替官方版。測試過 Functional Storage 1.5.7 可以用它。
 - **NeoForge 26.4.1：** Minecraft 本身改了很多，為 26.1.2 編譯的 mod 不能直接用，要重新編譯。
 - **Fabric 和 Forge：** 為官方 Titanium（NeoForge）編譯的 mod **不能**直接在這裡運作。mod 要用這個專案的相容層（package `industrialnexus.neo`）編譯。目前只有這裡的 Industrial Foregoing 用到。
-- **Forge 1.20.1：** 這是 4.x，不可以代替官方的 3.x。需要官方 Titanium 的 mod（例如官方的 Industrial Foregoing）不能和它一起用。
+- **Forge 1.20.1、1.19.2 和 1.18.2：** 這是 4.x，不可以代替官方的 3.x。需要官方 Titanium 的 mod（例如官方的 Industrial Foregoing）不能和它一起用。
 - **和 4 合 1 一起安裝：** 可以，會改用這個獨立版本。
 
 ## 授權
@@ -52,7 +54,7 @@ Fabric（Forge 把 `fabric` 換成 `forge`）：
 cd fabric && ./gradlew :titanium:standalone
 ```
 
-1.20.1 分支的名稱不同：
+1.20.1、1.19.2 和 1.18.2 分支的名稱不同，分別是 `port`、`older` 和 `oldest`：
 
 ```bash
 cd fabric && ./gradlew :port-titanium:standalone
