@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge. Its advancements stay with the real player of the same name (December 2026).
 package industrialnexus.neo.neoforge.common.util;
 
 import com.mojang.authlib.GameProfile;
@@ -95,6 +95,9 @@ public class FakePlayer extends ServerPlayer {
     public FakePlayer(ServerLevel level, GameProfile name) {
         super(level.getServer(), level, name, ClientInformation.createDefault());
         this.connection = new FakePlayerNetHandler(level.getServer(), this);
+        // The game would tell this one what the real player with this name achieves.
+        ServerPlayer real = level.getServer().getPlayerList().getPlayer(getUUID());
+        if (real != null) getAdvancements().setPlayer(real);
         this.setPermanentlyInvulnerable(true);
     }
 
