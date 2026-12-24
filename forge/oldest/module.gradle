@@ -1,0 +1,91 @@
+// Takes a module as it was made for 1.19.2 and makes the one for 1.18.2 of it.
+def module = project.name.replace('oldest-', '')
+// What was written for 1.19.2 is a module of its own here.
+def name19 = { it == 'older' ? ':older-base' : ":older-$it".toString() }
+def from19 = project(name19(module))
+evaluationDependsOn(name19(module))
+version = from19.version
+
+def needs = module == 'older' ? [] : ['older', 'back'] + (project.findProperty('needs') ?: []) - module
+needs.each { evaluationDependsOn(":oldest-$it") }
+configurations { portTool }
+dependencies {
+    portTool project(':port-tool')
+    implementation project(':oldest-base')
+    needs.each { implementation project(":oldest-$it") }
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    compileOnly 'org.apiguardian:apiguardian-api:1.1.2'
+}
+
+// The classes that were changed for 1.19.2, and those that were written for it.
+def classes19 = { Project p -> files(p.layout.buildDirectory.dir('changed'), p.sourceSets.main.output.classesDirs).filter { it.exists() } }
+def changed = layout.buildDirectory.dir('changed')
+
+def port = tasks.register('portClasses', JavaExec) {
+    classpath = configurations.portTool
+    mainClass = 'industrialnexus.port.Port'
+    systemProperty 'port.package', 'industrialnexus/oldest/'
+    systemProperty 'port.rules', '/rules-1.18.2.txt'
+    maxHeapSize = '2G'
+    def old = from19.sourceSets.main.compileClasspath
+    def now = configurations.compileClasspath
+    def mine = files(classes19(from19), needs.collect { classes19(project(name19(it))) })
+    def first = classes19(from19)
+    def folder = ([projectDir] + (project.findProperty('shared') ?: [])).join(File.pathSeparator)
+    def out = changed
+    def report = providers.gradleProperty('portReport').getOrElse('strict')
+    inputs.files(old).withPropertyName('old'); inputs.files(now).withPropertyName('now'); inputs.files(mine).withPropertyName('mine')
+    inputs.files(sourceSets.main.java.asFileTree.collect { it.path }).withPropertyName('own')
+    inputs.files('left-out.txt', '../rules.txt').withPropertyName('left')
+    outputs.dir(changed)
+    dependsOn from19.tasks.named('classes'), needs.collect { name19(it) + ":classes" }
+    doFirst { project.delete(changed) }
+    argumentProviders.add({ [old.asPath, now.asPath, mine.asPath, out.get().asFile.path, first.asPath, folder, report] } as CommandLineArgumentProvider)
+}
+compileJava {
+    dependsOn port
+    classpath += files(changed) + files(needs.collect { project(":oldest-$it").tasks.named('jar') })
+}
+
+// The resources of the module, in the way of 1.18.2.
+def data = tasks.register('portData', JavaExec) {
+    classpath = configurations.portTool
+    mainClass = 'industrialnexus.port.Data182'
+    def out = layout.buildDirectory.dir('data')
+    def resources = from19.tasks.named('processResources')
+    inputs.files(resources).withPropertyName('from')
+    outputs.dir(out)
+    doFirst { project.delete(out) }
+    argumentProviders.add({ [resources.get().destinationDir.path, out.get().asFile.path, 'forge'] } as CommandLineArgumentProvider)
+}
+processResources {
+    from(data)
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+jar {
+    dependsOn port, from19.tasks.named('jar')
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    // Only the module itself: what replaces a class wins.
+    from(changed)
+    // The licences that the module had before; those among its resources are already there.
+    from({ zipTree(from19.tasks.named('jar').get().archiveFile) }) {
+        include 'LICENSE*', 'README-LICENSE*', 'NOTICE*', 'COPYING*', 'CHANGES*', 'META-INF/licenses/**'
+        exclude { file("${layout.buildDirectory.get().asFile}/resources/main/${it.path}").isFile() }
+        includeEmptyDirs = false
+    }
+    destinationDirectory = layout.buildDirectory.dir('named')
+}
+afterEvaluate { jar.manifest.attributes from19.tasks.named('jar').get().manifest.attributes.findAll { it.key == 'MixinConfigs' } }
+
+// In a released game with Forge, fields and methods have other names than while developing.
+def release = tasks.register('releaseJar', nexus.ReleaseJar) {
+    from = tasks.named('jar').flatMap { it.archiveFile }
+    mappings = file("$rootDir/oldest/game/build/moddev/artifacts/namedToIntermediate.tsrg")
+    library.from configurations.compileClasspath, needs.collect { project(":oldest-$it").tasks.named('jar') }
+    to = layout.buildDirectory.file("libs/${module}-${from19.version}.jar")
+}
+configurations { released { canBeConsumed = true; canBeResolved = false } }
+artifacts { released(release) }
+tasks.named('assemble') { dependsOn release }

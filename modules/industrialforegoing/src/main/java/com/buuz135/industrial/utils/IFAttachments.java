@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): the registries are there before the first world too.
 package com.buuz135.industrial.utils;
 
 import com.buuz135.industrial.item.infinity.InfinityTier;
@@ -56,7 +57,8 @@ public class IFAttachments {
         if (ServerLifecycleHooks.getCurrentServer() != null) {
             return ServerLifecycleHooks.getCurrentServer().registryAccess();
         }
-        return LogicalSidedProvider.CLIENTWORLD.get(LogicalSide.CLIENT).orElseThrow().registryAccess();
+        // Old versions of the game ask every item for its tooltip before there is a world.
+        return LogicalSidedProvider.CLIENTWORLD.get(LogicalSide.CLIENT).map(level -> level.registryAccess()).orElseGet(() -> RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
     }
 
     public static class ComponentSupplier<T> implements Supplier<DataComponentType<T>> {

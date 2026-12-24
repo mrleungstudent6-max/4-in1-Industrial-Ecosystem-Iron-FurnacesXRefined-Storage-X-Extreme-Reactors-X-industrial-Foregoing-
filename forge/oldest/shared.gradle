@@ -1,0 +1,9 @@
+// Classes that replace changed ones are often the same as for Fabric.
+def also = file("$rootDir/../fabric/oldest/${project.name.replace('oldest-', '')}")
+def own = file('src/main/java')
+ext.shared = [also]
+sourceSets.main.java {
+    srcDirs = [own, "$also/src/main/java"]
+    exclude 'industrialnexus/neo/fabric/**'
+    exclude { !it.directory && !it.file.path.startsWith(own.path) && new File(own, it.path).exists() }
+}

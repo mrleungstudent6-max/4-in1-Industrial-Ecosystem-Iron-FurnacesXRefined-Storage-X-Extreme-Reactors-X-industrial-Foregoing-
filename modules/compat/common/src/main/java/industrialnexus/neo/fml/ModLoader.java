@@ -53,6 +53,8 @@ public final class ModLoader {
         post(registries);
         List<Registry<?>> order = new ArrayList<>(List.of(BuiltInRegistries.DATA_COMPONENT_TYPE, BuiltInRegistries.FLUID, BuiltInRegistries.BLOCK, BuiltInRegistries.ENTITY_TYPE, BuiltInRegistries.ITEM));
         for (Registry<?> registry : BuiltInRegistries.REGISTRY) if (!order.contains(registry)) order.add(registry);
+        // Forge has no registry for creative tabs before 1.19.3, so ours is not among those of the game.
+        if (!order.contains(BuiltInRegistries.CREATIVE_MODE_TAB)) order.add(BuiltInRegistries.CREATIVE_MODE_TAB);
         for (Registry<?> registry : registries.created()) if (!order.contains(registry)) order.add(registry);
         for (Registry<?> registry : order) register(registry);
     }

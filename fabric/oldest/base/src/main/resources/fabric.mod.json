@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "industrialnexus_oldest",
+  "version": "${version}",
+  "name": "Industrial Nexus for 1.18.2",
+  "description": "Gives the modules of Industrial Nexus what the game does not have yet in 1.18.2.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["industrialnexus.oldest.OldestMain"],
+    "client": ["industrialnexus.oldest.OldestClient"]
+  },
+  "mixins": ["industrialnexus-oldest.mixins.json"],
+  "accessWidener": "industrialnexus-oldest.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.18.2",
+    "fabric-api": "*",
+    "java": ">=17"
+  },
+  "custom": { "modmenu": { "badges": ["library"] } }
+}

@@ -1,0 +1,17 @@
+# From 1.19.2 to 1.18.2; the words are those of rules.txt.
+as net/minecraft/util/RandomSource java/util/Random
+class net/minecraft/util/RandomSource
+as net/minecraft/core/UUIDUtil net/minecraft/core/SerializableUUID
+as net/minecraft/world/level/StructureManager net/minecraft/world/level/StructureFeatureManager
+as net/minecraft/world/level/levelgen/structure/Structure net/minecraft/world/level/levelgen/feature/ConfiguredStructureFeature
+as net/minecraft/world/level/block/DropExperienceBlock net/minecraft/world/level/block/OreBlock
+as net/fabricmc/fabric/impl/transfer/context/ConstantContainerItemContext net/fabricmc/fabric/impl/transfer/context/InitialContentsContainerItemContext
+unused net/minecraft/world/inventory/Slot initialize
+unused net/fabricmc/fabric/api/transfer/v1/storage/Storage iterator
+game net/minecraft/client/resources/model/BakedModel net/fabricmc/fabric/api/renderer/v1/model/FabricBakedModel
+mine net/fabricmc/fabric/api/transfer/v1/storage/Storage industrialnexus/oldest/Listed
+never industrialnexus/back/RecipeOutput
+adapt net/minecraft/server/level/ServerPlayer <init> (Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/server/level/ServerLevel;Lcom/mojang/authlib/GameProfile;Lnet/minecraft/world/entity/player/ProfilePublicKey;)V <init> (Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/server/level/ServerLevel;Lcom/mojang/authlib/GameProfile;)V | 0 1 2
+adapt net/minecraft/server/network/ServerGamePacketListenerImpl send (Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V send (Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V | 0 noListener() | 0 none()
+adapt net/minecraft/client/resources/sounds/AbstractSoundInstance <init> (Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;Lnet/minecraft/util/RandomSource;)V <init> (Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;)V | 0 1
+adapt net/minecraft/world/level/block/EntityBlock getListener (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/world/level/gameevent/GameEventListener; getListener (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/world/level/gameevent/GameEventListener; | 0 1 | server(0) 1

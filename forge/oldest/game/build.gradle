@@ -1,0 +1,34 @@
+// The game with Forge for 1.18.2, and the changes that the older version needs.
+plugins { id 'net.neoforged.moddev.legacyforge' version '2.0.151' }
+repositories {
+    maven { url = 'https://maven.blamejared.com/' ; content { includeGroup 'mezz.jei' } }
+    maven { url = 'https://api.modrinth.com/maven' ; content { includeGroup 'maven.modrinth' } }
+    maven { url = 'https://repo1.maven.org/maven2/' }
+}
+legacyForge { version = "${oldest_minecraft_version}-${oldest_forge_version}" }
+dependencies {
+    modCompileOnly "mezz.jei:jei-${oldest_minecraft_version}-common-api:${oldest_jei_version}"
+    modCompileOnly "mezz.jei:jei-${oldest_minecraft_version}-forge-api:${oldest_jei_version}"
+    // Mods that some machines and books work with when they are there.
+    modCompileOnly "maven.modrinth:cc-tweaked:${oldest_cctweaked_version}"
+    modCompileOnly "maven.modrinth:patchouli:${oldest_patchouli_version}"
+    modCompileOnly "maven.modrinth:curios:${oldest_curios_version}"
+    modCompileOnly "maven.modrinth:mekanism:${oldest_mekanism_version}"
+}
+
+def artifacts = layout.buildDirectory.dir('moddev/artifacts')
+def patched = { it.name.startsWith("forge-${oldest_minecraft_version}-${oldest_forge_version}") }
+
+tasks.register('tweak', nexus.TweakJar) {
+    dependsOn 'createMinecraftArtifacts'
+    game.fileProvider(configurations.compileClasspath.elements.map { it.collect { f -> f.asFile }.find(patched) })
+    tweaks.from file("$rootDir/../fabric/oldest/base/src/main/resources/industrialnexus-oldest.accesswidener"), file('more.accesswidener')
+    mappings = artifacts.map { it.file('namedToIntermediate.tsrg') }
+    jar = layout.buildDirectory.file('tweaked/forge.jar')
+    transformer = layout.buildDirectory.file('tweaked/accesstransformer.cfg')
+}
+tasks.register('libraries', Sync) {
+    from(configurations.compileClasspath) { exclude { patched(it.file) } }
+    into layout.buildDirectory.dir('libraries')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

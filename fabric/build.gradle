@@ -20,9 +20,9 @@ subprojects {
     apply plugin: 'java-library'
     if (name == 'port-tool') return
     apply plugin: 'net.fabricmc.fabric-loom-remap'
-    // The modules are compiled for 1.21.1 first. Then their classes are turned into ones for 1.20.1, and those into ones for 1.19.2, which is what is released.
-    def isOlder = name.startsWith('older-') || name == 'core', isPort = isOlder || name.startsWith('port-')
-    ext.game = { String property -> project.property((isOlder ? 'older_' : isPort ? 'port_' : '') + property) }
+    // The modules are compiled for 1.21.1 first. Then their classes are turned into ones for 1.20.1, those into ones for 1.19.2, and those into ones for 1.18.2, which is what is released.
+    def isOldest = name.startsWith('oldest-') || name == 'core', isOlder = isOldest || name.startsWith('older-'), isPort = isOlder || name.startsWith('port-')
+    ext.game = { String property -> project.property((isOldest ? 'oldest_' : isOlder ? 'older_' : isPort ? 'port_' : '') + property) }
     java.toolchain.languageVersion = JavaLanguageVersion.of(isPort ? 17 : 21)
     tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '5000', '-Xlint:-removal', '-Xlint:-deprecation'] }
     repositories {
@@ -30,8 +30,10 @@ subprojects {
         if (isOlder) maven { url = 'https://repo1.maven.org/maven2/' }
         // Loom adds Maven Central under its other address, which limits the number of requests.
         configureEach { if (it instanceof MavenArtifactRepository && it.url.host == 'repo.maven.apache.org') it.url = 'https://repo1.maven.org/maven2/' }
-        // Some of the libraries of 1.19.2 are there without the file that they refer to.
-        if (isOlder) configureEach { if (it instanceof MavenArtifactRepository && it.url.host == 'libraries.minecraft.net') it.content { includeGroupByRegex 'com[.]mojang.*' } }
+        // Some of the libraries of the game are there without the file that they refer to.
+        if (isOldest) configureEach { if (it.name in ['Mojang', 'MavenCentralLWJGL']) { it.url = 'https://libraries.minecraft.net/'; it.metadataSources { artifact() } }
+            else if (it instanceof MavenArtifactRepository && it.url.host == 'repo1.maven.org') it.content { ['io.netty', 'net.java.dev.jna', 'org.slf4j', 'org.apache.logging.log4j', 'com.ibm.icu', 'org.apache.commons', 'commons-io', 'commons-codec', 'commons-logging', 'com.google.code.gson', 'com.google.guava', 'org.apache.httpcomponents', 'it.unimi.dsi', 'net.sf.jopt-simple', 'com.github.oshi', 'org.lwjgl'].each { group -> excludeGroup(group) } } }
+        else if (isOlder) configureEach { if (it instanceof MavenArtifactRepository && it.url.host == 'libraries.minecraft.net') it.content { includeGroupByRegex 'com[.]mojang.*' } }
         exclusiveContent {
             forRepository { maven { url = 'https://maven.blamejared.com/' } }
             filter { includeGroup 'mezz.jei' }
@@ -48,9 +50,9 @@ subprojects {
         modImplementation "net.fabricmc.fabric-api:fabric-api:${game('fabric_api_version')}"
         modImplementation("teamreborn:energy:${game('energy_version')}") { transitive = false }
     }
-    if (name.replaceFirst('(port|older)-', '') in ['refinedstorage', 'ironfurnaces', 'titanium', 'industrialforegoing', 'extremereactors']) {
+    if (name.replaceFirst('(port|older|oldest)-', '') in ['refinedstorage', 'ironfurnaces', 'titanium', 'industrialforegoing', 'extremereactors']) {
         processResources {
-            if (!isOlder) return
+            if (!isOldest) return
             inputs.file "$rootDir/build.gradle"
             doLast { asModule(destinationDir) }
         }

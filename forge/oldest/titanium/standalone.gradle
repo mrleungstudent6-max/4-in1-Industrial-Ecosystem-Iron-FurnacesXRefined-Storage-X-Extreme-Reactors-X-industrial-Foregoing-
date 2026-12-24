@@ -1,0 +1,30 @@
+// Titanium as a mod of its own: for players and mods that want it without the rest of Industrial Nexus.
+// The compatibility layer that it needs is inside.
+evaluationDependsOn(':oldest-compat')
+def own = tasks.named('releaseJar')
+def compat = project(':oldest-compat').tasks.named('releaseJar')
+def compatVersion = project(':oldest-compat').version.toString()
+
+def metadata = tasks.register('standaloneMetadata') {
+    def out = layout.buildDirectory.file('standalone/metadata.json')
+    inputs.property 'version', compatVersion
+    outputs.file out
+    doLast {
+        out.get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([jars: [[
+                identifier: [group: 'industrialnexus', artifact: 'compat'],
+                version: [range: "[$compatVersion,)".toString(), artifactVersion: compatVersion],
+                path: 'META-INF/jarjar/compat.jar', isObfuscated: false]]]))
+    }
+}
+def classes = { zipTree(own.get().to) }
+tasks.register('standalone', Jar) {
+    group = 'build'
+    description = 'Builds Titanium as a mod that can be installed by itself.'
+    destinationDirectory = file("$rootDir/build/libs")
+    archiveFileName = "titanium-unofficial-forge-${oldest_minecraft_version}-${project.version}.jar"
+    dependsOn own
+    from(classes) { exclude 'META-INF/MANIFEST.MF' }
+    from(compat) { into 'META-INF/jarjar'; rename { 'compat.jar' } }
+    from(metadata) { into 'META-INF/jarjar' }
+}
+tasks.named('assemble') { dependsOn 'standalone' }

@@ -1,0 +1,10 @@
+# What only the port for Forge needs. The syntax is that of the tool's own rules.
+unused net/minecraftforge/client/extensions/IForgeBakedModel getRenderPasses
+adapt net/minecraftforge/client/extensions/IForgeBakedModel getQuads (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;Lnet/minecraftforge/client/model/data/ModelData;Lnet/minecraft/client/renderer/RenderType;)Ljava/util/List; getQuads (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Ljava/util/Random;Lnet/minecraftforge/client/model/data/IModelData;)Ljava/util/List; | 0 1 2 3 | 0 1 2 data(3) layer()
+adapt net/minecraftforge/client/extensions/IForgeBakedModel applyTransform (Lnet/minecraft/client/renderer/block/model/ItemTransforms$TransformType;Lcom/mojang/blaze3d/vertex/PoseStack;Z)Lnet/minecraft/client/resources/model/BakedModel; handlePerspective (Lnet/minecraft/client/renderer/block/model/ItemTransforms$TransformType;Lcom/mojang/blaze3d/vertex/PoseStack;)Lnet/minecraft/client/resources/model/BakedModel; | 0 1 | 0 1 right()
+adapt net/minecraftforge/common/extensions/IForgeBlockEntity getModelData ()Lnet/minecraftforge/client/model/data/ModelData; getModelData ()Lnet/minecraftforge/client/model/data/IModelData; | | | | data
+unused net/minecraftforge/client/model/BakedModelWrapper getRenderPasses
+adapt net/minecraftforge/common/extensions/IForgeItem getCraftingRemainingItem (Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack; getContainerItem (Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack; | 0 | 0
+adapt net/minecraftforge/common/extensions/IForgeItem hasCraftingRemainingItem (Lnet/minecraft/world/item/ItemStack;)Z hasContainerItem (Lnet/minecraft/world/item/ItemStack;)Z | 0 | 0
+as dan200/computercraft/api/ForgeComputerCraftAPI dan200/computercraft/api/ComputerCraftAPI
+unused net/minecraftforge/common/extensions/IForgeBlock onTreeGrow

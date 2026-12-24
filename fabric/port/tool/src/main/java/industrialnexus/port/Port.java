@@ -238,7 +238,7 @@ public final class Port {
     private String rename(String name) {
         if (!gone(name)) return name;
         String to = same.getOrDefault(name, BACK + simple(name));
-        if (!now.containsKey(to)) problem("class " + name);
+        if (get(now, to) == null) problem("class " + name);
         return to;
     }
 
@@ -436,6 +436,7 @@ public final class Port {
             for (String s : supers(all, source.name)) for (String i : added.getOrDefault(s, List.of())) if (!isMineWith(source.superName, s)) more.add(i);
             if (old.containsKey(source.superName)) more.add(BACK + "Ported");
         }
+        if (!targets(source).isEmpty()) for (MethodNode m : source.methods) renamed(m.visibleAnnotations);
         overridden(source);
         Map<String, MethodNode> made = extra;
         ClassNode result = new ClassNode();
@@ -623,9 +624,10 @@ public final class Port {
     // ------------------------------------------------------------------ checking the result
 
     private void check(ClassNode c) {
+        mixin(c);
         ClassNode parent = get(now, c.superName);
         if (parent != null && (parent.access & Opcodes.ACC_INTERFACE) != 0) problem("a class to extend: " + c.superName);
-        for (String i : c.interfaces) if (get(now, i) != null && (get(now, i).access & Opcodes.ACC_INTERFACE) == 0) problem("an interface to implement: " + i);
+        for (String i : c.interfaces) if (i.startsWith(BACK) && get(now, i) == null) problem("class " + i); else if (get(now, i) != null && (get(now, i).access & Opcodes.ACC_INTERFACE) == 0) problem("an interface to implement: " + i);
         overrides(c);
         for (MethodNode m : c.methods) for (AbstractInsnNode insn : m.instructions) {
             if (insn instanceof MethodInsnNode n) called(c, n.owner, n.name, n.desc, n.itf, n.getOpcode() == Opcodes.INVOKESTATIC);
@@ -641,6 +643,57 @@ public final class Port {
                 if (n.bsm.getOwner().equals("java/lang/invoke/LambdaMetafactory")) lambda(Type.getReturnType(n.desc).getInternalName(), n.name, ((Type) n.bsmArgs[0]).getDescriptor());
             } else if (insn instanceof TypeInsnNode n && n.getOpcode() == Opcodes.NEW && now.containsKey(n.desc)) { ClassNode t = now.get(n.desc); access(c, t.name, t.access, "class " + t.name); }
         }
+    }
+
+    /** What a mixin names must be in the class that it changes. */
+    private void mixin(ClassNode c) {
+        List<String> targets = targets(c);
+        if (targets.isEmpty()) return;
+        String of = String.join(",", targets);
+        for (FieldNode f : c.fields) if (has(f.visibleAnnotations, "Shadow") && targets.stream().noneMatch(t -> fieldHome(now, t, f.name, f.desc) != null)) problem("shadow field " + of + "." + f.name + " " + f.desc);
+        for (MethodNode m : c.methods) {
+            if ((has(m.visibleAnnotations, "Shadow") || has(m.visibleAnnotations, "Overwrite")) && targets.stream().noneMatch(t -> home(now, t, m.name, m.desc) != null)) problem("shadow method " + of + "." + m.name + m.desc);
+            if (m.visibleAnnotations != null) for (var a : m.visibleAnnotations) if (a.values != null) for (int i = 0; i < a.values.size(); i += 2) {
+                if (a.values.get(i).equals("method")) for (Object o : (List<?>) a.values.get(i + 1)) {
+                    String wanted = ((String) o).replaceFirst("^L[^;(]+;", "");
+                    int open = wanted.indexOf('(');
+                    for (String t : targets) {
+                        ClassNode target = get(now, t);
+                        if (target != null && target.methods.stream().noneMatch(n -> wanted.endsWith("*") ? n.name.startsWith(wanted.substring(0, wanted.length() - 1)) : open < 0 ? n.name.equals(wanted) : (n.name + n.desc).equals(wanted))) problem("mixin method " + t + "." + wanted);
+                    }
+                }
+                List<Object> points = new ArrayList<>();
+                points(a, points);
+                for (Object o : points) if (o instanceof String point && point.matches("L[^;]+;[^;(]+\\(.*")) {
+                    String owner = point.substring(1, point.indexOf(';')), rest = point.substring(point.indexOf(';') + 1);
+                    int open = rest.indexOf('(');
+                    if (home(now, owner, rest.substring(0, open), rest.substring(open)) == null) problem("mixin target " + point);
+                }
+            }
+        }
+    }
+
+    private static boolean has(List<org.objectweb.asm.tree.AnnotationNode> annotations, String name) { return annotations != null && annotations.stream().anyMatch(a -> a.desc.endsWith("/" + name + ";")); }
+
+    private static void points(Object from, List<Object> into) {
+        if (from instanceof org.objectweb.asm.tree.AnnotationNode a) { if (a.values != null) for (int i = 0; i < a.values.size(); i += 2) if (a.values.get(i).equals("target")) into.add(a.values.get(i + 1)); else points(a.values.get(i + 1), into); }
+        else if (from instanceof List<?> list) for (Object o : list) points(o, into);
+    }
+
+    /** The types within the strings of a mixin. */
+    private void renamed(Object from) {
+        if (!(from instanceof org.objectweb.asm.tree.AnnotationNode a) || a.values == null) { if (from instanceof List<?> list) for (Object o : list) renamed(o); return; }
+        for (int i = 0; i < a.values.size(); i += 2) {
+            Object value = a.values.get(i + 1);
+            if (a.values.get(i).equals("target") && value instanceof String s) a.values.set(i + 1, types(s));
+            else if (a.values.get(i).equals("method") && value instanceof List<?> list) a.values.set(i + 1, new ArrayList<>(list.stream().map(s -> types((String) s)).toList()));
+            else renamed(value);
+        }
+    }
+
+    private String types(String text) {
+        var m = java.util.regex.Pattern.compile("L([^;(]+);").matcher(text);
+        return m.replaceAll(r -> java.util.regex.Matcher.quoteReplacement("L" + rename(r.group(1)) + ";"));
     }
 
     private void called(ClassNode c, String owner, String name, String desc, boolean itf, boolean isStatic) {

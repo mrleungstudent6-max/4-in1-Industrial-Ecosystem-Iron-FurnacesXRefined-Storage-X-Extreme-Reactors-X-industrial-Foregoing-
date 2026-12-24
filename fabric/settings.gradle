@@ -16,6 +16,11 @@ include 'core', 'compat', 'refinedstorage', 'ironfurnaces', 'titanium', 'extreme
     include "older-$it"
     project(":older-$it").projectDir = file("older/$it")
 }
+// Everything for 1.18.2.
+['base', 'older', 'back', 'compat', 'refinedstorage', 'ironfurnaces', 'titanium', 'extremereactors', 'industrialforegoing'].each {
+    include "oldest-$it"
+    project(":oldest-$it").projectDir = file("oldest/$it")
+}
 // Tests that are not part of the release live outside of the repository.
 def nexusQa = System.getenv('NEXUS_QA')
 if (nexusQa) {
@@ -26,9 +31,9 @@ if (nexusQa) {
 
 def nexusQaPort = System.getenv('NEXUS_QA_PORT')
 if (nexusQaPort) {
-    include 'older-qa', 'older-qart', 'qa', 'port-qa'
+    include 'oldest-qa', 'older-qa', 'qa', 'port-qa'
     project(':qa').projectDir = file("${nexusQaPort}/../qa21")
     project(':port-qa').projectDir = file("${nexusQaPort}/../qa20")
-    project(':older-qa').projectDir = file(nexusQaPort)
-    project(':older-qart').projectDir = file("${nexusQaPort}/../pqart")
+    project(':older-qa').projectDir = file("${nexusQaPort}/../qa19")
+    project(':oldest-qa').projectDir = file(nexusQaPort)
 }

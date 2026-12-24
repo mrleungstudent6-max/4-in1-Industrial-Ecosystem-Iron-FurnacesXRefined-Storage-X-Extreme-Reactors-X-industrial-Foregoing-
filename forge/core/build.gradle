@@ -13,7 +13,7 @@ sourceSets {
 
 configurations { bundledMods { canBeConsumed = false; transitive = false } }
 
-dependencies { ['compat', 'refinedstorage', 'ironfurnaces', 'titanium', 'industrialforegoing', 'extremereactors'].each { bundledMods project(path: ":older-$it", configuration: 'released') } }
+dependencies { ['compat', 'refinedstorage', 'ironfurnaces', 'titanium', 'industrialforegoing', 'extremereactors'].each { bundledMods project(path: ":oldest-$it", configuration: 'released') } }
 
 processResources {
     def values = [version: version.toString()]
@@ -29,7 +29,7 @@ processLoaderResources {
 // In a released game with Forge, fields and methods have other names than while developing.
 def release = tasks.register('releaseJar', nexus.ReleaseJar) {
     from = tasks.named('jar').flatMap { it.archiveFile }
-    mappings = file("$rootDir/older/game/build/moddev/artifacts/namedToIntermediate.tsrg")
+    mappings = file("$rootDir/oldest/game/build/moddev/artifacts/namedToIntermediate.tsrg")
     library.from configurations.compileClasspath
     to = layout.buildDirectory.file("released/core-${version}.jar")
 }
@@ -39,7 +39,7 @@ def bundle = tasks.register('bundle', Jar) {
     group = 'build'
     description = 'Builds the combined jar that players install.'
     destinationDirectory = file("$rootDir/build/libs")
-    archiveBaseName = "industrialnexus-forge-${older_minecraft_version}"
+    archiveBaseName = "industrialnexus-forge-${oldest_minecraft_version}"
     from sourceSets.loader.output
     into('META-INF/nexus-modules') {
         from configurations.bundledMods, release

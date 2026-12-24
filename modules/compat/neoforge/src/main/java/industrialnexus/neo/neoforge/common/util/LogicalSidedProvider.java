@@ -1,4 +1,5 @@
 // Copied from NeoForge 21.1.268 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Also changed: there may be no world yet.
 /*
  * Copyright (c) Forge Development LLC and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
@@ -18,7 +19,7 @@ import industrialnexus.neo.fml.LogicalSide;
 
 public class LogicalSidedProvider<T> {
     public static final LogicalSidedProvider<BlockableEventLoop<? super TickTask>> WORKQUEUE = new LogicalSidedProvider<>(Supplier::get, Supplier::get);
-    public static final LogicalSidedProvider<Optional<Level>> CLIENTWORLD = new LogicalSidedProvider<>((c) -> Optional.of(c.get().level), (s) -> Optional.empty());
+    public static final LogicalSidedProvider<Optional<Level>> CLIENTWORLD = new LogicalSidedProvider<>((c) -> Optional.ofNullable(c.get().level), (s) -> Optional.empty());
 
     private static Supplier<Minecraft> client;
     private static Supplier<MinecraftServer> server;

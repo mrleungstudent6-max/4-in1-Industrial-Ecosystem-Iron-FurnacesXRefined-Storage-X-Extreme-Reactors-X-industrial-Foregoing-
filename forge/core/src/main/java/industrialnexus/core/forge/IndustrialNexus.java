@@ -5,6 +5,7 @@ import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
@@ -32,7 +33,7 @@ public final class IndustrialNexus {
 
     private static Component status(String id, String name) {
         var file = ModList.get().getModFileById(id);
-        return file == null ? Component.literal(name + ": off (see the log for the reason)").withStyle(ChatFormatting.GRAY)
-                : Component.literal(name + ": " + file.versionString()).withStyle(ChatFormatting.GREEN);
+        return file == null ? new TextComponent(name + ": off (see the log for the reason)").withStyle(ChatFormatting.GRAY)
+                : new TextComponent(name + ": " + file.versionString()).withStyle(ChatFormatting.GREEN);
     }
 }

@@ -1,0 +1,19 @@
+// What 1.18.2 lacks and the modules need. The same as for Fabric but for what depends on the loader.
+version = nexus_version
+def shared = file("$rootDir/../fabric/oldest/base")
+def own = file('src/main/java')
+sourceSets.main {
+    java {
+        srcDirs = [own, "$shared/src/main/java"]
+        exclude { file ->
+            // Files that also exist for Forge are taken from there.
+            !file.directory && !file.file.path.startsWith(own.path) && (new File(own, file.path).exists() || file.name in [
+                    'CommandRegistrationCallback.java', 'SingleItemStorage.java', 'Listed.java', 'ContainerItemContext_.java', 'Storage_.java', 'StorageUtil_.java', 'BlockApiLookup_.java'])
+        }
+    }
+    resources { srcDirs = ['src/main/resources', "$shared/src/main/resources"]; exclude 'fabric.mod.json', '*.accesswidener' }
+}
+dependencies {
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+}
+processResources { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
