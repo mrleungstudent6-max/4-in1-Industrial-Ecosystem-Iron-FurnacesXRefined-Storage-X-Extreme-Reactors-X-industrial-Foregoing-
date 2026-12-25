@@ -42,6 +42,7 @@
     "EditBoxMixin",
     "EntityRenderDispatcherMixin",
     "EntityRenderStateMixin",
+    "LevelExtractorMixin",
     "LevelRendererMixin",
     "ModelBakeryMixin",
     "ext.AbstractContainerScreenExt",

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.refinedmods.refinedstorage.common.autocrafting.preview;
 
 import com.refinedmods.refinedstorage.api.autocrafting.preview.Preview;
@@ -276,7 +277,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         if (treePreview == null || treePreview.rootNode() == null) {
             return;
         }
-        Minecraft.getInstance().setScreen(new FullscreenTreePreviewScreen(this, treePreview));
+        Minecraft.getInstance().gui.setScreen(new FullscreenTreePreviewScreen(this, treePreview));
     }
 
     private void toggleStyle(final ImageButton btn) {

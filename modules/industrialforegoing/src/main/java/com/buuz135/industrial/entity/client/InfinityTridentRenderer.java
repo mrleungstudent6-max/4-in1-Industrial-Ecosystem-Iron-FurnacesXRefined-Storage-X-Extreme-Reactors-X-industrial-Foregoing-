@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.entity.client;
 
 import com.buuz135.industrial.entity.InfinityTridentEntity;
@@ -70,7 +71,7 @@ public class InfinityTridentRenderer extends EntityRenderer<InfinityTridentEntit
         pose.translate(0.5, -0.5, -0.5);
         collector.submitModel(tridentModel, Unit.INSTANCE, pose, TRIDENT, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
         if (state.isFoil) {
-            var glint = ItemFeatureRenderer.getFoilRenderType(tridentModel.renderType(TRIDENT), false);
+            var glint = net.minecraft.client.renderer.rendertype.RenderTypes.entityGlint();
             collector.order(1).submitModel(tridentModel, Unit.INSTANCE, pose, glint, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
         }
         pose.popPose();

@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.recipe;
 
 import com.buuz135.industrial.module.ModuleCore;
@@ -37,7 +38,7 @@ import java.util.Optional;
 
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -158,7 +159,7 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
     public List<RecipeDisplay> display() {
         var ingredients = new ArrayList<>(input.stream().map(Ingredient::display).toList());
         if (inputFluid != null) {
-            for (var fluid : FluidUtils.ingredientStacks(inputFluid)) ingredients.add(new FluidStackSlotDisplay(fluid));
+            for (var fluid : FluidUtils.ingredientStacks(inputFluid)) ingredients.add(new FluidStackSlotDisplay(FluidStackTemplate.fromNonEmptyStack(fluid)));
         }
         SlotDisplay result = output.<SlotDisplay>map(SlotDisplay.ItemStackSlotDisplay::new)
                 .orElse(SlotDisplay.Empty.INSTANCE);

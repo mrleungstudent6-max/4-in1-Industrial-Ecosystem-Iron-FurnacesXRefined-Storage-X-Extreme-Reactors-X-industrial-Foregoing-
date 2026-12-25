@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.hrznstudio.titanium.client.screen.container;
 
 import com.hrznstudio.titanium.api.client.AssetTypes;
@@ -198,7 +199,7 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
         if (container instanceof BasicAddonContainer addonContainer) {
             return addonContainer.getTitleColorFromProvider();
         }
-        return ChatFormatting.DARK_GRAY.getColor();
+        return net.minecraft.network.chat.TextColor.DARK_GRAY.getValue();
     }
 
     public float getTitleX(float xCenter) {

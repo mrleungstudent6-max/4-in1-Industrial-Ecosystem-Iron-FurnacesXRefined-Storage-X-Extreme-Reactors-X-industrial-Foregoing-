@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.hrznstudio.titanium.client.screen.addon;
 
 import com.hrznstudio.titanium.Titanium;
@@ -153,7 +154,7 @@ public class TankScreenAddon extends BasicScreenAddon {
         ItemStack carried = Minecraft.getInstance().player.containerMenu.getCarried();
         ResourceHandler<FluidResource> carriedHandler = getCarriedHandler(carried);
         if (carriedHandler != null) {
-            Screen screen = Minecraft.getInstance().screen;
+            Screen screen = Minecraft.getInstance().gui.screen();
             if (screen instanceof AbstractContainerScreen && ((AbstractContainerScreen) screen).getMenu() instanceof ILocatable) {
                 if (!isMouseOver(mouseX, mouseY))
                     return false;

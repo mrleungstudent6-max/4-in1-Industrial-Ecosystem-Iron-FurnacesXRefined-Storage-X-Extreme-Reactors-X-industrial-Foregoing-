@@ -10,7 +10,7 @@ import industrialnexus.neo.neoforge.common.NeoForge;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientAvatarEntity;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.world.entity.Avatar;
@@ -81,9 +81,9 @@ public final class ClientHooks {
     }
 
     /** @return true if vanilla should not draw its outline */
-    public static boolean renderOutline(PoseStack pose, MultiBufferSource.BufferSource buffers, boolean translucent, LevelRenderState state) {
+    public static boolean submitOutline(PoseStack pose, SubmitNodeCollector collector, LevelRenderState state) {
         boolean cancel = false;
-        for (CustomBlockOutlineRenderer renderer : outlines) cancel |= renderer.render(state.blockOutlineRenderState, buffers, pose, translucent, state);
+        for (CustomBlockOutlineRenderer renderer : outlines) cancel |= renderer.render(state.blockOutlineRenderState, collector, pose, state);
         return cancel;
     }
 }

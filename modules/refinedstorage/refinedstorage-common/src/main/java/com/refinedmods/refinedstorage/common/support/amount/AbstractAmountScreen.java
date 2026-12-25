@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.refinedmods.refinedstorage.common.support.amount;
 
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.AlternativesScreen;
@@ -324,7 +325,7 @@ public abstract class AbstractAmountScreen<T extends AbstractContainerMenu, N ex
 
     private boolean tryCloseToParent() {
         if (parent != null) {
-            Minecraft.getInstance().setScreen(parent);
+            Minecraft.getInstance().gui.setScreen(parent);
             return true;
         }
         return false;

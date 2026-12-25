@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.hrznstudio.titanium;
 
 import com.hrznstudio.titanium._impl.test.tile.TwentyFourTestTile;
@@ -17,12 +18,10 @@ import com.hrznstudio.titanium.container.BasicAddonContainer;
 import com.hrznstudio.titanium.event.handler.EventManager;
 import com.hrznstudio.titanium.reward.RewardManager;
 import com.hrznstudio.titanium.util.RayTraceUtils;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
@@ -82,10 +81,11 @@ public class TitaniumClient {
 
                 BlockOutlineRenderState state = event.getLevelRenderState().blockOutlineRenderState;
                 int outlineColor = state != null && state.highContrast() ? -11010079 : ARGB.black(102);
-                event.addCustomRenderer((renderState, buffer, stack, translucentPass, levelRenderState) -> {
-                    VertexConsumer builder = buffer.getBuffer(RenderTypes.lines());
-                    ShapeRenderer.renderShape(stack, builder, shape, blockpos.getX() - d0,
-                        blockpos.getY() - d1, blockpos.getZ() - d2, outlineColor, Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth);
+                event.addCustomRenderer((renderState, collector, stack, levelRenderState) -> {
+                    stack.pushPose();
+                    stack.translate(blockpos.getX() - d0, blockpos.getY() - d1, blockpos.getZ() - d2);
+                    collector.submitShapeOutline(stack, shape, RenderTypes.lines(), outlineColor, Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth, event.isInTranslucentPass());
+                    stack.popPose();
                     return true;
                 });
             }

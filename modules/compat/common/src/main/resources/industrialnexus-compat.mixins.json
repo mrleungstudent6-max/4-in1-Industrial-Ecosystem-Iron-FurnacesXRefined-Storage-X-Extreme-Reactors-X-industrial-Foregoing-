@@ -43,6 +43,7 @@
     "EditBoxMixin",
     "EntityRenderDispatcherMixin",
     "EntityRenderStateMixin",
+    "LevelExtractorMixin",
     "LevelRendererMixin",
     "ModelBakeryMixin",
     "MultiPlayerGameModeMixin",

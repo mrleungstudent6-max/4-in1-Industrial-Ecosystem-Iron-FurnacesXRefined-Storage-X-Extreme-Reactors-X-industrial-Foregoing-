@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.proxy.client;
 
 import com.buuz135.industrial.IndustrialForegoing;
@@ -54,7 +55,6 @@ import com.buuz135.industrial.proxy.client.render.item.HydroponicSimProcessorIST
 import com.buuz135.industrial.proxy.network.BackpackOpenMessage;
 import com.buuz135.industrial.utils.ItemStackUtils;
 import com.buuz135.industrial.utils.Reference;
-import com.buuz135.industrial.utils.data.IndustrialBlockstateProvider;
 import com.hrznstudio.titanium.event.handler.EventManager;
 import com.hrznstudio.titanium.fluid.ClientFluidTypeExtensions;
 import com.hrznstudio.titanium.module.BlockWithTile;
@@ -142,11 +142,6 @@ public class ClientProxy extends CommonProxy {
         if (OPEN_BACKPACK != null && OPEN_BACKPACK.consumeClick()) {
             IndustrialForegoing.NETWORK.sendToServer(new BackpackOpenMessage(Minecraft.getInstance().hasControlDown()));
         }
-    }
-
-    @SubscribeEvent
-    public static void addDatagenModels(GatherDataEvent.Client event) {
-        event.createProvider(output -> new IndustrialBlockstateProvider(output, Lazy.of(IndustrialForegoing::getDatagenBlocks)));
     }
 
     @SubscribeEvent

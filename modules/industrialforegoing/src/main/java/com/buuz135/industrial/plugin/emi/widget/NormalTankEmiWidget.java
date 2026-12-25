@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.plugin.emi.widget;
 
 import com.hrznstudio.titanium.api.client.AssetTypes;
@@ -33,7 +34,7 @@ public class NormalTankEmiWidget extends SlotWidget {
     @Override
     public void extractRenderState(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta) {
         this.widget.extractRenderState(draw, mouseX, mouseY, delta);
-        AssetUtil.drawAsset(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.TANK_NORMAL), this.x, this.y);
+        AssetUtil.drawAsset(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.TANK_NORMAL), this.x, this.y);
     }
 
     @Override

@@ -11,10 +11,10 @@ Please report problems with this bundle here, not to them.
 | Iron Furnaces | 4.4.2 (`73d9a3fb`) | https://github.com/Qelifern/IronFurnacesNeoForge | © 2025 pizzaatime, XenoMustache, Astryxion | [Apache 2.0](modules/ironfurnaces/LICENSE.txt), [NOTICE](modules/ironfurnaces/NOTICE.txt) |
 | Industrial Foregoing | 3.7.5 (`2545fddb`) | https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing | © 2017 - 2021 Buuz135 | [MIT](modules/industrialforegoing/LICENSE) |
 | Extreme Reactors 2, **assets, data and game values only** | 2.4.27 (branch `1.21`) | https://github.com/ZeroNoRyouki/ExtremeReactors2 | © ZeroNoRyouki; based on Big Reactors © Erogenous Beef | MIT, as declared in its mod metadata; [license](modules/extremereactors/LICENSE.txt), [notice](modules/extremereactors/NOTICE.txt) |
-| Titanium, **modified** | 4.0.19 (`fd03829b`), changed for Fabric and Forge; for NeoForge only its description and two classes are changed | https://github.com/InnovativeOnlineIndustries/Titanium | © Horizon Studio (TheCodedOne, Buuz135) | [LGPL 3.0](modules/titanium/LICENSE.md), which adds to the [GPL 3.0](modules/titanium/COPYING.GPL-3.0.txt) |
+| Titanium, **modified** | 4.0.19 (`fd03829b`), changed for Minecraft 26.2, Fabric and Forge | https://github.com/InnovativeOnlineIndustries/Titanium | © Horizon Studio (TheCodedOne, Buuz135) | [LGPL 3.0](modules/titanium/LICENSE.md), which adds to the [GPL 3.0](modules/titanium/COPYING.GPL-3.0.txt) |
 | NeoForge, **parts of it**, in the Fabric and Forge versions | 26.1.2.126 | https://github.com/neoforged/NeoForge | © Forge Development LLC, NeoForged and contributors | [LGPL 2.1 only](modules/compat/neoforge/LICENSE-LGPL-2.1.txt), [notice](modules/compat/neoforge/NOTICE.md) |
 | Night Config, unmodified, only in the Fabric version | 3.9.0 | https://github.com/TheElectronWill/night-config | © TheElectronWill | LGPL 3.0 (same text as for Titanium) |
-| Cloth Config, unmodified, only in the Fabric version | 26.1.170 | https://github.com/shedaniel/cloth-config | © shedaniel | LGPL 3.0; its jar holds its own license, and Basic Math, which it needs |
+| Cloth Config, unmodified, only in the Fabric version | 26.2.171 | https://github.com/shedaniel/cloth-config | © shedaniel | LGPL 3.0; its jar holds its own license, and Basic Math, which it needs |
 | Team Reborn Energy, unmodified, only in the Fabric version | 5.0.0 | https://github.com/TechReborn/Energy | © Team Reborn | MIT; its jar holds the license |
 | abego TreeLayout (inside Refined Storage 2) | | https://github.com/abego/treelayout | © 2011 abego Software GmbH | BSD 3-Clause, full text below |
 
@@ -23,7 +23,10 @@ Each bundled mod jar contains its own license files as well.
 ## What was changed
 
 - **Titanium:** the library is a separate, replaceable jar inside this one. What was changed, which files, and how to replace it is
-  written in [CHANGES-26.1.2.md](modules/titanium/CHANGES-26.1.2.md). Its complete source is in `modules/titanium/`.
+  written in [CHANGES-26.2.md](modules/titanium/CHANGES-26.2.md). Its complete source is in `modules/titanium/`.
+
+- **Minecraft 26.2 (December 2026):** the sources are the ones of the version for 26.1.2, changed where Minecraft or the mod loader has other names
+  and methods. This is not from the authors of the mods. Every changed file says so.
 
 - **Where the changes are (December 2026):** `modules/*/src/main` is what the NeoForge version is built from. Files in
   `modules/*/src/multiloader` replace files with the same path there in the Fabric and Forge versions.
@@ -52,7 +55,7 @@ Each bundled mod jar contains its own license files as well.
   - `assets/cat.jpg` is not included. Nothing uses it and its origin is unknown.
 - **Extreme Reactors 2:** this is an **unofficial rewrite**, not a port of the original jar. ZeroNoRyouki did not write,
   approve or support it. Textures, models, translations, recipes, loot tables, tags, world generation data and formulas
-  come from the original and were converted to 26.1.2. All Java code is new. Everything the original takes from ZeroCore 2
+  come from the original and were converted to 26.2. All Java code is new. Everything the original takes from ZeroCore 2
   was written from scratch.
 
 ## Not bundled

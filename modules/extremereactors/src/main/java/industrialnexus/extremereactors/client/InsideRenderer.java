@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package industrialnexus.extremereactors.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -147,7 +148,7 @@ final class InsideRenderer implements BlockEntityRenderer<PartEntity, InsideRend
                 pose.pushPose();
                 BlockPos offset = block.blockPos.subtract(state.blockPos);
                 pose.translate(offset.getX(), offset.getY(), offset.getZ());
-                collector.submitMovingBlock(pose, block);
+                collector.submitMovingBlock(pose, block, 0);
                 pose.popPose();
             }
             pose.popPose();

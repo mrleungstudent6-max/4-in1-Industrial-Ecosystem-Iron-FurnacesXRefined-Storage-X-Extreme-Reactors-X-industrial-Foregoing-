@@ -24,17 +24,20 @@ sourceSets.main.resources {
 
 neoForge { version = neo_version }
 
+// Not part of the build: the generators of the data that is already in src/generated, and the support for mods that do not
+// exist for Minecraft 26.2 yet (EMI, Patchouli, FTB Chunks).
+sourceSets.main.java {
+    exclude 'com/buuz135/industrial/recipe/provider/**', 'com/buuz135/industrial/utils/data/**'
+    exclude 'com/buuz135/industrial/plugin/emi/**', 'com/buuz135/industrial/plugin/patchouli/**', 'com/buuz135/industrial/plugin/FTBChunksPlugin.java', 'com/buuz135/industrial/plugin/PatchouliPlugin.java'
+}
+
 dependencies {
     // Everything here is only compiled against.
     compileOnly project(':modules:titanium')
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-    compileOnly 'curse.maven:jade-324717:9156414'
-    compileOnly 'curse.maven:patchouli-306770:8404543'
+    compileOnly 'maven.modrinth:jade:GBES6etT'
     compileOnly "maven.modrinth:curios:${curios_version}"
-    compileOnly 'curse.maven:semi-seasonal-emi-1706958:8945319'
-    compileOnly('dev.ftb.mods:ftb-chunks-neoforge:26.1.2.11') { transitive = false }
-    compileOnly('dev.ftb.mods:ftb-library-neoforge:26.1.2.12') { transitive = false }
 }
 
 processResources {

@@ -19,6 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
@@ -105,7 +106,7 @@ public class WitherBuilderTile extends IndustrialAreaWorkingTile<WitherBuilderTi
                 handler.extractItem(slot, 1, false);
             }
         }
-        var wither = (WitherBoss) EntityType.WITHER.create(level, EntitySpawnReason.MOB_SUMMONED);
+        var wither = (WitherBoss) net.minecraft.world.entity.EntityTypes.WITHER.create(level, EntitySpawnReason.MOB_SUMMONED);
         BlockPos pos = this.worldPosition.offset(0, 2, 0);
         wither.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5f);
         wither.yBodyRot = this.getFacingDirection().getAxis() != Direction.Axis.X ? 0.0F : 90.0F;

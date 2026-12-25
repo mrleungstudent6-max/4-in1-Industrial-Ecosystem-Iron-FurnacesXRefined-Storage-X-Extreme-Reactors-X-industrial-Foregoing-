@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -318,7 +319,7 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
             && isNotTryingToRemoveFilter
             && isNotCarryingItem;
         if (canOpen) {
-            minecraft.setScreen(createResourceAmountScreen(slot));
+            minecraft.gui.setScreen(createResourceAmountScreen(slot));
         }
         return canOpen;
     }

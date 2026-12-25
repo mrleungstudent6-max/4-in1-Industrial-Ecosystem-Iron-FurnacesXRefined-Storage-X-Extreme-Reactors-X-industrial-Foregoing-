@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.plugin.emi.widget;
 
 import com.buuz135.industrial.plugin.emi.EmiDrawableWidget;
@@ -31,7 +32,7 @@ public class ProgressBarEmiWidget extends EmiDrawableWidget {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta) {
-        this.addon.drawBackgroundLayer(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 0, 0, 0, 0, 3);
+        this.addon.drawBackgroundLayer(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 0, 0, 0, 0, 3);
     }
 
     @Override

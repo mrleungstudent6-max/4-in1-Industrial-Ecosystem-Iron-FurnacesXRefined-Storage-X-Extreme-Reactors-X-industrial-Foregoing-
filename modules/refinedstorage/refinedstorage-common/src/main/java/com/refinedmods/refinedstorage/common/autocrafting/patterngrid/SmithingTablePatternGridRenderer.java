@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
@@ -85,7 +86,7 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
         if (level == null) {
             return;
         }
-        this.armorStandPreview.entityType = EntityType.ARMOR_STAND;
+        this.armorStandPreview.entityType = net.minecraft.world.entity.EntityTypes.ARMOR_STAND;
         this.armorStandPreview.showBasePlate = false;
         this.armorStandPreview.showArms = true;
         this.armorStandPreview.xRot = 25.0F;

@@ -19,6 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.item;
 
 import com.buuz135.industrial.config.item.core.MobImprisonmentToolConfig;
@@ -165,7 +166,7 @@ public class MobImprisonmentToolItem extends IFCustomItem {
     public Entity getEntityFromStack(ItemStack stack, Level world, boolean withInfo, boolean applyDuplicatorFilter) {
         if (stack.has(IFAttachments.MOB_IMPRISONMENT_TOOL)) {
             var nbt = stack.get(IFAttachments.MOB_IMPRISONMENT_TOOL);
-            EntityType type = EntityType.byString(nbt.getStringOr("entity", "")).orElse(null);
+            EntityType type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.Identifier.tryParse(nbt.getStringOr("entity", ""))).orElse(null);
             if (type != null && !(applyDuplicatorFilter && TagUtil.hasTag(BuiltInRegistries.ENTITY_TYPE, type, IndustrialTags.EntityTypes.MOB_DUPLICATOR_BLACKLIST))) {
                 Entity entity = type.create(world, EntitySpawnReason.MOB_SUMMONED);
                 if (withInfo) {

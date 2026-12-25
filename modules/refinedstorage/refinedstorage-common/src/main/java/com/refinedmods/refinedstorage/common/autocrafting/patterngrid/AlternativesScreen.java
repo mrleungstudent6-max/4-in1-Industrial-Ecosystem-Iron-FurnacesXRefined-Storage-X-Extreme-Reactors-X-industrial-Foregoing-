@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -171,7 +172,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     private void addWidgetsForAlternative(final int idx, final int x) {
         final Alternative alternative = getMenu().getAlternatives().get(idx);
         final int y = getAlternativeY(idx);
-        final boolean hasTranslation = I18n.exists(alternative.getTranslationKey());
+        final boolean hasTranslation = net.minecraft.locale.Language.getInstance().has(alternative.getTranslationKey());
         final MutableComponent id = Component.literal(alternative.getId().toString());
         final CheckboxWidget alternativeCheckbox = new CheckboxWidget(
             x + 2,

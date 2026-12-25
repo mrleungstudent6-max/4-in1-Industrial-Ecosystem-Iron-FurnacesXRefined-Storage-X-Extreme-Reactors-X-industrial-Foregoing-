@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.hrznstudio.titanium.client.screen.addon;
 
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
@@ -26,7 +27,7 @@ public class TextScreenAddon extends BasicScreenAddon {
     }
 
     public TextScreenAddon(String text, int posX, int posY, boolean shadow) {
-        this(text, posX, posY, shadow, ChatFormatting.DARK_GRAY.getColor());
+        this(text, posX, posY, shadow, net.minecraft.network.chat.TextColor.DARK_GRAY.getValue());
     }
 
     @Override

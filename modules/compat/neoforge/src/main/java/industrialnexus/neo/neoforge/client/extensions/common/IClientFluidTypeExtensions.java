@@ -10,7 +10,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.environment.FogEnvironment;
 import net.minecraft.resources.Identifier;
@@ -58,15 +57,6 @@ public interface IClientFluidTypeExtensions {
         return null;
     }
 
-    /**
-     * Renders {@code #getRenderOverlayTexture} onto the camera when within
-     * the fluid.
-     *
-     * @param mc        the client instance
-     * @param poseStack the transformations representing the current rendering position
-     */
-    default void renderOverlay(Minecraft mc, PoseStack poseStack, MultiBufferSource buffers) {
-    }
 
     /**
      * Modifies the color of the fog when the camera is within the fluid.

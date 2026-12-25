@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.proxy.client.particle;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -46,7 +47,7 @@ import java.util.List;
 
 public class ParticleVex extends Particle {
 
-    public static final ParticleRenderType RENDER = new ParticleRenderType("industrialforegoing:vex");
+    public static final ParticleRenderType RENDER = new ParticleRenderType("industrialforegoing:vex", "IFV");
 
     private final Entity entity;
     private List<Direction> directions;

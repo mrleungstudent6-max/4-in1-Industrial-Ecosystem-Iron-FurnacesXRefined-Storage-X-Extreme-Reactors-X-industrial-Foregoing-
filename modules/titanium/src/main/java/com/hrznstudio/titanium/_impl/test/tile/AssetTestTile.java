@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.hrznstudio.titanium._impl.test.tile;
 
 import com.hrznstudio.titanium._impl.test.AssetTestBlock;
@@ -120,7 +121,7 @@ public class AssetTestTile extends PoweredTile<AssetTestTile>{
 
     @Override
     public int getTitleColor() {
-        return ChatFormatting.RED.getColor();
+        return net.minecraft.network.chat.TextColor.RED.getValue();
     }
 
     @Override

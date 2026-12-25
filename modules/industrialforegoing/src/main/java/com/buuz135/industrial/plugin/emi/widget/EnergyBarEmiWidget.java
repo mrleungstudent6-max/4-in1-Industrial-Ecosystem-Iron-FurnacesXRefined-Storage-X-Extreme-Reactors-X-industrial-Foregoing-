@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.plugin.emi.widget;
 
 import com.buuz135.industrial.plugin.emi.EmiDrawableWidget;
@@ -34,8 +35,8 @@ public class EnergyBarEmiWidget extends EmiDrawableWidget {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta) {
-        AssetUtil.drawAsset(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.ENERGY_BACKGROUND), x, y);
-        EnergyBarScreenAddon.drawForeground(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, x, y, 0, 0, this.energy, Math.max(this.maxEnergy, this.energy));
+        AssetUtil.drawAsset(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.ENERGY_BACKGROUND), x, y);
+        EnergyBarScreenAddon.drawForeground(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, x, y, 0, 0, this.energy, Math.max(this.maxEnergy, this.energy));
     }
 
     @Override
