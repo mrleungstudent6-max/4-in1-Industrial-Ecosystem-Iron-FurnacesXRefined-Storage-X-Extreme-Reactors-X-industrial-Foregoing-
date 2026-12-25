@@ -1,5 +1,7 @@
 package industrialnexus.extremereactors.machine;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -20,6 +22,16 @@ public class Tank extends FluidStacksResourceHandler {
     @Override
     public boolean isValid(int index, FluidResource resource) {
         return filter.test(resource.getFluid());
+    }
+
+    @Override
+    public void deserialize(ValueInput input) {
+        // Content that no longer exists (its mod was removed) becomes an empty slot. A shorter list would make the machine crash.
+        input.read("stacks", FluidStack.OPTIONAL_CODEC.orElse(FluidStack.EMPTY).listOf()).ifPresent(loaded -> {
+            NonNullList<FluidStack> all = NonNullList.withSize(Math.max(size(), loaded.size()), FluidStack.EMPTY);
+            for (int i = 0; i < loaded.size(); i++) all.set(i, loaded.get(i));
+            setStacks(all);
+        });
     }
 
     public void setCapacity(int capacity) {

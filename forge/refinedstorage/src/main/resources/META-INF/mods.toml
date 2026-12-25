@@ -12,14 +12,14 @@ description='''Refined Storage is a mass storage mod for Minecraft that offers t
 [[dependencies.refinedstorage]]
 modId="forge"
 mandatory=true
-versionRange="[64.1.8,)"
+versionRange="[62.0.9,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.refinedstorage]]
 modId="minecraft"
 mandatory=true
-versionRange="[${minecraft}]"
+versionRange="[26.1,26.1.2]"
 ordering="NONE"
 side="BOTH"
 

@@ -26,6 +26,9 @@ do not run there.
 
 ## Versions
 
+- 4.0.19-nexus.5: a tank or inventory whose content no longer exists, because the mod it came from was removed, keeps its size and has an
+  empty slot there. In the original it gets smaller, and a machine that uses it can crash the world (`FluidTankComponent`, `InventoryComponent`).
+  The files for Fabric and Forge also accept Minecraft 26.1 and 26.1.1.
 - 4.0.19-nexus.1: the first one.
 
 ## What was changed
@@ -35,6 +38,10 @@ There are no new features.
 **All loaders:** a container whose block the client does not have closes its screen. In the original it ends the connection to the server.
 Changed files: `src/main/java/com/hrznstudio/titanium/container/BasicAddonContainer.java` and
 `src/main/java/com/hrznstudio/titanium/client/screen/container/BasicAddonScreen.java`.
+
+The size of a tank or inventory with content that no longer exists stays the same (nexus.5):
+`src/main/java/com/hrznstudio/titanium/component/fluid/FluidTankComponent.java` and
+`src/main/java/com/hrznstudio/titanium/component/inventory/InventoryComponent.java`.
 
 **NeoForge:** nothing else but `META-INF/neoforge.mods.toml`, which says that this is an unofficial build.
 

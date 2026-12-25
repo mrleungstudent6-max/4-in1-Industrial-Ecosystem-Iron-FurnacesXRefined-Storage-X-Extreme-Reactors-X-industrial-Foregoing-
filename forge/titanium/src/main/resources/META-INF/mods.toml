@@ -12,14 +12,14 @@ description='''UNOFFICIAL: changed by Industrial Nexus to run on Minecraft 26.1.
 [[dependencies.titanium]]
 modId="forge"
 mandatory=true
-versionRange="[64.1.8,)"
+versionRange="[62.0.9,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.titanium]]
 modId="minecraft"
 mandatory=true
-versionRange="[${minecraft}]"
+versionRange="[26.1,26.1.2]"
 ordering="NONE"
 side="BOTH"
 

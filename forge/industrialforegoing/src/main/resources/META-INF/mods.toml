@@ -12,14 +12,14 @@ description='''Machines that automate farming and more. Unofficial port to Minec
 [[dependencies.industrialforegoing]]
 modId="forge"
 mandatory=true
-versionRange="[64.1.8,)"
+versionRange="[62.0.9,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.industrialforegoing]]
 modId="minecraft"
 mandatory=true
-versionRange="[${minecraft}]"
+versionRange="[26.1,26.1.2]"
 ordering="NONE"
 side="BOTH"
 

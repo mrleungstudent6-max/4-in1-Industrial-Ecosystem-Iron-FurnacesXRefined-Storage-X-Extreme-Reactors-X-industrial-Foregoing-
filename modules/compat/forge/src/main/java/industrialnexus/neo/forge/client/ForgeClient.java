@@ -60,7 +60,8 @@ public final class ForgeClient {
         });
         TickEvent.ClientTickEvent.Pre.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ClientTickEvent.Pre()); });
         TickEvent.ClientTickEvent.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ClientTickEvent.Post()); });
-        net.minecraftforge.event.entity.player.ItemTooltipEvent.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ItemTooltipEvent(e.getItemStack(), e.getEntity(), e.getToolTip(), e.getFlags(), e.getContext())); });
+        net.minecraftforge.event.entity.player.ItemTooltipEvent.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ItemTooltipEvent(e.getItemStack(), e.getEntity(), e.getToolTip(), e.getFlags(),
+                net.minecraft.world.item.Item.TooltipContext.of(net.minecraft.client.Minecraft.getInstance().level))); });
         net.minecraftforge.client.event.ScreenEvent.Init.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ScreenEvent.Init.Post(e.getScreen(), new ArrayList<>(e.getListenersList()), e::addListener, e::removeListener)); });
         net.minecraftforge.client.event.InputEvent.Key.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new InputEvent.Key()); });
         net.minecraftforge.client.event.InputEvent.MouseButton.Pre.BUS.addListener(e -> {
