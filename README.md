@@ -7,9 +7,9 @@
 
 | Loader | 下載 | 需要 |
 |---|---|---|
-| NeoForge | [0.6.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-neoforge-26.4.1-0.6.2.jar) | NeoForge 26.4.1.5-beta 或以上，26.4 要 26.4.0.34-beta 或以上 |
-| Fabric | [0.7.3](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-fabric-26.4.1-0.7.3.jar) | Fabric Loader 0.20.1 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.170.1 或以上 |
-| Forge | [0.7.4](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-forge-26.4.1-0.7.4.jar) | Forge 26.4.1-68.0.1 或以上，26.4 要 67.0.8 或以上 |
+| NeoForge | [0.6.3](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/NeoForge26.4.1-IndustrialNexus-0.6.3_projectid-1894256.jar) | NeoForge 26.4.1.5-beta 或以上，26.4 要 26.4.0.34-beta 或以上 |
+| Fabric | [0.7.4](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/Fabric26.4.1-IndustrialNexus-0.7.4_projectid-1894256.jar) | Fabric Loader 0.20.1 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.170.1 或以上 |
+| Forge | [0.7.5](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/Forge26.4.1-IndustrialNexus-0.7.5_projectid-1894256.jar) | Forge 26.4.1-68.0.1 或以上，26.4 要 67.0.8 或以上 |
 
 其他 Minecraft 版本：[全部版本](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-#readme)
 

@@ -25,6 +25,7 @@ NeoForge do not run there.
 
 ## Versions
 
+- 4.0.19-nexus.13: what is in the slots of a machine is no longer lost when the machine is removed.
 - 4.0.19-nexus.5: a tank or inventory whose content no longer exists, because the mod it came from was removed, keeps its size and has an
   empty slot there. In the original it gets smaller, and a machine that uses it can crash the world (`FluidTankComponent`, `InventoryComponent`).
   It also accepts Minecraft 26.4.
@@ -50,6 +51,7 @@ Apart from the correction in nexus.3, everything below follows changes of Minecr
 
 ### Changed files
 
+src/main/java/com/hrznstudio/titanium/block/BasicBlock.java
 src/main/java/com/hrznstudio/titanium/Titanium.java
 src/main/java/com/hrznstudio/titanium/TitaniumClient.java
 src/main/java/com/hrznstudio/titanium/_impl/test/tile/AssetTestTile.java
