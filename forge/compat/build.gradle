@@ -1,3 +1,7 @@
+buildscript {
+    repositories { maven { url = 'https://maven.neoforged.net/releases/' }; mavenCentral() }
+    dependencies { classpath 'org.ow2.asm:asm-commons:9.9' }
+}
 apply from: '../natives.gradle'
 def root = file('../../modules/compat')
 version = nexus_version
@@ -9,7 +13,7 @@ def sources = tasks.register('layerSources', Sync) {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     exclude '**/TrunkPlacerMixin.java' // Forge asks blocks about trees itself.
     // Forge has aliases in a registry class of its own.
-    filesMatching('**/DeferredRegister.java') { filter { it.replace('this.aliases.forEach(registry::addAlias);', 'this.aliases.forEach((from, to) -> ((net.minecraftforge.registries.ForgeRegistry<?>) net.minecraftforge.registries.RegistryManager.ACTIVE.getRegistry(this.registryKey.identifier())).addAlias(from, to));') } }
+    filesMatching('**/DeferredRegister.java') { filter { it.replace('this.aliases.forEach(registry::addAlias);', 'this.aliases.forEach((from, to) -> ((net.minecraftforge.registries.ForgeRegistry<?>) net.minecraftforge.registries.RegistryManager.ACTIVE.getRegistry(this.registryKey.location())).addAlias(from, to));') } }
     // Forge has this method itself.
     filesMatching('**/IItemStackExt.java') { filter { it.contains('ItemStack getCraftingRemainder()') ? '' : it } }
     // Forge gives players a method like this one that returns nothing.
@@ -20,8 +24,40 @@ def sources = tasks.register('layerSources', Sync) {
         nexusNative.each { from, to -> line = line.replace(from, to) }
         line
     } }
+    filter { it.replace('com.llamalad7.mixinextras', 'industrialnexus.mixinextras') }
     into layout.buildDirectory.dir('layered')
 }
+// This version of Forge comes without MixinExtras (MIT licence), so it is included. It gets a name of its own, as its authors ask, so that it cannot clash with that of another mod.
+configurations { mixinExtras }
+dependencies { mixinExtras('io.github.llamalad7:mixinextras-common:0.5.5') { transitive = false } }
+def ownExtras = tasks.register('relocateMixinExtras') {
+    def result = layout.buildDirectory.dir('mixinextras')
+    inputs.files configurations.mixinExtras
+    outputs.dir result
+    doLast {
+        def out = result.get().asFile
+        out.deleteDir()
+        def name = { String text -> text.replace('com/llamalad7/mixinextras', 'industrialnexus/mixinextras').replace('com.llamalad7.mixinextras', 'industrialnexus.mixinextras') }
+        def remapper = new org.objectweb.asm.commons.Remapper(org.objectweb.asm.Opcodes.ASM9) {
+            String map(String type) { name(type) }
+            Object mapValue(Object value) { value instanceof String ? name(value) : super.mapValue(value) }
+        }
+        new java.util.zip.ZipFile(configurations.mixinExtras.singleFile).withCloseable { zip ->
+            zip.entries().findAll { !it.directory && (it.name.startsWith('com/llamalad7/') || it.name.startsWith('LICENSE')) && !it.name.contains('/mixinextras/ap/') }.each { entry ->
+                byte[] bytes = zip.getInputStream(entry).bytes
+                if (entry.name.endsWith('.class')) {
+                    def writer = new org.objectweb.asm.ClassWriter(0)
+                    new org.objectweb.asm.ClassReader(bytes).accept(new org.objectweb.asm.commons.ClassRemapper(writer, remapper), 0)
+                    bytes = writer.toByteArray()
+                }
+                def file = new File(out, name(entry.name.startsWith('LICENSE') ? 'META-INF/' + entry.name : entry.name))
+                file.parentFile.mkdirs()
+                file.bytes = bytes
+            }
+        }
+    }
+}
+dependencies { compileOnly files(ownExtras) }
 sourceSets.main {
     java.srcDirs = [sources]
     resources.srcDirs = ['forge', 'common', 'neoforge'].collect { "$root/$it/src/main/resources" }
@@ -39,6 +75,7 @@ processResources {
 
 // The licence of the code from NeoForge.
 jar {
+    from ownExtras
     from("$root/neoforge") { include 'LICENSE*', 'NOTICE*' }
     manifest.attributes 'MixinConfigs': 'industrialnexus-compat.mixins.json,industrialnexus-compat-forge.mixins.json'
 }

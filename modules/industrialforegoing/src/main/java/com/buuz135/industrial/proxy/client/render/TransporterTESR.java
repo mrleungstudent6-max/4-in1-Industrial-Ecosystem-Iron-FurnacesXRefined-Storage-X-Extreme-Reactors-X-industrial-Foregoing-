@@ -29,18 +29,17 @@ import com.buuz135.industrial.block.transportstorage.transporter.TransporterItem
 import com.buuz135.industrial.utils.FluidUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import com.hrznstudio.titanium.past.SubmitNodeCollector;
+import com.hrznstudio.titanium.past.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import com.hrznstudio.titanium.past.BlockEntityRenderState;
+import com.hrznstudio.titanium.past.CrumblingOverlay;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.RenderType;
+import com.hrznstudio.titanium.past.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -52,9 +51,9 @@ import java.util.List;
 
 public class TransporterTESR implements BlockEntityRenderer<TransporterTile, TransporterTESR.State> {
 
-    public static Identifier TEXTURE = Identifier.fromNamespaceAndPath("industrialforegoing", "textures/block/transporters/particle.png");
+    public static ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("industrialforegoing", "textures/block/transporters/particle.png");
 
-    private static final RenderType TYPE = RenderTypes.text(TEXTURE);
+    private static final RenderType TYPE = RenderType.text(TEXTURE);
 
     public TransporterTESR(BlockEntityRendererProvider.Context context) {
     }
@@ -115,7 +114,7 @@ public class TransporterTESR implements BlockEntityRenderer<TransporterTile, Tra
 
     @Override
     public void extractRenderState(TransporterTile tile, State state, float partialTick, Vec3 cameraPosition,
-                                   ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+                                   CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(tile, state, partialTick, cameraPosition, breakProgress);
         state.transfers.clear();
         var transporters = tile.getTransporterTypeMap();
@@ -130,7 +129,7 @@ public class TransporterTESR implements BlockEntityRenderer<TransporterTile, Tra
                         || target.getFactory() != source.getFactory()) continue;
                 for (int step = 0; step < TransporterItemType.QUEUE_SIZE; step++) {
                     var position = getPath(from, to, step - 1 + partialTick, partialTick);
-                    int color = ARGB.linearLerp(step / (float) TransporterItemType.QUEUE_SIZE, 0xFF00FFFF, 0xFF6800FF);
+                    int color = ARGB.lerp(step / (float) TransporterItemType.QUEUE_SIZE, 0xFF00FFFF, 0xFF6800FF);
                     if (target instanceof TransporterItemType items) {
                         var stack = items.getTransferredItem(from, step);
                         if (stack.isEmpty()) {
@@ -157,7 +156,7 @@ public class TransporterTESR implements BlockEntityRenderer<TransporterTile, Tra
             pose.translate(transfer.position.x, transfer.position.y, transfer.position.z);
             pose.scale(transfer.scale, transfer.scale, transfer.scale);
             if (transfer.item != null) {
-                transfer.item.submit(pose, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
+                collector.submitItem(transfer.item, pose, 0xF000F0, OverlayTexture.NO_OVERLAY);
             } else {
                 pose.mulPose(camera.orientation);
                 int color = ARGB.opaque(transfer.color);

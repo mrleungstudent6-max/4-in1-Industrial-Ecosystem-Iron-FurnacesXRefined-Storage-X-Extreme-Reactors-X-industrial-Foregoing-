@@ -24,11 +24,11 @@
 package com.buuz135.industrial.utils;
 
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.data.AtlasIds;
+import net.minecraft.client.resources.model.AtlasIds;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -44,7 +44,7 @@ public class FluidUtils {
     // TODO
     // should item colors from ItemStackUtils also be cached?
     // invalidate cache on resource reload
-    public static ConcurrentHashMap<Identifier, Integer> colorCache = new ConcurrentHashMap<>();
+    public static ConcurrentHashMap<ResourceLocation, Integer> colorCache = new ConcurrentHashMap<>();
 
     public static int insert(ResourceHandler<FluidResource> handler, FluidStack stack, boolean simulate) {
         if (stack.isEmpty()) return 0;
@@ -97,8 +97,8 @@ public class FluidUtils {
         }
     }
 
-    public static TextureAtlasSprite getSprite(Identifier texture) {
-        return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(texture);
+    public static TextureAtlasSprite getSprite(ResourceLocation texture) {
+        return Minecraft.getInstance().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(texture);
     }
 
     public static TextureAtlasSprite getStillSprite(FluidStack stack) {

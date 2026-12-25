@@ -1,16 +1,17 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.storage.storageblock;
 
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceRendering;
 import com.refinedmods.refinedstorage.common.storage.AbstractProgressStorageScreen;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 
 public class StorageBlockScreen extends AbstractProgressStorageScreen<StorageBlockContainerMenu> {
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/storage.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/storage.png");
 
     private final ResourceRendering resourceRendering;
 
@@ -23,7 +24,7 @@ public class StorageBlockScreen extends AbstractProgressStorageScreen<StorageBlo
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

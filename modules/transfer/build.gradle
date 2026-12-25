@@ -1,0 +1,14 @@
+apply plugin: 'net.neoforged.moddev'
+
+// The transfer interfaces of a later NeoForge, which the bundled mods use, for a NeoForge that does not have them.
+version = nexus_version
+
+neoForge { version = neo_version }
+
+jar { from(['LICENSE-LGPL-2.1.txt', 'NOTICE.md']) { into 'META-INF' } }
+
+processResources {
+    def props = [version: version, neo_version: '21.8.57', minecraft_version: minecraft_version]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}

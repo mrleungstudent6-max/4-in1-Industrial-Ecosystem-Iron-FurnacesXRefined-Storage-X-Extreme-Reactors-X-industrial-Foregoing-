@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.storage.storagedisk;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
@@ -15,7 +16,7 @@ import java.util.Optional;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
@@ -31,7 +32,7 @@ public class ItemStorageDiskItem extends AbstractStorageContainerItem implements
     private final ItemStorageVariant variant;
     private final Component helpText;
 
-    public ItemStorageDiskItem(final Identifier id, final ItemStorageVariant variant) {
+    public ItemStorageDiskItem(final ResourceLocation id, final ItemStorageVariant variant) {
         super(
             new Item.Properties().stacksTo(1).fireResistant().setId(ResourceKey.create(Registries.ITEM, id)),
             RefinedStorageApi.INSTANCE.getStorageContainerItemHelper()

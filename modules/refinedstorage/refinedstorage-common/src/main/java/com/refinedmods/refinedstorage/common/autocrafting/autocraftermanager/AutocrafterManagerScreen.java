@@ -19,11 +19,9 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -35,9 +33,9 @@ import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class AutocrafterManagerScreen extends AbstractStretchingScreen<AutocrafterManagerContainerMenu>
     implements PatternOutputRenderingScreen {
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/autocrafter_manager.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/autocrafter_manager.png");
     private static final List<String> SEARCH_FIELD_HISTORY = new ArrayList<>();
-    private static final Identifier AUTOCRAFTER_NAME = createIdentifier("autocrafter_manager/autocrafter_name");
+    private static final ResourceLocation AUTOCRAFTER_NAME = createIdentifier("autocrafter_manager/autocrafter_name");
     private static final int COLUMNS = 9;
     private static final int INACTIVE_COLOR = 0xFF5B5B5B;
 
@@ -137,19 +135,19 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
     }
 
     @Override
-    public boolean charTyped(final CharacterEvent event) {
-        if (searchField != null && searchField.charTyped(event)) {
+    public boolean charTyped(final char codePoint, final int modifiers) {
+        if (searchField != null && searchField.charTyped(codePoint, modifiers)) {
             return true;
         }
-        return super.charTyped(event);
+        return super.charTyped(codePoint, modifiers);
     }
 
     @Override
-    public boolean keyPressed(final KeyEvent event) {
-        if (searchField != null && searchField.keyPressed(event)) {
+    public boolean keyPressed(final int key, final int scanCode, final int modifiers) {
+        if (searchField != null && searchField.keyPressed(key, scanCode, modifiers)) {
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     @Override
@@ -233,7 +231,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
             if (slot.isActive() && hovering) {
                 ClientPlatformUtil.renderSlotHighlightBack(graphics, slot.x, slot.y);
             }
-            super.renderSlot(graphics, slot, mouseX, mouseY);
+            super.renderSlot(graphics, slot);
             if (slot.isActive() && hovering) {
                 ClientPlatformUtil.renderSlotHighlightFront(graphics, slot.x, slot.y);
             }
@@ -242,12 +240,11 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
     }
 
     @Override
-    protected void renderSlot(final GuiGraphics graphics, final Slot slot, final int mouseX,
-                               final int mouseY) {
+    protected void renderSlot(final GuiGraphics graphics, final Slot slot) {
         if (slot instanceof AutocrafterManagerSlot) {
             return;
         }
-        super.renderSlot(graphics, slot, mouseX, mouseY);
+        super.renderSlot(graphics, slot);
     }
 
     private static boolean isOutOfFrame(final int y,
@@ -284,7 +281,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

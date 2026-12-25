@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.hrznstudio.titanium.command;
 
 import com.hrznstudio.titanium.Titanium;
@@ -18,10 +19,10 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
@@ -35,11 +36,11 @@ public class RewardCommand {
                 .then(Commands.argument("action", StringArgumentType.word())
                         .suggests((context, builder) -> {
                             return SharedSuggestionProvider.suggest(new String[]{"enable", "disable"}, builder);
-                        }).then(Commands.argument("reward", new IdentifierArgument())
+                        }).then(Commands.argument("reward", new ResourceLocationArgument())
                                 .suggests((context, builder) -> {
-                                    return SharedSuggestionProvider.suggest(getAvailableIdentifiers(context).stream().map(Identifier::toString), builder);
+                                    return SharedSuggestionProvider.suggest(getAvailableIdentifiers(context).stream().map(ResourceLocation::toString), builder);
                                 }).then(Commands.argument("option", StringArgumentType.word()).suggests((context, builder) -> {
-                                return SharedSuggestionProvider.suggest(RewardManager.get().getReward(context.getArgument("reward", Identifier.class)).getOptions(), builder);
+                                return SharedSuggestionProvider.suggest(RewardManager.get().getReward(context.getArgument("reward", ResourceLocation.class)).getOptions(), builder);
                                 })
                                         .executes(context -> {
                                             execute(context);
@@ -67,7 +68,7 @@ public class RewardCommand {
         CommandSourceStack source = context.getSource();
         RewardWorldStorage rewardWorldStorage = RewardWorldStorage.get(source.getLevel());
         try {
-            rewardWorldStorage.remove(source.getPlayerOrException().getUUID(), context.getArgument("reward", Identifier.class));
+            rewardWorldStorage.remove(source.getPlayerOrException().getUUID(), context.getArgument("reward", ResourceLocation.class));
             rewardWorldStorage.setDirty();
             context.getSource().sendSuccess(() -> Component.literal("titanium.rewards.remove_success"), true);
             return true;
@@ -80,7 +81,7 @@ public class RewardCommand {
     private static boolean addReward(CommandContext<CommandSourceStack> context) {
         try {
             CommandSourceStack source = context.getSource();
-            Identifier resourceLocation = context.getArgument("reward", Identifier.class);
+            ResourceLocation resourceLocation = context.getArgument("reward", ResourceLocation.class);
             if (RewardManager.get().getReward(resourceLocation) == null || !RewardManager.get().getReward(resourceLocation).isPlayerValid(source.getPlayerOrException().getUUID()))
                 return false;
             RewardWorldStorage rewardWorldStorage = RewardWorldStorage.get(source.getLevel());
@@ -88,7 +89,7 @@ public class RewardCommand {
             if (!Arrays.asList(RewardManager.get().getReward(resourceLocation).getOptions()).contains(option)) {
                 return false;
             }
-            rewardWorldStorage.add(source.getPlayerOrException().getUUID(), context.getArgument("reward", Identifier.class), option);
+            rewardWorldStorage.add(source.getPlayerOrException().getUUID(), context.getArgument("reward", ResourceLocation.class), option);
             rewardWorldStorage.setDirty();
             context.getSource().sendSuccess(() -> Component.literal("titanium.rewards.enabled_success"), true);
             return true;
@@ -98,10 +99,10 @@ public class RewardCommand {
         return false;
     }
 
-    private static List<Identifier> getAvailableIdentifiers(CommandContext<CommandSourceStack> context) {
+    private static List<ResourceLocation> getAvailableIdentifiers(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         RewardWorldStorage rewardWorldStorage = RewardWorldStorage.get(source.getLevel());
-        List<Identifier> resourceLocations = new ArrayList<>(rewardWorldStorage.getFreeRewards());
+        List<ResourceLocation> resourceLocations = new ArrayList<>(rewardWorldStorage.getFreeRewards());
         try {
             resourceLocations.addAll(RewardManager.get().collectRewardsIdentifiers(context.getSource().getPlayerOrException().getUUID()));
         } catch (CommandSyntaxException e) {

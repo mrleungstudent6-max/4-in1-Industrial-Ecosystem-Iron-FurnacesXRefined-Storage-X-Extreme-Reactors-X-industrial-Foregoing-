@@ -13,10 +13,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.inventory.Slot;
@@ -32,18 +31,18 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createId
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 class StonecutterPatternGridRenderer implements PatternGridRenderer {
-    private static final Identifier STONECUTTER_RECIPE_SELECTED_SPRITE = Identifier.withDefaultNamespace(
+    private static final ResourceLocation STONECUTTER_RECIPE_SELECTED_SPRITE = ResourceLocation.withDefaultNamespace(
         "container/stonecutter/recipe_selected"
     );
-    private static final Identifier STONECUTTER_RECIPE_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace(
+    private static final ResourceLocation STONECUTTER_RECIPE_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace(
         "container/stonecutter/recipe_highlighted"
     );
-    private static final Identifier STONECUTTER_RECIPE_SPRITE = Identifier.withDefaultNamespace(
+    private static final ResourceLocation STONECUTTER_RECIPE_SPRITE = ResourceLocation.withDefaultNamespace(
         "container/stonecutter/recipe"
     );
     private static final int STONECUTTER_RECIPES_PER_ROW = 4;
     private static final int STONECUTTER_ROWS_VISIBLE = 3;
-    private static final Identifier SPRITE = createIdentifier("pattern_grid/stonecutter");
+    private static final ResourceLocation SPRITE = createIdentifier("pattern_grid/stonecutter");
 
     @Nullable
     private ScrollbarWidget scrollbar;
@@ -148,7 +147,7 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
             return;
         }
         final boolean hovering = mouseX >= xx && mouseY >= yy && mouseX < xx + 16 && mouseY < yy + 18;
-        final Identifier buttonSprite;
+        final ResourceLocation buttonSprite;
         if (i == menu.getStonecutterSelectedRecipe()) {
             buttonSprite = STONECUTTER_RECIPE_SELECTED_SPRITE;
         } else if (isOverArea && hovering) {
@@ -192,8 +191,8 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent e, final boolean doubleClick) {
-        return (scrollbar != null && scrollbar.mouseClicked(e, doubleClick)) || clickedRecipe(e.x(), e.y());
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+        return (scrollbar != null && scrollbar.mouseClicked(mouseX, mouseY, button)) || clickedRecipe(mouseX, mouseY);
     }
 
     @Override
@@ -204,8 +203,8 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
     }
 
     @Override
-    public boolean mouseReleased(final MouseButtonEvent e) {
-        return scrollbar != null && scrollbar.mouseReleased(e);
+    public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
+        return scrollbar != null && scrollbar.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override

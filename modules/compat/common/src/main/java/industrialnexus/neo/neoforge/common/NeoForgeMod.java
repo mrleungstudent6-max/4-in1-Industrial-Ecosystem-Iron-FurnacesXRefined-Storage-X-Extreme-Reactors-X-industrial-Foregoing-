@@ -12,7 +12,7 @@ import industrialnexus.neo.neoforge.fluids.crafting.*;
 import industrialnexus.neo.neoforge.fluids.crafting.display.*;
 import industrialnexus.neo.neoforge.registries.*;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.material.Fluid;
@@ -34,7 +34,7 @@ public final class NeoForgeMod {
     public static final DeferredHolder<SlotDisplay.Type<?>, SlotDisplay.Type<FluidTagSlotDisplay>> FLUID_TAG_SLOT_DISPLAY =
             DISPLAYS.register("fluid_tag", () -> new SlotDisplay.Type<>(FluidTagSlotDisplay.MAP_CODEC, FluidTagSlotDisplay.STREAM_CODEC));
     /** Milk as a fluid. Vanilla has none, so it is always added here; it has no block in the world. */
-    public static final DeferredHolder<Fluid, Fluid> MILK = DeferredHolder.create(BuiltInRegistries.FLUID.key(), Identifier.fromNamespaceAndPath("industrialnexus", "milk"));
+    public static final DeferredHolder<Fluid, Fluid> MILK = DeferredHolder.create(BuiltInRegistries.FLUID.key(), ResourceLocation.fromNamespaceAndPath("industrialnexus", "milk"));
     public static final DeferredHolder<FluidType, FluidType> MILK_TYPE = FLUID_TYPES.register("milk", () -> new FluidType(FluidType.Properties.create().descriptionId("fluid.industrialnexus.milk").density(1024).viscosity(1024)));
 
     /** The game complains about a registry with nothing in it, which this one is when the modules that use it are off. */

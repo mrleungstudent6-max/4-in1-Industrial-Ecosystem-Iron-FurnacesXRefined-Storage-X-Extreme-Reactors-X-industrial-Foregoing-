@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.configurationcard;
 
 import com.refinedmods.refinedstorage.common.api.configurationcard.ConfigurationCardTarget;
@@ -16,7 +17,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -172,7 +173,7 @@ public class ConfigurationCardItem extends Item {
     }
 
     private static MutableComponent getConfiguredTypeTranslation(final BlockEntityType<?> type) {
-        final Identifier typeId = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
+        final ResourceLocation typeId = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
         if (typeId == null) {
             return Component.empty();
         }

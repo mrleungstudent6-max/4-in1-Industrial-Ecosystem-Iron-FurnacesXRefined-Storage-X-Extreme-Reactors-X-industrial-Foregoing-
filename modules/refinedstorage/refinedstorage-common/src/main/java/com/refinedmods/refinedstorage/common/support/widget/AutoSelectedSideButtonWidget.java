@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.support.widget;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -8,7 +9,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
@@ -22,8 +23,8 @@ public class AutoSelectedSideButtonWidget extends AbstractSideButtonWidget {
     );
 
     private static final MutableComponent TITLE = createTranslation("gui", "search_box_auto_selected");
-    private static final Identifier YES = createIdentifier("widget/side_button/search_box_auto_selected/yes");
-    private static final Identifier NO = createIdentifier("widget/side_button/search_box_auto_selected/no");
+    private static final ResourceLocation YES = createIdentifier("widget/side_button/search_box_auto_selected/yes");
+    private static final ResourceLocation NO = createIdentifier("widget/side_button/search_box_auto_selected/no");
     private static final Component HELP = createTranslation("gui", "search_box_auto_selected.help");
 
     public AutoSelectedSideButtonWidget(final SearchFieldWidget searchFieldWidget) {
@@ -39,7 +40,7 @@ public class AutoSelectedSideButtonWidget extends AbstractSideButtonWidget {
     }
 
     @Override
-    protected Identifier getSprite() {
+    protected ResourceLocation getSprite() {
         return Platform.INSTANCE.getConfig().isSearchBoxAutoSelected() ? YES : NO;
     }
 

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -16,16 +17,16 @@ import java.util.Set;
 import java.util.function.ToLongFunction;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 class ProcessingMatrixInputResourceContainer extends ResourceContainerImpl {
-    private static final Codec<Set<Identifier>> IDENTIFIER_SET_CODEC = Identifier.CODEC.listOf().xmap(
+    private static final Codec<Set<ResourceLocation>> IDENTIFIER_SET_CODEC = ResourceLocation.CODEC.listOf().xmap(
         LinkedHashSet::new,
         ArrayList::new
     );
-    public static final Codec<List<Set<Identifier>>> ALLOWED_TAG_IDS_CODEC = IDENTIFIER_SET_CODEC.listOf();
+    public static final Codec<List<Set<ResourceLocation>>> ALLOWED_TAG_IDS_CODEC = IDENTIFIER_SET_CODEC.listOf();
 
-    private final List<Set<Identifier>> allowedTagIds;
+    private final List<Set<ResourceLocation>> allowedTagIds;
 
     ProcessingMatrixInputResourceContainer(final int size,
                                            final ToLongFunction<ResourceKey> maxAmountProvider,
@@ -49,20 +50,20 @@ class ProcessingMatrixInputResourceContainer extends ResourceContainerImpl {
     }
 
     private ProcessingPatternState.ProcessingIngredient getIngredient(final int index, final ResourceAmount input) {
-        final Set<Identifier> allowedTagIdsOnIndex = allowedTagIds.get(index);
-        final List<Identifier> ids = new ArrayList<>(allowedTagIdsOnIndex);
+        final Set<ResourceLocation> allowedTagIdsOnIndex = allowedTagIds.get(index);
+        final List<ResourceLocation> ids = new ArrayList<>(allowedTagIdsOnIndex);
         return new ProcessingPatternState.ProcessingIngredient(input, ids);
     }
 
-    List<Set<Identifier>> getAllowedTagIds() {
+    List<Set<ResourceLocation>> getAllowedTagIds() {
         return Collections.unmodifiableList(allowedTagIds);
     }
 
-    Set<Identifier> getAllowedTagIds(final int index) {
+    Set<ResourceLocation> getAllowedTagIds(final int index) {
         return Collections.unmodifiableSet(allowedTagIds.get(index));
     }
 
-    void setAllowedTagIds(final int index, final Set<Identifier> ids) {
+    void setAllowedTagIds(final int index, final Set<ResourceLocation> ids) {
         if (index < 0 || index >= allowedTagIds.size()) {
             return;
         }
@@ -70,7 +71,7 @@ class ProcessingMatrixInputResourceContainer extends ResourceContainerImpl {
         changed();
     }
 
-    void setAllowedTagIdsSilently(final int index, final Set<Identifier> ids) {
+    void setAllowedTagIdsSilently(final int index, final Set<ResourceLocation> ids) {
         if (index < 0 || index >= allowedTagIds.size()) {
             return;
         }

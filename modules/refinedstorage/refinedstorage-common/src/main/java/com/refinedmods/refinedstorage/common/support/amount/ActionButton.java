@@ -1,7 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.amount;
 
-import net.minecraft.client.gui.ActiveTextCollector;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
@@ -24,24 +24,19 @@ public class ActionButton extends Button {
     }
 
     @Override
-    protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
-                                   final float partialTicks) {
-        renderDefaultSprite(graphics);
+    protected void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY,
+                                final float partialTicks) {
+        super.renderWidget(graphics, mouseX, mouseY, partialTicks);
         if (icon != null) {
             graphics.blitSprite(GUI_TEXTURED, icon.getSprite(), getX() + 4, getY() + 4, ICON_SIZE, ICON_SIZE);
         }
-        renderDefaultLabel(graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
     }
 
     @Override
-    public void renderScrollingStringOverContents(final ActiveTextCollector output, final Component message,
-                                                   final int margin) {
+    public void renderString(final GuiGraphics graphics, final Font font, final int color) {
         final int offset = icon != null ? (ICON_SIZE - 6) : 0;
-        final int left = this.getX() + margin + offset;
-        final int right = this.getX() + this.getWidth() + offset - margin;
-        final int top = this.getY();
-        final int bottom = this.getY() + this.getHeight();
-        output.acceptScrollingWithDefaultCenter(message, left, right, top, bottom);
+        renderScrollingString(graphics, font, getMessage(), getX() + TEXT_MARGIN + offset, getY(),
+            getX() + getWidth() + offset - TEXT_MARGIN, getY() + getHeight(), color);
     }
 
     public void setIcon(@Nullable final ActionIcon icon) {

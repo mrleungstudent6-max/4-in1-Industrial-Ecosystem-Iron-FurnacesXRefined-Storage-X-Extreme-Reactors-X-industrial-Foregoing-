@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 /*
  * This file is part of Industrial Foregoing.
  *
@@ -31,7 +32,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 
 
 public class InfinityNukeModel extends Model.Simple {
@@ -43,7 +44,7 @@ public class InfinityNukeModel extends Model.Simple {
     private final ModelPart bone;
 
     public InfinityNukeModel(ModelPart model) {
-        super(model, RenderTypes::entityTranslucent);
+        super(model, RenderType::entityTranslucent);
         this.top = model;
         this.bottom = model;
         this.core = model;

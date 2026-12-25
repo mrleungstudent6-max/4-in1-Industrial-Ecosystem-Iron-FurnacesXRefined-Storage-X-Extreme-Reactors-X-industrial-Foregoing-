@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.support.packet.s2c;
 
 import com.refinedmods.refinedstorage.api.autocrafting.preview.Preview;
@@ -17,7 +18,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.Nullable;
 
@@ -87,7 +88,7 @@ public final class S2CPackets {
 
     public static void sendPatternGridAllowedAlternativesUpdate(final ServerPlayer player,
                                                                 final int index,
-                                                                final Set<Identifier> ids) {
+                                                                final Set<ResourceLocation> ids) {
         Platform.INSTANCE.sendPacketToClient(player, new PatternGridAllowedAlternativesUpdatePacket(index, ids));
     }
 

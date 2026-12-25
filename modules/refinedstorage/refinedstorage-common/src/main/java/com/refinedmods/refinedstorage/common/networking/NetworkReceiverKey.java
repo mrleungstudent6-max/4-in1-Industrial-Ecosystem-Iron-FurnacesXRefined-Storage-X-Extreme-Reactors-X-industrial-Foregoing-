@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.networking;
 
 import net.minecraft.core.BlockPos;
@@ -29,7 +30,7 @@ record NetworkReceiverKey(GlobalPos pos) {
             return Component.literal("The Nether");
         }
         return Component.translatable(
-            "dimension.%s.%s".formatted(dimension.identifier().getNamespace(), dimension.identifier().getPath())
+            "dimension.%s.%s".formatted(dimension.location().getNamespace(), dimension.location().getPath())
         );
     }
 }

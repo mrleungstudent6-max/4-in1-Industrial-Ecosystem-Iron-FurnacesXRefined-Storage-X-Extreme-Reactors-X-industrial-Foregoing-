@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import org.joml.Vector3f;
 
@@ -15,7 +15,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createId
 
 public abstract class AbstractSingleAmountScreen<T extends AbstractSingleAmountContainerMenu>
     extends AbstractAmountScreen<T, Double> {
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/amount_with_inventory.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/amount_with_inventory.png");
 
     protected AbstractSingleAmountScreen(final T containerMenu,
                                          final Inventory playerInventory,
@@ -45,7 +45,7 @@ public abstract class AbstractSingleAmountScreen<T extends AbstractSingleAmountC
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

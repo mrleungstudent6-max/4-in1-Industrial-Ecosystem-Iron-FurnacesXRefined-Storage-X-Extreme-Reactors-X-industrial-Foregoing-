@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.support.packet.c2s;
 
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridContainerMenu;
@@ -10,11 +11,11 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 
-public record PatternGridAllowedAlternativesChangePacket(int slotIndex, Set<Identifier> ids)
+public record PatternGridAllowedAlternativesChangePacket(int slotIndex, Set<ResourceLocation> ids)
     implements CustomPacketPayload {
     public static final Type<PatternGridAllowedAlternativesChangePacket> PACKET_TYPE = new Type<>(
         createIdentifier("pattern_grid_allowed_alternatives_change")
@@ -22,7 +23,7 @@ public record PatternGridAllowedAlternativesChangePacket(int slotIndex, Set<Iden
     public static final StreamCodec<RegistryFriendlyByteBuf, PatternGridAllowedAlternativesChangePacket> STREAM_CODEC =
         StreamCodec.composite(
             ByteBufCodecs.INT, PatternGridAllowedAlternativesChangePacket::slotIndex,
-            ByteBufCodecs.collection(HashSet::new, Identifier.STREAM_CODEC),
+            ByteBufCodecs.collection(HashSet::new, ResourceLocation.STREAM_CODEC),
             PatternGridAllowedAlternativesChangePacket::ids,
             PatternGridAllowedAlternativesChangePacket::new
         );

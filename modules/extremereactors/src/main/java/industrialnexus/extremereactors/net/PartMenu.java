@@ -104,7 +104,7 @@ public class PartMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return entity != null && !entity.isRemoved() && player.isWithinBlockInteractionRange(entity.getBlockPos(), 4)
+        return entity != null && !entity.isRemoved() && player.canInteractWithBlock(entity.getBlockPos(), 4)
                 && (player.level().isClientSide() || entity.machine() != null);
     }
 }

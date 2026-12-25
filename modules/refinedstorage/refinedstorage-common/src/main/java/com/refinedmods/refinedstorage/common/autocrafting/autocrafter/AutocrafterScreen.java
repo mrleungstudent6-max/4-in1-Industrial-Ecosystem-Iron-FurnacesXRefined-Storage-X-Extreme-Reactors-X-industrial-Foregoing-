@@ -19,10 +19,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -48,7 +46,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     private static final Component EDIT = createTranslation("gui", "autocrafter.edit_name");
     private static final Component CURRENTLY_LOCKED = createTranslation("gui", "autocrafter.currently_locked");
 
-    private static final Identifier NAME_BACKGROUND = createIdentifier("widget/autocrafter_name");
+    private static final ResourceLocation NAME_BACKGROUND = createIdentifier("widget/autocrafter_name");
     private static final List<String> CRAFTER_NAME_HISTORY = new ArrayList<>();
 
     private final Inventory playerInventory;
@@ -193,24 +191,24 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     }
 
     @Override
-    public boolean charTyped(final CharacterEvent event) {
-        if (nameField != null && editName && nameField.charTyped(event)) {
+    public boolean charTyped(final char codePoint, final int modifiers) {
+        if (nameField != null && editName && nameField.charTyped(codePoint, modifiers)) {
             return true;
         }
-        return super.charTyped(event);
+        return super.charTyped(codePoint, modifiers);
     }
 
     @Override
-    public boolean keyPressed(final KeyEvent event) {
+    public boolean keyPressed(final int key, final int scanCode, final int modifiers) {
         if (nameField != null && editName) {
-            if (nameField.keyPressed(event)) {
+            if (nameField.keyPressed(key, scanCode, modifiers)) {
                 return true;
             }
-            if (nameField.isFocused() && saveOrCancel(event.key())) {
+            if (nameField.isFocused() && saveOrCancel(key)) {
                 return true;
             }
         }
-        return super.keyPressed(event);
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     private boolean saveOrCancel(final int key) {
@@ -253,7 +251,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return AbstractFilterScreen.TEXTURE;
     }
 

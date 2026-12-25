@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.security;
 
 import com.refinedmods.refinedstorage.api.network.impl.security.SecurityNetworkComponentImpl;
@@ -8,7 +9,7 @@ import com.refinedmods.refinedstorage.common.api.security.PlatformSecurityNetwor
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.NameAndId;
+import com.mojang.authlib.GameProfile;
 
 public class PlatformSecurityNetworkComponentImpl extends SecurityNetworkComponentImpl
     implements PlatformSecurityNetworkComponent {
@@ -20,11 +21,11 @@ public class PlatformSecurityNetworkComponentImpl extends SecurityNetworkCompone
     public boolean isAllowed(final Permission permission, final ServerPlayer player) {
         final ServerLevel level = player.level();
         final MinecraftServer server = level.getServer();
-        final NameAndId nameAndId = player.nameAndId();
-        if (server.getPlayerList().isOp(nameAndId)) {
+        final GameProfile profile = player.getGameProfile();
+        if (server.getPlayerList().isOp(profile)) {
             return true;
         }
-        final PlayerSecurityActor actor = new PlayerSecurityActor(nameAndId.id());
+        final PlayerSecurityActor actor = new PlayerSecurityActor(profile.getId());
         return super.isAllowed(permission, actor);
     }
 }

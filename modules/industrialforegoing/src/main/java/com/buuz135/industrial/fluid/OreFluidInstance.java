@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.buuz135.industrial.fluid;
 
 import com.hrznstudio.titanium.module.DeferredRegistryHelper;
@@ -28,7 +29,7 @@ import com.hrznstudio.titanium.tab.TitaniumTab;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -49,10 +50,10 @@ public class OreFluidInstance {
     private DeferredHolder<Item, Item> bucketFluid;
     private DeferredHolder<Block, Block> blockFluid;
     private String fluid;
-    private final Identifier stillTexture;
-    private final Identifier flowingTexture;
+    private final ResourceLocation stillTexture;
+    private final ResourceLocation flowingTexture;
 
-    public OreFluidInstance(DeferredRegistryHelper helper, String fluid, FluidType.Properties properties, Identifier stillTexture, Identifier flowingTexture, @Nullable TitaniumTab group) {
+    public OreFluidInstance(DeferredRegistryHelper helper, String fluid, FluidType.Properties properties, ResourceLocation stillTexture, ResourceLocation flowingTexture, @Nullable TitaniumTab group) {
         this.fluid = fluid;
         this.stillTexture = stillTexture;
         this.flowingTexture = flowingTexture;
@@ -63,15 +64,15 @@ public class OreFluidInstance {
             if (group != null) group.getTabList().add(item);
             return item;
         });
-        this.blockFluid = helper.registerGeneric(Registries.BLOCK, fluid, () -> new LiquidBlock((FlowingFluid) sourceFluid.get(), DeferredRegistryHelper.applyBlockRegistrationId(Block.Properties.ofFullCopy(Blocks.WATER)).noCollision().strength(100.0F)));
+        this.blockFluid = helper.registerGeneric(Registries.BLOCK, fluid, () -> new LiquidBlock((FlowingFluid) sourceFluid.get(), DeferredRegistryHelper.applyBlockRegistrationId(Block.Properties.ofFullCopy(Blocks.WATER)).noCollission().strength(100.0F)));
         this.fluidType = helper.registerGeneric(NeoForgeRegistries.FLUID_TYPES.key(), fluid, () -> new OreTitaniumFluidType(properties));
     }
 
-    public Identifier getStillTexture() {
+    public ResourceLocation getStillTexture() {
         return stillTexture;
     }
 
-    public Identifier getFlowingTexture() {
+    public ResourceLocation getFlowingTexture() {
         return flowingTexture;
     }
 

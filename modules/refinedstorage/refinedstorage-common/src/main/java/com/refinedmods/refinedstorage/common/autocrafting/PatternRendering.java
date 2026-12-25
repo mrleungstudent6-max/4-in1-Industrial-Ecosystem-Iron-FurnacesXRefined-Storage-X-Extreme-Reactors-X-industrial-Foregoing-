@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.autocrafting;
 
 import com.refinedmods.refinedstorage.common.api.autocrafting.PatternOutputRenderingScreen;
@@ -19,7 +20,7 @@ public final class PatternRendering {
         if (!(stack.getItem() instanceof PatternProviderItem)) {
             return false;
         }
-        if (Minecraft.getInstance().hasShiftDown()) {
+        if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
             return true;
         }
         final Screen screen = Minecraft.getInstance().screen;

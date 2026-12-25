@@ -10,7 +10,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 import net.neoforged.neoforge.fluids.crafting.display.FluidStackSlotDisplay;
@@ -19,7 +19,7 @@ import vazkii.patchouli.client.book.gui.GuiBook;
 import vazkii.patchouli.client.book.page.abstr.PageDoubleRecipeRegistry;
 
 public class PageDissolution extends PageDoubleRecipeRegistry<DissolutionChamberRecipe, ShapelessCraftingRecipeDisplay> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/patchouli.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/patchouli.png");
 
     public PageDissolution() {
         super(com.buuz135.industrial.module.ModuleCore.DISSOLUTION_TYPE.get(), ShapelessCraftingRecipeDisplay.class);

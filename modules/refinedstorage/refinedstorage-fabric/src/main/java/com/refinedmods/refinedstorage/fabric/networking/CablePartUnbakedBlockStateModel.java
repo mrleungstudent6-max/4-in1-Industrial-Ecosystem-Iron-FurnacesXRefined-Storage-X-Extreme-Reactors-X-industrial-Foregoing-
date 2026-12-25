@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -19,15 +19,15 @@ public class CablePartUnbakedBlockStateModel implements CustomUnbakedBlockStateM
     public static final MapCodec<CablePartUnbakedBlockStateModel> MODEL_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
             DyeColor.CODEC.fieldOf("color").forGetter(model -> model.color),
-            Identifier.CODEC.fieldOf("part_model").forGetter(model -> model.partModel)
+            ResourceLocation.CODEC.fieldOf("part_model").forGetter(model -> model.partModel)
         ).apply(instance, CablePartUnbakedBlockStateModel::new));
 
     private final DyeColor color;
-    private final Identifier partModel;
-    private final Identifier coreModel;
-    private final Identifier extensionModel;
+    private final ResourceLocation partModel;
+    private final ResourceLocation coreModel;
+    private final ResourceLocation extensionModel;
 
-    public CablePartUnbakedBlockStateModel(final DyeColor color, final Identifier partModel) {
+    public CablePartUnbakedBlockStateModel(final DyeColor color, final ResourceLocation partModel) {
         this.color = color;
         this.partModel = partModel;
         this.coreModel = createIdentifier("block/cable/core/" + color.getName());

@@ -37,6 +37,8 @@ public final class NexusModuleLocator implements IDependencyLocator {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String JAR_ROOT = "/META-INF/nexus-modules/";
     private static final String CORE_JAR = "core.jar";
+    /** Interfaces that the bundled mods use and that this NeoForge does not have. */
+    private static final String TRANSFER_JAR = "transfer.jar";
 
     @Override
     public void scanMods(List<IModFile> loadedMods, IDiscoveryPipeline pipeline) {
@@ -46,6 +48,7 @@ public final class NexusModuleLocator implements IDependencyLocator {
                     FMLPaths.CONFIGDIR.get().resolve("industrialnexus-modules.properties"));
 
             addJar(CORE_JAR, pipeline);
+            addJar(TRANSFER_JAR, pipeline);
             for (ModuleDefinition module : ModuleDefinition.readAll(readDefinitions())) {
                 ModuleDecision decision = ModuleDecision.decide(module, 
                         settings.isEnabled(module.libraryOf() != null ? module.libraryOf() : module.id()), installed);
@@ -96,7 +99,7 @@ public final class NexusModuleLocator implements IDependencyLocator {
         try (InputStream in = open(JAR_ROOT + name)) {
             content = in.readAllBytes();
         }
-        Path target = FMLPaths.JIJ_CACHEDIR.get().resolve(sha256(content)).resolve(name);
+        Path target = FMLPaths.GAMEDIR.get().resolve(".cache/industrialnexus").resolve(sha256(content)).resolve(name);
         if (Files.isRegularFile(target) && Files.size(target) == content.length) {
             return target;
         }

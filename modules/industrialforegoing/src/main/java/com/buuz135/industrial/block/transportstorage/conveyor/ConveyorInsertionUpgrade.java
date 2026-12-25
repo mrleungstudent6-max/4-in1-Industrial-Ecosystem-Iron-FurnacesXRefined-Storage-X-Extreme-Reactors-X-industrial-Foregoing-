@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.buuz135.industrial.block.transportstorage.conveyor;
 
 import com.buuz135.industrial.api.IBlockContainer;
@@ -42,7 +43,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -208,7 +209,7 @@ public class ConveyorInsertionUpgrade extends ConveyorUpgrade {
                 return ConveyorInsertionUpgrade.this.filter;
             }
         });
-        Identifier res = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
+        ResourceLocation res = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
         componentList.add(new TexturedStateButtonGuiComponent(16, 133, 20, 18, 18,
                 new StateButtonInfo(0, res, 1, 214, new String[]{"whitelist"}),
                 new StateButtonInfo(1, res, 20, 214, new String[]{"blacklist"})) {
@@ -240,14 +241,14 @@ public class ConveyorInsertionUpgrade extends ConveyorUpgrade {
 
         @Override
         @Nonnull
-        public Identifier getModel(Direction upgradeSide, Direction conveyorFacing) {
-            return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/conveyor_upgrade_inserter_" + upgradeSide.getSerializedName().toLowerCase(Locale.ROOT));
+        public ResourceLocation getModel(Direction upgradeSide, Direction conveyorFacing) {
+            return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/conveyor_upgrade_inserter_" + upgradeSide.getSerializedName().toLowerCase(Locale.ROOT));
         }
 
         @Nonnull
         @Override
-        public Identifier getItemModel() {
-            return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "conveyor_insertion_upgrade");
+        public ResourceLocation getItemModel() {
+            return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "conveyor_insertion_upgrade");
         }
 
         @Override

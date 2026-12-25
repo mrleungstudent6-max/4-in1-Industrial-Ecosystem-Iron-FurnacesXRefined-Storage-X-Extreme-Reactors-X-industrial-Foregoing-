@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.storage.storagedisk;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
@@ -17,7 +18,7 @@ import java.util.Optional;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
@@ -33,7 +34,7 @@ public class FluidStorageDiskItem extends AbstractStorageContainerItem implement
     private final FluidStorageVariant variant;
     private final Component helpText;
 
-    public FluidStorageDiskItem(final Identifier id, final FluidStorageVariant variant) {
+    public FluidStorageDiskItem(final ResourceLocation id, final FluidStorageVariant variant) {
         super(
             new Item.Properties().stacksTo(1).fireResistant().setId(ResourceKey.create(Registries.ITEM, id)),
             RefinedStorageApi.INSTANCE.getStorageContainerItemHelper()

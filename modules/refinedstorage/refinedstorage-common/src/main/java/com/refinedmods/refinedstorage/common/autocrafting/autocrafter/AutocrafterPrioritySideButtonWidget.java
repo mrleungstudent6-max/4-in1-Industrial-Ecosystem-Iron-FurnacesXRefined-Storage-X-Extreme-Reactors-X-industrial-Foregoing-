@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.autocrafting.autocrafter;
 
 import com.refinedmods.refinedstorage.common.support.amount.PriorityScreen;
@@ -11,7 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -20,7 +21,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTr
 class AutocrafterPrioritySideButtonWidget extends AbstractSideButtonWidget {
     private static final MutableComponent TITLE = createTranslation("gui", "priority");
     private static final Component HELP = createTranslation("gui", "priority.autocrafter_help");
-    private static final Identifier SPRITE = createIdentifier("widget/side_button/priority");
+    private static final ResourceLocation SPRITE = createIdentifier("widget/side_button/priority");
 
     private final ClientProperty<Integer> property;
 
@@ -40,7 +41,7 @@ class AutocrafterPrioritySideButtonWidget extends AbstractSideButtonWidget {
     }
 
     @Override
-    protected Identifier getSprite() {
+    protected ResourceLocation getSprite() {
         return SPRITE;
     }
 

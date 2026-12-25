@@ -21,7 +21,7 @@
   "accessWidener": "industrialnexus-compat.classtweaker",
   "depends": {
     "fabricloader": ">=0.20.0",
-    "minecraft": "1.21.11",
+    "minecraft": ">=1.21.6 <=1.21.8",
     "fabric-api": "*",
     "java": ">=21"
   },

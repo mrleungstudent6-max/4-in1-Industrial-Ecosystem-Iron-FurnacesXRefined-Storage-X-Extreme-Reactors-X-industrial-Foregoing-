@@ -13,6 +13,4 @@ public class RegisterKeyMappingsEvent extends Event implements IModBusEvent {
 
     public void register(KeyMapping key) { output.accept(key); }
 
-    /** Custom categories are made with {@link KeyMapping.Category#register}, which already lists them. */
-    public void registerCategory(KeyMapping.Category category) {}
 }

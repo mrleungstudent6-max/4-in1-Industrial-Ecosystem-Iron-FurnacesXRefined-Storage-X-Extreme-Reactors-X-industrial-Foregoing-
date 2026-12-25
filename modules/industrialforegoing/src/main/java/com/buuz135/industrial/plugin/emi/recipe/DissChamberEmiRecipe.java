@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.buuz135.industrial.plugin.emi.recipe;
 
 import com.buuz135.industrial.block.core.tile.DissolutionChamberTile;
@@ -32,7 +33,7 @@ public class DissChamberEmiRecipe extends CustomEmiRecipe {
     private final RecipeHolder<DissolutionChamberRecipe> recipe;
 
     public DissChamberEmiRecipe(RecipeHolder<DissolutionChamberRecipe> recipe) {
-        super(recipe.id().identifier(), IFEmiPlugin.DISSOLUTION_CHAMBER_EMI_CATEGORY,
+        super(recipe.id().location(), IFEmiPlugin.DISSOLUTION_CHAMBER_EMI_CATEGORY,
                 combineIng(
                         fromInputDiss(recipe.value().input),
                         fromInput(recipe.value().inputFluid)

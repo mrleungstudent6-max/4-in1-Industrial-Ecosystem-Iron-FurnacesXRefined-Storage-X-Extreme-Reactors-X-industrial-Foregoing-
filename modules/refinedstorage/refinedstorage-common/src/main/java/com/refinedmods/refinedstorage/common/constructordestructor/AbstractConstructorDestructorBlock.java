@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.constructordestructor;
 
 import com.refinedmods.refinedstorage.common.support.AbstractBlockEntityTicker;
@@ -10,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
@@ -38,7 +39,7 @@ public abstract class AbstractConstructorDestructorBlock<T extends Block & Block
     private final DyeColor color;
     private final MutableComponent name;
 
-    protected AbstractConstructorDestructorBlock(final Identifier id,
+    protected AbstractConstructorDestructorBlock(final ResourceLocation id,
                                                  final DyeColor color,
                                                  final MutableComponent name,
                                                  final AbstractBlockEntityTicker<B> ticker) {

@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8.7",
   "package": "industrialnexus.neo.mixin",
+  "plugin": "industrialnexus.neo.forge.MixinStart",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BlockEntityMixin",
@@ -38,7 +39,7 @@
     "ext.SlotExt"
   ],
   "client": [
-    "AvatarRendererMixin",
+    "PlayerRendererMixin",
     "EditBoxMixin",
     "EntityRenderDispatcherMixin",
     "EntityRenderStateMixin",

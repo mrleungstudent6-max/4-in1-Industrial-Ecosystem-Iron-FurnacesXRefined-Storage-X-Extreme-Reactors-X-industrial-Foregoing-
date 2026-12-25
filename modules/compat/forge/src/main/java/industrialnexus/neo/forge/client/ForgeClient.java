@@ -13,7 +13,6 @@ import industrialnexus.neo.neoforge.client.event.RecipesReceivedEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterColorHandlersEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterKeyMappingsEvent;
-import industrialnexus.neo.neoforge.client.event.RegisterParticleGroupsEvent;
 import industrialnexus.neo.neoforge.client.event.ScreenEvent;
 import industrialnexus.neo.neoforge.common.NeoForge;
 import industrialnexus.neo.neoforge.event.entity.player.ItemTooltipEvent;
@@ -25,10 +24,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.client.particle.ParticleGroup;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.network.PacketProcessor;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -40,14 +35,14 @@ public final class ForgeClient {
 
     public static @Nullable Player player() { return Minecraft.getInstance().player; }
 
-    public static PacketProcessor messages() { return Minecraft.getInstance().packetProcessor(); }
+    public static net.minecraft.util.thread.BlockableEventLoop<?> messages() { return Minecraft.getInstance(); }
 
     /** Listens to what Forge asks while the game starts, and to what happens later. */
-    public static void init() {
-        net.minecraftforge.client.event.RegisterKeyMappingsEvent.BUS.addListener(e -> { ModLoader.post(new RegisterKeyMappingsEvent(e::register)); });
-        net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent.BUS.addListener(e -> { ModLoader.post(new RegisterClientTooltipComponentFactoriesEvent(e)); });
-        net.minecraftforge.client.event.RegisterColorHandlersEvent.Block.BUS.addListener(e -> { ModLoader.post(new RegisterColorHandlersEvent.Block(e::register)); });
-        net.minecraftforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(e -> { ModLoader.post(new EntityRenderersEvent.RegisterLayerDefinitions(e::registerLayerDefinition)); });
+    public static void init(net.minecraftforge.eventbus.api.bus.BusGroup bus) {
+        net.minecraftforge.client.event.RegisterKeyMappingsEvent.getBus(bus).addListener(e -> { ModLoader.post(new RegisterKeyMappingsEvent(e::register)); });
+        net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent.getBus(bus).addListener(e -> { ModLoader.post(new RegisterClientTooltipComponentFactoriesEvent(e)); });
+        net.minecraftforge.client.event.RegisterColorHandlersEvent.Block.getBus(bus).addListener(e -> { ModLoader.post(new RegisterColorHandlersEvent.Block(e::register)); });
+        net.minecraftforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions.getBus(bus).addListener(e -> { ModLoader.post(new EntityRenderersEvent.RegisterLayerDefinitions(e::registerLayerDefinition)); });
         TickEvent.ClientTickEvent.Pre.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ClientTickEvent.Pre()); });
         TickEvent.ClientTickEvent.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ClientTickEvent.Post()); });
         net.minecraftforge.event.entity.player.ItemTooltipEvent.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ItemTooltipEvent(e.getItemStack(), e.getEntity(), e.getToolTip(), e.getFlags(), Item.TooltipContext.of(Minecraft.getInstance().level))); });
@@ -72,9 +67,6 @@ public final class ForgeClient {
     }
 
     public static void setup() {
-        Map<ParticleRenderType, Function<ParticleEngine, ParticleGroup<?>>> particles = new HashMap<>();
-        ModLoader.post(new RegisterParticleGroupsEvent(particles, new ArrayList<>()));
-        particles.forEach(ParticleEngine::registerParticleGroup);
         ModLoader.post(new FMLClientSetupEvent());
     }
 

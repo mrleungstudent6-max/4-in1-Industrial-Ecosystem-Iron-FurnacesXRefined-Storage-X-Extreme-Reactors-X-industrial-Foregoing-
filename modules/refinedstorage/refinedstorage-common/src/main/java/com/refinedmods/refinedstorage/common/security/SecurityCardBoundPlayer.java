@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.security;
 
 import java.util.UUID;
@@ -26,7 +27,7 @@ public record SecurityCardBoundPlayer(UUID playerId, String playerName) {
 
     static SecurityCardBoundPlayer of(final ServerPlayer player) {
         final GameProfile profile = player.getGameProfile();
-        return new SecurityCardBoundPlayer(profile.id(), profile.name());
+        return new SecurityCardBoundPlayer(profile.getId(), profile.getName());
     }
 
     PlayerSecurityActor toSecurityActor() {

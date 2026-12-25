@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.support.packet.c2s;
 
 import com.refinedmods.refinedstorage.common.support.AbstractBaseContainerMenu;
@@ -7,14 +8,14 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 
-public record PropertyChangePacket(Identifier propertyId, int value) implements CustomPacketPayload {
+public record PropertyChangePacket(ResourceLocation propertyId, int value) implements CustomPacketPayload {
     public static final Type<PropertyChangePacket> PACKET_TYPE = new Type<>(createIdentifier("property_change"));
     public static final StreamCodec<RegistryFriendlyByteBuf, PropertyChangePacket> STREAM_CODEC = StreamCodec.composite(
-        Identifier.STREAM_CODEC, PropertyChangePacket::propertyId,
+        ResourceLocation.STREAM_CODEC, PropertyChangePacket::propertyId,
         ByteBufCodecs.INT, PropertyChangePacket::value,
         PropertyChangePacket::new
     );

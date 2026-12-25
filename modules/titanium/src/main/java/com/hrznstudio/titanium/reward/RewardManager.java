@@ -5,9 +5,10 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.hrznstudio.titanium.reward;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Collection;
 import java.util.List;
@@ -37,11 +38,11 @@ public class RewardManager {
         return rewards;
     }
 
-    public List<Identifier> collectRewardsIdentifiers(UUID uuid) {
+    public List<ResourceLocation> collectRewardsIdentifiers(UUID uuid) {
         return rewards.values().stream().map(rewardGiver -> rewardGiver.collectRewardsIdentifiers(uuid)).flatMap(Collection::stream).collect(Collectors.toList());
     }
 
-    public Reward getReward(Identifier resourceLocation) {
+    public Reward getReward(ResourceLocation resourceLocation) {
         for (RewardGiver value : rewards.values()) {
             for (Reward reward : value.getRewards()) {
                 if (reward.getIdentifier().equals(resourceLocation)) return reward;

@@ -22,7 +22,7 @@ sourceSets.main.resources {
     exclude '.cache/**'
 }
 
-// Not part of the 1.21.11 build: the generators of the data that is already in src/generated, and the support for mods that do not exist for this Minecraft version (EMI, Patchouli).
+// Not part of the 1.21.8 build: the generators of the data that is already in src/generated, and the support for mods that do not exist for this Minecraft version (EMI, Patchouli).
 sourceSets.main.java {
     exclude 'com/buuz135/industrial/recipe/provider/**', 'com/buuz135/industrial/utils/data/**'
     exclude 'com/buuz135/industrial/plugin/emi/**', 'com/buuz135/industrial/plugin/patchouli/**', 'com/buuz135/industrial/plugin/PatchouliPlugin.java'
@@ -35,7 +35,7 @@ dependencies {
     compileOnly project(':modules:titanium')
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-    compileOnly 'maven.modrinth:jade:21.1.7+neoforge'
+    compileOnly 'maven.modrinth:jade:q7P6JKIH'
     compileOnly "maven.modrinth:curios:${curios_version}"
     compileOnly('dev.ftb.mods:ftb-chunks-neoforge:2111.1.1') { transitive = false }
     compileOnly('dev.ftb.mods:ftb-library-neoforge:2111.1.1') { transitive = false }

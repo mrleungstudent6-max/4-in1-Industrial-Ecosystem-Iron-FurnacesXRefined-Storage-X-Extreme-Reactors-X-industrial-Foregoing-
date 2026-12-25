@@ -149,7 +149,7 @@ public abstract class AccessPortEntity extends PartEntity {
             ResourceHandler<ItemResource> other = outside.getCapability();
             showLinked(other != null);
             if (other != null && isOutput() && items.getAmountAsInt(OUT) > 0) {
-                ResourceHandlerUtil.moveStacking(itemHandler(), other, r -> true, 64, null);
+                ResourceHandlerUtil.move(itemHandler(), other, r -> true, 64, null);
             }
         }
 

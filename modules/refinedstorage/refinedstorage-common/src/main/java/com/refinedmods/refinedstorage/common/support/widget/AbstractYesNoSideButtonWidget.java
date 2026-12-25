@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.support.widget;
 
 import com.refinedmods.refinedstorage.common.support.containermenu.ClientProperty;
@@ -6,7 +7,7 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.NO;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.YES;
@@ -17,13 +18,13 @@ public abstract class AbstractYesNoSideButtonWidget extends AbstractSideButtonWi
 
     private final ClientProperty<Boolean> property;
     private final MutableComponent title;
-    private final Identifier yesSprite;
-    private final Identifier noSprite;
+    private final ResourceLocation yesSprite;
+    private final ResourceLocation noSprite;
 
     protected AbstractYesNoSideButtonWidget(final ClientProperty<Boolean> property,
                                             final MutableComponent title,
-                                            final Identifier yesSprite,
-                                            final Identifier noSprite) {
+                                            final ResourceLocation yesSprite,
+                                            final ResourceLocation noSprite) {
         super(createPressAction(property));
         this.property = property;
         this.title = title;
@@ -36,7 +37,7 @@ public abstract class AbstractYesNoSideButtonWidget extends AbstractSideButtonWi
     }
 
     @Override
-    protected Identifier getSprite() {
+    protected ResourceLocation getSprite() {
         return Boolean.TRUE.equals(property.getValue()) ? yesSprite : noSprite;
     }
 

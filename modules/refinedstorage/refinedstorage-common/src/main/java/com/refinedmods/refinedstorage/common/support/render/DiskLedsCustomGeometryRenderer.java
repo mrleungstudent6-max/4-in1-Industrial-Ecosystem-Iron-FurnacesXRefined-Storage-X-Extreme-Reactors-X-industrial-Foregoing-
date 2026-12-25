@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.support.render;
 
 import com.refinedmods.refinedstorage.api.storage.StorageState;
@@ -6,7 +7,7 @@ import com.refinedmods.refinedstorage.common.support.direction.OrientedDirection
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.refinedmods.refinedstorage.common.past.SubmitNodeCollector;
 import net.minecraft.core.Direction;
 
 public class DiskLedsCustomGeometryRenderer implements SubmitNodeCollector.CustomGeometryRenderer {

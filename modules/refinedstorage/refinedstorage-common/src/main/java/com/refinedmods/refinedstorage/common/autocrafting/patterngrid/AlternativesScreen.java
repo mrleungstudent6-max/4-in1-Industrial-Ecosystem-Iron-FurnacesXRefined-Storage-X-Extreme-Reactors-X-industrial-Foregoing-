@@ -26,13 +26,10 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -46,7 +43,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     static final int ALTERNATIVE_HEIGHT = ALTERNATIVE_ROW_HEIGHT * 2;
     static final int RESOURCES_PER_ROW = 9;
 
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/alternatives.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/alternatives.png");
     private static final MutableComponent TITLE = createTranslation("gui", "configure_amount");
     private static final MutableComponent ALTERNATIVES = createTranslation("gui", "pattern_grid.alternatives");
     private static final MutableComponent EXPAND = createTranslation("gui", "pattern_grid.alternatives.expand");
@@ -77,11 +74,11 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
 
     private final List<CheckboxWidget> alternativeCheckboxes = new ArrayList<>();
     private final List<Button> expandButtons = new ArrayList<>();
-    private final Set<Identifier> initialAllowedAlternativeIds;
+    private final Set<ResourceLocation> initialAllowedAlternativeIds;
 
     AlternativesScreen(final Screen parent,
                        final Inventory playerInventory,
-                       final Set<Identifier> allowedAlternativeIds,
+                       final Set<ResourceLocation> allowedAlternativeIds,
                        final ResourceSlot slot) {
         super(
             new AlternativeContainerMenu(slot),
@@ -464,9 +461,9 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-        return (scrollbar != null && scrollbar.mouseClicked(event, doubleClick))
-            || super.mouseClicked(event, doubleClick);
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+        return (scrollbar != null && scrollbar.mouseClicked(mouseX, mouseY, button))
+            || super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -478,9 +475,9 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    public boolean mouseReleased(final MouseButtonEvent event) {
-        return (scrollbar != null && scrollbar.mouseReleased(event))
-            || super.mouseReleased(event);
+    public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
+        return (scrollbar != null && scrollbar.mouseReleased(mouseX, mouseY, button))
+            || super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
@@ -492,21 +489,21 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    public boolean charTyped(final CharacterEvent event) {
-        return (searchField != null && searchField.charTyped(event))
-            || super.charTyped(event);
+    public boolean charTyped(final char codePoint, final int modifiers) {
+        return (searchField != null && searchField.charTyped(codePoint, modifiers))
+            || super.charTyped(codePoint, modifiers);
     }
 
     @Override
-    public boolean keyPressed(final KeyEvent event) {
-        if (tryClose(event.key())) {
+    public boolean keyPressed(final int key, final int scanCode, final int modifiers) {
+        if (tryClose(key)) {
             return true;
         }
         if (searchField != null
-            && (searchField.keyPressed(event) || searchField.canConsumeInput())) {
+            && (searchField.keyPressed(key, scanCode, modifiers) || searchField.canConsumeInput())) {
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     private boolean isOverAlternativesArea(final double x, final double y) {
@@ -517,7 +514,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

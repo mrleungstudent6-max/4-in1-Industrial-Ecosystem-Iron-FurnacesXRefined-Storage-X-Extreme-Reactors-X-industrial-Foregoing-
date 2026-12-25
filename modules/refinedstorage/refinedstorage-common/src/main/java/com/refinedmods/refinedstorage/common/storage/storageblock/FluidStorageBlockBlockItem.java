@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.storage.storageblock;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
@@ -18,7 +19,7 @@ import java.util.Optional;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -39,7 +40,7 @@ public class FluidStorageBlockBlockItem extends AbstractStorageContainerBlockIte
     private final FluidStorageVariant variant;
     private final Component helpText;
 
-    public FluidStorageBlockBlockItem(final Identifier id, final Block block, final FluidStorageVariant variant) {
+    public FluidStorageBlockBlockItem(final ResourceLocation id, final Block block, final FluidStorageVariant variant) {
         super(
             block,
             new Item.Properties().stacksTo(1).fireResistant().useBlockDescriptionPrefix()

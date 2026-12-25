@@ -22,7 +22,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -113,27 +112,27 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (this.children() != null) {
             for (GuiEventListener listener : this.children()) {
                 if (listener instanceof WidgetScreenAddon addon) {
                     AbstractWidget widget = addon.getWidget();
-                    if (widget.keyPressed(event)) {
+                    if (widget.keyPressed(key, scanCode, modifiers)) {
                         return true;
                     }
                     if (widget.isFocused()) {
-                        if (event.scancode() == 18) {
+                        if (scanCode == 18) {
                             return true;
                         }
                     }
                 }
             }
         }
-        return super.keyPressed(event);
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     private void checkForMouseDrag(int mouseX, int mouseY) {
-        int pressedButton = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        int pressedButton = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT);
         if (pressedButton == GLFW.GLFW_PRESS) {//Main Window
             if (!this.isMouseDragging) {
                 this.isMouseDragging = true;

@@ -78,15 +78,15 @@ public class SludgeRefinerCategory implements IRecipeCategory<SludgeRefinerCateg
 
     @Override
     public int getWidth() {
-        return getBackground().getWidth();
+        return background().getWidth();
     }
 
     @Override
     public int getHeight() {
-        return getBackground().getHeight();
+        return background().getHeight();
     }
 
-    private IDrawable getBackground() {
+    private IDrawable background() {
         return helper.createBlankDrawable(100, 60);
     }
 

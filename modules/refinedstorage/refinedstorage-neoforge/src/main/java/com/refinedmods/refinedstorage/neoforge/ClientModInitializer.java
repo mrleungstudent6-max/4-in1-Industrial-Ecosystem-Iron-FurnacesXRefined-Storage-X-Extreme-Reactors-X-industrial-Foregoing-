@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.neoforge;
 
 import com.refinedmods.refinedstorage.common.util.IdentifierUtil;
@@ -140,8 +141,7 @@ public final class ClientModInitializer extends AbstractClientModInitializer {
 
     @SubscribeEvent
     public static void onRegisterKeyMappings(final RegisterKeyMappingsEvent e) {
-        final KeyMapping.Category category = new KeyMapping.Category(createIdentifier("keymappings"));
-        e.registerCategory(category);
+        final String category = "key.category.refinedstorage.keymappings";
 
         final KeyMapping focusSearchBarKeyBinding = new KeyMapping(
             ContentNames.FOCUS_SEARCH_BAR_TRANSLATION_KEY,

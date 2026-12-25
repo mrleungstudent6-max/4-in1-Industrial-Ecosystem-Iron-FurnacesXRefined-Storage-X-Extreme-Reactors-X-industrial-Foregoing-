@@ -29,20 +29,19 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 
 public class InfinityTridentRenderer extends EntityRenderer<InfinityTridentEntity, ThrownTridentRenderState> {
 
-    public static final ModelLayerLocation TRIDENT_LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "infinity_trident"), "main");
-    public static final Identifier TRIDENT = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/item/infinity_trident.png");
+    public static final ModelLayerLocation TRIDENT_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "infinity_trident"), "main");
+    public static final ResourceLocation TRIDENT = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/item/infinity_trident.png");
     private final InfinityTridentModel tridentModel;
 
     public InfinityTridentRenderer(EntityRendererProvider.Context p_174286_) {
@@ -64,17 +63,17 @@ public class InfinityTridentRenderer extends EntityRenderer<InfinityTridentEntit
     }
 
     @Override
-    public void submit(ThrownTridentRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void render(ThrownTridentRenderState state, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
         pose.mulPose(Axis.ZP.rotationDegrees(state.xRot + 90.0F));
         pose.translate(0.5, -0.5, -0.5);
-        collector.submitModel(tridentModel, Unit.INSTANCE, pose, tridentModel.renderType(TRIDENT), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        tridentModel.renderToBuffer(pose, buffers.getBuffer(tridentModel.renderType(TRIDENT)), light, OverlayTexture.NO_OVERLAY);
         if (state.isFoil) {
-            var glint = ItemRenderer.getFoilRenderTypes(tridentModel.renderType(TRIDENT), false, true).getLast();
-            collector.order(1).submitModel(tridentModel, Unit.INSTANCE, pose, glint, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+            var glint = RenderType.entityGlint();
+            tridentModel.renderToBuffer(pose, buffers.getBuffer(glint), light, OverlayTexture.NO_OVERLAY);
         }
         pose.popPose();
-        super.submit(state, pose, collector, camera);
+        super.render(state, pose, buffers, light);
     }
 }

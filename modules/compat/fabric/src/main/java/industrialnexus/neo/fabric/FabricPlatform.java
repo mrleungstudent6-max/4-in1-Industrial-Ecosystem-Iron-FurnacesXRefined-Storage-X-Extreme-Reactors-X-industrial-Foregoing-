@@ -99,16 +99,25 @@ public final class FabricPlatform implements Platform {
         public void reply(CustomPacketPayload payload) { sender.accept(payload); }
     }
 
+    private static <T extends CustomPacketPayload> void register(PayloadTypeRegistry<RegistryFriendlyByteBuf> registry, CustomPacketPayload.Type<T> type,
+                                                                 StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+        try {
+            registry.registerLarge(type, codec, MAX_PACKET);
+        } catch (NoSuchMethodError e) { // The Fabric API for Minecraft 1.21.6 and 1.21.7 has no larger packets.
+            registry.register(type, codec);
+        }
+    }
+
     @Override
     public <T extends CustomPacketPayload> void registerPayload(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
                                                                 @Nullable IPayloadHandler<T> onServer, @Nullable IPayloadHandler<T> onClient) {
         if (onServer != null) {
-            PayloadTypeRegistry.playC2S().registerLarge(type, codec, MAX_PACKET);
+            register(PayloadTypeRegistry.playC2S(), type, codec);
             ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) ->
                     onServer.handle(payload, new Context(context.player(), PacketFlow.SERVERBOUND, context.responseSender()::sendPacket)));
         }
         if (onClient != null) {
-            PayloadTypeRegistry.playS2C().registerLarge(type, codec, MAX_PACKET);
+            register(PayloadTypeRegistry.playS2C(), type, codec);
             if (isClient()) industrialnexus.neo.fabric.client.ClientNetwork.receive(type, onClient);
         }
     }

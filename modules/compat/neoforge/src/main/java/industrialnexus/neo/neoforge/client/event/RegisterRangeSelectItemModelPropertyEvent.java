@@ -8,7 +8,7 @@ package industrialnexus.neo.neoforge.client.event;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import industrialnexus.neo.bus.api.Event;
 import industrialnexus.neo.fml.event.IModBusEvent;
@@ -23,14 +23,14 @@ import org.jetbrains.annotations.ApiStatus;
  * This event is fired on the mod event bus.
  */
 public class RegisterRangeSelectItemModelPropertyEvent extends Event implements IModBusEvent {
-    private final ExtraCodecs.LateBoundIdMapper<Identifier, MapCodec<? extends RangeSelectItemModelProperty>> idMapper;
+    private final ExtraCodecs.LateBoundIdMapper<ResourceLocation, MapCodec<? extends RangeSelectItemModelProperty>> idMapper;
 
     @ApiStatus.Internal
-    public RegisterRangeSelectItemModelPropertyEvent(ExtraCodecs.LateBoundIdMapper<Identifier, MapCodec<? extends RangeSelectItemModelProperty>> idMapper) {
+    public RegisterRangeSelectItemModelPropertyEvent(ExtraCodecs.LateBoundIdMapper<ResourceLocation, MapCodec<? extends RangeSelectItemModelProperty>> idMapper) {
         this.idMapper = idMapper;
     }
 
-    public void register(Identifier location, MapCodec<? extends RangeSelectItemModelProperty> source) {
+    public void register(ResourceLocation location, MapCodec<? extends RangeSelectItemModelProperty> source) {
         this.idMapper.put(location, source);
     }
 }

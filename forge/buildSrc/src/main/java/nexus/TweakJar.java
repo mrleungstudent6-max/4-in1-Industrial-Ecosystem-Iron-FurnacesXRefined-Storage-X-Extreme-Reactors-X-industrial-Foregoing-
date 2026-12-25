@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 package nexus;
 
 import java.io.IOException;
@@ -46,6 +47,8 @@ public abstract class TweakJar extends DefaultTask {
         interfaces.clear();
         List<String> lines = new ArrayList<>();
         for (String line : Files.readAllLines(getTweaks().get().getAsFile().toPath())) {
+            // Forge makes this field a method, for which it must stay as it is.
+            if (line.contains("BucketItem content")) continue;
             String[] p = line.trim().split("\\s+");
             if (p[0].equals("inject-interface")) interfaces.computeIfAbsent(p[1], k -> new ArrayList<>()).add(p[2]);
             else if (p.length > 2 && !p[0].equals("classTweaker")) lines.add(transformer(p));

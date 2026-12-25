@@ -23,12 +23,12 @@ import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -69,17 +69,17 @@ public class DiskInterfaceItemModel implements ItemModel {
     @Override
     public void update(final ItemStackRenderState renderState, final ItemStack stack,
                        final ItemModelResolver resolver, final ItemDisplayContext itemDisplayContext,
-                       @Nullable final ClientLevel clientLevel, @Nullable final ItemOwner itemOwner, final int i) {
+                       @Nullable final ClientLevel clientLevel, @Nullable final LivingEntity itemOwner, final int i) {
         renderState.appendModelIdentityElement(this);
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
-        layer.setRenderType(Sheets.translucentBlockItemSheet());
+        layer.setRenderType(Sheets.translucentItemSheet());
         layer.prepareQuadList().addAll(baseQuads);
-        final TypedEntityData<BlockEntityType<?>> customData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        final CustomData customData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (customData == null) {
             return;
         }
-        final List<@Nullable Item> disks = getDisks(customData.copyTagWithoutId(), DISKS);
+        final List<@Nullable Item> disks = getDisks(customData.copyTag(), DISKS);
         renderState.appendModelIdentityElement(disks);
         for (int x = 0; x < 2; ++x) {
             for (int y = 0; y < 3; ++y) {
@@ -100,7 +100,7 @@ public class DiskInterfaceItemModel implements ItemModel {
         }
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
-        layer.setRenderType(Sheets.translucentBlockItemSheet());
+        layer.setRenderType(Sheets.translucentItemSheet());
         layer.setTransform(diskTransforms.get(itemDisplayContext).get(idx));
         layer.prepareQuadList().addAll(diskQuads);
         layer.prepareQuadList().addAll(ledQuads);
@@ -147,9 +147,9 @@ public class DiskInterfaceItemModel implements ItemModel {
             final ModelBaker baker = bakingContext.blockModelBaker();
             final ResolvedModel baseModel = baker.getModel(DiskInterfaceRenderingProperties.getActiveBaseModel(color));
             final List<BakedQuad> baseQuads = baseModel
-                .bakeTopGeometry(baseModel.getTopTextureSlots(), baker, BlockModelRotation.IDENTITY).getAll();
+                .bakeTopGeometry(baseModel.getTopTextureSlots(), baker, BlockModelRotation.X0_Y0).getAll();
             final List<BakedQuad> ledQuads = baker.getModel(DiskInterfaceRenderingProperties.INACTIVE_LED_MODEL)
-                .bakeTopGeometry(baseModel.getTopTextureSlots(), baker, BlockModelRotation.IDENTITY).getAll();
+                .bakeTopGeometry(baseModel.getTopTextureSlots(), baker, BlockModelRotation.X0_Y0).getAll();
             final Map<Item, List<BakedQuad>> diskQuads = RefinedStorageClientApi.INSTANCE.getDiskModelsByItem()
                 .entrySet()
                 .stream()
@@ -158,7 +158,7 @@ public class DiskInterfaceItemModel implements ItemModel {
                     entry -> {
                         final ResolvedModel diskModel = baker.getModel(entry.getValue());
                         return diskModel.bakeTopGeometry(diskModel.getTopTextureSlots(), baker,
-                            BlockModelRotation.IDENTITY).getAll();
+                            BlockModelRotation.X0_Y0).getAll();
                     }));
             return new DiskInterfaceItemModel(baseQuads, diskQuads, ledQuads,
                 ModelRenderProperties.fromResolvedModel(baker, baseModel, baseModel.getTopTextureSlots()));

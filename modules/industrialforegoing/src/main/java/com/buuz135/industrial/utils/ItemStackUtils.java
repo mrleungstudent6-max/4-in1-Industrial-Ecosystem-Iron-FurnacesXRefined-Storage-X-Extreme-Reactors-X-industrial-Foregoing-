@@ -29,7 +29,7 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
@@ -54,9 +54,9 @@ public class ItemStackUtils {
         return ItemStack.OPTIONAL_CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), tag).result().orElse(ItemStack.EMPTY);
     }
 
-    public static Identifier getOreTag(ItemStack stack) {
+    public static ResourceLocation getOreTag(ItemStack stack) {
         Item item = stack.getItem();
-        for (Identifier resourceLocation : stack.getItemHolder().tags().map(TagKey::location).toList()) {
+        for (ResourceLocation resourceLocation : stack.getItemHolder().tags().map(TagKey::location).toList()) {
             if (resourceLocation.toString().startsWith("c:raw_materials/")) {
                 return resourceLocation;
             }

@@ -38,11 +38,11 @@ import java.util.Optional;
 
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -114,8 +114,8 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
         recipeOutput.accept(key, recipe, advancementHolder, conditions.toArray(new ICondition[conditions.size()]));
     }
 
-    public static Identifier generateRL(String key) {
-        return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "dissolution_chamber/" + key);
+    public static ResourceLocation generateRL(String key) {
+        return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "dissolution_chamber/" + key);
     }
 
     public boolean matches(ResourceHandler<ItemResource> handler, FluidTankComponent<?> tank) {

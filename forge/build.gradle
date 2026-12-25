@@ -2,6 +2,7 @@ def game = file('game/build')
 
 subprojects {
     apply plugin: 'java-library'
+    dependencies { compileOnly 'org.jspecify:jspecify:1.0.0' }
     java.toolchain.languageVersion = JavaLanguageVersion.of(21)
     tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '5000', '-Xlint:-removal', '-Xlint:-deprecation', '-proc:none'] }
     tasks.withType(AbstractArchiveTask).configureEach {
@@ -10,7 +11,7 @@ subprojects {
     }
     if (name == 'game') return
     repositories {
-        maven { url = 'https://repo1.maven.org/maven2/' }
+        maven { url = 'https://maven.neoforged.net/releases/' }
         exclusiveContent {
             forRepository { maven { url = 'https://maven.blamejared.com/' } }
             filter { includeGroup 'mezz.jei' }
@@ -24,7 +25,7 @@ subprojects {
     // Clients and servers count versions in another way and refuse the older form of this file for each other, so the numbers are those of data, like in the file of Forge itself.
     processResources {
         inputs.file "$rootDir/build.gradle"
-        def pack = groovy.json.JsonOutput.toJson([pack: [description: "$name resources".toString(), min_format: [82, 0], max_format: [94, 1]]])
+        def pack = groovy.json.JsonOutput.toJson([pack: [description: "$name resources".toString(), pack_format: 81, supported_formats: [min_inclusive: 64, max_inclusive: 81]]])
         doLast { new File(destinationDir, 'pack.mcmeta').text = pack }
     }
 }

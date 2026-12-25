@@ -5,8 +5,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.MOD_ID;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -22,7 +21,9 @@ public final class RenderTypes {
 
     public static final RenderType DISK_LEDS = RenderType.create(
         MOD_ID + "_disk_leds",
-        RenderSetup.builder(DISK_LEDS_PIPELINE).bufferSize(32565).createRenderSetup()
+        32565,
+        DISK_LEDS_PIPELINE,
+        RenderType.CompositeState.builder().createCompositeState(false)
     );
 
     private RenderTypes() {

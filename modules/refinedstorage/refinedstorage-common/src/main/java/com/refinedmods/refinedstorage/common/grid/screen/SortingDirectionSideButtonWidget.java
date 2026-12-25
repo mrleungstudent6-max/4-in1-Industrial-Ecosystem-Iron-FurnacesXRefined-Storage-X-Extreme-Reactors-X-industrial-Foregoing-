@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.grid.screen;
 
 import com.refinedmods.refinedstorage.api.resource.repository.SortingDirection;
@@ -8,7 +9,7 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
@@ -19,9 +20,9 @@ class SortingDirectionSideButtonWidget extends AbstractSideButtonWidget {
         createTranslation("gui", "grid.sorting.direction.ascending").withStyle(ChatFormatting.GRAY));
     private static final List<MutableComponent> SUBTEXT_DESCENDING = List.of(
         createTranslation("gui", "grid.sorting.direction.descending").withStyle(ChatFormatting.GRAY));
-    private static final Identifier ASCENDING =
+    private static final ResourceLocation ASCENDING =
         createIdentifier("widget/side_button/grid/sorting_direction/ascending");
-    private static final Identifier DESCENDING =
+    private static final ResourceLocation DESCENDING =
         createIdentifier("widget/side_button/grid/sorting_direction/descending");
 
     private final AbstractGridContainerMenu menu;
@@ -42,7 +43,7 @@ class SortingDirectionSideButtonWidget extends AbstractSideButtonWidget {
     }
 
     @Override
-    protected Identifier getSprite() {
+    protected ResourceLocation getSprite() {
         return menu.getSortingDirection() == SortingDirection.ASCENDING ? ASCENDING : DESCENDING;
     }
 

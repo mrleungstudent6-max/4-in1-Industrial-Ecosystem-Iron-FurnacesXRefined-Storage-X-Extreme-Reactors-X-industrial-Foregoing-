@@ -88,7 +88,7 @@ public class ConveyorBlock extends BasicTileBlock<ConveyorTile> implements Simpl
     private ConveyorItem item;
 
     public ConveyorBlock(TitaniumTab group) {
-        super(Properties.ofFullCopy(Blocks.IRON_BLOCK).noCollision().strength(2.0f).isValidSpawn((blockState, blockGetter, blockPos, entityType) -> true), ConveyorTile.class);
+        super(Properties.ofFullCopy(Blocks.IRON_BLOCK).noCollission().strength(2.0f).isValidSpawn((blockState, blockGetter, blockPos, entityType) -> true), ConveyorTile.class);
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
         //this.item = new ConveyorItem(this, group);
         this.setItemGroup(group);
@@ -355,8 +355,8 @@ public class ConveyorBlock extends BasicTileBlock<ConveyorTile> implements Simpl
     }
 
     @Override
-    public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn, InsideBlockEffectApplier effects, boolean precise) {
-        super.entityInside(state, worldIn, pos, entityIn, effects, precise);
+    public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn, InsideBlockEffectApplier effects) {
+        super.entityInside(state, worldIn, pos, entityIn, effects);
         BlockEntity entity = worldIn.getBlockEntity(pos);
         if (entity instanceof ConveyorTile) {
             ((ConveyorTile) entity).handleEntityMovement(entityIn);

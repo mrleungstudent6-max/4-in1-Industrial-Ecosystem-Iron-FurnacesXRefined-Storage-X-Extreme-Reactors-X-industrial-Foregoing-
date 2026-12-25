@@ -4,12 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import industrialnexus.extremereactors.ExtremeReactors;
 import industrialnexus.extremereactors.entity.ControlRodEntity;
 import industrialnexus.extremereactors.entity.PartEntity;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import industrialnexus.extremereactors.client.past.SubmitNodeCollector;
+import industrialnexus.extremereactors.client.past.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import industrialnexus.extremereactors.client.past.BlockEntityRenderState;
+import industrialnexus.extremereactors.client.past.CrumblingOverlay;
+import industrialnexus.extremereactors.client.past.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
@@ -34,7 +34,7 @@ final class FuelRenderer implements BlockEntityRenderer<PartEntity, FuelRenderer
     }
 
     @Override
-    public void extractRenderState(PartEntity entity, State state, float partial, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
+    public void extractRenderState(PartEntity entity, State state, float partial, Vec3 camera, @Nullable CrumblingOverlay crumbling) {
         BlockEntityRenderer.super.extractRenderState(entity, state, partial, camera, crumbling);
         state.shown = entity.shown();
         state.inward = entity.facing().getOpposite();

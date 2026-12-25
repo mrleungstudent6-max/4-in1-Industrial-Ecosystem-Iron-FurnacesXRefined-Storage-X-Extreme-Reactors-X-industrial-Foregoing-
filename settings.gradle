@@ -6,4 +6,4 @@ pluginManagement {
 }
 rootProject.name = 'industrialnexus'
 include 'loader', 'core'
-include 'modules:refinedstorage', 'modules:ironfurnaces', 'modules:industrialforegoing', 'modules:extremereactors', 'modules:titanium'
+include 'modules:transfer', 'modules:refinedstorage', 'modules:ironfurnaces', 'modules:industrialforegoing', 'modules:extremereactors', 'modules:titanium'

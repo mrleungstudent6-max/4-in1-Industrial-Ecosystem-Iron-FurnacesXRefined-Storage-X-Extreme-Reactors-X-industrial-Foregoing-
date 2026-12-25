@@ -7,19 +7,19 @@ modId="ironfurnaces"
 version="${version}"
 displayName="Iron Furnaces"
 authors="Qelifern (pizzaatime), XenoMustache, Astryxion"
-description='''Furnaces of better materials. Unofficial port to Minecraft 1.21.11 and Forge by Industrial Nexus.'''
+description='''Furnaces of better materials. Unofficial port to Minecraft 1.21.8 and Forge by Industrial Nexus.'''
 
 [[dependencies.ironfurnaces]]
 modId="forge"
 mandatory=true
-versionRange="[61.0.0,)"
+versionRange="[56.0.9,59)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.ironfurnaces]]
 modId="minecraft"
 mandatory=true
-versionRange="[${minecraft}]"
+versionRange="[1.21.6,1.21.8]"
 ordering="NONE"
 side="BOTH"
 

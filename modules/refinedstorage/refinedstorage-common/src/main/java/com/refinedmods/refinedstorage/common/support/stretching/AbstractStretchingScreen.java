@@ -9,7 +9,6 @@ import com.refinedmods.refinedstorage.common.support.widget.TextMarquee;
 import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.jspecify.annotations.Nullable;
@@ -166,11 +165,11 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-        if (scrollbar != null && scrollbar.mouseClicked(event, doubleClick)) {
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+        if (scrollbar != null && scrollbar.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -182,17 +181,17 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
     }
 
     @Override
-    public boolean mouseReleased(final MouseButtonEvent event) {
-        if (scrollbar != null && scrollbar.mouseReleased(event)) {
+    public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
+        if (scrollbar != null && scrollbar.mouseReleased(mouseX, mouseY, button)) {
             return true;
         }
-        return super.mouseReleased(event);
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
     public boolean mouseScrolled(final double x, final double y, final double scrollX, final double scrollY) {
         final boolean didScrollbar = scrollbar != null
-            && !minecraft.hasShiftDown()
+            && !net.minecraft.client.gui.screens.Screen.hasShiftDown()
             && !ClientPlatformUtil.isCommandOrControlDown()
             && scrollbar.mouseScrolled(x, y, scrollX, scrollY);
         return didScrollbar || super.mouseScrolled(x, y, scrollX, scrollY);

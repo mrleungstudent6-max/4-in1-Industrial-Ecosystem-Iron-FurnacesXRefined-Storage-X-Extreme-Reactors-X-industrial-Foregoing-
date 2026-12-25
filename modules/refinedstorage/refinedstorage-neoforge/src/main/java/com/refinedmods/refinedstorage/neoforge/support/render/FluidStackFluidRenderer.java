@@ -1,6 +1,8 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.neoforge.support.render;
 
+import net.minecraft.ChatFormatting;
+import java.util.ArrayList;
 import com.refinedmods.refinedstorage.common.support.render.FluidRenderer;
 import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
 import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
@@ -11,13 +13,13 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.data.AtlasIds;
+import net.minecraft.client.resources.model.AtlasIds;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import com.refinedmods.refinedstorage.common.past.SubmitNodeCollector;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -46,7 +48,7 @@ public class FluidStackFluidRenderer implements FluidRenderer {
     }
 
     private static TextureAtlasSprite getSprite(final Minecraft minecraft, final FluidStack stack) {
-        return minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(
+        return minecraft.getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(
             IClientFluidTypeExtensions.of(stack.getFluid()).getStillTexture(stack)
         );
     }
@@ -72,7 +74,7 @@ public class FluidStackFluidRenderer implements FluidRenderer {
         final FluidStack stack = getStack(resource);
         final TextureAtlasSprite sprite = getSprite(minecraft, stack);
         final int tint = getTint(stack);
-        nodes.submitCustomGeometry(poseStack, RenderTypes.entitySolid(sprite.atlasLocation()), (pose, buffer) -> {
+        nodes.submitCustomGeometry(poseStack, RenderType.entitySolid(sprite.atlasLocation()), (pose, buffer) -> {
             final float scale = 0.3F;
             final var x0 = -scale / 2;
             final var y0 = scale / 2;
@@ -108,11 +110,13 @@ public class FluidStackFluidRenderer implements FluidRenderer {
     @Override
     public List<Component> getTooltip(final FluidResource resource) {
         final Minecraft minecraft = Minecraft.getInstance();
-        return getStack(resource).getTooltipLines(
-            Item.TooltipContext.of(ClientPlatformUtil.getClientLevel()),
-            ClientPlatformUtil.getClientPlayer(),
-            minecraft.options.advancedItemTooltips ? TooltipFlag.ADVANCED : TooltipFlag.NORMAL
-        );
+        final List<Component> lines = new ArrayList<>();
+        lines.add(getStack(resource).getHoverName());
+        if (minecraft.options.advancedItemTooltips) {
+            lines.add(Component.literal(BuiltInRegistries.FLUID.getKey(resource.fluid()).toString())
+                .withStyle(ChatFormatting.DARK_GRAY));
+        }
+        return lines;
     }
 
     @Override

@@ -7,19 +7,19 @@ import industrialnexus.extremereactors.PartType;
 import industrialnexus.extremereactors.block.InnerBlock;
 import industrialnexus.extremereactors.entity.PartEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.MovingBlockRenderState;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import industrialnexus.extremereactors.client.past.SubmitNodeCollector;
+import industrialnexus.extremereactors.client.past.MovingBlockRenderState;
+import industrialnexus.extremereactors.client.past.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import industrialnexus.extremereactors.client.past.BlockEntityRenderState;
+import industrialnexus.extremereactors.client.past.CrumblingOverlay;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import industrialnexus.extremereactors.client.past.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -57,7 +57,7 @@ final class InsideRenderer implements BlockEntityRenderer<PartEntity, InsideRend
     private final ItemModelResolver items;
 
     InsideRenderer(BlockEntityRendererProvider.Context context) {
-        items = context.itemModelResolver();
+        items = context.getItemModelResolver();
     }
 
     @Override
@@ -66,7 +66,7 @@ final class InsideRenderer implements BlockEntityRenderer<PartEntity, InsideRend
     }
 
     @Override
-    public void extractRenderState(PartEntity entity, State state, float partial, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
+    public void extractRenderState(PartEntity entity, State state, float partial, Vec3 camera, @Nullable CrumblingOverlay crumbling) {
         BlockEntityRenderer.super.extractRenderState(entity, state, partial, camera, crumbling);
         state.rotor = List.of();
         state.item.clear();
@@ -88,7 +88,7 @@ final class InsideRenderer implements BlockEntityRenderer<PartEntity, InsideRend
             state.axis = entity.facing().getOpposite();
         } else if (entity.type() == PartType.COLLECTOR) {
             entity.shown().getString("item").ifPresent(id -> {
-                ItemStack stack = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.parse(id)));
+                ItemStack stack = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id)));
                 items.updateForTopItem(state.item, stack, ItemDisplayContext.FIXED, level, null, 0);
                 state.angle = (float) (time * 4 % 360);
                 state.size = 0.4f + entity.shown().getIntOr("progress", 0) * 0.06f;
@@ -156,7 +156,7 @@ final class InsideRenderer implements BlockEntityRenderer<PartEntity, InsideRend
             pose.translate(0.5f, 2.5f, 0.5f);
             pose.mulPose(Axis.YP.rotationDegrees(state.angle));
             pose.scale(state.size, state.size, state.size);
-            state.item.submit(pose, collector, 0xf000f0, OverlayTexture.NO_OVERLAY, 0);
+            collector.submitItem(state.item, pose, 0xf000f0, OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
     }

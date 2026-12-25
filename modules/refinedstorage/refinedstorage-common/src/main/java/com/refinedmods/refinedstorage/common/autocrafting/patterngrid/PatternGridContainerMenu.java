@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -21,7 +22,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ResultContainer;
@@ -456,11 +457,11 @@ public class PatternGridContainerMenu extends AbstractGridContainerMenu {
         }
     }
 
-    public void handleAllowedAlternativesUpdate(final int slotIndex, final Set<Identifier> ids) {
+    public void handleAllowedAlternativesUpdate(final int slotIndex, final Set<ResourceLocation> ids) {
         processingInput.setAllowedTagIds(slotIndex, ids);
     }
 
-    Set<Identifier> getAllowedAlternatives(final int containerSlot) {
+    Set<ResourceLocation> getAllowedAlternatives(final int containerSlot) {
         return processingInput.getAllowedTagIds(containerSlot);
     }
 

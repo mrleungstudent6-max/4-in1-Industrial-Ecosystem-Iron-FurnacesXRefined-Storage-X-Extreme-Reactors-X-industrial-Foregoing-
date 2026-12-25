@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.security;
 
 import java.util.ArrayList;
@@ -32,7 +33,7 @@ public record PlayerBoundSecurityCardData(SecurityCardData securityCardData,
         }
 
         static Player of(final net.minecraft.world.entity.player.Player player) {
-            return new Player(player.getUUID(), player.getGameProfile().name());
+            return new Player(player.getUUID(), player.getGameProfile().getName());
         }
     }
 }

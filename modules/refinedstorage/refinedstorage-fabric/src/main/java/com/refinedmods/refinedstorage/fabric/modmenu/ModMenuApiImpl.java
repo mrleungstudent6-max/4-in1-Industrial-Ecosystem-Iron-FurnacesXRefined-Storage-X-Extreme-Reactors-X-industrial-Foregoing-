@@ -1,10 +1,11 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.fabric.modmenu;
 
 import com.refinedmods.refinedstorage.fabric.ConfigImpl;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
-import me.shedaniel.autoconfig.AutoConfigClient;
+import me.shedaniel.autoconfig.AutoConfig;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -12,6 +13,6 @@ import net.fabricmc.api.Environment;
 public class ModMenuApiImpl implements ModMenuApi {
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
-        return parent -> AutoConfigClient.getConfigScreen(ConfigImpl.class, parent).get();
+        return parent -> AutoConfig.getConfigScreen(ConfigImpl.class, parent).get();
     }
 }

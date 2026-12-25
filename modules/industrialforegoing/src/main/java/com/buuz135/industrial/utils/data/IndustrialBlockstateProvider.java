@@ -44,7 +44,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -80,7 +80,7 @@ public class IndustrialBlockstateProvider extends ModelProvider {
     @Override
     protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
         generatedBlocks().forEach(block -> {
-            Identifier modelId = BuiltInRegistries.BLOCK.getKey(block).withPrefix("block/");
+            ResourceLocation modelId = BuiltInRegistries.BLOCK.getKey(block).withPrefix("block/");
             var generator = MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(modelId));
             if (block instanceof RotatableBlock<?> rotatableBlock) {
                 for (EnumProperty<Direction> property : rotatableBlock.getRotationType().getProperties()) {

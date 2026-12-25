@@ -15,7 +15,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -24,7 +24,7 @@ import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardContainerMenu>
     extends AbstractStretchingScreen<T> {
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/security_card.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/security_card.png");
 
     private static final int RESET_BUTTON_WIDTH = 40;
     private static final int RESET_BUTTON_RIGHT_PADDING = 16;
@@ -202,7 +202,7 @@ public abstract class AbstractSecurityCardScreen<T extends AbstractSecurityCardC
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

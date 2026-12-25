@@ -46,13 +46,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -71,8 +68,8 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractGridScreen.class);
 
-    private static final Identifier ROW_SPRITE = createIdentifier("grid/row");
-    private static final Identifier PIN_SPRITE = createIdentifier("grid/pin");
+    private static final ResourceLocation ROW_SPRITE = createIdentifier("grid/row");
+    private static final ResourceLocation PIN_SPRITE = createIdentifier("grid/pin");
     private static final int MODIFIED_JUST_NOW_MAX_SECONDS = 10;
     private static final int COLUMNS = 9;
     private static final int DISABLED_SLOT_COLOR = 0xFF5B5B5B;
@@ -379,10 +376,9 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     @Override
-    protected void renderSlot(final GuiGraphics graphics, final Slot slot, final int mouseX,
-                               final int mouseY) {
+    protected void renderSlot(final GuiGraphics graphics, final Slot slot) {
         tryRenderAutocraftableResourceHintBackground(graphics, slot);
-        super.renderSlot(graphics, slot, mouseX, mouseY);
+        super.renderSlot(graphics, slot);
     }
 
     private void renderSlot(final GuiGraphics graphics,
@@ -747,24 +743,24 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     @Override
-    public boolean mouseDragged(final MouseButtonEvent e, final double dx, final double dy) {
+    public boolean mouseDragged(final double mouseX, final double mouseY, final int button, final double dx, final double dy) {
         final boolean canDrag = Math.abs(dx) > DRAG_THRESHOLD || Math.abs(dy) > DRAG_THRESHOLD;
         final boolean nothingOnCursor = getMenu().getCarried().isEmpty() && draggedPin == null;
-        if (e.button() == 0 && nothingOnCursor && canDrag && startDraggingPinnedResource()) {
+        if (button == 0 && nothingOnCursor && canDrag && startDraggingPinnedResource()) {
             return true;
         } else if (draggedPin != null) {
-            if (!isOverPinArea((int) e.x(), (int) e.y()) || getMenu().hasPin(draggedPin)) {
+            if (!isOverPinArea((int) mouseX, (int) mouseY) || getMenu().hasPin(draggedPin)) {
                 draggedPinInsertionIndex = -1;
                 return true;
             }
-            final int relativeMouseX = (int) e.x() - leftPos - 7;
-            final int relativeMouseY = (int) e.y() - topPos - 17;
+            final int relativeMouseX = (int) mouseX - leftPos - 7;
+            final int relativeMouseY = (int) mouseY - topPos - 17;
             final int column = relativeMouseX / ROW_SIZE;
             final int row = relativeMouseY / ROW_SIZE;
             final int insertIndex = row * COLUMNS + column;
             draggedPinInsertionIndex = Math.clamp(insertIndex, 0, getMenu().getPins().size());
         }
-        return super.mouseDragged(e, dx, dy);
+        return super.mouseDragged(mouseX, mouseY, button, dx, dy);
     }
 
     private boolean startDraggingPinnedResource() {
@@ -785,7 +781,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     @Override
-    public boolean mouseReleased(final MouseButtonEvent e) {
+    public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
         if (draggedPin != null) {
             if (draggedPinInsertionIndex >= 0) {
                 getMenu().addPin(draggedPinInsertionIndex, draggedPin);
@@ -796,25 +792,25 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
         }
         final ItemStack carriedStack = getMenu().getCarried();
         final GridResource resource = getCurrentGridResource();
-        if (mouseReleased(e, resource, carriedStack)) {
+        if (mouseReleased(mouseX, mouseY, button, resource, carriedStack)) {
             return true;
         }
         final Pin currentPin = getCurrentPinnedResource();
         final GridResource currentPinResource = currentPin != null ? currentPin.gridResource() : null;
-        if (mouseReleased(e, currentPinResource, carriedStack)) {
+        if (mouseReleased(mouseX, mouseY, button, currentPinResource, carriedStack)) {
             return true;
         }
-        return super.mouseReleased(e);
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
-    private boolean mouseReleased(final MouseButtonEvent e, @Nullable final GridResource resource,
+    private boolean mouseReleased(final double mouseX, final double mouseY, final int button, @Nullable final GridResource resource,
                                   final ItemStack carriedStack) {
         if (canExtract(resource, carriedStack)) {
-            mouseClickedInGrid(e.button(), resource);
+            mouseClickedInGrid(button, resource);
             return true;
         }
-        if (canInsert((int) e.x(), (int) e.y(), e.button(), carriedStack)) {
-            mouseClickedInGrid(e.button());
+        if (canInsert((int) mouseX, (int) mouseY, button, carriedStack)) {
+            mouseClickedInGrid(button);
             return true;
         }
         return resource != null
@@ -833,11 +829,11 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent e, final boolean doubleClick) {
-        if (searchField != null && searchField.mouseClicked(e, doubleClick)) {
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+        if (searchField != null && searchField.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        return super.mouseClicked(e, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     private boolean canExtract(@Nullable final GridResource resource, final ItemStack carriedStack) {
@@ -887,7 +883,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     private boolean shouldExtractToCursor() {
-        return !minecraft.hasShiftDown();
+        return !net.minecraft.client.gui.screens.Screen.hasShiftDown();
     }
 
     @Override
@@ -931,7 +927,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
 
     @Nullable
     private GridScrollMode getScrollModeWhenScrollingOnInventoryArea(final boolean up) {
-        if (minecraft.hasShiftDown()) {
+        if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
             return up ? GridScrollMode.INVENTORY_TO_GRID : GridScrollMode.GRID_TO_INVENTORY;
         }
         return null;
@@ -939,7 +935,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
 
     @Nullable
     private GridScrollMode getScrollModeWhenScrollingOnGridArea(final boolean up) {
-        final boolean shift = minecraft.hasShiftDown();
+        final boolean shift = net.minecraft.client.gui.screens.Screen.hasShiftDown();
         final boolean ctrlOrCmd = ClientPlatformUtil.isCommandOrControlDown();
         if (shift && ctrlOrCmd) {
             return null;
@@ -966,28 +962,28 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     @Override
-    public boolean charTyped(final CharacterEvent event) {
-        return (searchField != null && searchField.charTyped(event)) || super.charTyped(event);
+    public boolean charTyped(final char codePoint, final int modifiers) {
+        return (searchField != null && searchField.charTyped(codePoint, modifiers)) || super.charTyped(codePoint, modifiers);
     }
 
     @Override
-    public boolean keyPressed(final KeyEvent event) {
+    public boolean keyPressed(final int key, final int scanCode, final int modifiers) {
         // First check if we have to prevent sorting.
         // Order matters. In auto-selected mode, the search field will swallow the SHIFT key.
-        if (minecraft.hasShiftDown() && Platform.INSTANCE.getConfig().getGrid().isPreventSortingWhileShiftIsDown()) {
+        if (net.minecraft.client.gui.screens.Screen.hasShiftDown() && Platform.INSTANCE.getConfig().getGrid().isPreventSortingWhileShiftIsDown()) {
             getMenu().getRepository().setPreventSorting(true);
         }
-        if (searchField != null && searchField.keyPressed(event)) {
+        if (searchField != null && searchField.keyPressed(key, scanCode, modifiers)) {
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     @Override
-    public boolean keyReleased(final KeyEvent event) {
+    public boolean keyReleased(final int key, final int scanCode, final int modifiers) {
         if (getMenu().getRepository().setPreventSorting(false)) {
             getMenu().getRepository().sort();
         }
-        return super.keyReleased(event);
+        return super.keyReleased(key, scanCode, modifiers);
     }
 }

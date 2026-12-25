@@ -7,10 +7,14 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +37,7 @@ public class BlockColorMap<T extends Block & BlockItemProvider<I>, I extends Blo
     private final MutableComponent baseName;
 
     public BlockColorMap(final BlockFactory<T> blockFactory,
-                         final Identifier baseId,
+                         final ResourceLocation baseId,
                          final MutableComponent baseName,
                          final DyeColor defaultColor) {
         super(baseId, defaultColor);
@@ -63,7 +67,16 @@ public class BlockColorMap<T extends Block & BlockItemProvider<I>, I extends Blo
                                      final ServerPlayer player,
                                      final DyeColor color) {
         final T newBlock = get(color);
-        level.setBlockAndUpdate(pos, getNewState(newBlock, state));
+        // This Minecraft always makes a new block entity for a new block, so what is in the old one has to be carried over.
+        final BlockEntity old = level.getBlockEntity(pos);
+        final CompoundTag tag = old == null ? null : old.saveCustomOnly(level.registryAccess());
+        level.setBlock(pos, getNewState(newBlock, state), Block.UPDATE_ALL | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS);
+        final BlockEntity changed = level.getBlockEntity(pos);
+        if (tag != null && changed != null && changed != old) {
+            changed.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
+            changed.setChanged();
+            level.sendBlockUpdated(pos, changed.getBlockState(), changed.getBlockState(), Block.UPDATE_ALL);
+        }
         if (player.gameMode.getGameModeForPlayer() != GameType.CREATIVE) {
             heldItem.shrink(1);
         }

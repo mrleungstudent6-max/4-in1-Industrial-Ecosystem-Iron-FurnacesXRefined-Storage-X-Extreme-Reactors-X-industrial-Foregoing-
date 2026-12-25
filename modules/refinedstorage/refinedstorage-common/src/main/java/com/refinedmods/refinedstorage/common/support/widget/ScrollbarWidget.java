@@ -8,9 +8,8 @@ import java.util.function.DoubleConsumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -55,7 +54,7 @@ public class ScrollbarWidget extends AbstractWidget {
         this.enabled = enabled;
     }
 
-    private Identifier getTexture() {
+    private ResourceLocation getTexture() {
         if (!enabled) {
             return type.disabledTexture;
         }
@@ -115,13 +114,10 @@ public class ScrollbarWidget extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
         if (!isActive()) {
             return false;
         }
-        final int button = event.button();
-        final double mouseX = event.x();
-        final double mouseY = event.y();
         final boolean inBounds = mouseX >= getX()
             && mouseY >= getY()
             && mouseX <= getX() + width
@@ -135,7 +131,7 @@ public class ScrollbarWidget extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseReleased(final MouseButtonEvent event) {
+    public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
         if (clicked) {
             clicked = false;
             return true;
@@ -212,14 +208,14 @@ public class ScrollbarWidget extends AbstractWidget {
             7
         );
 
-        private final Identifier texture;
-        private final Identifier clickedTexture;
-        private final Identifier disabledTexture;
+        private final ResourceLocation texture;
+        private final ResourceLocation clickedTexture;
+        private final ResourceLocation disabledTexture;
         private final int width;
 
-        Type(final Identifier texture,
-             final Identifier clickedTexture,
-             final Identifier disabledTexture,
+        Type(final ResourceLocation texture,
+             final ResourceLocation clickedTexture,
+             final ResourceLocation disabledTexture,
              final int width) {
             this.texture = texture;
             this.clickedTexture = clickedTexture;

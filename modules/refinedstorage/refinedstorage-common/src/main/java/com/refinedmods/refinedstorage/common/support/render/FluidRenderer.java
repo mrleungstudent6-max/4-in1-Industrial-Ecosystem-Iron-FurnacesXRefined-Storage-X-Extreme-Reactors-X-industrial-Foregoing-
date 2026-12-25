@@ -7,7 +7,7 @@ import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.refinedmods.refinedstorage.common.past.SubmitNodeCollector;
 import net.minecraft.network.chat.Component;
 
 public interface FluidRenderer {

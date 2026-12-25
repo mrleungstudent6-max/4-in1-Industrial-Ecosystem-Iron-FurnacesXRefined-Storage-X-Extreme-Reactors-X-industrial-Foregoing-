@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -28,7 +28,7 @@ public final class NetworkDebugRenderer {
     private static final int FULL_BRIGHT = Brightness.FULL_BRIGHT.pack();
     @SuppressWarnings("deprecation")
     private static final Material BASE_SPRITE = new Material(TextureAtlas.LOCATION_BLOCKS,
-        Identifier.parse("white_concrete"));
+        ResourceLocation.parse("white_concrete"));
     private static final float MAX = 1.01F;
     private static final float MIN = -0.01F;
 
@@ -37,7 +37,7 @@ public final class NetworkDebugRenderer {
 
     @SubscribeEvent
     public static void renderDebugOverlay(final AddSectionGeometryEvent e) {
-        final TextureAtlasSprite dummySprite = Minecraft.getInstance().getAtlasManager().get(BASE_SPRITE);
+        final TextureAtlasSprite dummySprite = BASE_SPRITE.sprite();
         final BlockPos regionOrigin = e.getSectionOrigin().immutable();
         e.addRenderer(ctx -> {
             final VertexConsumer buf = ctx.getOrCreateChunkBuffer(ChunkSectionLayer.TRANSLUCENT);

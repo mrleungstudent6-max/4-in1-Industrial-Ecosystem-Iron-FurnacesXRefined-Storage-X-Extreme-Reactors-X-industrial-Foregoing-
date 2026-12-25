@@ -39,7 +39,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -88,10 +87,10 @@ public abstract class SlotDefinitionGuiAddon extends BasicButtonAddon {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!(Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen)
                 || !(screen.getMenu() instanceof ILocatable locatable)
-                || !isMouseOver(event.x(), event.y())) {
+                || !isMouseOver(mouseX, mouseY)) {
             return false;
         }
         String backpackId = getItemStack().get(IFAttachments.INFINITY_BACKPACK_ID);
@@ -100,9 +99,9 @@ public abstract class SlotDefinitionGuiAddon extends BasicButtonAddon {
         CompoundTag click = new CompoundTag();
         click.putString("Id", backpackId);
         click.putInt("Slot", slotId);
-        click.putInt("Button", event.button());
-        click.putBoolean("Shift", event.hasShiftDown());
-        click.putBoolean("Ctrl", event.hasControlDown());
+        click.putInt("Button", button);
+        click.putBoolean("Shift", net.minecraft.client.gui.screens.Screen.hasShiftDown());
+        click.putBoolean("Ctrl", net.minecraft.client.gui.screens.Screen.hasControlDown());
         Titanium.NETWORK.sendToServer(new ButtonClickNetworkMessage(locatable.getLocatorInstance(), getButton().getId(), click));
         return true;
     }

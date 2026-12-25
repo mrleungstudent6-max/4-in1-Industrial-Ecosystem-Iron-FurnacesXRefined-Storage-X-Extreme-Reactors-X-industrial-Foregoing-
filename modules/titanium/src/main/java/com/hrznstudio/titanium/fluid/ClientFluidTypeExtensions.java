@@ -10,39 +10,39 @@ package com.hrznstudio.titanium.fluid;
 
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jspecify.annotations.Nullable;
 
 public class ClientFluidTypeExtensions implements TitaniumFluidRenderProperties {
 
-    private final Identifier still;
-    private final Identifier flow;
-    private final @Nullable Identifier overlay;
+    private final ResourceLocation still;
+    private final ResourceLocation flow;
+    private final @Nullable ResourceLocation overlay;
 
-    public ClientFluidTypeExtensions(Identifier still, Identifier flow) {
+    public ClientFluidTypeExtensions(ResourceLocation still, ResourceLocation flow) {
         this(still, flow, null);
     }
 
-    public ClientFluidTypeExtensions(Identifier still, Identifier flow, @Nullable Identifier overlay) {
+    public ClientFluidTypeExtensions(ResourceLocation still, ResourceLocation flow, @Nullable ResourceLocation overlay) {
         this.still = still;
         this.flow = flow;
         this.overlay = overlay;
     }
 
     @Override
-    public Identifier getStillTexture() {
+    public ResourceLocation getStillTexture() {
         return still;
     }
 
     @Override
-    public Identifier getFlowingTexture() {
+    public ResourceLocation getFlowingTexture() {
         return flow;
     }
 
     @Override
-    public @Nullable Identifier getOverlayTexture() {
+    public @Nullable ResourceLocation getOverlayTexture() {
         return overlay;
     }
 

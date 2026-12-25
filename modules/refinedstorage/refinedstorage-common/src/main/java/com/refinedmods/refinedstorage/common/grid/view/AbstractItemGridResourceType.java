@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.grid.view;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -22,7 +23,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -35,7 +36,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTr
 
 public abstract class AbstractItemGridResourceType implements GridResourceType {
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractItemGridResourceType.class);
-    private static final Identifier SPRITE = createIdentifier("widget/side_button/grid/resource_type/item");
+    private static final ResourceLocation SPRITE = createIdentifier("widget/side_button/grid/resource_type/item");
     private static final MutableComponent TITLE = createTranslation("gui", "grid.resource_type.item");
 
     @Override
@@ -112,7 +113,7 @@ public abstract class AbstractItemGridResourceType implements GridResourceType {
     }
 
     @Override
-    public Identifier getSprite() {
+    public ResourceLocation getSprite() {
         return SPRITE;
     }
 

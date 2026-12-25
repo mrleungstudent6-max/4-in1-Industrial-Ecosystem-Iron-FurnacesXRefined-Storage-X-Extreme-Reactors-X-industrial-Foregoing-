@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -53,13 +53,13 @@ public final class ForgeMain {
         var bus = context.getModBusGroup();
         ModLoader.construct();
         RegisterEvent.getBus(bus).addListener(this::register);
-        world();
+        world(bus);
         players();
         server();
         if (Services.PLATFORM.isClient()) {
-            industrialnexus.neo.forge.client.ForgeClient.init();
+            industrialnexus.neo.forge.client.ForgeClient.init(bus);
             // Forge sets mods up while the resources already load, but the models need what the bundled mods set up. This event comes just before.
-            AddPackFindersEvent.BUS.addListener(event -> {
+            AddPackFindersEvent.getBus(bus).addListener(event -> {
                 if (event.getPackType() != PackType.CLIENT_RESOURCES || ready) return;
                 ready = true;
                 setup();
@@ -82,7 +82,7 @@ public final class ForgeMain {
         if (!registered) {
             registered = true;
             for (Registry<?> registry : BuiltInRegistries.REGISTRY) {
-                var forge = RegistryManager.ACTIVE.getRegistry(registry.key().identifier());
+                var forge = RegistryManager.ACTIVE.getRegistry(registry.key().location());
                 if (forge != null) forge.unfreeze();
             }
             ModLoader.registerAll();
@@ -91,17 +91,17 @@ public final class ForgeMain {
         if (event.getRegistryKey().equals(ForgeRegistries.Keys.FLUID_TYPES)) FluidTypes.register();
     }
 
-    private static void world() {
-        TickEvent.ServerTickEvent.Pre.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ServerTickEvent.Pre(e.haveTimeSupplier(), e.server())); });
-        TickEvent.ServerTickEvent.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ServerTickEvent.Post(e.haveTimeSupplier(), e.server())); });
-        TickEvent.LevelTickEvent.Pre.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new LevelTickEvent.Pre(e.haveTimeSupplier(), e.level())); });
-        TickEvent.LevelTickEvent.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new LevelTickEvent.Post(e.haveTimeSupplier(), e.level())); });
+    private static void world(net.minecraftforge.eventbus.api.bus.BusGroup bus) {
+        TickEvent.ServerTickEvent.Pre.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ServerTickEvent.Pre(e::haveTime, e.getServer())); });
+        TickEvent.ServerTickEvent.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ServerTickEvent.Post(e::haveTime, e.getServer())); });
+        TickEvent.LevelTickEvent.Pre.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new LevelTickEvent.Pre(e::haveTime, e.level)); });
+        TickEvent.LevelTickEvent.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new LevelTickEvent.Post(e::haveTime, e.level)); });
         net.minecraftforge.event.level.LevelEvent.Unload.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new LevelEvent.Unload(e.getLevel())); });
         net.minecraftforge.event.TagsUpdatedEvent.BUS.addListener(e -> {
             NeoForge.EVENT_BUS.post(new TagsUpdatedEvent(e.getRegistryAccess(), e.getUpdateCause() == net.minecraftforge.event.TagsUpdatedEvent.UpdateCause.CLIENT_PACKET_RECEIVED, ServerLifecycleHooks.getCurrentServer() != null));
         });
         net.minecraftforge.event.RegisterCommandsEvent.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new RegisterCommandsEvent(e.getDispatcher(), e.getCommandSelection(), e.getBuildContext())); });
-        net.minecraftforge.event.BuildCreativeModeTabContentsEvent.BUS.addListener(e -> { ModLoader.post(new BuildCreativeModeTabContentsEvent(e.getTabKey(), e.getParameters(), e)); });
+        net.minecraftforge.event.BuildCreativeModeTabContentsEvent.getBus(bus).addListener(e -> { ModLoader.post(new BuildCreativeModeTabContentsEvent(e.getTabKey(), e.getParameters(), e)); });
     }
 
     private static InteractionResult stopped(InteractionResult result) { return result == InteractionResult.PASS ? InteractionResult.FAIL : result; }
@@ -132,7 +132,7 @@ public final class ForgeMain {
         types.add(RecipeType.CRAFTING);
         types.add(RecipeType.SMELTING);
         Set<String> modules = Services.PLATFORM.mods().stream().filter(Platform.ModInfo::nexus).map(Platform.ModInfo::id).collect(Collectors.toSet());
-        for (var entry : BuiltInRegistries.RECIPE_TYPE.entrySet()) if (modules.contains(entry.getKey().identifier().getNamespace())) types.add(entry.getValue());
+        for (var entry : BuiltInRegistries.RECIPE_TYPE.entrySet()) if (modules.contains(entry.getKey().location().getNamespace())) types.add(entry.getValue());
         List<RecipeHolder<?>> recipes = server.getRecipeManager().getRecipes().stream().filter(r -> types.contains(r.value().getType())).<RecipeHolder<?>>map(r -> r).toList();
         Map<String, String> files = new LinkedHashMap<>();
         for (ModConfig config : ModConfig.all()) if (config.getType() == ModConfig.Type.SERVER && config.getLoadedConfig() != null) files.put(config.getFileName(), config.write());

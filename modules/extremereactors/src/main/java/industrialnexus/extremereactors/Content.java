@@ -27,7 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -85,8 +85,8 @@ public final class Content {
     private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
 
-    public static final TagKey<Item> WRENCHES = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "tools/wrench"));
-    public static final TagKey<Fluid> STEAM_TAG = TagKey.create(Registries.FLUID, Identifier.fromNamespaceAndPath("c", "steam"));
+    public static final TagKey<Item> WRENCHES = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "tools/wrench"));
+    public static final TagKey<Fluid> STEAM_TAG = TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", "steam"));
 
     public static final Map<Part, DeferredBlock<PartBlock>> PARTS = new LinkedHashMap<>();
     private static final List<Supplier<? extends Item>> GENERAL = new ArrayList<>();
@@ -99,9 +99,9 @@ public final class Content {
                              UnaryOperator<BlockBehaviour.Properties> properties) {
         Part part = new Part(kind, tier, type);
         String id = tier.prefix + kind.id + name;
-        DeferredBlock<PartBlock> block = BLOCKS.registerBlock(id, p -> factory.apply(part, p), () -> properties.apply(BlockBehaviour.Properties.of()
+        DeferredBlock<PartBlock> block = BLOCKS.registerBlock(id, p -> factory.apply(part, properties.apply(p
                 .mapColor(MapColor.METAL).sound(SoundType.METAL).requiresCorrectToolForDrops()
-                .strength(tier == Tier.REINFORCED ? 6 : 3, 6).isValidSpawn((s, l, p, e) -> false)));
+                .strength(tier == Tier.REINFORCED ? 6 : 3, 6).isValidSpawn((s, l, at, e) -> false))));
         PARTS.put(part, block);
         // The original names the items of the energizer's ports with an underscore more than their blocks.
         ITEMS.registerItem(kind == Kind.ENERGIZER ? id.replace("portfe", "port_fe") : id,
@@ -273,7 +273,7 @@ public final class Content {
         GENERAL.add(ITEMS.registerSimpleItem("anglesite_crystal"));
         GENERAL.add(ITEMS.registerSimpleItem("benitoite_crystal"));
         GENERAL.add(ITEMS.registerSimpleItem("energycore"));
-        GENERAL.add(ITEMS.registerSimpleItem("wrench", p -> p.stacksTo(1)));
+        GENERAL.add(ITEMS.registerItem("wrench", p -> new net.minecraft.world.item.Item(p.stacksTo(1))));
         METALS.forEach((metal, color) -> metal(metal + "_block", color));
         metal("raw_yellorium_block", MapColor.COLOR_YELLOW);
         ore("yellorite_ore", SoundType.STONE, 3, 0, 0);
@@ -283,13 +283,13 @@ public final class Content {
     }
 
     private static void metal(String name, MapColor color) {
-        GENERAL.add(ITEMS.registerSimpleBlockItem(BLOCKS.registerSimpleBlock(name, p -> p.mapColor(color).sound(SoundType.METAL)
-                .requiresCorrectToolForDrops().strength(5, 6))));
+        GENERAL.add(ITEMS.registerSimpleBlockItem(BLOCKS.registerBlock(name, p -> new net.minecraft.world.level.block.Block(p.mapColor(color).sound(SoundType.METAL)
+                .requiresCorrectToolForDrops().strength(5, 6)))));
     }
 
     private static void ore(String name, SoundType sound, float hardness, int minXp, int maxXp) {
-        GENERAL.add(ITEMS.registerSimpleBlockItem(BLOCKS.registerBlock(name, p -> new DropExperienceBlock(UniformInt.of(minXp, maxXp), p),
-                p -> p.mapColor(MapColor.STONE).sound(sound).requiresCorrectToolForDrops().strength(hardness, 3))));
+        GENERAL.add(ITEMS.registerSimpleBlockItem(BLOCKS.registerBlock(name, p -> new DropExperienceBlock(UniformInt.of(minXp, maxXp),
+                p.mapColor(MapColor.STONE).sound(sound).requiresCorrectToolForDrops().strength(hardness, 3)))));
     }
 
     // --- fluids ---
@@ -326,10 +326,10 @@ public final class Content {
                 .bucket(self[0].bucket).block(self[0].block);
         Supplier<FlowingFluid> source = FLUIDS.register(name, () -> new BaseFlowingFluid.Source(fluidProperties.get()));
         Supplier<FlowingFluid> flowing = FLUIDS.register(name + "_flowing", () -> new BaseFlowingFluid.Flowing(fluidProperties.get()));
-        Supplier<LiquidBlock> block = BLOCKS.registerBlock(blockName, p -> new LiquidBlock(source.get(), p), p -> p.noCollision()
-                .strength(100).noLootTable().replaceable().liquid().pushReaction(PushReaction.DESTROY).sound(SoundType.EMPTY).lightLevel(s -> gas ? 6 : 5));
-        DeferredItem<BucketItem> bucket = ITEMS.registerItem(name + "_bucket", p -> new BucketItem(source.get(), p),
-                p -> p.craftRemainder(Items.BUCKET).stacksTo(1));
+        Supplier<LiquidBlock> block = BLOCKS.registerBlock(blockName, p -> new LiquidBlock(source.get(), p.noCollission()
+                .strength(100).noLootTable().replaceable().liquid().pushReaction(PushReaction.DESTROY).sound(SoundType.EMPTY).lightLevel(s -> gas ? 6 : 5)));
+        DeferredItem<BucketItem> bucket = ITEMS.registerItem(name + "_bucket", p -> new BucketItem(source.get(),
+                p.craftRemainder(Items.BUCKET).stacksTo(1)));
         GENERAL.add(bucket);
         self[0] = new FluidSet(name, color, type, source, flowing, block, bucket);
         FLUID_SETS.add(self[0]);

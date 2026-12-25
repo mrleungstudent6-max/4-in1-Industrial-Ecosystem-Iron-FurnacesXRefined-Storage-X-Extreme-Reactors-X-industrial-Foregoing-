@@ -51,7 +51,7 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -68,7 +68,7 @@ public class MachineProduceCategory implements IRecipeCategory<MachineProduceWra
         this.guiHelper = guiHelper;
         this.smallTank = guiHelper.createDrawable(DefaultAssetProvider.DEFAULT_LOCATION, 235 + 3, 1 + 3, 12, 13);
         this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(ModuleCore.LATEX_PROCESSING.getBlock()));
-        this.background = guiHelper.drawableBuilder(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/jei.png"), 0, 0, 54, 26).addPadding(0, 0, 0, 26).build();
+        this.background = guiHelper.drawableBuilder(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/jei.png"), 0, 0, 54, 26).addPadding(0, 0, 0, 26).build();
     }
 
     @Override
@@ -83,15 +83,15 @@ public class MachineProduceCategory implements IRecipeCategory<MachineProduceWra
 
     @Override
     public int getWidth() {
-        return getBackground().getWidth();
+        return background().getWidth();
     }
 
     @Override
     public int getHeight() {
-        return getBackground().getHeight();
+        return background().getHeight();
     }
 
-    private IDrawable getBackground() {
+    private IDrawable background() {
         return background;
     }
 
@@ -121,7 +121,7 @@ public class MachineProduceCategory implements IRecipeCategory<MachineProduceWra
 
     @Override
     public void draw(MachineProduceWrapper recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        getBackground().draw(guiGraphics);
+        background().draw(guiGraphics);
         if (recipe.getOutputItem() == null) {
             AssetUtil.drawAsset(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.TANK_SMALL), 56, Minecraft.getInstance().font.lineHeight / 2);
         } else {

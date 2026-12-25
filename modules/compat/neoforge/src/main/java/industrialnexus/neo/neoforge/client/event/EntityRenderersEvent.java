@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.client.entity.ClientMannequin;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -21,11 +20,11 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.client.resources.PlayerSkin;
 import industrialnexus.neo.bus.api.Event;
 import industrialnexus.neo.bus.api.ICancellableEvent;
 import industrialnexus.neo.fml.LogicalSide;
@@ -105,8 +104,8 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
          * @param blockEntityType             the block entity type to register a renderer for
          * @param blockEntityRendererProvider the renderer provider
          */
-        public <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void registerBlockEntityRenderer(
-                net.minecraft.world.level.block.entity.BlockEntityType<? extends T> blockEntityType, net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> blockEntityRendererProvider) {
+        public <T extends net.minecraft.world.level.block.entity.BlockEntity> void registerBlockEntityRenderer(
+                net.minecraft.world.level.block.entity.BlockEntityType<? extends T> blockEntityType, net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T> blockEntityRendererProvider) {
             net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(blockEntityType, blockEntityRendererProvider);
         }
     }
@@ -122,19 +121,16 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
      */
     public static class AddLayers extends EntityRenderersEvent {
         private final Map<EntityType<?>, EntityRenderer<?, ?>> renderers;
-        private final Map<PlayerModelType, AvatarRenderer<AbstractClientPlayer>> playerRenderers;
-        private final Map<PlayerModelType, AvatarRenderer<ClientMannequin>> mannequinRenderers;
+        private final Map<PlayerSkin.Model, PlayerRenderer> playerRenderers;
         private final EntityRendererProvider.Context context;
 
         @ApiStatus.Internal
         public AddLayers(
                 Map<EntityType<?>, EntityRenderer<?, ?>> renderers,
-                Map<PlayerModelType, AvatarRenderer<AbstractClientPlayer>> playerRenderers,
-                Map<PlayerModelType, AvatarRenderer<ClientMannequin>> mannequinRenderers,
+                Map<PlayerSkin.Model, PlayerRenderer> playerRenderers,
                 EntityRendererProvider.Context context) {
             this.renderers = renderers;
             this.playerRenderers = playerRenderers;
-            this.mannequinRenderers = mannequinRenderers;
             this.context = context;
         }
 
@@ -145,7 +141,7 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
          * {@linkplain ModelLayers#PLAYER regular player model} and {@code slim} for the
          * {@linkplain ModelLayers#PLAYER_SLIM slim player model}.
          */
-        public Set<PlayerModelType> getSkins() {
+        public Set<PlayerSkin.Model> getSkins() {
             return playerRenderers.keySet();
         }
 
@@ -153,29 +149,16 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
          * Returns a player skin renderer for the given skin name.
          *
          * @param skinModel the skin model to get the renderer for
-         * @param <R>       the type of the skin renderer, usually {@link AvatarRenderer}
+         * @param <R>       the type of the skin renderer, usually {@link PlayerRenderer}
          * @return the skin renderer, or {@code null} if no renderer is registered for that skin name
          * @see #getSkins()
          */
         @Nullable
         @SuppressWarnings("unchecked")
-        public <R extends AvatarRenderer<AbstractClientPlayer>> R getPlayerRenderer(PlayerModelType skinModel) {
+        public <R extends PlayerRenderer> R getPlayerRenderer(PlayerSkin.Model skinModel) {
             return (R) playerRenderers.get(skinModel);
         }
 
-        /**
-         * Returns a player skin renderer for the given skin name.
-         *
-         * @param skinModel the skin model to get the renderer for
-         * @param <R>       the type of the skin renderer, usually {@link AvatarRenderer}
-         * @return the skin renderer, or {@code null} if no renderer is registered for that skin name
-         * @see #getSkins()
-         */
-        @Nullable
-        @SuppressWarnings("unchecked")
-        public <R extends AvatarRenderer<ClientMannequin>> R getMannequinRenderer(PlayerModelType skinModel) {
-            return (R) mannequinRenderers.get(skinModel);
-        }
 
         /**
          * {@return the set of entity types which have a renderer}

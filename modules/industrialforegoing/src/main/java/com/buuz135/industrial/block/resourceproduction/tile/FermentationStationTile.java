@@ -19,6 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.buuz135.industrial.block.resourceproduction.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
@@ -39,7 +40,7 @@ import com.hrznstudio.titanium.container.addon.IContainerAddon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
@@ -189,7 +190,7 @@ public class FermentationStationTile extends IndustrialProcessingTile<Fermentati
         if (!isSealed || !sealType.canSeal.test(this.input)) return false;
         String oreTag = OreTitaniumFluidType.getFluidTag(this.input.getFluid());
         if (oreTag.isEmpty()) return false;
-        Identifier resourceLocation = Identifier.tryParse(oreTag);
+        ResourceLocation resourceLocation = ResourceLocation.tryParse(oreTag);
         if (resourceLocation == null) return false;
         ProductionType productionType = ProductionType.values()[this.production];
         int toDrain = sealType.sealAmount.apply(this.input);

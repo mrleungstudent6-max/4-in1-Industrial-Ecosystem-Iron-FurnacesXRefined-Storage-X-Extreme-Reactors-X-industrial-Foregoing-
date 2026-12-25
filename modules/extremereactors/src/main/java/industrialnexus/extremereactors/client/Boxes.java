@@ -3,22 +3,22 @@ package industrialnexus.extremereactors.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import industrialnexus.extremereactors.client.past.SubmitNodeCollector;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /** Draws boxes covered with a block texture that repeats every block. */
 final class Boxes {
     private Boxes() {
     }
 
-    static TextureAtlasSprite sprite(Identifier id) {
-        return Minecraft.getInstance().getAtlasManager().get(new Material(TextureAtlas.LOCATION_BLOCKS, id));
+    static TextureAtlasSprite sprite(ResourceLocation id) {
+        return new Material(TextureAtlas.LOCATION_BLOCKS, id).sprite();
     }
 
     static void submit(PoseStack pose, SubmitNodeCollector collector, TextureAtlasSprite sprite, int argb, int light, boolean solid,
@@ -26,7 +26,7 @@ final class Boxes {
         if (x1 <= x0 || y1 <= y0 || z1 <= z0) {
             return;
         }
-        var type = solid ? RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS) : RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS);
+        var type = solid ? RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS) : RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS);
         collector.submitCustomGeometry(pose, type, (at, buffer) -> {
             for (Direction side : Direction.values()) {
                 face(at, buffer, sprite, argb, light, side, new float[]{x0, y0, z0}, new float[]{x1, y1, z1});

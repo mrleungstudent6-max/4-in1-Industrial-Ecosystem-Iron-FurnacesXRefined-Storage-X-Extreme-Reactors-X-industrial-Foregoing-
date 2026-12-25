@@ -5,11 +5,11 @@ import com.refinedmods.refinedstorage.common.content.Blocks;
 import com.refinedmods.refinedstorage.common.storage.Disk;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import com.refinedmods.refinedstorage.common.past.SubmitNodeCollector;
+import com.refinedmods.refinedstorage.common.past.BlockEntityRenderer;
+import com.refinedmods.refinedstorage.common.past.CrumblingOverlay;
+import net.minecraft.client.renderer.RenderType;
+import com.refinedmods.refinedstorage.common.past.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -31,7 +31,7 @@ public abstract class AbstractPortableGridBlockEntityRenderer<T extends Abstract
     @Override
     public void extractRenderState(final T blockEntity, final DiskLedRenderState state, final float partialTicks,
                                    final Vec3 cameraPosition,
-                                   final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+                                   final @Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.disk = extractDisk(blockEntity);
         state.direction = Blocks.INSTANCE.getPortableGrid().getDirection(blockEntity.getBlockState());

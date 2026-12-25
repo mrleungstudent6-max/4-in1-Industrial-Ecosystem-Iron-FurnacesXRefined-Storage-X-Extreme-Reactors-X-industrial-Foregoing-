@@ -126,7 +126,7 @@ public final class PlatformImpl extends AbstractPlatform {
     @Override
     public boolean isKeyDown(final KeyMapping keyMapping) {
         return !keyMapping.isUnbound() && InputConstants.isKeyDown(
-            Minecraft.getInstance().getWindow(),
+            Minecraft.getInstance().getWindow().getWindow(),
             keyMapping.getKey().getValue()
         );
     }
@@ -224,7 +224,7 @@ public final class PlatformImpl extends AbstractPlatform {
     @Override
     public Player getFakePlayer(final ServerLevel level, @Nullable final UUID playerId) {
         return Optional.ofNullable(playerId)
-            .flatMap(id -> level.getServer().services().profileResolver().fetchById(id))
+            .flatMap(id -> level.getServer().getProfileCache().get(id))
             .map(profile -> FakePlayerFactory.get(level, profile))
             .orElseGet(() -> FakePlayerFactory.getMinecraft(level));
     }

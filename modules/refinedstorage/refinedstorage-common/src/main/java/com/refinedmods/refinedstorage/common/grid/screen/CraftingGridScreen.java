@@ -18,10 +18,9 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
@@ -33,7 +32,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTr
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridContainerMenu> {
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/crafting_grid.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/crafting_grid.png");
 
     private static final WidgetSprites CLEAR_BUTTON_TO_PLAYER_INVENTORY_SPRITES = new WidgetSprites(
         createIdentifier("widget/move_down"),
@@ -47,7 +46,7 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
         createIdentifier("widget/move_up_focused"),
         createIdentifier("widget/move_up_disabled")
     );
-    private static final Identifier CRAFTING_MATRIX_FILTERING_SLOT_HIGHLIGHT = createIdentifier(
+    private static final ResourceLocation CRAFTING_MATRIX_FILTERING_SLOT_HIGHLIGHT = createIdentifier(
         "crafting_grid/crafting_matrix_filtering_slot_highlight"
     );
 
@@ -112,7 +111,7 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
         super.containerTick();
         final boolean mayFilterOnCraftingMatrixItems = hoveredSlot != null
             && hoveredSlot.container instanceof ResultContainer
-            && minecraft.hasShiftDown()
+            && net.minecraft.client.gui.screens.Screen.hasShiftDown()
             && ClientPlatformUtil.isCommandOrControlDown();
         if (mayFilterOnCraftingMatrixItems && !filteringBasedOnCraftingMatrixItems) {
             filteringBasedOnCraftingMatrixItems = true;
@@ -174,7 +173,7 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
     }
 
     @Override
-    public boolean keyPressed(final KeyEvent event) {
+    public boolean keyPressed(final int key, final int scanCode, final int modifiers) {
         final KeyMapping clearToInventory = KeyMappings.INSTANCE.getClearCraftingGridMatrixToInventory();
         final KeyMapping clearToNetwork = KeyMappings.INSTANCE.getClearCraftingGridMatrixToNetwork();
         if (clearToInventory != null && Platform.INSTANCE.isKeyDown(clearToInventory)) {
@@ -182,7 +181,7 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
         } else if (clearToNetwork != null && Platform.INSTANCE.isKeyDown(clearToNetwork)) {
             getMenu().clear(false);
         }
-        return super.keyPressed(event);
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     @Override
@@ -199,7 +198,7 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

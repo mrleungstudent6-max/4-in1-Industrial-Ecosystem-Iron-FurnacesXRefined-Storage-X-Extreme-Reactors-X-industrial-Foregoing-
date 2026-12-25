@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.storagemonitor;
 
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
@@ -16,17 +17,17 @@ class StorageMonitorInsertTracker {
     private final Map<UUID, Entry> entries = new HashMap<>();
 
     void trackInsertedItem(final GameProfile gameProfile, final ItemStack stack) {
-        entries.put(gameProfile.id(), new Entry(System.currentTimeMillis(), ItemResource.ofItemStack(stack)));
+        entries.put(gameProfile.getId(), new Entry(System.currentTimeMillis(), ItemResource.ofItemStack(stack)));
     }
 
     Optional<ItemResource> getLastInsertedItem(final GameProfile gameProfile) {
-        final Entry entry = entries.get(gameProfile.id());
+        final Entry entry = entries.get(gameProfile.getId());
         if (entry == null) {
             return Optional.empty();
         }
         final long time = System.currentTimeMillis();
         if (time - entry.time > MAX_DELAY) {
-            entries.remove(gameProfile.id());
+            entries.remove(gameProfile.getId());
             return Optional.empty();
         }
         return Optional.of(entry.itemResource);

@@ -1,5 +1,10 @@
 package industrialnexus.neo.fabric;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.server.MinecraftServer;
+import java.util.List;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import industrialnexus.neo.ext.BlockHooks;
@@ -48,10 +53,9 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
@@ -63,11 +67,7 @@ public final class FabricMain implements ModInitializer {
     public void onInitialize() {
         net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions.register(TagEmpty.TYPE);
         ModLoader.load();
-        // Clients show recipes in recipe viewers, so they need those of the bundled mods.
-        Set<String> modules = Services.PLATFORM.mods().stream().filter(Platform.ModInfo::nexus).map(Platform.ModInfo::id).collect(Collectors.toSet());
-        BuiltInRegistries.RECIPE_SERIALIZER.entrySet().stream().filter(e -> modules.contains(e.getKey().identifier().getNamespace())).forEach(e -> RecipeSynchronization.synchronizeRecipeSerializer(e.getValue()));
-        // Industrial Foregoing reads crafting and smelting recipes on the client as well.
-        for (String vanilla : new String[]{"crafting_shaped", "crafting_shapeless", "smelting"}) RecipeSynchronization.synchronizeRecipeSerializer(BuiltInRegistries.RECIPE_SERIALIZER.getValue(Identifier.withDefaultNamespace(vanilla)));
+        PayloadTypeRegistry.playS2C().register(RecipesPayload.TYPE, RecipesPayload.CODEC);
         world();
         players();
         server();
@@ -100,11 +100,24 @@ public final class FabricMain implements ModInitializer {
         });
         PlayerPickItemEvents.BLOCK.register((player, pos, state, data) -> BlockHooks.PICK.in(state.getBlock()) ? state.getBlock().getCloneItemStack(player.level(), pos, state, data, player) : null);
         ServerPlayConnectionEvents.JOIN.register((listener, sender, server) -> NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(listener.player)));
-        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> NeoForge.EVENT_BUS.post(new OnDatapackSyncEvent(player.level().getServer().getPlayerList(), player)));
+        // Clients show recipes in recipe viewers, so they need those of the bundled mods. Industrial Foregoing and Refined Storage read some of the vanilla ones there as well.
+        Set<String> modules = Services.PLATFORM.mods().stream().filter(Platform.ModInfo::nexus).map(Platform.ModInfo::id).collect(Collectors.toSet());
+        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> {
+            MinecraftServer server = player.level().getServer();
+            NeoForge.EVENT_BUS.post(new OnDatapackSyncEvent(server.getPlayerList(), player));
+            if (!ServerPlayNetworking.canSend(player, RecipesPayload.TYPE)) return;
+            List<RecipeHolder<?>> recipes = server.getRecipeManager().getRecipes().stream().filter(holder -> {
+                RecipeType<?> type = holder.value().getType();
+                if (type == RecipeType.CRAFTING || type == RecipeType.SMELTING || type == RecipeType.STONECUTTING || type == RecipeType.SMITHING) return true;
+                ResourceLocation id = BuiltInRegistries.RECIPE_TYPE.getKey(type);
+                return id != null && modules.contains(id.getNamespace());
+            }).<RecipeHolder<?>>map(holder -> holder).toList();
+            RecipesPayload.split(recipes).forEach(part -> ServerPlayNetworking.send(player, part));
+        });
     }
 
     private static void server() {
-        PayloadTypeRegistry.configurationS2C().registerLarge(ConfigPayload.TYPE, ConfigPayload.CODEC, 1 << 20);
+        PayloadTypeRegistry.configurationS2C().register(ConfigPayload.TYPE, ConfigPayload.CODEC);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             ServerLifecycleHooks.setCurrentServer(server);
             ModConfig.loadAll(ModConfig.Type.SERVER);
@@ -131,9 +144,9 @@ public final class FabricMain implements ModInitializer {
             for (Path file : (Iterable<Path>) files.filter(f -> f.toString().replace('\\', '/').contains("/neoforge/biome_modifier/") && f.toString().endsWith(".json")).sorted()::iterator) {
                 JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
                 if (!json.get("type").getAsString().equals("neoforge:add_features")) throw new IllegalStateException("Unknown biome modifier " + file);
-                BiomeModifications.addFeature(BiomeSelectors.tag(TagKey.create(Registries.BIOME, Identifier.parse(json.get("biomes").getAsString().substring(1)))),
+                BiomeModifications.addFeature(BiomeSelectors.tag(TagKey.create(Registries.BIOME, ResourceLocation.parse(json.get("biomes").getAsString().substring(1)))),
                         GenerationStep.Decoration.valueOf(json.get("step").getAsString().toUpperCase(Locale.ROOT)),
-                        ResourceKey.create(Registries.PLACED_FEATURE, Identifier.parse(json.get("features").getAsString())));
+                        ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.parse(json.get("features").getAsString())));
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);

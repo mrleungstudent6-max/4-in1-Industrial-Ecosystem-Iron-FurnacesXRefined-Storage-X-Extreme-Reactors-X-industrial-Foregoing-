@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -141,12 +141,12 @@ public class MouseClientTooltipComponent implements ClientTooltipComponent {
         LEFT(createIdentifier("left_mouse_button"), 0, 9, 13),
         RIGHT(createIdentifier("right_mouse_button"), 2, 9, 13);
 
-        private final Identifier texture;
+        private final ResourceLocation texture;
         private final int leftPad;
         private final int width;
         private final int height;
 
-        Type(final Identifier texture, final int leftPad, final int width, final int height) {
+        Type(final ResourceLocation texture, final int leftPad, final int width, final int height) {
             this.texture = texture;
             this.leftPad = leftPad;
             this.width = width;

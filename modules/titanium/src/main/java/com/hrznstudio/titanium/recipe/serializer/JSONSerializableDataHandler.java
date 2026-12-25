@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.hrznstudio.titanium.recipe.serializer;
 
 import com.google.gson.JsonArray;
@@ -19,7 +20,7 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -71,8 +72,8 @@ public class JSONSerializableDataHandler {
             }
             return stacks;
         });
-        map(Identifier.class, type -> new JsonPrimitive(type.toString()), element -> Identifier.parse(element.getAsString()));
-        map(Block.class, type -> new JsonPrimitive(BuiltInRegistries.BLOCK.getKey(type).toString()), element -> BuiltInRegistries.BLOCK.getValue(Identifier.parse(element.getAsString())));
+        map(ResourceLocation.class, type -> new JsonPrimitive(type.toString()), element -> ResourceLocation.parse(element.getAsString()));
+        map(Block.class, type -> new JsonPrimitive(BuiltInRegistries.BLOCK.getKey(type).toString()), element -> BuiltInRegistries.BLOCK.getValue(ResourceLocation.parse(element.getAsString())));
         map(FluidStack.class, JSONSerializableDataHandler::writeFluidStack, JSONSerializableDataHandler::readFluidStack);
 
         map(ResourceKey.class, JSONSerializableDataHandler::writeRegistryKey, JSONSerializableDataHandler::readRegistryKey);
@@ -82,7 +83,7 @@ public class JSONSerializableDataHandler {
                 object.addProperty("type", registryKeys[0].registry().toString());
                 JsonArray array = new JsonArray();
                 for (ResourceKey registryKey : registryKeys) {
-                    array.add(registryKey.identifier().toString());
+                    array.add(registryKey.location().toString());
                 }
                 object.add("values", array);
             }
@@ -94,7 +95,7 @@ public class JSONSerializableDataHandler {
                 int i = 0;
                 for (Iterator<JsonElement> iterator = element.getAsJsonObject().getAsJsonArray("values").iterator(); iterator.hasNext(); i++) {
                     JsonElement jsonElement = iterator.next();
-                    registryKeys[i] = ResourceKey.create(ResourceKey.createRegistryKey(Identifier.parse(element.getAsJsonObject().get("type").getAsString())), Identifier.parse(jsonElement.getAsString()));
+                    registryKeys[i] = ResourceKey.create(ResourceKey.createRegistryKey(ResourceLocation.parse(element.getAsJsonObject().get("type").getAsString())), ResourceLocation.parse(jsonElement.getAsString()));
                 }
             }
             return registryKeys;
@@ -189,7 +190,7 @@ public class JSONSerializableDataHandler {
 //        if (object.has("item")) {
 //            object.add("id", object.get("item"));
 //        }
-//        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(Identifier.parse(object.get("item").getAsString())),
+//        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(object.get("item").getAsString())),
 //                GsonHelper.getAsInt(object, "count", 1));
 //        if (object.has("nbt")) {
 //            try {
@@ -205,12 +206,12 @@ public class JSONSerializableDataHandler {
     public static JsonObject writeRegistryKey(ResourceKey<?> registryKey) {
         JsonObject object = new JsonObject();
         object.addProperty("key", registryKey.registry().toString());
-        object.addProperty("value", registryKey.identifier().toString());
+        object.addProperty("value", registryKey.location().toString());
         return object;
     }
 
     public static ResourceKey<?> readRegistryKey(JsonElement object) {
-        return ResourceKey.create(ResourceKey.createRegistryKey(Identifier.parse(object.getAsJsonObject().get("key").getAsString())), Identifier.parse(object.getAsJsonObject().get("value").getAsString()));
+        return ResourceKey.create(ResourceKey.createRegistryKey(ResourceLocation.parse(object.getAsJsonObject().get("key").getAsString())), ResourceLocation.parse(object.getAsJsonObject().get("value").getAsString()));
     }
 
     public interface Writer<T> {

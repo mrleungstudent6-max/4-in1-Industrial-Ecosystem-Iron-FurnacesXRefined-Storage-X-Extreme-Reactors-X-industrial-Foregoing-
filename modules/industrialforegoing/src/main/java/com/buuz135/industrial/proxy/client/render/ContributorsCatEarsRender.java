@@ -30,31 +30,32 @@ import com.hrznstudio.titanium.reward.storage.ClientRewardStorage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.Calendar;
 
-public class ContributorsCatEarsRender extends RenderLayer<AvatarRenderState, PlayerModel> {
+public class ContributorsCatEarsRender extends RenderLayer<PlayerRenderState, PlayerModel> {
 
-    private static final Identifier REWARD = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "cat_ears");
+    private static final ResourceLocation REWARD = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "cat_ears");
 
-    public ContributorsCatEarsRender(AvatarRenderer<?> renderer) {
+    public ContributorsCatEarsRender(PlayerRenderer renderer) {
         super(renderer);
     }
 
     @Override
-    public void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, float yaw, float pitch) {
+    public void render(PoseStack pose, MultiBufferSource buffers, int light, PlayerRenderState state, float yaw, float pitch) {
         var playerId = state.getRenderData(ClientProxy.PLAYER_ID);
         if (playerId == null) return;
         var reward = ClientRewardStorage.REWARD_STORAGE.getRewards().get(playerId);
@@ -76,17 +77,17 @@ public class ContributorsCatEarsRender extends RenderLayer<AvatarRenderState, Pl
             pose.mulPose(Axis.YN.rotationDegrees(90));
             pose.translate(0.08F, 0.485F, -0.1F);
             pose.scale(0.125F, 0.125F, 0.125F);
-            submitModel(model, pose, collector, light);
+            submitModel(model, pose, buffers, light);
             pose.translate(-2.24F, 0, 0);
-            submitModel(model, pose, collector, light);
+            submitModel(model, pose, buffers, light);
         } else {
             var model = manager.getStandaloneModel(ClientProxy.CAT_EARS_MODEL);
-            if (model != null) submitModel(model, pose, collector, light);
+            if (model != null) submitModel(model, pose, buffers, light);
         }
         pose.popPose();
     }
 
-    private void submitModel(BlockStateModel model, PoseStack pose, SubmitNodeCollector collector, int light) {
-        collector.submitBlockModel(pose, Sheets.cutoutBlockSheet(), model, 1F, 1F, 1F, light, OverlayTexture.NO_OVERLAY, 0);
+    private void submitModel(BlockStateModel model, PoseStack pose, MultiBufferSource buffers, int light) {
+        ModelBlockRenderer.renderModel(pose.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), model, 1F, 1F, 1F, light, OverlayTexture.NO_OVERLAY);
     }
 }

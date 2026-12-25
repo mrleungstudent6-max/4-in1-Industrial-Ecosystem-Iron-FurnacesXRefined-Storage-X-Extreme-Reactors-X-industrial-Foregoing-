@@ -39,7 +39,7 @@
     "ext.SlotExt"
   ],
   "client": [
-    "AvatarRendererMixin",
+    "PlayerRendererMixin",
     "EditBoxMixin",
     "EntityRenderDispatcherMixin",
     "EntityRenderStateMixin",

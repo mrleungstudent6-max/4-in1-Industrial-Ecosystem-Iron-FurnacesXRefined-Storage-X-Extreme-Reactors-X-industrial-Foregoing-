@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.support.energy;
 
 import com.refinedmods.refinedstorage.api.core.Action;
@@ -5,10 +6,12 @@ import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
 import com.refinedmods.refinedstorage.api.network.impl.energy.AbstractListeningEnergyStorage;
 import com.refinedmods.refinedstorage.common.api.support.energy.EnergyItemContext;
 
+import com.refinedmods.refinedstorage.common.past.BlockEntityTags;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -30,9 +33,9 @@ public class ItemBlockEnergyStorage extends AbstractListeningEnergyStorage {
     }
 
     private static void updateStored(final ItemStack stack, final EnergyStorage delegate) {
-        final TypedEntityData<BlockEntityType<?>> blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        final CustomData blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (blockEntityData != null) {
-            blockEntityData.copyTagWithoutId().getLong(TAG_STORED)
+            blockEntityData.copyTag().getLong(TAG_STORED)
                 .ifPresent(stored -> delegate.receive(stored, Action.EXECUTE));
         }
     }
@@ -40,10 +43,10 @@ public class ItemBlockEnergyStorage extends AbstractListeningEnergyStorage {
     @Override
     protected void onStoredChanged(final long stored) {
         final ItemStack copiedStack = context.copyStack();
-        final TypedEntityData<BlockEntityType<?>> blockEntityData = copiedStack.get(DataComponents.BLOCK_ENTITY_DATA);
-        final CompoundTag tag = blockEntityData == null ? new CompoundTag() : blockEntityData.copyTagWithoutId();
+        final CustomData blockEntityData = copiedStack.get(DataComponents.BLOCK_ENTITY_DATA);
+        final CompoundTag tag = blockEntityData == null ? new CompoundTag() : blockEntityData.copyTag();
         tag.putLong(TAG_STORED, stored);
-        copiedStack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(blockEntityType, tag));
+        BlockEntityTags.set(copiedStack, blockEntityType, tag);
         context.setStack(copiedStack);
     }
 

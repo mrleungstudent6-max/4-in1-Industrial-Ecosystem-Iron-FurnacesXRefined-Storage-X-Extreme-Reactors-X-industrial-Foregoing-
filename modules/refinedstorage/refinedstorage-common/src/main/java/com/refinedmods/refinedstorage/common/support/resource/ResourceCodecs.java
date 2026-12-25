@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.support.resource;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -19,7 +20,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class ResourceCodecs {
     public static final MapCodec<ItemResource> ITEM_MAP_CODEC = RecordCodecBuilder.mapCodec(ins -> ins.group(
@@ -73,7 +74,7 @@ public final class ResourceCodecs {
     public static final StreamCodec<RegistryFriendlyByteBuf, PlatformResourceKey> STREAM_CODEC = new StreamCodec<>() {
         @Override
         public PlatformResourceKey decode(final RegistryFriendlyByteBuf buf) {
-            final Identifier id = buf.readIdentifier();
+            final ResourceLocation id = buf.readResourceLocation();
             final ResourceType resourceType = RefinedStorageApi.INSTANCE.getResourceTypeRegistry()
                 .get(id)
                 .orElseThrow();
@@ -83,9 +84,9 @@ public final class ResourceCodecs {
         @Override
         public void encode(final RegistryFriendlyByteBuf buf, final PlatformResourceKey resourceKey) {
             final ResourceType resourceType = resourceKey.getResourceType();
-            final Identifier id = RefinedStorageApi.INSTANCE.getResourceTypeRegistry().getId(resourceType)
+            final ResourceLocation id = RefinedStorageApi.INSTANCE.getResourceTypeRegistry().getId(resourceType)
                 .orElseThrow();
-            buf.writeIdentifier(id);
+            buf.writeResourceLocation(id);
             resourceType.getStreamCodec().encode(buf, resourceKey);
         }
     };

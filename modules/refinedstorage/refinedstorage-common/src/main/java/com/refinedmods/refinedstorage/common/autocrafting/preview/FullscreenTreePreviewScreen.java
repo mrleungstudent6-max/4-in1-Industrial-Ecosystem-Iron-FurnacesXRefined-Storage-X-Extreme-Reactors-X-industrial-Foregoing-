@@ -6,8 +6,6 @@ import com.refinedmods.refinedstorage.api.autocrafting.preview.TreePreview;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -42,20 +40,20 @@ class FullscreenTreePreviewScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(final KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+    public boolean keyPressed(final int key, final int scanCode, final int modifiers) {
+        if (key == GLFW.GLFW_KEY_ESCAPE) {
             Minecraft.getInstance().setScreen(parent);
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     @Override
-    public boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
+    public boolean mouseDragged(final double mouseX, final double mouseY, final int button, final double dx, final double dy) {
         if (treePreviewWidget != null) {
-            return treePreviewWidget.mouseDragged(event, dx, dy);
+            return treePreviewWidget.mouseDragged(mouseX, mouseY, button, dx, dy);
         }
-        return super.mouseDragged(event, dx, dy);
+        return super.mouseDragged(mouseX, mouseY, button, dx, dy);
     }
 
     @Override

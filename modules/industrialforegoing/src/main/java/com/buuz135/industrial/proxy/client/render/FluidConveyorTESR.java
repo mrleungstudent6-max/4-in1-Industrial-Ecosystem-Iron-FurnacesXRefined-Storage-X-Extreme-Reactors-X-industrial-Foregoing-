@@ -28,13 +28,13 @@ import com.buuz135.industrial.utils.FluidUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import com.hrznstudio.titanium.past.SubmitNodeCollector;
+import com.hrznstudio.titanium.past.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import com.hrznstudio.titanium.past.BlockEntityRenderState;
+import com.hrznstudio.titanium.past.CrumblingOverlay;
+import net.minecraft.client.renderer.RenderType;
+import com.hrznstudio.titanium.past.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
@@ -54,7 +54,7 @@ public class FluidConveyorTESR implements BlockEntityRenderer<ConveyorTile, Flui
 
     @Override
     public void extractRenderState(ConveyorTile tile, State state, float partialTick, Vec3 cameraPosition,
-                                   ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+                                   CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(tile, state, partialTick, cameraPosition, breakProgress);
         state.fluid = FluidUtil.getStack(tile.getTank(), 0);
         state.facing = tile.getFacing();
@@ -70,7 +70,7 @@ public class FluidConveyorTESR implements BlockEntityRenderer<ConveyorTile, Flui
         pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot()));
         pose.translate(-0.5, 0, -0.5);
         int light = state.lightCoords;
-        collector.submitCustomGeometry(pose, RenderTypes.text(TextureAtlas.LOCATION_BLOCKS), (transform, buffer) -> {
+        collector.submitCustomGeometry(pose, RenderType.text(TextureAtlas.LOCATION_BLOCKS), (transform, buffer) -> {
             float y = 3 / 32F;
             float left = 1 / 16F;
             float right = 15 / 16F;

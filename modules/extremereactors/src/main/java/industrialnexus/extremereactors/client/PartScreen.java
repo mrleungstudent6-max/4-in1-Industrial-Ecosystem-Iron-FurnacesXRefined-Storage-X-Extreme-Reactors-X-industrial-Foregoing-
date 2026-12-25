@@ -1,7 +1,7 @@
 package industrialnexus.extremereactors.client;
 
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraft.data.AtlasIds;
+import net.minecraft.client.resources.model.AtlasIds;
 import industrialnexus.extremereactors.ExtremeReactors;
 import industrialnexus.extremereactors.Kind;
 import industrialnexus.extremereactors.PartType;
@@ -15,12 +15,11 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
@@ -35,7 +34,7 @@ import java.util.function.Supplier;
 
 /** The screen of every part. What it shows depends on the part; the values come from {@link PartMenu#state}. */
 public class PartScreen extends AbstractContainerScreen<PartMenu> {
-    private static final Identifier ICONS = ExtremeReactors.id("textures/gui/multiblock/common_icons.png");
+    private static final ResourceLocation ICONS = ExtremeReactors.id("textures/gui/multiblock/common_icons.png");
     private static final int TEXT = 0xff202020;
     private static final int GAUGE_TOP = 22;
     private static final String G = "gui.bigreactors.";
@@ -49,7 +48,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         void paint(GuiGraphics graphics, int x, int y);
     }
 
-    private final Identifier background;
+    private final ResourceLocation background;
     private final Kind kind;
     private final PartType type;
     private final List<Widget> widgets = new ArrayList<>();
@@ -260,7 +259,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     private int shift() {
-        return minecraft.hasShiftDown() ? 1 : 0;
+        return net.minecraft.client.gui.screens.Screen.hasShiftDown() ? 1 : 0;
     }
 
     private void redstone() {
@@ -387,7 +386,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     private void item(int x, int y, String key) {
-        Supplier<ItemStack> stack = () -> state().getString(key).map(id -> new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)),
+        Supplier<ItemStack> stack = () -> state().getString(key).map(id -> new ItemStack(BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id)),
                 state().getIntOr(key + "_count", 1))).orElse(ItemStack.EMPTY);
         widgets.add(new Widget(x, y, 16, 16, (graphics, px, py) -> {
             if (state().contains(key)) {
@@ -450,13 +449,13 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
             }
             graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, px, py, 174, 126, 18, 66, 192, 192);
             int height = (int) Math.ceil(64 * fraction(tank.get().getIntOr("amount", 0), tank.get().getIntOr("capacity", 0)));
-            tank.get().getString("fluid").ifPresent(id -> fluid(graphics, px + 1, py + 65 - height, height, BuiltInRegistries.FLUID.getValue(Identifier.parse(id))));
+            tank.get().getString("fluid").ifPresent(id -> fluid(graphics, px + 1, py + 65 - height, height, BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(id))));
         }, () -> {
             if (!visible.getAsBoolean()) {
                 return List.of();
             }
             List<Component> lines = lines(title);
-            tank.get().getString("fluid").ifPresent(id -> lines.add(new FluidStack(BuiltInRegistries.FLUID.getValue(Identifier.parse(id)), 1).getHoverName()));
+            tank.get().getString("fluid").ifPresent(id -> lines.add(new FluidStack(BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(id)), 1).getHoverName()));
             lines.add(Component.literal(mb(tank.get().getIntOr("amount", 0)) + " / " + mb(tank.get().getIntOr("capacity", 0))));
             if (tooltip != null) {
                 lines.add(body(tooltip));
@@ -468,7 +467,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     private void fluid(GuiGraphics graphics, int x, int y, int height, Fluid fluid) {
         FluidStack stack = new FluidStack(fluid, 1);
         IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(fluid);
-        var sprite = minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(extensions.getStillTexture(stack));
+        var sprite = minecraft.getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(extensions.getStillTexture(stack));
         int color = extensions.getTintColor(stack);
         graphics.enableScissor(x, y, x + 16, y + height);
         for (int bottom = y + height; bottom > y; bottom -= 16) {
@@ -581,14 +580,14 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
         for (EditBox box : boxes) {
             // Letters typed into a box must not close the screen.
-            if (box.isFocused() && !event.isEscape()) {
-                return box.keyPressed(event) || box.canConsumeInput() || super.keyPressed(event);
+            if (box.isFocused() && !(key == 256)) {
+                return box.keyPressed(key, scanCode, modifiers) || box.canConsumeInput() || super.keyPressed(key, scanCode, modifiers);
             }
         }
-        return super.keyPressed(event);
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     // Minecraft 1.21.11 has a separate method for the background and does not draw the slot tooltip by itself.

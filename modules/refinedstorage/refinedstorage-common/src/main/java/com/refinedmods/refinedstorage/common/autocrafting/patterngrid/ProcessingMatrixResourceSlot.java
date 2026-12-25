@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceContainer;
@@ -12,7 +13,7 @@ import java.util.function.Supplier;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.apache.commons.lang3.tuple.Pair;
@@ -41,7 +42,7 @@ class ProcessingMatrixResourceSlot extends ResourceSlot {
     private final int startY;
     private final int endY;
 
-    private Set<Identifier> cachedAllowedAlternatives;
+    private Set<ResourceLocation> cachedAllowedAlternatives;
 
     ProcessingMatrixResourceSlot(final ResourceContainer resourceContainer,
                                  final int index,
@@ -76,7 +77,7 @@ class ProcessingMatrixResourceSlot extends ResourceSlot {
         final ServerPlayer serverPlayer,
         final boolean resourceChanged
     ) {
-        final Set<Identifier> currentAllowedAlternatives = container.getAllowedTagIds(
+        final Set<ResourceLocation> currentAllowedAlternatives = container.getAllowedTagIds(
             getContainerSlot()
         );
         // If the resource has changed, also re-send the allowed alternatives.

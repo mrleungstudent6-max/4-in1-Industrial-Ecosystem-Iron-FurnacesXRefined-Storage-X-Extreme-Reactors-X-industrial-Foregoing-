@@ -11,14 +11,14 @@ import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class TaskCompletedToast implements Toast {
-    private static final Identifier SPRITE = createIdentifier("autocrafting_task_completed_toast");
+    private static final ResourceLocation SPRITE = createIdentifier("autocrafting_task_completed_toast");
     private static final MutableComponent TITLE = createTranslation(
         "misc",
         "autocrafting_task_completed"

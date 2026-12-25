@@ -139,7 +139,6 @@ import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
@@ -223,7 +222,6 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
         registerContent();
         registerPackets();
         registerPacketHandlers();
-        registerRecipeSync();
         registerSounds(new DirectRegistryCallback<>(BuiltInRegistries.SOUND_EVENT));
         registerRecipeSerializers(new DirectRegistryCallback<>(BuiltInRegistries.RECIPE_SERIALIZER));
         registerCapabilities();
@@ -853,20 +851,6 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
         final PacketHandler<T> handler
     ) {
         return (packet, ctx) -> handler.handle(packet, ctx::player);
-    }
-
-    private void registerRecipeSync() {
-        for (final var entry : BuiltInRegistries.RECIPE_SERIALIZER.entrySet()) {
-            final ResourceKey<RecipeSerializer<?>> resourceKey = entry.getKey();
-            if (resourceKey.identifier().getNamespace().equals("minecraft")) {
-                final RecipeSerializer<?> serializer = entry.getValue();
-                try {
-                    RecipeSynchronization.synchronizeRecipeSerializer(serializer);
-                } catch (RuntimeException e) {
-                    LOGGER.warn("Failed to synchronize recipe serializer {}", resourceKey, e);
-                }
-            }
-        }
     }
 
     private void registerCapabilities() {

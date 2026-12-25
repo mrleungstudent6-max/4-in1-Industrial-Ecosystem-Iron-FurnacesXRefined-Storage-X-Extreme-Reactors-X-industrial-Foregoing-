@@ -1,8 +1,9 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.support.amount;
 
 import com.refinedmods.refinedstorage.common.support.Sprites;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public enum ActionIcon {
     ERROR(Sprites.ERROR),
@@ -11,13 +12,13 @@ public enum ActionIcon {
     RESET(Sprites.RESET),
     SET(Sprites.SET);
 
-    private final Identifier sprite;
+    private final ResourceLocation sprite;
 
-    ActionIcon(final Identifier sprite) {
+    ActionIcon(final ResourceLocation sprite) {
         this.sprite = sprite;
     }
 
-    public Identifier getSprite() {
+    public ResourceLocation getSprite() {
         return sprite;
     }
 }

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): content that no longer exists leaves an empty slot.
 /*
  * This file is part of Titanium
  * Copyright (C) 2026, Horizon Studio <contact@hrznstudio.com>.
@@ -7,6 +8,7 @@
 
 package com.hrznstudio.titanium.component.fluid;
 
+import net.minecraft.world.level.storage.ValueInput;
 import com.google.common.collect.Lists;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
@@ -162,6 +164,14 @@ public class FluidTankComponent<T extends IComponentHarness> extends FluidStacks
         return Lists.newArrayList(
                 () -> new IntArrayReferenceHolderAddon(new FluidTankReferenceHolder(this))
         );
+    }
+
+    @Override
+    public void deserialize(ValueInput input) {
+        // Content that no longer exists (its mod was removed) becomes an empty slot. A shorter list would make the machine crash.
+        input.read("stacks", FluidStack.OPTIONAL_CODEC.orElse(FluidStack.EMPTY).listOf()).ifPresent(loaded -> {
+            for (int i = 0; i < size(); i++) stacks.set(i, i < loaded.size() ? loaded.get(i) : FluidStack.EMPTY);
+        });
     }
 
     @Override

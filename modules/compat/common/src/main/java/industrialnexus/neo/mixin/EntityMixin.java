@@ -57,8 +57,8 @@ public abstract class EntityMixin implements IEntityExt, DropCapture {
     @Inject(method = "load", at = @At("TAIL"))
     private void nexus$load(ValueInput input, CallbackInfo info) { nexus$data().load(input); }
 
-    @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;ZZ)Z", at = @At("HEAD"), cancellable = true)
-    private void nexus$mount(Entity vehicle, boolean force, boolean events, CallbackInfoReturnable<Boolean> info) {
+    @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;Z)Z", at = @At("HEAD"), cancellable = true)
+    private void nexus$mount(Entity vehicle, boolean force, CallbackInfoReturnable<Boolean> info) {
         Entity self = (Entity) (Object) this;
         if (NeoForge.EVENT_BUS.post(new EntityMountEvent(self, vehicle, self.level(), true)).isCanceled()) info.setReturnValue(false);
     }

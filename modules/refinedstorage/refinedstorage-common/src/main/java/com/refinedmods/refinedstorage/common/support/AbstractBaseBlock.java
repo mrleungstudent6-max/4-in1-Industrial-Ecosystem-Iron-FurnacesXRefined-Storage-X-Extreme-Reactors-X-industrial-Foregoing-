@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -11,12 +12,14 @@ import com.refinedmods.refinedstorage.common.support.containermenu.NetworkNodeMe
 
 import java.util.Optional;
 
+import com.refinedmods.refinedstorage.common.past.BlockEntityTags;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
@@ -28,7 +31,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -46,7 +49,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTr
 public abstract class AbstractBaseBlock extends Block {
     private static final TagKey<Item> WRENCH_TAG = TagKey.create(
         Registries.ITEM,
-        Identifier.fromNamespaceAndPath("c", "tools/wrench")
+        ResourceLocation.fromNamespaceAndPath("c", "tools/wrench")
     );
 
     protected AbstractBaseBlock(final Properties properties) {
@@ -117,7 +120,7 @@ public abstract class AbstractBaseBlock extends Block {
         super.setPlacedBy(level, pos, state, entity, stack);
         if (entity instanceof Player player
             && level.getBlockEntity(pos) instanceof PlayerAwareBlockEntity playerAware) {
-            playerAware.setPlacedBy(player.getGameProfile().id());
+            playerAware.setPlacedBy(player.getGameProfile().getId());
         }
     }
 
@@ -214,7 +217,7 @@ public abstract class AbstractBaseBlock extends Block {
             if (!(blockEntity instanceof AbstractCableBlockEntity)) {
                 final CompoundTag tag = blockEntity.saveWithoutMetadata(level.registryAccess());
                 CableConnections.stripTag(tag);
-                stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(blockEntity.getType(), tag));
+                BlockEntityTags.set(stack, blockEntity.getType(), tag);
             }
             // Ensure that we don't drop items
             level.removeBlockEntity(hitResult.getBlockPos());

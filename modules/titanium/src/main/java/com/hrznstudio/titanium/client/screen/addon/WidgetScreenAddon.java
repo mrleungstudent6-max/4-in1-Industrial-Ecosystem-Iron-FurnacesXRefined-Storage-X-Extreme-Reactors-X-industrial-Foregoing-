@@ -12,10 +12,6 @@ import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
 
 
 public class WidgetScreenAddon extends BasicScreenAddon {
@@ -63,17 +59,17 @@ public class WidgetScreenAddon extends BasicScreenAddon {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return widget.mouseClicked(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(button, 0)), false);
+        return widget.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        return widget.mouseReleased(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(button, 0)));
+        return widget.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        return widget.mouseDragged(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(button, 0)), dragX, dragY);
+        return widget.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
@@ -83,17 +79,17 @@ public class WidgetScreenAddon extends BasicScreenAddon {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return widget.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
+        return widget.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        return widget.keyReleased(new KeyEvent(keyCode, scanCode, modifiers));
+        return widget.keyReleased(keyCode, scanCode, modifiers);
     }
 
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
-        return widget.charTyped(new CharacterEvent(codePoint, 0));
+        return widget.charTyped(codePoint, 0);
     }
 
     @Override

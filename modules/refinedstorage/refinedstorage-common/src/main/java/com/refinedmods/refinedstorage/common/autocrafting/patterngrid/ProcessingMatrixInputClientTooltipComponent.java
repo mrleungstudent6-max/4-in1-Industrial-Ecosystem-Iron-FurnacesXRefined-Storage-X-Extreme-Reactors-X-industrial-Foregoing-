@@ -18,7 +18,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 
@@ -38,7 +38,7 @@ class ProcessingMatrixInputClientTooltipComponent implements ClientTooltipCompon
     private int currentCycle = 0;
 
     ProcessingMatrixInputClientTooltipComponent(final PlatformResourceKey resource,
-                                                final Set<Identifier> allowedAlternativeIds) {
+                                                final Set<ResourceLocation> allowedAlternativeIds) {
         this.allowedAlternatives = resource.getTags()
             .stream()
             .filter(tag -> allowedAlternativeIds.contains(tag.key().location()))

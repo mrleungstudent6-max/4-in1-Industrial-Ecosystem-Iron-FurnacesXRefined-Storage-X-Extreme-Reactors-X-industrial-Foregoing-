@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.storage.diskinterface;
 
 import com.refinedmods.refinedstorage.api.network.impl.node.storagetransfer.StorageTransferNetworkNode;
@@ -18,7 +19,7 @@ import com.refinedmods.refinedstorage.common.support.direction.OrientedDirection
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
@@ -37,10 +38,10 @@ public class DiskInterfaceBlock
     private static final DiskContainerBlockEntityTicker<StorageTransferNetworkNode, AbstractDiskInterfaceBlockEntity>
         TICKER = new DiskContainerBlockEntityTicker<>(BlockEntities.INSTANCE::getDiskInterface, ACTIVE);
 
-    private final Identifier id;
+    private final ResourceLocation id;
     private final BlockEntityProvider<AbstractDiskInterfaceBlockEntity> blockEntityProvider;
 
-    public DiskInterfaceBlock(final Identifier id,
+    public DiskInterfaceBlock(final ResourceLocation id,
                               final DyeColor color,
                               final MutableComponent name,
                               final BlockEntityProvider<AbstractDiskInterfaceBlockEntity> blockEntityProvider) {
@@ -81,10 +82,5 @@ public class DiskInterfaceBlock
     @Override
     public boolean canAlwaysConnect() {
         return true;
-    }
-
-    @Override
-    protected boolean shouldChangedStateKeepBlockEntity(final BlockState oldState) {
-        return oldState.getBlock() instanceof DiskInterfaceBlock;
     }
 }

@@ -78,7 +78,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -124,7 +124,7 @@ public class FakePlayer extends ServerPlayer {
     public void openHorseInventory(AbstractHorse horse, Container container) {}
 
     @Override
-    public boolean startRiding(Entity p_277395_, boolean p_278062_, boolean p_434333_) {
+    public boolean startRiding(Entity p_277395_, boolean p_278062_) {
         return false;
     }
 

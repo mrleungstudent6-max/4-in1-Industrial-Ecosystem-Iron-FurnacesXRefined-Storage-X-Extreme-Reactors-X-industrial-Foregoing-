@@ -33,13 +33,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import org.lwjgl.glfw.GLFW;
@@ -51,19 +50,19 @@ import java.util.Random;
 
 public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceContainerBase> extends AbstractContainerScreen<T> {
 
-    public Identifier GUI = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace.png");
-    public static final Identifier GUI_NETHERITE = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_netherite.png");
-    public static final Identifier GUI_ATM = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_allthemodium.png");
-    public static final Identifier GUI_VIB = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_vibranium.png");
-    public static final Identifier GUI_UNOB = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_unobtainium.png");
-    public static final Identifier GUI_FACTORY = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_factory.png");
-    public static final Identifier GUI_GENERATOR = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator.png");
-    public static final Identifier GUI_GENERATOR_NETHERITE = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_netherite.png");
-    public static final Identifier GUI_GENERATOR_ALLTHEMODIUM = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_allthemodium.png");
-    public static final Identifier GUI_GENERATOR_VIBRANIUM = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_vibranium.png");
-    public static final Identifier GUI_GENERATOR_UNOBTAINIUM = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_unobtainium.png");
-    public static final Identifier GUI_AUGMENTS = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/augment.png");
-    public static final Identifier WIDGETS = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/widgets.png");
+    public ResourceLocation GUI = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace.png");
+    public static final ResourceLocation GUI_NETHERITE = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_netherite.png");
+    public static final ResourceLocation GUI_ATM = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_allthemodium.png");
+    public static final ResourceLocation GUI_VIB = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_vibranium.png");
+    public static final ResourceLocation GUI_UNOB = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_unobtainium.png");
+    public static final ResourceLocation GUI_FACTORY = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_factory.png");
+    public static final ResourceLocation GUI_GENERATOR = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator.png");
+    public static final ResourceLocation GUI_GENERATOR_NETHERITE = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_netherite.png");
+    public static final ResourceLocation GUI_GENERATOR_ALLTHEMODIUM = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_allthemodium.png");
+    public static final ResourceLocation GUI_GENERATOR_VIBRANIUM = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_vibranium.png");
+    public static final ResourceLocation GUI_GENERATOR_UNOBTAINIUM = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_unobtainium.png");
+    public static final ResourceLocation GUI_AUGMENTS = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/augment.png");
+    public static final ResourceLocation WIDGETS = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/widgets.png");
     Inventory playerInv;
     Component name;
 
@@ -484,17 +483,14 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
         double actualMouseX = mouseX - (((double) this.width - (double) this.getXSize()) / 2);
         double actualMouseY = mouseY - (((double) this.height - (double) this.getYSize()) / 2);
         this.mouseClickedRedstoneButtons(actualMouseX, actualMouseY, button);
         this.mouseClickedInventoryButtons(button, actualMouseX, actualMouseY);
         this.mouseClickedAugmentButton(actualMouseX, actualMouseY, button);
         this.mouseClickedAutoSplitButton(actualMouseX, actualMouseY, button);
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     public void mouseClickedAutoSplitButton(double mouseX, double mouseY, int buttonid)
@@ -695,7 +691,7 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
             var window = Minecraft.getInstance().getWindow();
             try {
                 if (key.getType() == InputConstants.Type.KEYSYM) {
-                    return InputConstants.isKeyDown(window, keyCode);
+                    return InputConstants.isKeyDown(window.getWindow(), keyCode);
                 } /**else if (key.getType() == InputMappings.Type.MOUSE) {
                  return GLFW.glfwGetMouseButton(windowHandle, keyCode) == GLFW.GLFW_PRESS;
                  }**/

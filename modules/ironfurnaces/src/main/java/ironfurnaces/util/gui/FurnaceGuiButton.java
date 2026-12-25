@@ -28,7 +28,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import org.lwjgl.glfw.GLFW;
 
@@ -98,7 +98,7 @@ public class FurnaceGuiButton {
         }
     }
 
-    public void render(Identifier location, GuiGraphics matrix, int mouseX, int mouseY, boolean enabled) {
+    public void render(ResourceLocation location, GuiGraphics matrix, int mouseX, int mouseY, boolean enabled) {
 
         if (!hovering(mouseX, mouseY) && hasUV())
             matrix.blit(RenderPipelines.GUI_TEXTURED, location, left + x, top + y, u, v, width, height, 256, 256);
@@ -151,7 +151,7 @@ public class FurnaceGuiButton {
             var window = Minecraft.getInstance().getWindow();
             try {
                 if (key.getType() == InputConstants.Type.KEYSYM) {
-                    return InputConstants.isKeyDown(window, keyCode);
+                    return InputConstants.isKeyDown(window.getWindow(), keyCode);
                 } /**else if (key.getType() == InputMappings.Type.MOUSE) {
                  return GLFW.glfwGetMouseButton(windowHandle, keyCode) == GLFW.GLFW_PRESS;
                  }**/

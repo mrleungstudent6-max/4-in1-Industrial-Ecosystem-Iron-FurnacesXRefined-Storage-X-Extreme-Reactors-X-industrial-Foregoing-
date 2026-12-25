@@ -9,20 +9,34 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 }
 
-jar { from('LICENSE.md', 'COPYING.GPL-3.0.txt', 'CHANGES-1.21.11.md') }
+jar { from('LICENSE.md', 'COPYING.GPL-3.0.txt', 'CHANGES-1.21.8.md') }
 
 processResources {
-    def props = [version: version, neo_version: '21.11.42', minecraft_version: minecraft_version]
+    def props = [version: version, neo_version: '21.8.57', minecraft_version: minecraft_version]
     inputs.properties props
     filesMatching('META-INF/neoforge.mods.toml') { expand props }
 }
 
-// The same jar under a name that says what it is and for which game.
-def standalone = tasks.register('standalone', Copy) {
+// The same mod under a name that says what it is and for which game, together with the interfaces that the bundle has in a jar of their own.
+configurations { transfer { canBeConsumed = false; transitive = false } }
+dependencies { transfer project(':modules:transfer') }
+def standalone = tasks.register('standalone', Jar) {
     group = 'build'
     description = 'Builds Titanium as a mod that can be installed by itself.'
-    from tasks.named('jar')
-    into rootProject.layout.buildDirectory.dir('libs')
-    rename { "titanium-unofficial-neoforge-${minecraft_version}-${titanium_version}.jar" }
+    destinationDirectory = rootProject.layout.buildDirectory.dir('libs')
+    archiveFileName = "titanium-unofficial-neoforge-${minecraft_version}-${titanium_version}.jar"
+    def own = tasks.named('jar')
+    dependsOn own
+    from { zipTree(own.get().archiveFile) }
+    into('META-INF/jarjar') {
+        from configurations.transfer
+        rename { 'transfer.jar' }
+    }
+    def list = layout.buildDirectory.file('jarjar/metadata.json')
+    def text = groovy.json.JsonOutput.toJson([jars: [[identifier: [group: 'industrialnexus', artifact: 'transfer'],
+            version: [range: "[$nexus_version,)".toString(), artifactVersion: nexus_version], path: 'META-INF/jarjar/transfer.jar', isObfuscated: false]]])
+    inputs.property 'text', text
+    doFirst { list.get().asFile.with { it.parentFile.mkdirs(); it.text = text } }
+    into('META-INF/jarjar') { from list }
 }
 tasks.named('assemble') { dependsOn standalone }

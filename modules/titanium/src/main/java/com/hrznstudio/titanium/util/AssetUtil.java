@@ -12,7 +12,7 @@ import com.hrznstudio.titanium.api.client.IAsset;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.awt.*;
 
@@ -30,11 +30,11 @@ public class AssetUtil {
             area.height);
     }
 
-    public static void blit(GuiGraphics guiGraphics, Identifier texture, int x, int y, float u, float v, int width, int height) {
+    public static void blit(GuiGraphics guiGraphics, ResourceLocation texture, int x, int y, float u, float v, int width, int height) {
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, 256, 256);
     }
 
-    public static void blit(GuiGraphics guiGraphics, Identifier texture, int x, int y, float u, float v, int width, int height, int color) {
+    public static void blit(GuiGraphics guiGraphics, ResourceLocation texture, int x, int y, float u, float v, int width, int height, int color) {
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, 256, 256, color);
     }
 

@@ -25,8 +25,8 @@ final class Tooltips {
         if (item instanceof BlockItem block) {
             state = block.getBlock().defaultBlockState();
         } else if (item instanceof BucketItem bucket) {
-            state = bucket.getContent().defaultFluidState().createLegacyBlock();
-            fuel |= Reactant.of(bucket.getContent(), true) != null;
+            state = bucket.content.defaultFluidState().createLegacyBlock();
+            fuel |= Reactant.of(bucket.content, true) != null;
         }
         if (fuel) {
             line(event, "reactant.fuel");

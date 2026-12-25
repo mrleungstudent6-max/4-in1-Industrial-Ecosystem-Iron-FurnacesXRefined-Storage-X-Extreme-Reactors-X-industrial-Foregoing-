@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.neoforge.datagen.tag;
 
 import com.refinedmods.refinedstorage.common.content.BlockColorMap;
@@ -12,7 +13,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
@@ -21,7 +22,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.MOD_ID;
 
 public class BlockTagsProvider extends IntrinsicHolderTagsProvider<Block> {
     public static final TagKey<Block> MINEABLE = TagKey.create(Registries.BLOCK,
-        Identifier.withDefaultNamespace("mineable/pickaxe"));
+        ResourceLocation.withDefaultNamespace("mineable/pickaxe"));
 
     @SuppressWarnings("deprecation")
     public BlockTagsProvider(final PackOutput packOutput, final CompletableFuture<HolderLookup.Provider> registries) {

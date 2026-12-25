@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 /*
  * This file is part of Industrial Foregoing.
  *
@@ -50,10 +51,10 @@
 //import com.hrznstudio.titanium.event.handler.EventManager;
 //import com.hrznstudio.titanium.plugin.FeaturePluginInstance;
 //import com.hrznstudio.titanium.plugin.PluginPhase;
-//import net.minecraft.block.BlockState;
+//import net.minecraft.world.level.block.state.BlockState;
 //import net.minecraft.block.Blocks;
-//import net.minecraft.item.ItemStack;
-//import net.minecraft.util.math.BlockPos;
+//import net.minecraft.world.item.ItemStack;
+//import net.minecraft.core.BlockPos;
 //import net.minecraft.world.World;
 //import net.neoforged.neoforge.event.RegistryEvent;
 //

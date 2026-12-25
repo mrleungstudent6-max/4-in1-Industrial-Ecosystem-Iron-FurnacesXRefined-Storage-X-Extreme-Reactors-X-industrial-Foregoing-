@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.buuz135.industrial.plugin.emi.recipe;
 
 import com.buuz135.industrial.api.recipe.ore.OreFluidEntryFermenter;
@@ -11,14 +12,14 @@ import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class FermentationStationEmiRecipe extends CustomEmiRecipe {
 
     private final OreFluidEntryFermenter recipe;
 
     public FermentationStationEmiRecipe(OreFluidEntryFermenter recipe) {
-        super(Identifier.parse(OreTitaniumFluidType.getFluidTag(recipe.getOutput())), IFEmiPlugin.FERMENTATION_STATION_EMI_CATEGORY,
+        super(ResourceLocation.parse(OreTitaniumFluidType.getFluidTag(recipe.getOutput())), IFEmiPlugin.FERMENTATION_STATION_EMI_CATEGORY,
                 fromInput(recipe.getInput()),
                 fromOutput(NeoForgeEmiStack.of(recipe.getOutput())));
         this.recipe = recipe;

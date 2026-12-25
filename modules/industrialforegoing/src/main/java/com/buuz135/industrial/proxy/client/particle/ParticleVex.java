@@ -24,18 +24,16 @@
 package com.buuz135.industrial.proxy.client.particle;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.client.particle.ParticleGroup;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.ParticleGroupRenderState;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -46,8 +44,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ParticleVex extends Particle {
-
-    public static final ParticleRenderType RENDER = new ParticleRenderType("industrialforegoing:vex");
 
     private final Entity entity;
     private List<Direction> directions;
@@ -88,8 +84,8 @@ public class ParticleVex extends Particle {
     }
 
     @Override
-    public ParticleRenderType getGroup() {
-        return RENDER;
+    public ParticleRenderType getRenderType() {
+        return ParticleRenderType.CUSTOM;
     }
 
     private boolean isVisible() {
@@ -122,28 +118,25 @@ public class ParticleVex extends Particle {
         return facing;
     }
 
-    public static final class Group extends ParticleGroup<ParticleVex> {
-        public Group(ParticleEngine engine) {
-            super(engine);
-        }
+    @Override
+    public void render(VertexConsumer buffer, Camera camera, float partialTick) {
+        // Everything is drawn in renderCustom.
+    }
 
-        @Override
-        public ParticleGroupRenderState extractRenderState(Frustum frustum, Camera camera, float partialTick) {
-            var origin = camera.position();
-            var paths = particles.stream().filter(ParticleVex::isVisible).map(particle -> particle.lines).toList();
-            return (collector, cameraState) -> collector.submitCustomGeometry(new PoseStack(), RenderTypes.lines(), (pose, buffer) -> {
-                for (var path : paths) {
-                    for (int i = 1; i < path.size(); i++) {
-                        var start = path.get(i - 1);
-                        var end = path.get(i);
-                        var direction = new Vector3f(end).sub(start).normalize();
-                        buffer.addVertex(start.x - (float) origin.x, start.y - (float) origin.y, start.z - (float) origin.z)
-                                .setColor(-1).setNormal(direction.x, direction.y, direction.z).setLineWidth(1.5F);
-                        buffer.addVertex(end.x - (float) origin.x, end.y - (float) origin.y, end.z - (float) origin.z)
-                                .setColor(-1).setNormal(direction.x, direction.y, direction.z).setLineWidth(1.5F);
-                    }
-                }
-            });
+    @Override
+    public void renderCustom(PoseStack stack, MultiBufferSource buffers, Camera camera, float partialTick) {
+        if (!isVisible()) return;
+        var origin = camera.getPosition();
+        var pose = stack.last();
+        var buffer = buffers.getBuffer(RenderType.lines());
+        for (int i = 1; i < lines.size(); i++) {
+            var start = lines.get(i - 1);
+            var end = lines.get(i);
+            var direction = new Vector3f(end).sub(start).normalize();
+            buffer.addVertex(pose, start.x - (float) origin.x, start.y - (float) origin.y, start.z - (float) origin.z)
+                    .setColor(-1).setNormal(pose, direction.x, direction.y, direction.z);
+            buffer.addVertex(pose, end.x - (float) origin.x, end.y - (float) origin.y, end.z - (float) origin.z)
+                    .setColor(-1).setNormal(pose, direction.x, direction.y, direction.z);
         }
     }
 }

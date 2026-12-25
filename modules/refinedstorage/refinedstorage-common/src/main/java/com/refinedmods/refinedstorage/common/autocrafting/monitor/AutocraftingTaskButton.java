@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.monitor;
 
+import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskState;
@@ -20,7 +21,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jspecify.annotations.Nullable;
@@ -60,9 +60,9 @@ class AutocraftingTaskButton extends AbstractButton {
     }
 
     @Override
-    protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
+    protected void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                    final float partialTicks) {
-        renderDefaultSprite(graphics);
+        ClientPlatformUtil.renderButtonBackground(graphics, this);
         renderResourceIcon(graphics);
         final int yOffset = SmallText.isSmall() ? 5 : 3;
         final int textX = getX() + 3 + 16 + 3;
@@ -119,7 +119,7 @@ class AutocraftingTaskButton extends AbstractButton {
     }
 
     @Override
-    public void onPress(final InputWithModifiers inputWithModifiers) {
+    public void onPress() {
         onPress.accept(task.id());
     }
 

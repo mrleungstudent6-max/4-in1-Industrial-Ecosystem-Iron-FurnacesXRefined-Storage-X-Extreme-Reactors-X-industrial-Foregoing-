@@ -18,7 +18,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -81,7 +81,7 @@ public class NetworkManager extends SavedData {
         setDirty();
     }
 
-    private void formNetworkAt(Level level, BlockPos pos, Identifier type) {
+    private void formNetworkAt(Level level, BlockPos pos, ResourceLocation type) {
         Network network = NetworkRegistry.INSTANCE.getFactory(type).create(pos);
 
         addNetwork(network);
@@ -224,7 +224,7 @@ public class NetworkManager extends SavedData {
         }
     }
 
-    private Set<NetworkElement> findAdjacentElements(NetworkElement current, Identifier networkType) {
+    private Set<NetworkElement> findAdjacentElements(NetworkElement current, ResourceLocation networkType) {
         Set<NetworkElement> elements = new HashSet<>();
         for (Direction dir : Direction.values()) {
             NetworkElement element = getElement(current.getPos().relative(dir));
@@ -238,7 +238,7 @@ public class NetworkManager extends SavedData {
     }
 
     @Nullable
-    private NetworkElement findFirstAdjacentElement(NetworkElement current, Identifier networkType) {
+    private NetworkElement findFirstAdjacentElement(NetworkElement current, ResourceLocation networkType) {
         for (Direction dir : Direction.values()) {
             if (!current.canConnectFrom(dir)) continue;
             NetworkElement element = getElement(current.getPos().relative(dir));
@@ -265,7 +265,7 @@ public class NetworkManager extends SavedData {
             CompoundTag elementTagCompound = (CompoundTag) elementTag;
 
 
-            Identifier factoryId = Identifier.parse(elementTagCompound.getStringOr("id", ""));
+            ResourceLocation factoryId = ResourceLocation.parse(elementTagCompound.getStringOr("id", ""));
 
             NetworkElementFactory factory = NetworkElementRegistry.INSTANCE.getFactory(factoryId);
             if (factory == null) {
@@ -286,7 +286,7 @@ public class NetworkManager extends SavedData {
                 continue;
             }
 
-            Identifier type = Identifier.parse(netTagCompound.getStringOr("type", ""));
+            ResourceLocation type = ResourceLocation.parse(netTagCompound.getStringOr("type", ""));
 
             NetworkFactory factory = NetworkRegistry.INSTANCE.getFactory(type);
             if (factory == null) {

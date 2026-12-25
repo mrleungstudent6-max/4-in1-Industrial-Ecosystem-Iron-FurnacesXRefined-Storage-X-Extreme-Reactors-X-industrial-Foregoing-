@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.buuz135.industrial.plugin.emi.recipe;
 
 import com.buuz135.industrial.plugin.emi.IFEmiPlugin;
@@ -15,7 +16,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
@@ -36,7 +37,7 @@ public class LaserDrillOreEmiRecipe extends CustomEmiRecipe {
     private final RecipeHolder<LaserDrillOreRecipe> recipe;
 
     public LaserDrillOreEmiRecipe(RecipeHolder<LaserDrillOreRecipe> recipe) {
-        super(recipe.id().identifier(), IFEmiPlugin.LASER_DRILL_ORE_EMI_CATEGORY,
+        super(recipe.id().location(), IFEmiPlugin.LASER_DRILL_ORE_EMI_CATEGORY,
                 List.of(),
                 Arrays.stream(CraftingUtils.ingredientStacks(recipe.value().output)).map(EmiStack::of).toList());
         this.recipe = recipe;
@@ -66,10 +67,10 @@ public class LaserDrillOreEmiRecipe extends CustomEmiRecipe {
 
         widgets.addDrawable(0, 0, 0, 0, (draw, mouseX, mouseY, delta) -> {
             int recipeWidth = 82 + 35 + 35;
-            var toasts = Identifier.fromNamespaceAndPath("minecraft", "toast/tree");
+            var toasts = ResourceLocation.fromNamespaceAndPath("minecraft", "toast/tree");
             draw.blitSprite(RenderPipelines.GUI_TEXTURED, toasts, recipeWidth / 10 * 2, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4, 20, 20);
             draw.blitSprite(RenderPipelines.GUI_TEXTURED, toasts, recipeWidth / 10 * 7, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4, 20, 20);
-            var icons = Identifier.fromNamespaceAndPath("neoforge", "textures/gui/icons.png");
+            var icons = ResourceLocation.fromNamespaceAndPath("neoforge", "textures/gui/icons.png");
             draw.blit(RenderPipelines.GUI_TEXTURED, icons, recipeWidth / 10 * 7 + 1, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4 + 3, 0, 16, 16, 16, 256, 256);
 
             String minY = Component.translatable("text.industrialforegoing.miny").getString() + " " + recipe.value().rarity.get(recipe.value().pointer).depth_min();
@@ -133,7 +134,7 @@ public class LaserDrillOreEmiRecipe extends CustomEmiRecipe {
                 tooltip.add(Component.literal(Component.translatable("text.industrialforegoing.jei.recipe.any").getString()));
             else {
                 for (ResourceKey<DimensionType> registryKey : recipe.rarity.get(recipe.pointer).dimensionRarity().whitelist()) {
-                    tooltip.add(Component.literal("- " + WordUtils.capitalize(Arrays.stream(registryKey.identifier().getPath().split("_")).reduce((string, string2) -> string + " " + string2).get())));
+                    tooltip.add(Component.literal("- " + WordUtils.capitalize(Arrays.stream(registryKey.location().getPath().split("_")).reduce((string, string2) -> string + " " + string2).get())));
                 }
             }
             tooltip.add(Component.empty());
@@ -143,7 +144,7 @@ public class LaserDrillOreEmiRecipe extends CustomEmiRecipe {
             else {
                 for (TagKey<Biome> registryKey : recipe.rarity.get(recipe.pointer).biomeRarity().whitelist()) {
                     for (Holder<Biome> biomeHolder : Minecraft.getInstance().level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(registryKey)) {
-                        tooltip.add(Component.literal("- ").append(Component.translatable("biome." + biomeHolder.getKey().identifier().getNamespace() + "." + biomeHolder.getKey().identifier().getPath())));
+                        tooltip.add(Component.literal("- ").append(Component.translatable("biome." + biomeHolder.getKey().location().getNamespace() + "." + biomeHolder.getKey().location().getPath())));
                     }
                 }
             }
@@ -154,7 +155,7 @@ public class LaserDrillOreEmiRecipe extends CustomEmiRecipe {
                 tooltip.add(Component.literal(Component.translatable("text.industrialforegoing.jei.recipe.none").getString()));
             else {
                 for (ResourceKey<DimensionType> registryKey : recipe.rarity.get(recipe.pointer).dimensionRarity().blacklist()) {
-                    tooltip.add(Component.literal("- " + WordUtils.capitalize(Arrays.stream(registryKey.identifier().getPath().split("_")).reduce((string, string2) -> string + " " + string2).get())));
+                    tooltip.add(Component.literal("- " + WordUtils.capitalize(Arrays.stream(registryKey.location().getPath().split("_")).reduce((string, string2) -> string + " " + string2).get())));
                 }
             }
             tooltip.add(Component.empty());
@@ -164,7 +165,7 @@ public class LaserDrillOreEmiRecipe extends CustomEmiRecipe {
             else {
                 for (TagKey<Biome> registryKey : recipe.rarity.get(recipe.pointer).biomeRarity().blacklist()) {
                     for (Holder<Biome> biomeHolder : Minecraft.getInstance().level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(registryKey)) {
-                        tooltip.add(Component.literal("- ").append(Component.translatable("biome." + biomeHolder.getKey().identifier().getNamespace() + "." + biomeHolder.getKey().identifier().getPath())));
+                        tooltip.add(Component.literal("- ").append(Component.translatable("biome." + biomeHolder.getKey().location().getNamespace() + "." + biomeHolder.getKey().location().getPath())));
                     }
                 }
             }

@@ -19,14 +19,14 @@ import com.hrznstudio.titanium.event.handler.EventManager;
 import com.hrznstudio.titanium.reward.RewardManager;
 import com.hrznstudio.titanium.util.RayTraceUtils;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.BlockOutlineRenderState;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
@@ -38,7 +38,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
+import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
@@ -68,32 +68,30 @@ public class TitaniumClient {
         return minecraft.getEntityRenderDispatcher().getRenderer(player);
     }
 
-    public static void blockOverlayEvent(ExtractBlockOutlineRenderStateEvent event) {
-        BlockHitResult traceResult = event.getHitResult();
-        BlockState og = event.getBlockState();
+    public static void blockOverlayEvent(RenderHighlightEvent.Block event) {
+        BlockHitResult traceResult = event.getTarget();
+        BlockState og = Minecraft.getInstance().level.getBlockState(event.getTarget().getBlockPos());
         if (og.getBlock() instanceof BasicBlock && ((BasicBlock) og.getBlock()).hasIndividualRenderVoxelShape()) {
-            VoxelShape shape = RayTraceUtils.rayTraceVoxelShape(traceResult, event.getLevel(), Minecraft.getInstance().player, 32, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
-            BlockPos blockpos = event.getBlockPos();
+            VoxelShape shape = RayTraceUtils.rayTraceVoxelShape(traceResult, Minecraft.getInstance().level, Minecraft.getInstance().player, 32, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+            BlockPos blockpos = traceResult.getBlockPos();
             if (shape != null && !shape.isEmpty()) {
                 Camera info = event.getCamera();
-                double d0 = info.position().x();
-                double d1 = info.position().y();
-                double d2 = info.position().z();
+                double d0 = info.getPosition().x();
+                double d1 = info.getPosition().y();
+                double d2 = info.getPosition().z();
 
-                BlockOutlineRenderState state = event.getLevelRenderState().blockOutlineRenderState;
-                int outlineColor = state != null && state.highContrast() ? -11010079 : ARGB.black(102);
-                event.addCustomRenderer((renderState, buffer, stack, translucentPass, levelRenderState) -> {
-                    VertexConsumer builder = buffer.getBuffer(RenderTypes.lines());
-                    ShapeRenderer.renderShape(stack, builder, shape, blockpos.getX() - d0,
-                        blockpos.getY() - d1, blockpos.getZ() - d2, outlineColor, Minecraft.getInstance().getWindow().getAppropriateLineWidth());
-                    return true;
-                });
+                int outlineColor = Minecraft.getInstance().options.highContrastBlockOutline().get() ? -11010079 : ARGB.color(102, 0);
+                PoseStack stack = event.getPoseStack();
+                VertexConsumer builder = event.getMultiBufferSource().getBuffer(RenderType.lines());
+                ShapeRenderer.renderShape(stack, builder, shape, blockpos.getX() - d0,
+                    blockpos.getY() - d1, blockpos.getZ() - d2, outlineColor);
+                event.setCanceled(true);
             }
         }
     }
 
     private void clientSetup(FMLClientSetupEvent event) {
-        EventManager.forge(ExtractBlockOutlineRenderStateEvent.class).process(TitaniumClient::blockOverlayEvent).subscribe();
+        EventManager.forge(RenderHighlightEvent.Block.class).process(TitaniumClient::blockOverlayEvent).subscribe();
         registerModelLoader();
         RewardManager.get().getRewards().values().forEach(rewardGiver ->
             rewardGiver.getRewards().forEach(reward -> reward.register(Dist.CLIENT)));

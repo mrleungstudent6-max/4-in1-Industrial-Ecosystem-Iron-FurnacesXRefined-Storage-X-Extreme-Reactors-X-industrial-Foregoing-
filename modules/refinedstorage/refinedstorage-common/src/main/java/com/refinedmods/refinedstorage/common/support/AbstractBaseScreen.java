@@ -28,10 +28,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -107,16 +106,15 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
         exclusionZones.clear();
     }
 
-    protected abstract Identifier getTexture();
+    protected abstract ResourceLocation getTexture();
 
     @Override
-    protected void renderSlot(final GuiGraphics graphics, final Slot slot, final int mouseX,
-                               final int mouseY) {
+    protected void renderSlot(final GuiGraphics graphics, final Slot slot) {
         // This slot is already rendered somewhere else. Don't render items twice.
         if (slot instanceof ResourceSlot resourceSlot && resourceSlot.supportsItemSlotInteractions()) {
             return;
         }
-        super.renderSlot(graphics, slot, mouseX, mouseY);
+        super.renderSlot(graphics, slot);
     }
 
     @Override
@@ -152,8 +150,8 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
     }
 
     @Override
-    protected void renderSlots(final GuiGraphics graphics, final int mouseX, final int mouseY) {
-        super.renderSlots(graphics, mouseX, mouseY);
+    protected void renderSlots(final GuiGraphics graphics) {
+        super.renderSlots(graphics);
         renderResourceSlots(graphics);
     }
 
@@ -298,24 +296,24 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
         if (hoveredSlot instanceof ResourceSlot resourceSlot
             && !resourceSlot.supportsItemSlotInteractions()
             && !resourceSlot.isDisabled()
-            && canInteractWithResourceSlot(resourceSlot, event.x(), event.y())) {
+            && canInteractWithResourceSlot(resourceSlot, mouseX, mouseY)) {
             if (!tryOpenResourceAmountScreen(resourceSlot)
                 && getMenu() instanceof AbstractResourceContainerMenu resourceMenu) {
-                resourceMenu.sendResourceSlotChange(hoveredSlot.index, event.button() == 1);
+                resourceMenu.sendResourceSlotChange(hoveredSlot.index, button == 1);
             }
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     private boolean tryOpenResourceAmountScreen(final ResourceSlot slot) {
         final boolean isFilterSlot = slot.getResource() != null;
         final boolean canModifyAmount = isFilterSlot && slot.canModifyAmount();
-        final boolean isNotTryingToRemoveFilter = !minecraft.hasShiftDown();
+        final boolean isNotTryingToRemoveFilter = !net.minecraft.client.gui.screens.Screen.hasShiftDown();
         final boolean isNotCarryingItem = getMenu().getCarried().isEmpty();
         final boolean canOpen = isFilterSlot
             && canModifyAmount

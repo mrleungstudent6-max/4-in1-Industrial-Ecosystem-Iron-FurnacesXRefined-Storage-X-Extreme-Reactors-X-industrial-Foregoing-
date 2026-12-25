@@ -40,7 +40,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -54,8 +54,8 @@ public class MycelialDataManager extends SavedData {
     public static final String NAME = "IFMycelial";
     private static final SavedDataType<MycelialDataManager> TYPE = new SavedDataType<>(
             NAME, level -> new MycelialDataManager(),
-            level -> CompoundTag.CODEC.xmap(tag -> load(level.registryAccess(), tag),
-                    data -> data.save(new CompoundTag(), level.registryAccess())));
+            level -> CompoundTag.CODEC.xmap(tag -> load(level.levelOrThrow().registryAccess(), tag),
+                    data -> data.save(new CompoundTag(), level.levelOrThrow().registryAccess())));
 
     public HashMap<String, HashMap<String, List<GeneratorInfo>>> infos = new HashMap();
 
@@ -181,7 +181,7 @@ public class MycelialDataManager extends SavedData {
             compoundNBT.putLong("Run", lastRun);
             compoundNBT.putLong("Track", lastTracked);
             compoundNBT.putLong("Pos", pos.asLong());
-            compoundNBT.putString("RKValue", world.identifier().toString());
+            compoundNBT.putString("RKValue", world.location().toString());
             return compoundNBT;
         }
 
@@ -189,7 +189,7 @@ public class MycelialDataManager extends SavedData {
             lastRun = nbt.getLongOr("Run", 0L);
             lastTracked = nbt.getLongOr("Track", 0L);
             pos = BlockPos.of(nbt.getLongOr("Pos", 0L));
-            this.world = ResourceKey.create(Registries.DIMENSION, Identifier.parse(nbt.getStringOr("RKValue", "")));
+            this.world = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(nbt.getStringOr("RKValue", "")));
         }
     }
 }

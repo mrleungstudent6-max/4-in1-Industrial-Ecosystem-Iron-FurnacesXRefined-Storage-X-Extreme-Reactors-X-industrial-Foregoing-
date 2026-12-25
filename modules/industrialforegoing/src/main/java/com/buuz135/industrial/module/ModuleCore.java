@@ -50,7 +50,7 @@ import com.hrznstudio.titanium.module.DeferredRegistryHelper;
 import com.hrznstudio.titanium.tab.TitaniumTab;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
@@ -69,7 +69,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class ModuleCore implements IModule {
 
-    public static TitaniumTab TAB_CORE = new TitaniumTab(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "core"));
+    public static TitaniumTab TAB_CORE = new TitaniumTab(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "core"));
 
     public static DeferredHolder<Item, Item> DRY_RUBBER;
     public static DeferredHolder<Item, Item> PLASTIC;
@@ -180,8 +180,8 @@ public class ModuleCore implements IModule {
         PINK_SLIME = registerFluid(helper, "pink_slime", 1000);
         BIOFUEL = registerFluid(helper, "biofuel", 1000);
         ETHER = registerFluid(helper, "ether_gas", 0);
-        RAW_ORE_MEAT = new OreFluidInstance(helper, "raw_ore_meat", FluidType.Properties.create().density(1000), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/raw_ore_meat_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/raw_ore_meat_flow"), TAB_CORE);
-        FERMENTED_ORE_MEAT = new OreFluidInstance(helper, "fermented_ore_meat", FluidType.Properties.create().density(1000), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_flow"), TAB_CORE);
+        RAW_ORE_MEAT = new OreFluidInstance(helper, "raw_ore_meat", FluidType.Properties.create().density(1000), ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/raw_ore_meat_still"), ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/raw_ore_meat_flow"), TAB_CORE);
+        FERMENTED_ORE_MEAT = new OreFluidInstance(helper, "fermented_ore_meat", FluidType.Properties.create().density(1000), ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_still"), ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_flow"), TAB_CORE);
 
         IRON_GEAR = helper.registerGeneric(Registries.ITEM, "iron_gear", () -> new RecipelessCustomItem("iron_gear", TAB_CORE));
         GOLD_GEAR = helper.registerGeneric(Registries.ITEM, "gold_gear", () -> new RecipelessCustomItem("gold_gear", TAB_CORE));
@@ -209,17 +209,17 @@ public class ModuleCore implements IModule {
                 .addPotion(MobEffects.SLOWNESS, 1000, 2));
 
         DISSOLUTION_SERIALIZER = helper.registerTyped(Registries.RECIPE_SERIALIZER, "dissolution_chamber", () -> new SimpleRecipeSerializer<>(DissolutionChamberRecipe.CODEC, net.minecraft.network.codec.ByteBufCodecs.fromCodecWithRegistries(DissolutionChamberRecipe.CODEC.codec())));
-        DISSOLUTION_TYPE = helper.registerTyped(Registries.RECIPE_TYPE, "dissolution_chamber", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "dissolution_chamber")));
+        DISSOLUTION_TYPE = helper.registerTyped(Registries.RECIPE_TYPE, "dissolution_chamber", () -> RecipeType.simple(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "dissolution_chamber")));
         FLUID_EXTRACTOR_SERIALIZER = helper.registerTyped(Registries.RECIPE_SERIALIZER, "fluid_extractor", () -> new SimpleRecipeSerializer<>(FluidExtractorRecipe.CODEC, net.minecraft.network.codec.ByteBufCodecs.fromCodecWithRegistries(FluidExtractorRecipe.CODEC.codec())));
-        FLUID_EXTRACTOR_TYPE = helper.registerTyped(Registries.RECIPE_TYPE, "fluid_extractor", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "fluid_extractor")));
+        FLUID_EXTRACTOR_TYPE = helper.registerTyped(Registries.RECIPE_TYPE, "fluid_extractor", () -> RecipeType.simple(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "fluid_extractor")));
         LASER_DRILL_SERIALIZER = helper.registerTyped(Registries.RECIPE_SERIALIZER, "laser_drill_ore", () -> new SimpleRecipeSerializer<>(LaserDrillOreRecipe.CODEC, net.minecraft.network.codec.ByteBufCodecs.fromCodecWithRegistries(LaserDrillOreRecipe.CODEC.codec())));
-        LASER_DRILL_TYPE = helper.registerTyped(Registries.RECIPE_TYPE, "laser_drill_ore", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_ore")));
+        LASER_DRILL_TYPE = helper.registerTyped(Registries.RECIPE_TYPE, "laser_drill_ore", () -> RecipeType.simple(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_ore")));
         LASER_DRILL_FLUID_SERIALIZER = helper.registerTyped(Registries.RECIPE_SERIALIZER, "laser_drill_fluid", () -> new SimpleRecipeSerializer<>(LaserDrillFluidRecipe.CODEC, net.minecraft.network.codec.ByteBufCodecs.fromCodecWithRegistries(LaserDrillFluidRecipe.CODEC.codec())));
-        LASER_DRILL_FLUID_TYPE = helper.registerTyped(Registries.RECIPE_TYPE, "laser_drill_fluid", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_fluid")));
+        LASER_DRILL_FLUID_TYPE = helper.registerTyped(Registries.RECIPE_TYPE, "laser_drill_fluid", () -> RecipeType.simple(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_fluid")));
         STONEWORK_GENERATE_SERIALIZER = helper.registerTyped(Registries.RECIPE_SERIALIZER, "stonework_generate", () -> new SimpleRecipeSerializer<>(StoneWorkGenerateRecipe.CODEC, net.minecraft.network.codec.ByteBufCodecs.fromCodecWithRegistries(StoneWorkGenerateRecipe.CODEC.codec())));
-        STONEWORK_GENERATE_TYPE = helper.registerTyped(Registries.RECIPE_TYPE, "stonework_generate", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "stonework_generate")));
+        STONEWORK_GENERATE_TYPE = helper.registerTyped(Registries.RECIPE_TYPE, "stonework_generate", () -> RecipeType.simple(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "stonework_generate")));
         CRUSHER_SERIALIZER = helper.registerTyped(Registries.RECIPE_SERIALIZER, "crusher", () -> new SimpleRecipeSerializer<>(CrusherRecipe.CODEC, net.minecraft.network.codec.ByteBufCodecs.fromCodecWithRegistries(CrusherRecipe.CODEC.codec())));
-        CRUSHER_TYPE = helper.registerTyped(Registries.RECIPE_TYPE, "crusher", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "crusher")));
+        CRUSHER_TYPE = helper.registerTyped(Registries.RECIPE_TYPE, "crusher", () -> RecipeType.simple(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "crusher")));
 
         PINK_SLIME_BLOCK = helper.registerBlockWithItem("pink_slime_block", () -> new PinkSlimeBlock(DeferredRegistryHelper.applyBlockRegistrationId(BlockBehaviour.Properties.of()).mapColor(MapColor.GRASS).friction(0.8F).sound(SoundType.SLIME_BLOCK).noOcclusion()), (block) -> () -> new BlockItem(block.get(), DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties().useBlockDescriptionPrefix())), ModuleCore.TAB_CORE);
     }

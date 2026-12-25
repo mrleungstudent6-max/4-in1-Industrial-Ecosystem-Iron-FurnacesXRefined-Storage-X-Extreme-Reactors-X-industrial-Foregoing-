@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.grid;
 
 import com.refinedmods.refinedstorage.api.network.node.grid.GridExtractMode;
@@ -19,7 +20,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,7 +62,7 @@ public class FuzzyGridOperations implements GridOperations {
             if (resource instanceof ItemResource itemResource) {
                 itemResource.components().entrySet().forEach(e -> {
                     final DataComponentType<?> componentType = e.getKey();
-                    final Identifier key = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(componentType);
+                    final ResourceLocation key = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(componentType);
                     LOGGER.warn("Component {} = {}", key, e.getValue());
                 });
             }

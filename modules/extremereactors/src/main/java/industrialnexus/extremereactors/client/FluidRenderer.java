@@ -1,20 +1,20 @@
 package industrialnexus.extremereactors.client;
 
-import net.minecraft.data.AtlasIds;
+import net.minecraft.client.resources.model.AtlasIds;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import com.mojang.blaze3d.vertex.PoseStack;
 import industrialnexus.extremereactors.entity.PartEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import industrialnexus.extremereactors.client.past.SubmitNodeCollector;
+import industrialnexus.extremereactors.client.past.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import industrialnexus.extremereactors.client.past.BlockEntityRenderState;
+import industrialnexus.extremereactors.client.past.CrumblingOverlay;
+import industrialnexus.extremereactors.client.past.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -38,15 +38,15 @@ final class FluidRenderer implements BlockEntityRenderer<PartEntity, FluidRender
     }
 
     @Override
-    public void extractRenderState(PartEntity entity, State state, float partial, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
+    public void extractRenderState(PartEntity entity, State state, float partial, Vec3 camera, @Nullable CrumblingOverlay crumbling) {
         BlockEntityRenderer.super.extractRenderState(entity, state, partial, camera, crumbling);
         state.box = entity.shown().getIntArray("box").filter(b -> b.length == 6).orElse(null);
         if (state.box != null) {
             state.level = entity.shown().getIntOr("level", 0) / 100f;
-            var fluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(entity.shown().getStringOr("fluid", "minecraft:water")));
+            var fluid = BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(entity.shown().getStringOr("fluid", "minecraft:water")));
             var stack = new FluidStack(fluid, 1);
             var extensions = IClientFluidTypeExtensions.of(fluid);
-            state.sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(extensions.getStillTexture(stack));
+            state.sprite = Minecraft.getInstance().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(extensions.getStillTexture(stack));
             state.color = extensions.getTintColor(stack);
         }
     }

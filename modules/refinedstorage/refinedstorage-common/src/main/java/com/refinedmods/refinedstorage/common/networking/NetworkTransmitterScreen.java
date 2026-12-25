@@ -7,7 +7,7 @@ import com.refinedmods.refinedstorage.common.support.widget.RedstoneModeSideButt
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING;
@@ -16,7 +16,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createId
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class NetworkTransmitterScreen extends AbstractBaseScreen<NetworkTransmitterContainerMenu> {
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/network_transmitter.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/network_transmitter.png");
 
     private final TransmittingIcon icon;
 
@@ -63,7 +63,7 @@ public class NetworkTransmitterScreen extends AbstractBaseScreen<NetworkTransmit
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 }

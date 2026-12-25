@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.hrznstudio.titanium.command;
 
 import com.hrznstudio.titanium.reward.Reward;
@@ -16,15 +17,15 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class RewardGrantCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("titanium-rewards-grant")
-            .then(Commands.argument("reward", new IdentifierArgument()).suggests((context, builder) -> {
+            .then(Commands.argument("reward", new ResourceLocationArgument()).suggests((context, builder) -> {
                     return SharedSuggestionProvider.suggest(RewardManager.get().getGiver(context.getSource().getPlayerOrException().getUUID(), context.getSource().getTextName()).getRewards().stream().map(reward -> reward.getIdentifier().toString()), builder);
                 })
                         .executes(context -> {
@@ -34,7 +35,7 @@ public class RewardGrantCommand {
     }
 
     private static void execute(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        Identifier resourceLocation = context.getArgument("reward", Identifier.class);
+        ResourceLocation resourceLocation = context.getArgument("reward", ResourceLocation.class);
         for (Reward reward : RewardManager.get().getGiver(context.getSource().getPlayerOrException().getUUID(), context.getSource().getTextName()).getRewards()) {
             if (reward.getIdentifier().equals(resourceLocation)) {
                 RewardWorldStorage rewardWorldStorage = RewardWorldStorage.get(context.getSource().getLevel());

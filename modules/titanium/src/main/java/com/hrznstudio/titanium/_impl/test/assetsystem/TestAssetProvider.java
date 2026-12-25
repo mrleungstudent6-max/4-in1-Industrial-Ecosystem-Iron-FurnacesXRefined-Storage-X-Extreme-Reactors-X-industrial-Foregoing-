@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.hrznstudio.titanium._impl.test.assetsystem;
 
 import com.hrznstudio.titanium.Titanium;
@@ -15,7 +16,7 @@ import com.hrznstudio.titanium.api.client.assets.types.IBackgroundAsset;
 import com.hrznstudio.titanium.api.client.assets.types.ITankAsset;
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
 import java.awt.*;
@@ -25,7 +26,7 @@ import java.util.Map;
 
 public class TestAssetProvider implements IAssetProvider {
     private static Map<IAssetType, IAsset> assetMap;
-    private static Identifier TEST_LOCATION = Identifier.fromNamespaceAndPath(Titanium.MODID, "textures/gui/carpenter_dev.png");
+    private static ResourceLocation TEST_LOCATION = ResourceLocation.fromNamespaceAndPath(Titanium.MODID, "textures/gui/carpenter_dev.png");
 
     private static final IBackgroundAsset BACKGROUND_ASSET = new IBackgroundAsset() {
         @Override
@@ -44,7 +45,7 @@ public class TestAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return TEST_LOCATION;
         }
     };
@@ -56,7 +57,7 @@ public class TestAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return TEST_LOCATION;
         }
     };
@@ -73,7 +74,7 @@ public class TestAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return TEST_LOCATION;
         }
     };
@@ -90,7 +91,7 @@ public class TestAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return TEST_LOCATION;
         }
     };

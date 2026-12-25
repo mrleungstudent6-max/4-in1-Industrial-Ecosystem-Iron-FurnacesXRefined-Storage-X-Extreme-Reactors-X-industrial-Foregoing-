@@ -11,13 +11,13 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class ProgressWidget extends AbstractWidget {
-    private static final Identifier SPRITE = createIdentifier("widget/progress_bar");
+    private static final ResourceLocation SPRITE = createIdentifier("widget/progress_bar");
 
     private final DoubleSupplier progressSupplier;
     private final Supplier<List<Component>> tooltipSupplier;

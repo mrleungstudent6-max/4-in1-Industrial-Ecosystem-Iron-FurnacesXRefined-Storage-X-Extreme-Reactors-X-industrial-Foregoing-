@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.hrznstudio.titanium.module;
 
 import com.hrznstudio.titanium.annotation.config.ConfigFile;
@@ -97,7 +98,7 @@ public abstract class ModuleController {
         EventManager.mod(FMLCommonSetupEvent.class).process(fmlClientSetupEvent -> this.modPluginManager.execute(PluginPhase.COMMON_SETUP)).subscribe();
         EventManager.mod(BuildCreativeModeTabContentsEvent.class).process(buildCreativeModeTabContentsEvent -> {
             for (TitaniumTab titaniumTab : titaniumTabs) {
-                if (titaniumTab.getIdentifier().equals(buildCreativeModeTabContentsEvent.getTabKey().identifier())) {
+                if (titaniumTab.getIdentifier().equals(buildCreativeModeTabContentsEvent.getTabKey().location())) {
                     for (Item item : titaniumTab.getTabList()) {
                         if (item instanceof ISpecialCreativeTabItem specialCreativeTabItem){
                             specialCreativeTabItem.addToTab(buildCreativeModeTabContentsEvent);

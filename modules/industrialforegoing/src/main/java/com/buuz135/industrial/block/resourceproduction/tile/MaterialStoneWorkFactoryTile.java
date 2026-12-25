@@ -49,7 +49,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -74,7 +74,7 @@ import java.util.function.BiFunction;
 
 public class MaterialStoneWorkFactoryTile extends IndustrialProcessingTile<MaterialStoneWorkFactoryTile> {
 
-    public static Identifier DEFAULT = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "stonework_generate/cobblestone");
+    public static ResourceLocation DEFAULT = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "stonework_generate/cobblestone");
 
     private int maxProgress;
     private int powerPerOperation;
@@ -96,7 +96,7 @@ public class MaterialStoneWorkFactoryTile extends IndustrialProcessingTile<Mater
     @Save
     private String generatorRecipe;
     private String previousGeneratorRecipeString;
-    private Identifier cachedGeneratorRecipeResourceLocation;
+    private ResourceLocation cachedGeneratorRecipeResourceLocation;
     @Save
     private SidedInventoryComponent<MaterialStoneWorkFactoryTile> inventoryFirst;
     @Save
@@ -325,9 +325,9 @@ public class MaterialStoneWorkFactoryTile extends IndustrialProcessingTile<Mater
                 || process(inventoryGenerator, inventoryFirst, ACTION_RECIPES[firstRecipeId], true);
     }
 
-    private Identifier getGeneratorRecipeLocation() {
+    private ResourceLocation getGeneratorRecipeLocation() {
         if (generatorRecipe != null && !generatorRecipe.equals(previousGeneratorRecipeString)) {
-            cachedGeneratorRecipeResourceLocation = Identifier.parse(generatorRecipe);
+            cachedGeneratorRecipeResourceLocation = ResourceLocation.parse(generatorRecipe);
             // Strings are immutable so this is fine.
             previousGeneratorRecipeString = generatorRecipe;
         }
@@ -338,16 +338,16 @@ public class MaterialStoneWorkFactoryTile extends IndustrialProcessingTile<Mater
         var recipes = CraftingUtils.getRecipeHolders(this.level, ModuleCore.STONEWORK_GENERATE_TYPE.get());
         for (RecipeHolder<StoneWorkGenerateRecipe> recipe : recipes) {
 
-            if (recipe.id().identifier().equals(this.getGeneratorRecipeLocation())) {
+            if (recipe.id().location().equals(this.getGeneratorRecipeLocation())) {
                 return Optional.of(recipe.value());
             }
         }
-        return recipes.stream().filter(stoneWorkGenerateRecipe -> stoneWorkGenerateRecipe.id().identifier().equals(DEFAULT)).map(RecipeHolder::value).findFirst();
+        return recipes.stream().filter(stoneWorkGenerateRecipe -> stoneWorkGenerateRecipe.id().location().equals(DEFAULT)).map(RecipeHolder::value).findFirst();
     }
 
-    public Identifier getNextRecipe(boolean next) {
+    public ResourceLocation getNextRecipe(boolean next) {
         if (generatorRecipe != null) {
-            List<Identifier> rls = CraftingUtils.getRecipeHolders(this.level, ModuleCore.STONEWORK_GENERATE_TYPE.get()).stream().map(recipe -> recipe.id().identifier()).toList();
+            List<ResourceLocation> rls = CraftingUtils.getRecipeHolders(this.level, ModuleCore.STONEWORK_GENERATE_TYPE.get()).stream().map(recipe -> recipe.id().location()).toList();
             if (rls.isEmpty()) return DEFAULT;
             int currentIndex = rls.indexOf(this.getGeneratorRecipeLocation());
             if (next) {

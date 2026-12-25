@@ -14,13 +14,13 @@ Multiblock Reactors, Turbines, Reprocessors, Fluidizers and Energizers, rewritte
 [[dependencies.bigreactors]]
 modId="neoforge"
 type="required"
-versionRange="[${neo_version},)"
+versionRange="[21.6.20-beta,21.9)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.bigreactors]]
 modId="minecraft"
 type="required"
-versionRange="[${minecraft_version}]"
+versionRange="[1.21.6,1.21.8]"
 ordering="NONE"
 side="BOTH"

@@ -9,10 +9,10 @@ import com.refinedmods.refinedstorage.common.content.Blocks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import com.refinedmods.refinedstorage.common.past.SubmitNodeCollector;
+import com.refinedmods.refinedstorage.common.past.BlockEntityRenderer;
+import com.refinedmods.refinedstorage.common.past.CrumblingOverlay;
+import com.refinedmods.refinedstorage.common.past.CameraRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.Mth;
@@ -35,7 +35,7 @@ public class StorageMonitorBlockEntityRenderer
     public void extractRenderState(final StorageMonitorBlockEntity blockEntity,
                                    final StorageMonitorBlockEntityRenderState state,
                                    final float partialTicks, final Vec3 cameraPosition,
-                                   final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+                                   final @Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.configuredResource = blockEntity.getConfiguredResource();
         state.direction = Blocks.INSTANCE.getStorageMonitor().getDirection(blockEntity.getBlockState());

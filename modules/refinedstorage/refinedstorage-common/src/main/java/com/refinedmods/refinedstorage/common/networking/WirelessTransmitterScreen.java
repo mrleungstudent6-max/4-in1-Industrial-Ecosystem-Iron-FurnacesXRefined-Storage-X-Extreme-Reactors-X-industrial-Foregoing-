@@ -8,7 +8,7 @@ import com.refinedmods.refinedstorage.common.support.widget.RedstoneModeSideButt
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -16,7 +16,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTr
 
 public class WirelessTransmitterScreen extends AbstractBaseScreen<WirelessTransmitterContainerMenu> {
     private static final MutableComponent INACTIVE = createTranslation("gui", "wireless_transmitter.inactive");
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/wireless_transmitter.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/wireless_transmitter.png");
 
     private final TransmittingIcon icon;
 
@@ -41,7 +41,7 @@ public class WirelessTransmitterScreen extends AbstractBaseScreen<WirelessTransm
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

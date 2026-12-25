@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.networking;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -19,7 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
@@ -54,10 +55,10 @@ public class CableBlock extends AbstractColoredBlock<CableBlock>
         );
     private static final Component HELP = createTranslation("item", "cable.help");
 
-    private final Identifier id;
+    private final ResourceLocation id;
     private final BlockEntityProvider<AbstractCableBlockEntity> blockEntityProvider;
 
-    public CableBlock(final Identifier id,
+    public CableBlock(final ResourceLocation id,
                       final DyeColor color,
                       final MutableComponent name,
                       final BlockEntityProvider<AbstractCableBlockEntity> blockEntityProvider) {
@@ -161,10 +162,5 @@ public class CableBlock extends AbstractColoredBlock<CableBlock>
     @Override
     public BaseBlockItem createBlockItem() {
         return new NetworkNodeBlockItem(id, this, HELP);
-    }
-
-    @Override
-    protected boolean shouldChangedStateKeepBlockEntity(final BlockState oldState) {
-        return oldState.getBlock() instanceof CableBlock;
     }
 }

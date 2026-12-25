@@ -5,16 +5,16 @@ import com.mojang.math.Axis;
 import industrialnexus.extremereactors.block.DeviceBlock;
 import industrialnexus.extremereactors.entity.PartEntity;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import industrialnexus.extremereactors.client.past.SubmitNodeCollector;
+import industrialnexus.extremereactors.client.past.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import industrialnexus.extremereactors.client.past.BlockEntityRenderState;
+import industrialnexus.extremereactors.client.past.CrumblingOverlay;
+import industrialnexus.extremereactors.client.past.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -34,7 +34,7 @@ final class StatusRenderer implements BlockEntityRenderer<PartEntity, StatusRend
     private final Font font;
 
     StatusRenderer(BlockEntityRendererProvider.Context context) {
-        font = context.font();
+        font = context.getFont();
     }
 
     @Override
@@ -43,7 +43,7 @@ final class StatusRenderer implements BlockEntityRenderer<PartEntity, StatusRend
     }
 
     @Override
-    public void extractRenderState(PartEntity entity, State state, float partial, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
+    public void extractRenderState(PartEntity entity, State state, float partial, Vec3 camera, @Nullable CrumblingOverlay crumbling) {
         BlockEntityRenderer.super.extractRenderState(entity, state, partial, camera, crumbling);
         state.shown = entity.shown();
         state.facing = entity.facing();
@@ -70,7 +70,7 @@ final class StatusRenderer implements BlockEntityRenderer<PartEntity, StatusRend
 
         text(pose, collector, Component.translatable(KEY + (active ? "on" : "off")), 0.33f, 0.09f, active ? 0xff40ff40 : 0xff909090);
         text(pose, collector, Component.literal(PartScreen.percent(fill)), 0.22f, 0.16f, 0xffffffff);
-        var white = Boxes.sprite(Identifier.withDefaultNamespace("block/white_concrete"));
+        var white = Boxes.sprite(ResourceLocation.withDefaultNamespace("block/white_concrete"));
         float full = 2 * SCREEN * (float) fill;
         Boxes.submit(pose, collector, white, 0xff303840, LIGHT, true, -SCREEN, -0.03f, 0, SCREEN, 0.04f, 0.002f);
         Boxes.submit(pose, collector, white, 0xff20c040, LIGHT, true, -SCREEN, -0.03f, 0, -SCREEN + full, 0.04f, 0.004f);

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.support.widget;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -5,8 +6,6 @@ import com.refinedmods.refinedstorage.common.content.KeyMappings;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -26,17 +25,15 @@ public class SearchFieldWidget extends EditBox {
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
         final boolean wasFocused = isFocused();
-        final boolean result = super.mouseClicked(event, doubleClick);
-        final double mouseX = event.x();
-        final double mouseY = event.y();
+        final boolean result = super.mouseClicked(mouseX, mouseY, button);
         final boolean clickedWidget = mouseX >= getX()
             && mouseX < getX() + width
             && mouseY >= getY()
             && mouseY < getY() + height;
         setFocused(clickedWidget);
-        if (clickedWidget && event.button() == 1) {
+        if (clickedWidget && button == 1) {
             setValue("");
         } else if (wasFocused != isFocused()) {
             saveHistory();
@@ -45,23 +42,23 @@ public class SearchFieldWidget extends EditBox {
     }
 
     @Override
-    public boolean keyPressed(final KeyEvent event) {
+    public boolean keyPressed(final int key, final int scanCode, final int modifiers) {
         final boolean canLoseFocus = Platform.INSTANCE.canEditBoxLoseFocus(this);
         // The search field takes control over everything if it's active and focused.
         // Calculate this here because "shouldMoveControlToParent" may change the focus.
         final boolean havingControl = isActive() && isFocused();
         // Sometimes pressing a special key (like ESC) should return control to the parent.
-        if (havingControl && shouldMoveControlToParent(event.key(), canLoseFocus)) {
+        if (havingControl && shouldMoveControlToParent(key, canLoseFocus)) {
             return false;
         }
-        if (historyRelatedKeyPressed(event.key())) {
+        if (historyRelatedKeyPressed(key)) {
             return false;
         }
         if (Platform.INSTANCE.isKeyDown(KeyMappings.INSTANCE.getFocusSearchBar()) && canLoseFocus) {
             toggleFocus();
         }
         // Call the parent to process more special characters.
-        super.keyPressed(event);
+        super.keyPressed(key, scanCode, modifiers);
         return havingControl;
     }
 

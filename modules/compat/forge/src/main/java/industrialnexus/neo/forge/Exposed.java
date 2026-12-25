@@ -18,7 +18,7 @@ import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.capabilities.Capability;
@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 
 /** The storages of the bundled mods, for other mods. */
 final class Exposed {
-    private static final Identifier ID = Identifier.fromNamespaceAndPath("industrialnexus", "storage");
+    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("industrialnexus", "storage");
 
     private Exposed() {}
 

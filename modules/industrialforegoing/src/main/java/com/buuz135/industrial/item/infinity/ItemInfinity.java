@@ -19,6 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.buuz135.industrial.item.infinity;
 
 import com.buuz135.industrial.IndustrialForegoing;
@@ -55,7 +56,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -182,7 +183,7 @@ public class ItemInfinity extends IFCustomItem implements MenuProvider, IButtonH
     @Override
     public int getBarWidth(ItemStack stack) {
         Supplier<Supplier<Boolean>> checker = () -> () -> false;
-        if (FMLEnvironment.getDist().isClient()) checker = () -> Minecraft.getInstance()::hasShiftDown;
+        if (FMLEnvironment.getDist().isClient()) checker = () -> net.minecraft.client.gui.screens.Screen::hasShiftDown;
         if (!checker.get().get()) { //hasShiftDown
             int fuel = getFuelFromStack(stack);
             return (int) Math.round(fuel * 13D / 1_000_000D);
@@ -195,7 +196,7 @@ public class ItemInfinity extends IFCustomItem implements MenuProvider, IButtonH
     @Override
     public int getBarColor(ItemStack p_150901_) {
         Supplier<Supplier<Boolean>> checker = () -> () -> false;
-        if (FMLEnvironment.getDist().isClient()) checker = () -> Minecraft.getInstance()::hasShiftDown;
+        if (FMLEnvironment.getDist().isClient()) checker = () -> net.minecraft.client.gui.screens.Screen::hasShiftDown;
         return !checker.get().get() ? 0xcb00ff /*Purple*/ : 0x00d0ff /*Cyan*/;
     }
 
@@ -298,8 +299,8 @@ public class ItemInfinity extends IFCustomItem implements MenuProvider, IButtonH
     @Override
     public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
         var attributes = super.getDefaultAttributeModifiers(stack);
-        attributes = attributes.withModifierAdded(Attributes.ATTACK_DAMAGE, new AttributeModifier(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "base_attack_damage"), 3, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.ANY);
-        attributes = attributes.withModifierAdded(Attributes.ATTACK_SPEED, new AttributeModifier(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "base_attack_speed"), -2.5D, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.ANY);
+        attributes = attributes.withModifierAdded(Attributes.ATTACK_DAMAGE, new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "base_attack_damage"), 3, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.ANY);
+        attributes = attributes.withModifierAdded(Attributes.ATTACK_SPEED, new AttributeModifier(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "base_attack_speed"), -2.5D, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.ANY);
         return attributes;
     }
 

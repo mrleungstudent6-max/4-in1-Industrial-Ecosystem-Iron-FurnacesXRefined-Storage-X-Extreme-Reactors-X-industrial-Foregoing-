@@ -26,8 +26,8 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -68,11 +68,11 @@ public class PortableGridItemModel implements ItemModel {
     @Override
     public void update(final ItemStackRenderState renderState, final ItemStack stack,
                        final ItemModelResolver resolver, final ItemDisplayContext itemDisplayContext,
-                       @Nullable final ClientLevel clientLevel, @Nullable final ItemOwner itemOwner, final int i) {
+                       @Nullable final ClientLevel clientLevel, @Nullable final LivingEntity itemOwner, final int i) {
         renderState.appendModelIdentityElement(this);
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
-        layer.setRenderType(Sheets.translucentBlockItemSheet());
+        layer.setRenderType(Sheets.translucentItemSheet());
         final PortableGridBlockItemRenderInfo renderInfo = PortableGridBlockItem.getRenderInfo(stack);
         renderState.appendModelIdentityElement(renderInfo);
         layer.prepareQuadList().addAll(renderInfo.active() ? activeBaseQuads : inactiveBaseQuads);
@@ -90,7 +90,7 @@ public class PortableGridItemModel implements ItemModel {
         }
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
-        layer.setRenderType(Sheets.translucentBlockItemSheet());
+        layer.setRenderType(Sheets.translucentItemSheet());
         layer.setTransform(diskTransforms.get(itemDisplayContext));
         layer.prepareQuadList().addAll(diskQuads);
         layer.prepareQuadList().addAll(ledQuadsByState.get(disk.state()));
@@ -134,10 +134,10 @@ public class PortableGridItemModel implements ItemModel {
             final ModelBaker baker = bakingContext.blockModelBaker();
             final ResolvedModel activeBaseModel = baker.getModel(PortableGridRenderingProperties.ACTIVE_MODEL);
             final List<BakedQuad> activeBaseQuads = activeBaseModel
-                .bakeTopGeometry(activeBaseModel.getTopTextureSlots(), baker, BlockModelRotation.IDENTITY).getAll();
+                .bakeTopGeometry(activeBaseModel.getTopTextureSlots(), baker, BlockModelRotation.X0_Y0).getAll();
             final ResolvedModel inactiveBaseModel = baker.getModel(PortableGridRenderingProperties.INACTIVE_MODEL);
             final List<BakedQuad> inactiveBaseQuads = inactiveBaseModel
-                .bakeTopGeometry(inactiveBaseModel.getTopTextureSlots(), baker, BlockModelRotation.IDENTITY).getAll();
+                .bakeTopGeometry(inactiveBaseModel.getTopTextureSlots(), baker, BlockModelRotation.X0_Y0).getAll();
             final Map<Item, List<BakedQuad>> diskQuads = RefinedStorageClientApi.INSTANCE.getDiskModelsByItem()
                 .entrySet()
                 .stream()
@@ -161,7 +161,7 @@ public class PortableGridItemModel implements ItemModel {
                 ModelRenderProperties.fromResolvedModel(baker, activeBaseModel, activeBaseModel.getTopTextureSlots()));
         }
 
-        private static Identifier getLedModel(final StorageState state) {
+        private static ResourceLocation getLedModel(final StorageState state) {
             return switch (state) {
                 case NONE -> throw new IllegalArgumentException("Unexpected state: " + state);
                 case INACTIVE -> PortableGridRenderingProperties.INACTIVE_LED_MODEL;

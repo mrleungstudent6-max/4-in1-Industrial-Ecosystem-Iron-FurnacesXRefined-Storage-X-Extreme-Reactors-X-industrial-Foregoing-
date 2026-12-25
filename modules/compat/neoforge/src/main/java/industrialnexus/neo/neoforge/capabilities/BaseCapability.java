@@ -6,7 +6,7 @@
 // Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.capabilities;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -21,11 +21,11 @@ import org.jspecify.annotations.Nullable;
  * @param <C> Type of the additional context.
  */
 public abstract class BaseCapability<T, C extends @Nullable Object> {
-    private final Identifier name;
+    private final ResourceLocation name;
     private final Class<T> typeClass;
     private final Class<C> contextClass;
 
-    protected BaseCapability(Identifier name, Class<T> typeClass, Class<C> contextClass) {
+    protected BaseCapability(ResourceLocation name, Class<T> typeClass, Class<C> contextClass) {
         this.name = name;
         this.typeClass = typeClass;
         this.contextClass = contextClass;
@@ -34,7 +34,7 @@ public abstract class BaseCapability<T, C extends @Nullable Object> {
     /**
      * {@return the name of this capability}
      */
-    public final Identifier name() {
+    public final ResourceLocation name() {
         return name;
     }
 

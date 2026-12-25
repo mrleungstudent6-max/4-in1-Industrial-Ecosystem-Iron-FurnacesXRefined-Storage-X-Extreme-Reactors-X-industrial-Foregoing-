@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.preview;
 
+import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResourceKey;
@@ -15,7 +16,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
 import static com.refinedmods.refinedstorage.common.autocrafting.preview.AutocraftingPreviewScreen.REQUEST_BUTTON_HEIGHT;
@@ -49,9 +49,9 @@ class AutocraftingRequestButton extends AbstractButton {
     }
 
     @Override
-    protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
+    protected void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                    final float partialTicks) {
-        renderDefaultSprite(graphics);
+        ClientPlatformUtil.renderButtonBackground(graphics, this);
         renderResourceIcon(graphics);
         final int yOffset = SmallText.isSmall() ? 8 : 5;
         text.render(graphics, getX() + 3 + 16 + 3, getY() + yOffset, Minecraft.getInstance().font, isHovered,
@@ -71,7 +71,7 @@ class AutocraftingRequestButton extends AbstractButton {
     }
 
     @Override
-    public void onPress(final InputWithModifiers inputWithModifiers) {
+    public void onPress() {
         onPress.accept(request);
     }
 

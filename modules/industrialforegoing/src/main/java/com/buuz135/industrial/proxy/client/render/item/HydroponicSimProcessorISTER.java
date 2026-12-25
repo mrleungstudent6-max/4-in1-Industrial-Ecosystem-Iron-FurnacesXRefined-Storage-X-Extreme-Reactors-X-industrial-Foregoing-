@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemModels;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.ResolvableModel;
-import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -21,10 +21,10 @@ public record HydroponicSimProcessorISTER(ItemModel base) implements ItemModel {
 
     @Override
     public void update(ItemStackRenderState output, ItemStack stack, ItemModelResolver resolver, ItemDisplayContext context,
-                       ClientLevel level, ItemOwner owner, int seed) {
+                       ClientLevel level, LivingEntity owner, int seed) {
         var tag = stack.get(IFAttachments.HYDROPONIC_SIMULATION_PROCESSOR);
         ItemStack crop = tag == null ? ItemStack.EMPTY : new HydroponicSimulationProcessorItem.Simulation(tag).getCrop();
-        boolean showCrop = context == ItemDisplayContext.GUI && Minecraft.getInstance().hasShiftDown();
+        boolean showCrop = context == ItemDisplayContext.GUI && net.minecraft.client.gui.screens.Screen.hasShiftDown();
         if (crop.isEmpty() || !showCrop) base.update(output, stack, resolver, context, level, owner, seed);
         if (!crop.isEmpty() && crop.getItem() != stack.getItem()) {
             if (showCrop) {
@@ -41,18 +41,18 @@ public record HydroponicSimProcessorISTER(ItemModel base) implements ItemModel {
 
     private static class CropPreview implements net.minecraft.client.renderer.special.SpecialModelRenderer<ItemStackRenderState> {
         @Override
-        public void submit(ItemStackRenderState state, ItemDisplayContext context, com.mojang.blaze3d.vertex.PoseStack pose,
-                           net.minecraft.client.renderer.SubmitNodeCollector collector, int light, int overlay, boolean foil, int outlineColor) {
+        public void render(ItemStackRenderState state, ItemDisplayContext context, com.mojang.blaze3d.vertex.PoseStack pose,
+                           net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay, boolean foil) {
             if (state == null) return;
             pose.pushPose();
             pose.translate(0.65, 0.3, 0.8);
             pose.scale(0.5F, 0.5F, 0.5F);
-            state.submit(pose, collector, light, overlay, outlineColor);
+            state.render(pose, buffers, light, overlay);
             pose.popPose();
         }
 
         @Override
-        public void getExtents(java.util.function.Consumer<org.joml.Vector3fc> output) {
+        public void getExtents(java.util.Set<org.joml.Vector3f> output) {
         }
 
         @Override

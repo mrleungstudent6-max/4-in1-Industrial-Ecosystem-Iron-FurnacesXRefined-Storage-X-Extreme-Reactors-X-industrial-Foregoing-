@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-import com.mojang.math.OctahedralGroup;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -18,7 +17,7 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -77,12 +76,12 @@ class CableBlockStateModel implements BlockStateModel {
 
     public static BlockModelRotation getRotation(final Direction direction) {
         return switch (direction) {
-            case NORTH -> BlockModelRotation.get(OctahedralGroup.IDENTITY);
-            case SOUTH -> BlockModelRotation.get(OctahedralGroup.ROT_180_FACE_XZ);
-            case EAST -> BlockModelRotation.get(OctahedralGroup.ROT_90_Y_NEG);
-            case WEST -> BlockModelRotation.get(OctahedralGroup.ROT_90_Y_POS);
-            case UP -> BlockModelRotation.get(OctahedralGroup.ROT_90_X_POS);
-            case DOWN -> BlockModelRotation.get(OctahedralGroup.ROT_90_X_NEG);
+            case NORTH -> BlockModelRotation.X0_Y0;
+            case SOUTH -> BlockModelRotation.X0_Y180;
+            case EAST -> BlockModelRotation.X0_Y90;
+            case WEST -> BlockModelRotation.X0_Y270;
+            case UP -> BlockModelRotation.X270_Y0;
+            case DOWN -> BlockModelRotation.X90_Y0;
         };
     }
 
@@ -92,7 +91,7 @@ class CableBlockStateModel implements BlockStateModel {
         public List<BlockModelPart> compute(final ModelBaker modelBaker) {
             final List<BlockModelPart> parts = new ArrayList<>();
             parts.add(modelBaker.compute(new CoreSharedOperationKey(color)));
-            final Identifier extensionModel = createIdentifier("block/cable/extension/" + color.getName());
+            final ResourceLocation extensionModel = createIdentifier("block/cable/extension/" + color.getName());
             for (final Direction direction : Direction.values()) {
                 if (connections.isConnected(direction)) {
                     parts.add(SimpleModelWrapper.bake(modelBaker, extensionModel, getRotation(direction)));
@@ -107,7 +106,7 @@ class CableBlockStateModel implements BlockStateModel {
         @Override
         public BlockModelPart compute(final ModelBaker modelBaker) {
             return SimpleModelWrapper.bake(modelBaker, createIdentifier("block/cable/core/" + color.getName()),
-                BlockModelRotation.IDENTITY);
+                BlockModelRotation.X0_Y0);
         }
     }
 }

@@ -34,12 +34,11 @@ import com.buuz135.industrial.utils.Reference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 import java.util.ArrayList;
@@ -48,7 +47,7 @@ import java.util.List;
 
 public class GuiConveyor extends AbstractContainerScreen<ContainerConveyor> implements ICanSendNetworkMessage {
 
-    public static final Identifier BG_TEXTURE = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/conveyor.png");
+    public static final ResourceLocation BG_TEXTURE = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/conveyor.png");
 
     private ConveyorUpgrade upgrade;
     private List<IGuiComponent> componentList;
@@ -119,11 +118,9 @@ public class GuiConveyor extends AbstractContainerScreen<ContainerConveyor> impl
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) { //mouseClicked
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int mouseButton = event.button();
-        boolean click = super.mouseClicked(event, doubleClick);
+    public boolean mouseClicked(double mouseX, double mouseY, int button) { //mouseClicked
+        int mouseButton = button;
+        boolean click = super.mouseClicked(mouseX, mouseY, button);
         for (IGuiComponent iGuiComponent : componentList) {
             if (iGuiComponent.isInside(mouseX - x, mouseY - y)) {
                 if (iGuiComponent.handleClick(this, x, y, mouseX, mouseY))

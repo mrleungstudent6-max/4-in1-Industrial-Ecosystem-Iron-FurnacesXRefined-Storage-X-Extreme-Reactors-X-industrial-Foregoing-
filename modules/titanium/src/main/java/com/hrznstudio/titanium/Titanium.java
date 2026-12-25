@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.hrznstudio.titanium;
 
 import com.hrznstudio.titanium._impl.creative.CreativeFEGeneratorBlock;
@@ -35,7 +36,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -99,9 +100,9 @@ public class Titanium extends ModuleController {
             .registerTyped(Registries.DATA_COMPONENT_TYPE, "augments", () -> DataComponentType.<Map<String, Float>>builder()
                 .persistent(Codec.unboundedMap(Codec.STRING, Codec.FLOAT))
                 .build());
-        if (!FMLLoader.getCurrent().isProduction()) { //ENABLE IN DEV
+        if (!FMLLoader.isProduction()) { //ENABLE IN DEV
             TestSerializableRecipe.SERIALIZER = getRegistries().registerGeneric(Registries.RECIPE_SERIALIZER, "test_serializer", () -> GenericSerializer.create(TestSerializableRecipe.class, TestSerializableRecipe.RECIPE_TYPE::value, TestSerializableRecipe.CODEC));
-            TestSerializableRecipe.RECIPE_TYPE = getRegistries().registerGeneric(Registries.RECIPE_TYPE, "test_recipe_type", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(MODID, "test_recipe_type")));
+            TestSerializableRecipe.RECIPE_TYPE = getRegistries().registerGeneric(Registries.RECIPE_TYPE, "test_recipe_type", () -> RecipeType.simple(ResourceLocation.fromNamespaceAndPath(MODID, "test_recipe_type")));
             TestBlock.TEST = getRegistries().registerBlockWithTile("block_test", () -> (TestBlock) new TestBlock(), null);
             TwentyFourTestBlock.TEST = getRegistries().registerBlockWithTile("block_twenty_four_test", () -> (TwentyFourTestBlock) new TwentyFourTestBlock(), null);
             AssetTestBlock.TEST = getRegistries().registerBlockWithTile("block_asset_test", () -> (AssetTestBlock) new AssetTestBlock(), null);
@@ -115,7 +116,7 @@ public class Titanium extends ModuleController {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        if (!FMLLoader.getCurrent().isProduction()) {
+        if (!FMLLoader.isProduction()) {
             //event.enqueueWork(TestSerializableRecipe::initializeExamples);
         }
         RewardManager.get().getRewards().values().forEach(rewardGiver -> rewardGiver.getRewards().forEach(reward -> reward.register(Dist.DEDICATED_SERVER)));
@@ -132,7 +133,7 @@ public class Titanium extends ModuleController {
         player.level().getServer().execute(() -> {
             RewardWorldStorage storage = RewardWorldStorage.get(player.level().getServer().getLevel(Level.OVERWORLD));
             if (!storage.getConfiguredPlayers().contains(event.getEntity().getUUID())) {
-                for (Identifier collectRewardsIdentifier : RewardManager.get().collectRewardsIdentifiers(event.getEntity().getUUID())) {
+                for (ResourceLocation collectRewardsIdentifier : RewardManager.get().collectRewardsIdentifiers(event.getEntity().getUUID())) {
                     Reward reward = RewardManager.get().getReward(collectRewardsIdentifier);
                     storage.add(event.getEntity().getUUID(), reward.getIdentifier(), reward.getOptions()[0]);
                 }

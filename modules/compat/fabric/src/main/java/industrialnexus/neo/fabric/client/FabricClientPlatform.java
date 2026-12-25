@@ -4,7 +4,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -43,17 +43,17 @@ public final class FabricClientPlatform implements ClientPlatform {
 
     /** The look of a fluid as its mod told Fabric. */
     private record Look(Fluid fluid) implements IClientFluidTypeExtensions {
-        private @Nullable Identifier texture(int index) {
+        private @Nullable ResourceLocation texture(int index) {
             var handler = FluidRenderHandlerRegistry.INSTANCE.get(fluid);
             TextureAtlasSprite[] sprites = handler == null ? null : handler.getFluidSprites(null, null, fluid.defaultFluidState());
             return sprites == null || sprites.length <= index || sprites[index] == null ? null : sprites[index].contents().name();
         }
 
         @Override
-        public Identifier getStillTexture() { return texture(0); }
+        public ResourceLocation getStillTexture() { return texture(0); }
 
         @Override
-        public Identifier getFlowingTexture() { return texture(1); }
+        public ResourceLocation getFlowingTexture() { return texture(1); }
 
         @Override
         public int getTintColor() { return FluidVariantRendering.getColor(FluidVariant.of(fluid)) | 0xFF000000; }

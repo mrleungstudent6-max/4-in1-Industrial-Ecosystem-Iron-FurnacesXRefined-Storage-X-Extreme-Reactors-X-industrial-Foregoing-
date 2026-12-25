@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.constructordestructor;
 
 import com.refinedmods.refinedstorage.common.content.BlockColorMap;
@@ -13,7 +14,7 @@ import com.refinedmods.refinedstorage.common.util.IdentifierUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,10 +25,10 @@ public class DestructorBlock extends AbstractConstructorDestructorBlock<
     > implements BlockItemProvider<BaseBlockItem> {
     private static final Component HELP = IdentifierUtil.createTranslation("item", "destructor.help");
 
-    private final Identifier id;
+    private final ResourceLocation id;
     private final BlockEntityProvider<AbstractDestructorBlockEntity> blockEntityProvider;
 
-    public DestructorBlock(final Identifier id,
+    public DestructorBlock(final ResourceLocation id,
                            final DyeColor color,
                            final MutableComponent name,
                            final BlockEntityProvider<AbstractDestructorBlockEntity> blockEntityProvider) {
@@ -53,10 +54,5 @@ public class DestructorBlock extends AbstractConstructorDestructorBlock<
     @Override
     public BaseBlockItem createBlockItem() {
         return new NetworkNodeBlockItem(id, this, HELP);
-    }
-
-    @Override
-    protected boolean shouldChangedStateKeepBlockEntity(final BlockState oldState) {
-        return oldState.getBlock() instanceof DestructorBlock;
     }
 }

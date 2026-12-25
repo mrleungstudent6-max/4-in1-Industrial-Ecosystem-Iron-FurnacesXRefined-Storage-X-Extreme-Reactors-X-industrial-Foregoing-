@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -25,7 +26,7 @@ import java.util.Set;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
@@ -33,8 +34,8 @@ import org.jspecify.annotations.Nullable;
 
 public class RefinedStorageClientApiImpl implements RefinedStorageClientApi {
     private final Map<Class<?>, ResourceRendering> resourceRenderingMap = new HashMap<>();
-    private final Map<Item, Identifier> diskModelsByItem = new HashMap<>();
-    private final Set<Identifier> diskModels = new HashSet<>();
+    private final Map<Item, ResourceLocation> diskModelsByItem = new HashMap<>();
+    private final Set<ResourceLocation> diskModels = new HashSet<>();
     private final GridInsertionHintsImpl gridInsertionHints = new GridInsertionHintsImpl(
         new ItemGridInsertionHint(),
         new SingleItemGridInsertionHint()
@@ -75,18 +76,18 @@ public class RefinedStorageClientApiImpl implements RefinedStorageClientApi {
     }
 
     @Override
-    public void registerDiskModel(final Item item, final Identifier model) {
+    public void registerDiskModel(final Item item, final ResourceLocation model) {
         diskModelsByItem.put(item, model);
         diskModels.add(model);
     }
 
     @Override
-    public Set<Identifier> getDiskModels() {
+    public Set<ResourceLocation> getDiskModels() {
         return diskModels;
     }
 
     @Override
-    public Map<Item, Identifier> getDiskModelsByItem() {
+    public Map<Item, ResourceLocation> getDiskModelsByItem() {
         return Collections.unmodifiableMap(diskModelsByItem);
     }
 

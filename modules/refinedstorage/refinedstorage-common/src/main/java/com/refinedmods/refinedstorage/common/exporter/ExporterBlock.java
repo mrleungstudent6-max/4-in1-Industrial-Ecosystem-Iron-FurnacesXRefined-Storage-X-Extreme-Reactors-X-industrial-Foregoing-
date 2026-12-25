@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.exporter;
 
 import com.refinedmods.refinedstorage.common.content.BlockColorMap;
@@ -19,7 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
@@ -40,12 +41,12 @@ public class ExporterBlock extends AbstractDirectionalCableBlock
     private static final AbstractBlockEntityTicker<AbstractExporterBlockEntity> TICKER =
         new NetworkNodeBlockEntityTicker<>(BlockEntities.INSTANCE::getExporter);
 
-    private final Identifier id;
+    private final ResourceLocation id;
     private final DyeColor color;
     private final MutableComponent name;
     private final BlockEntityProvider<AbstractExporterBlockEntity> blockEntityProvider;
 
-    public ExporterBlock(final Identifier id,
+    public ExporterBlock(final ResourceLocation id,
                          final DyeColor color,
                          final MutableComponent name,
                          final BlockEntityProvider<AbstractExporterBlockEntity> blockEntityProvider) {
@@ -99,10 +100,5 @@ public class ExporterBlock extends AbstractDirectionalCableBlock
     @Override
     public BaseBlockItem createBlockItem() {
         return new NetworkNodeBlockItem(id, this, HELP);
-    }
-
-    @Override
-    protected boolean shouldChangedStateKeepBlockEntity(final BlockState oldState) {
-        return oldState.getBlock() instanceof ExporterBlock;
     }
 }

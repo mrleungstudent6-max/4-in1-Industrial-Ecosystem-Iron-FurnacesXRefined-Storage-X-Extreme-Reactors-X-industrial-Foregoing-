@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.controller;
 
 import com.refinedmods.refinedstorage.common.content.BlockProperties;
@@ -7,7 +8,7 @@ import com.refinedmods.refinedstorage.common.support.ColorableBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
@@ -35,7 +36,7 @@ public abstract class AbstractControllerBlock<I extends BlockItem>
     private final ControllerBlockEntityTicker ticker;
     private final DyeColor color;
 
-    protected AbstractControllerBlock(final Identifier id,
+    protected AbstractControllerBlock(final ResourceLocation id,
                                       final ControllerType type,
                                       final MutableComponent name,
                                       final ControllerBlockEntityTicker ticker,

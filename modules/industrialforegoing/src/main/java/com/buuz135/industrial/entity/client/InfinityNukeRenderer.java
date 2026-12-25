@@ -29,26 +29,25 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 
 public class InfinityNukeRenderer extends EntityRenderer<InfinityNukeEntity, InfinityNukeRenderer.State> {
 
-    public static final Identifier NUKE = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/entity/infinity_nuke_entity.png");
+    public static final ResourceLocation NUKE = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/entity/infinity_nuke_entity.png");
     private final InfinityNukeModel nukeModel;
     private final InfinityNukeModelArmed nukeModelArmed;
     private final InfinityNukeModelArmed nukeModelArmedBig;
 
-    public static final ModelLayerLocation NUKE_LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "infinity_nuke_entity"), "main");
-    public static final ModelLayerLocation NUKE_ARMED_LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "infinity_nuke_entity"), "armed");
-    public static final ModelLayerLocation NUKE_ARMED_BIG_LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "infinity_nuke_entity"), "armed_big");
+    public static final ModelLayerLocation NUKE_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "infinity_nuke_entity"), "main");
+    public static final ModelLayerLocation NUKE_ARMED_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "infinity_nuke_entity"), "armed");
+    public static final ModelLayerLocation NUKE_ARMED_BIG_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "infinity_nuke_entity"), "armed_big");
 
 
     public InfinityNukeRenderer(EntityRendererProvider.Context p_174008_) {
@@ -74,7 +73,7 @@ public class InfinityNukeRenderer extends EntityRenderer<InfinityNukeEntity, Inf
     }
 
     @Override
-    public void submit(InfinityNukeRenderer.State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void render(InfinityNukeRenderer.State state, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.pushPose();
         pose.mulPose(Axis.ZP.rotationDegrees(state.xRot - 180.0F));
         pose.translate(0, -1.35, 0.05);
@@ -82,14 +81,14 @@ public class InfinityNukeRenderer extends EntityRenderer<InfinityNukeEntity, Inf
             float wobble = state.ageInTicks * 3.0F;
             pose.translate(Math.sin(wobble) * 0.06, 0, Math.cos(wobble) * 0.06);
         }
-        collector.submitModel(state.armed ? nukeModelArmed : nukeModel, Unit.INSTANCE, pose, (state.armed ? nukeModelArmed : nukeModel).renderType(NUKE), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        (state.armed ? nukeModelArmed : nukeModel).renderToBuffer(pose, buffers.getBuffer((state.armed ? nukeModelArmed : nukeModel).renderType(NUKE)), light, OverlayTexture.NO_OVERLAY);
         if (state.exploding) {
             float offset = (state.ageInTicks + 10) * state.ticksExploding / 50000.0F;
-            var swirl = RenderTypes.energySwirl(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial_clean.png"), offset, offset);
-            collector.order(1).submitModel(nukeModelArmedBig, Unit.INSTANCE, pose, swirl, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+            var swirl = RenderType.energySwirl(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial_clean.png"), offset, offset);
+            nukeModelArmedBig.renderToBuffer(pose, buffers.getBuffer(swirl), light, OverlayTexture.NO_OVERLAY);
         }
         pose.popPose();
-        super.submit(state, pose, collector, camera);
+        super.render(state, pose, buffers, light);
     }
 
     public static class State extends ThrownTridentRenderState {

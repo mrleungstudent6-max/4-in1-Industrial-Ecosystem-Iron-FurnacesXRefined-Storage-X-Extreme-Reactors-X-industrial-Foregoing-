@@ -5,12 +5,13 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.hrznstudio.titanium.network;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -29,7 +30,7 @@ import java.util.function.Consumer;
 
 public class NetworkHandler {
     private final String namespace;
-    private final Map<Class<? extends Message>, Identifier> ids = new HashMap<>();
+    private final Map<Class<? extends Message>, ResourceLocation> ids = new HashMap<>();
     private final List<Consumer<PayloadRegistrar>> registrar = new ArrayList<>();
     private int i;
 
@@ -46,10 +47,10 @@ public class NetworkHandler {
 
     public <REQ extends Message> void registerMessage(String name, Class<REQ> message) {
         i++;
-        final Identifier id = Identifier.fromNamespaceAndPath(namespace, name);
+        final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace, name);
         ids.put(message, id);
-        registrar.add(reg -> reg.playBidirectional(
-            new CustomPacketPayload.Type<>(id), StreamCodec.of((buffer, payload) -> {
+        final CustomPacketPayload.Type<MessageWrapper> type = new CustomPacketPayload.Type<>(id);
+        final StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, MessageWrapper> codec = StreamCodec.of((buffer, payload) -> {
                 payload.message.toBytes(buffer);
             }, buffer -> {
                 try {
@@ -59,9 +60,18 @@ public class NetworkHandler {
                 } catch (InstantiationException | InvocationTargetException | NoSuchMethodException | IllegalAccessException e) {
                     throw new RuntimeException(e);
                 }
-            }), (payload, context) -> payload.message.handleServerMessage(context),
-            (payload, context) -> payload.message.handleClientMessage(context)
-        ));
+            });
+        registrar.add(reg -> {
+            try {
+                reg.playBidirectional(type, codec, (payload, context) -> payload.message.handleServerMessage(context),
+                    (payload, context) -> payload.message.handleClientMessage(context));
+            } catch (NoSuchMethodError e) { // The NeoForge for Minecraft 1.21.6 has one handler for both sides.
+                reg.playBidirectional(type, codec, (payload, context) -> {
+                    if (context.flow().isServerbound()) payload.message.handleServerMessage(context);
+                    else payload.message.handleClientMessage(context);
+                });
+            }
+        });
     }
 
     public void sendToServer(Message message) {
@@ -79,7 +89,7 @@ public class NetworkHandler {
         }
     }
 
-    public record MessageWrapper(Identifier id, Message message) implements CustomPacketPayload {
+    public record MessageWrapper(ResourceLocation id, Message message) implements CustomPacketPayload {
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

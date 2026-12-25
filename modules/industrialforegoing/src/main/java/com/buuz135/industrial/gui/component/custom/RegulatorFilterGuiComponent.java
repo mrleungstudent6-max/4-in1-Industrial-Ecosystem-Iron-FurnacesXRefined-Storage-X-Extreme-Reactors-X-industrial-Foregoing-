@@ -36,14 +36,14 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
 public abstract class RegulatorFilterGuiComponent extends PositionedGuiComponent {
 
-    public static final Identifier BG_TEXTURE = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/conveyor.png");
+    public static final ResourceLocation BG_TEXTURE = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/conveyor.png");
 
     public RegulatorFilterGuiComponent(int x, int y, int xSize, int ySize) {
         super(x, y, xSize, ySize);
@@ -79,10 +79,10 @@ public abstract class RegulatorFilterGuiComponent extends PositionedGuiComponent
                     if (conveyor instanceof ICanSendNetworkMessage) {
                         CompoundTag compoundNBT = new CompoundTag();
                         int amount = (int) scrollY;
-                        if (Minecraft.getInstance().hasShiftDown()) {
+                        if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
                             amount *= getFilter().getSmallMultiplier();
                         }
-                        if (Minecraft.getInstance().hasControlDown()) {
+                        if (net.minecraft.client.gui.screens.Screen.hasControlDown()) {
                             amount *= getFilter().getBigMultiplier();
                         }
                         compoundNBT.putInt("Amount", amount);

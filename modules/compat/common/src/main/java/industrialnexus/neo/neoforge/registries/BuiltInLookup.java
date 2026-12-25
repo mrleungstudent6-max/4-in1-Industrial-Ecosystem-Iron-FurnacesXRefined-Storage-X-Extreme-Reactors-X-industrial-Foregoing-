@@ -10,6 +10,6 @@ final class BuiltInLookup {
     private BuiltInLookup() {}
 
     static @Nullable Registry<?> find(ResourceKey<? extends Registry<?>> key) {
-        return BuiltInRegistries.REGISTRY.getValue(key.identifier());
+        return BuiltInRegistries.REGISTRY.getValue(key.location());
     }
 }

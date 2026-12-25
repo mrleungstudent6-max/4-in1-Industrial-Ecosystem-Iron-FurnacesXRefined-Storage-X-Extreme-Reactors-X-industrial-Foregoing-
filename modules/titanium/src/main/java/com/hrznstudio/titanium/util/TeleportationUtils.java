@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 /*
  * This file is part of Titanium
  * Copyright (C) 2026, Horizon Studio <contact@hrznstudio.com>.
@@ -49,7 +50,7 @@ public class TeleportationUtils {
         passenger.teleport(new TeleportTransition(
             destWorld, repositionedEntity.position(), passenger.getDeltaMovement(), passenger.getYRot(), passenger.getXRot(), et -> {
             //Force our passenger to start riding the new entity again
-            et.startRiding(repositionedEntity, true, true);
+            et.startRiding(repositionedEntity, true);
             //Teleport "nested" passengers
             for (Entity pas : passengers) {
                 teleportPassenger(destWorld, et, pas);

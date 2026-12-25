@@ -2,7 +2,7 @@ package industrialnexus.neo;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.item.CreativeModeTab;
@@ -29,7 +29,7 @@ public final class Shims {
 
     public static <T extends BlockEntity> BlockEntityType<T> blockEntityType(BlockEntityType.BlockEntitySupplier<? extends T> factory, Set<Block> blocks) { return new BlockEntityType<>(factory, blocks); }
 
-    public static <T extends Recipe<?>> RecipeType<T> recipeType(Identifier id) {
+    public static <T extends Recipe<?>> RecipeType<T> recipeType(ResourceLocation id) {
         return new RecipeType<>() {
             @Override
             public String toString() { return id.toString(); }
@@ -48,5 +48,5 @@ public final class Shims {
 
     public static <T extends SavedData> SavedDataType<T> savedData(String id, Supplier<T> factory, Codec<T> codec, @org.jspecify.annotations.Nullable DataFixTypes fixes) { return savedData(id, factory, codec); }
 
-    public static net.minecraft.tags.TagKey<net.minecraft.world.item.Item> itemTag(Identifier id) { return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, id); }
+    public static net.minecraft.tags.TagKey<net.minecraft.world.item.Item> itemTag(ResourceLocation id) { return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, id); }
 }

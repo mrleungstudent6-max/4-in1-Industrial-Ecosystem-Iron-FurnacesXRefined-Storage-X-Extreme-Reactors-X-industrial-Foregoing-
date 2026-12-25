@@ -14,7 +14,7 @@ import java.util.Locale;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.refinedmods.refinedstorage.common.past.SubmitNodeCollector;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

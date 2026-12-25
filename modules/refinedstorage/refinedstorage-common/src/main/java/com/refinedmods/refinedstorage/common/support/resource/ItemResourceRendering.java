@@ -15,13 +15,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.refinedmods.refinedstorage.common.past.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -113,26 +113,11 @@ public enum ItemResourceRendering implements ResourceRendering {
             stack,
             ItemDisplayContext.GUI,
             level,
-            new ItemOwner() {
-                @Override
-                public Level level() {
-                    return level;
-                }
-
-                @Override
-                public Vec3 position() {
-                    return Vec3.ZERO;
-                }
-
-                @Override
-                public float getVisualRotationYInDegrees() {
-                    return 0;
-                }
-            },
+            null,
             (int) seed
         );
         poseStack.mulPose(IN_WORLD_SCALE);
         poseStack.last().normal().rotateX(Mth.DEG_TO_RAD * -45f);
-        renderState.submit(poseStack, nodes, light, OverlayTexture.NO_OVERLAY, 0);
+        nodes.submitItem(renderState, poseStack, light, OverlayTexture.NO_OVERLAY);
     }
 }

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.neoforge.datagen.recipe;
 
 import com.refinedmods.refinedstorage.common.content.Blocks;
@@ -11,7 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.crafting.Recipe;
@@ -88,7 +89,7 @@ public class RecoloringRecipeProvider extends RecipeProvider {
     }
 
     private ResourceKey<Recipe<?>> recipeId(final DyeColor color, final String suffix) {
-        final Identifier recipeId = createIdentifier("coloring/" + color.getName() + "_" + suffix);
+        final ResourceLocation recipeId = createIdentifier("coloring/" + color.getName() + "_" + suffix);
         return ResourceKey.create(Registries.RECIPE, recipeId);
     }
 

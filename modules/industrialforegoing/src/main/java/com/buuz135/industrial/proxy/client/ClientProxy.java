@@ -23,6 +23,8 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.proxy.client;
 
+import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
@@ -64,28 +66,27 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemTintSource;
-import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.context.ContextKey;
-import net.minecraft.world.entity.Avatar;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
@@ -111,12 +112,12 @@ import java.util.*;
 @EventBusSubscriber(Dist.CLIENT)
 public class ClientProxy extends CommonProxy {
 
-    public static final Identifier CAT_EARS_MODEL_ID = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/catears");
+    public static final ResourceLocation CAT_EARS_MODEL_ID = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/catears");
     public static final StandaloneModelKey<BlockStateModel> CAT_EARS_MODEL = new StandaloneModelKey<>(CAT_EARS_MODEL_ID::toString);
-    public static final Map<Identifier, StandaloneModelKey<BlockModelPart>> CONVEYOR_UPGRADES_CACHE = new HashMap<>();
-    public static final Map<Identifier, StandaloneModelKey<BlockModelPart>> TRANSPORTER_CACHE = new HashMap<>();
-    public static final ContextKey<UUID> PLAYER_ID = new ContextKey<>(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "player_id"));
-    public static Identifier GUI = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
+    public static final Map<ResourceLocation, StandaloneModelKey<BlockModelPart>> CONVEYOR_UPGRADES_CACHE = new HashMap<>();
+    public static final Map<ResourceLocation, StandaloneModelKey<BlockModelPart>> TRANSPORTER_CACHE = new HashMap<>();
+    public static final ContextKey<UUID> PLAYER_ID = new ContextKey<>(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "player_id"));
+    public static ResourceLocation GUI = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
 
     public static KeyMapping OPEN_BACKPACK;
 
@@ -142,14 +143,14 @@ public class ClientProxy extends CommonProxy {
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         OPEN_BACKPACK = new KeyMapping("key.industrialforegoing.backpack.desc", -1,
-                KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "category")));
+                "key.industrialforegoing.category");
         event.register(OPEN_BACKPACK);
     }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         if (OPEN_BACKPACK != null && OPEN_BACKPACK.consumeClick()) {
-            IndustrialForegoing.NETWORK.sendToServer(new BackpackOpenMessage(Minecraft.getInstance().hasControlDown()));
+            IndustrialForegoing.NETWORK.sendToServer(new BackpackOpenMessage(net.minecraft.client.gui.screens.Screen.hasControlDown()));
         }
     }
 
@@ -175,10 +176,11 @@ public class ClientProxy extends CommonProxy {
     }
 
     private static void registerTransportModel(ModelEvent.RegisterStandalone event,
-                                               Map<Identifier, StandaloneModelKey<BlockModelPart>> models, Identifier id) {
+                                               Map<ResourceLocation, StandaloneModelKey<BlockModelPart>> models, ResourceLocation id) {
         var key = new StandaloneModelKey<BlockModelPart>(id::toString);
         if (models.putIfAbsent(id, key) == null) {
-            event.register(key, SimpleUnbakedStandaloneModel.simpleModelWrapper(id));
+            event.register(key, new SimpleUnbakedStandaloneModel<>(id, (model, baker) ->
+                    SimpleModelWrapper.bake(baker, id, BlockModelRotation.X0_Y0)));
         }
     }
 
@@ -194,10 +196,10 @@ public class ClientProxy extends CommonProxy {
     @SubscribeEvent
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static void registerRenderStates(RegisterRenderStateModifiersEvent event) {
-        event.registerEntityModifier((Class) AvatarRenderer.class, (BiConsumer<Avatar, AvatarRenderState>) ClientProxy::rememberPlayer);
+        event.registerEntityModifier((Class) PlayerRenderer.class, (BiConsumer<AbstractClientPlayer, PlayerRenderState>) ClientProxy::rememberPlayer);
     }
 
-    private static void rememberPlayer(Avatar avatar, AvatarRenderState state) {
+    private static void rememberPlayer(AbstractClientPlayer avatar, PlayerRenderState state) {
         state.setRenderData(PLAYER_ID, avatar.getUUID());
     }
 
@@ -246,8 +248,8 @@ public class ClientProxy extends CommonProxy {
 
     @SubscribeEvent
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
-        for (PlayerModelType skin : event.getSkins()) {
-            var playerRenderer = event.getPlayerRenderer(skin);
+        for (PlayerSkin.Model skin : event.getSkins()) {
+            net.minecraft.client.renderer.entity.player.PlayerRenderer playerRenderer = event.getSkin(skin);
             if (playerRenderer != null) {
                 playerRenderer.addLayer(new ContributorsCatEarsRender(playerRenderer));
                 playerRenderer.addLayer(new InfinityLauncherProjectileArmorLayer(playerRenderer,
@@ -259,8 +261,8 @@ public class ClientProxy extends CommonProxy {
     public static IClientFluidTypeExtensions createFluidRenderProperties(String name) {
         String texture = "block/fluids/" + name;
         return new ClientFluidTypeExtensions(
-                Identifier.fromNamespaceAndPath(Reference.MOD_ID, texture + "_still"),
-                Identifier.fromNamespaceAndPath(Reference.MOD_ID, texture + "_flow"));
+                ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, texture + "_still"),
+                ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, texture + "_flow"));
     }
 
     @SubscribeEvent
@@ -270,10 +272,6 @@ public class ClientProxy extends CommonProxy {
         }
     }
 
-    @SubscribeEvent
-    public static void registerParticleGroups(RegisterParticleGroupsEvent event) {
-        event.register(ParticleVex.RENDER, ParticleVex.Group::new);
-    }
 
     @SubscribeEvent
     public static void layerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -286,7 +284,7 @@ public class ClientProxy extends CommonProxy {
 
     @SubscribeEvent
     public static void registerItemModels(RegisterItemModelsEvent event) {
-        event.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "hydroponic_processor"), HydroponicSimProcessorISTER.Unbaked.CODEC);
+        event.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "hydroponic_processor"), HydroponicSimProcessorISTER.Unbaked.CODEC);
     }
 
     @SubscribeEvent
@@ -297,8 +295,8 @@ public class ClientProxy extends CommonProxy {
 
     @SubscribeEvent
     public static void registerItemTints(RegisterColorHandlersEvent.ItemTintSources event) {
-        event.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "infinity_tier"), InfinityTierTint.CODEC);
-        event.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "imprisoned_mob"), ImprisonedMobTint.CODEC);
+        event.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "infinity_tier"), InfinityTierTint.CODEC);
+        event.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "imprisoned_mob"), ImprisonedMobTint.CODEC);
     }
 
     @Override
@@ -339,7 +337,7 @@ public class ClientProxy extends CommonProxy {
         public int calculate(ItemStack stack, ClientLevel level, LivingEntity owner) {
             if (!(stack.getItem() instanceof MobImprisonmentToolItem tool) || !tool.containsEntity(stack))
                 return 0xFF636363;
-            var id = Identifier.tryParse(tool.getID(stack));
+            var id = ResourceLocation.tryParse(tool.getID(stack));
             var entity = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getValue(id);
             if (entity == null) return 0xFF636363;
             if (layer == 3) return tool.isBlacklisted(entity) ? 0xFFDB201A : 0xFF636363;

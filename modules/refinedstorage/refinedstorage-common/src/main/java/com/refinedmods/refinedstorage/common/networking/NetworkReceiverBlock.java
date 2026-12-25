@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.networking;
 
 import com.refinedmods.refinedstorage.common.content.BlockColorMap;
@@ -13,7 +14,7 @@ import com.refinedmods.refinedstorage.common.support.network.NetworkNodeBlockEnt
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -35,9 +36,9 @@ public class NetworkReceiverBlock extends AbstractColoredBlock<NetworkReceiverBl
         new NetworkNodeBlockEntityTicker<>(BlockEntities.INSTANCE::getNetworkReceiver, ACTIVE);
     private static final Component HELP = createTranslation("item", "network_receiver.help");
 
-    private final Identifier id;
+    private final ResourceLocation id;
 
-    public NetworkReceiverBlock(final Identifier id, final DyeColor color, final MutableComponent name) {
+    public NetworkReceiverBlock(final ResourceLocation id, final DyeColor color, final MutableComponent name) {
         super(BlockProperties.stone(id), color, name);
         this.id = id;
     }
@@ -80,10 +81,5 @@ public class NetworkReceiverBlock extends AbstractColoredBlock<NetworkReceiverBl
     @Override
     public boolean canAlwaysConnect() {
         return true;
-    }
-
-    @Override
-    protected boolean shouldChangedStateKeepBlockEntity(final BlockState oldState) {
-        return oldState.getBlock() instanceof NetworkReceiverBlock;
     }
 }

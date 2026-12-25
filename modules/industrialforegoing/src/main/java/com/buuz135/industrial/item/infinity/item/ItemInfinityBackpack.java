@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 /*
  * This file is part of Industrial Foregoing.
  *
@@ -683,7 +684,7 @@ public class ItemInfinityBackpack extends ItemInfinity {
                         return false;
                     }
 
-                    return net.minecraft.world.item.component.TypedEntityData.of(blockentity.getType(), customdata.copyTag()).loadInto(blockentity, level.registryAccess());
+                    return customdata.loadInto(blockentity, level.registryAccess());
                 }
             }
 

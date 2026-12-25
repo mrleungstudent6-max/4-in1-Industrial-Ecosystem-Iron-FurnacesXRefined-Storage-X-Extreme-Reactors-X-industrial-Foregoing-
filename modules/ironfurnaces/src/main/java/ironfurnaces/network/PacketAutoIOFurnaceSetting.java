@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package ironfurnaces.network;
 
 
@@ -24,7 +25,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -32,7 +33,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record PacketAutoIOFurnaceSetting(int x, int y, int z, int index, int set) implements CustomPacketPayload {
 
 
-    public static final Identifier ID = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "autoio_furnace_setting_packet");
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "autoio_furnace_setting_packet");
     public static final Type<PacketAutoIOFurnaceSetting> TYPE = new Type<>(ID);
 
 

@@ -4,7 +4,7 @@ import industrialnexus.neo.fml.ModList;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -18,7 +18,7 @@ public final class FluidTypes {
 
     static void register() {
         for (Fluid fluid : BuiltInRegistries.FLUID) {
-            Identifier id = BuiltInRegistries.FLUID.getKey(fluid);
+            ResourceLocation id = BuiltInRegistries.FLUID.getKey(fluid);
             if (!id.getNamespace().equals("industrialnexus") && ModList.get().getModFileById(id.getNamespace()) == null) continue;
             FluidType type = new FluidType(FluidType.Properties.create().descriptionId(fluid.nexusFluidType().getDescriptionId()).lightLevel(Math.max(fluid.nexusFluidType().getLightLevel(), fluid.defaultFluidState().createLegacyBlock().getLightEmission()))
                     .canSwim(false).canDrown(false).canPushEntity(false).canExtinguish(false).canHydrate(false).canConvertToSource(false).supportsBoating(false).fallDistanceModifier(1).motionScale(0)) {

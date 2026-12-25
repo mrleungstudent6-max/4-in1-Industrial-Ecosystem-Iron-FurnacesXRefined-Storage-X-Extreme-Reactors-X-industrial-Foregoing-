@@ -30,13 +30,13 @@ import com.hrznstudio.titanium.client.screen.addon.LockableOverlayAddon;
 import com.hrznstudio.titanium.client.screen.container.BasicAddonScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShapeRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
+import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
 import java.util.ArrayList;
@@ -54,14 +54,14 @@ public class IFClientEvents {
     }
 
     @SubscribeEvent
-    public void blockOverlayEvent(ExtractBlockOutlineRenderStateEvent event) {
+    public void blockOverlayEvent(RenderHighlightEvent.Block event) {
         var player = Minecraft.getInstance().player;
         if (player == null || !(player.getMainHandItem().getItem() instanceof ItemInfinityDrill drill)) return;
 
-        var hit = event.getHitResult();
+        var hit = event.getTarget();
         var tier = ItemInfinity.getSelectedTier(player.getMainHandItem());
         var area = drill.getArea(hit.getBlockPos(), hit.getDirection(), tier, false);
-        var level = event.getLevel();
+        var level = player.level();
         var outlines = new ArrayList<Outline>();
         for (var pos : BlockPos.betweenClosed(area.getLeft(), area.getRight())) {
             var state = level.getBlockState(pos);
@@ -71,19 +71,16 @@ public class IFClientEvents {
             if (!shape.isEmpty()) outlines.add(new Outline(pos.immutable(), shape));
         }
 
-        var camera = event.getCamera().position();
-        var outline = event.getLevelRenderState().blockOutlineRenderState;
-        int color = outline != null && outline.highContrast() ? 0xFF580061 : ARGB.black(89);
-        float width = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
-        event.addCustomRenderer((state, buffer, poses, translucent, levelState) -> {
-            var lines = buffer.getBuffer(RenderTypes.lines());
-            for (var entry : outlines) {
-                var pos = entry.pos();
-                ShapeRenderer.renderShape(poses, lines, entry.shape(), pos.getX() - camera.x, pos.getY() - camera.y,
-                        pos.getZ() - camera.z, color, width);
-            }
-            return true;
-        });
+        var camera = event.getCamera().getPosition();
+        int color = Minecraft.getInstance().options.highContrastBlockOutline().get() ? 0xFF580061 : ARGB.color(89, 0);
+        var poses = event.getPoseStack();
+        var lines = event.getMultiBufferSource().getBuffer(RenderType.lines());
+        for (var entry : outlines) {
+            var pos = entry.pos();
+            ShapeRenderer.renderShape(poses, lines, entry.shape(), pos.getX() - camera.x, pos.getY() - camera.y,
+                    pos.getZ() - camera.z, color);
+        }
+        event.setCanceled(true);
     }
 
     private record Outline(BlockPos pos, VoxelShape shape) {

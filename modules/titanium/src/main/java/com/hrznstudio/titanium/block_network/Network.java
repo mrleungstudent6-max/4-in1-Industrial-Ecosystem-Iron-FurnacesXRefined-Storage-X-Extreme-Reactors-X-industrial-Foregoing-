@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.hrznstudio.titanium.block_network;
 
 import com.hrznstudio.titanium.block_network.element.NetworkElement;
@@ -12,7 +13,7 @@ import com.hrznstudio.titanium.block_network.graph.NetworkGraph;
 import com.hrznstudio.titanium.block_network.graph.NetworkGraphScannerResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 import java.util.Objects;
@@ -63,7 +64,7 @@ public abstract class Network {
 
     public abstract void onMergedWith(Network mainNetwork);
 
-    public abstract Identifier getType();
+    public abstract ResourceLocation getType();
 
     public NetworkGraph getGraph() {
         return graph;

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 /*
  * This file is part of Industrial Foregoing.
  *
@@ -69,7 +70,7 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 public class TransporterBlock extends BasicTileBlock<TransporterTile> implements SimpleWaterloggedBlock {
 
     public TransporterBlock() {
-        super(Properties.ofFullCopy(Blocks.IRON_BLOCK).noCollision().strength(2.0f), TransporterTile.class);
+        super(Properties.ofFullCopy(Blocks.IRON_BLOCK).noCollission().strength(2.0f), TransporterTile.class);
         //this.setRegistryName(Reference.MOD_ID, "transporter");
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, false));
     }

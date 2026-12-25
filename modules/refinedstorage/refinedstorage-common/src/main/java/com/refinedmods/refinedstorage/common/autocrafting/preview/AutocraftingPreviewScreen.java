@@ -29,12 +29,11 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -49,7 +48,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     static final int REQUEST_BUTTON_HEIGHT = 96 / 4;
     static final int REQUEST_BUTTON_WIDTH = 64;
 
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/autocrafting_preview.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/autocrafting_preview.png");
     private static final MutableComponent TITLE = createTranslation("gui", "autocrafting_preview.title");
     private static final MutableComponent START = createTranslation("gui", "autocrafting_preview.start");
     private static final MutableComponent PENDING = createTranslation("gui", "autocrafting_preview.pending");
@@ -101,15 +100,15 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         "autocrafting_preview.not_available"
     );
     private static final MutableComponent ZOOM = createTranslation("gui", "autocrafting_preview.zoom");
-    private static final Identifier ROW = createIdentifier("autocrafting_preview/row");
-    private static final Identifier CRAFTING_REQUESTS = createIdentifier("autocrafting_preview/requests");
-    private static final Identifier LIST_PREVIEW = createIdentifier("autocrafting_preview/list_preview");
-    private static final Identifier TREE_PREVIEW = createIdentifier("autocrafting_preview/tree_preview");
-    private static final Identifier TREE_PREVIEW_VIGNETTE =
+    private static final ResourceLocation ROW = createIdentifier("autocrafting_preview/row");
+    private static final ResourceLocation CRAFTING_REQUESTS = createIdentifier("autocrafting_preview/requests");
+    private static final ResourceLocation LIST_PREVIEW = createIdentifier("autocrafting_preview/list_preview");
+    private static final ResourceLocation TREE_PREVIEW = createIdentifier("autocrafting_preview/tree_preview");
+    private static final ResourceLocation TREE_PREVIEW_VIGNETTE =
         createIdentifier("autocrafting_preview/tree_preview_vignette");
-    private static final Identifier LIST_ICON = createIdentifier("widget/autocrafting_list_preview");
-    private static final Identifier TREE_ICON = createIdentifier("widget/autocrafting_tree_preview");
-    private static final Identifier ZOOM_ICON = createIdentifier("widget/autocrafting_zoom_tree_preview");
+    private static final ResourceLocation LIST_ICON = createIdentifier("widget/autocrafting_list_preview");
+    private static final ResourceLocation TREE_ICON = createIdentifier("widget/autocrafting_tree_preview");
+    private static final ResourceLocation ZOOM_ICON = createIdentifier("widget/autocrafting_zoom_tree_preview");
 
     private static final int ROWS_VISIBLE = 4;
     private static final int COLUMNS = 3;
@@ -773,14 +772,14 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-        if (scrollbar != null && scrollbar.mouseClicked(event, doubleClick)) {
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+        if (scrollbar != null && scrollbar.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        if (requestButtonsScrollbar != null && requestButtonsScrollbar.mouseClicked(event, doubleClick)) {
+        if (requestButtonsScrollbar != null && requestButtonsScrollbar.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -795,26 +794,24 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     }
 
     @Override
-    public boolean mouseReleased(final MouseButtonEvent event) {
-        if (scrollbar != null && scrollbar.mouseReleased(event)) {
+    public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
+        if (scrollbar != null && scrollbar.mouseReleased(mouseX, mouseY, button)) {
             return true;
         }
-        if (requestButtonsScrollbar != null && requestButtonsScrollbar.mouseReleased(event)) {
+        if (requestButtonsScrollbar != null && requestButtonsScrollbar.mouseReleased(mouseX, mouseY, button)) {
             return true;
         }
-        return super.mouseReleased(event);
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
 
     @Override
-    public boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
-        final double mouseX = event.x();
-        final double mouseY = event.y();
+    public boolean mouseDragged(final double mouseX, final double mouseY, final int button, final double dx, final double dy) {
         if (tree != null && tree.visible && isHoveringOverPreviewArea(mouseX, mouseY)
-            && tree.mouseDragged(event, dx, dy)) {
+            && tree.mouseDragged(mouseX, mouseY, button, dx, dy)) {
             return true;
         }
-        return super.mouseDragged(event, dx, dy);
+        return super.mouseDragged(mouseX, mouseY, button, dx, dy);
     }
 
     @Override
@@ -864,7 +861,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

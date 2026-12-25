@@ -11,8 +11,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Inventory;
@@ -273,13 +271,12 @@ public abstract class AbstractAmountScreen<T extends AbstractContainerMenu, N ex
     }
 
     @Override
-    public boolean charTyped(final CharacterEvent event) {
-        return (amountField != null && amountField.charTyped(event)) || super.charTyped(event);
+    public boolean charTyped(final char codePoint, final int modifiers) {
+        return (amountField != null && amountField.charTyped(codePoint, modifiers)) || super.charTyped(codePoint, modifiers);
     }
 
     @Override
-    public boolean keyPressed(final KeyEvent event) {
-        final int key = event.key();
+    public boolean keyPressed(final int key, final int scanCode, final int modifiers) {
         if (tryClose(key)) {
             return true;
         }
@@ -289,10 +286,10 @@ public abstract class AbstractAmountScreen<T extends AbstractContainerMenu, N ex
             tryConfirmAndCloseToParent();
             return true;
         }
-        if (amountField != null && (amountField.keyPressed(event) || amountField.canConsumeInput())) {
+        if (amountField != null && (amountField.keyPressed(key, scanCode, modifiers) || amountField.canConsumeInput())) {
             return true;
         }
-        return super.keyPressed(event);
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     protected final boolean tryClose(final int key) {

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.storage.portablegrid;
 
 import com.refinedmods.refinedstorage.api.core.Action;
@@ -40,7 +41,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -107,11 +108,11 @@ public class PortableGridBlockItem extends AbstractEnergyBlockItem implements Us
     }
 
     private static ItemStack getDisk(final ItemStack stack) {
-        final TypedEntityData<BlockEntityType<?>> blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        final CustomData blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (blockEntityData == null) {
             return ItemStack.EMPTY;
         }
-        return AbstractPortableGridBlockEntity.getDisk(blockEntityData.copyTagWithoutId());
+        return AbstractPortableGridBlockEntity.getDisk(blockEntityData.copyTag());
     }
 
     static void setDiskInventory(final ItemStack stack,
@@ -201,10 +202,10 @@ public class PortableGridBlockItem extends AbstractEnergyBlockItem implements Us
                                               final DiskInventoryListener listener,
                                               final HolderLookup.Provider registries) {
         final DiskInventory diskInventory = new DiskInventory(listener, 1);
-        final TypedEntityData<BlockEntityType<?>> blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        final CustomData blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (blockEntityData != null) {
             final ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, registries,
-                blockEntityData.copyTagWithoutId());
+                blockEntityData.copyTag());
             AbstractPortableGridBlockEntity.readDiskInventory(input, diskInventory);
         }
         return diskInventory;

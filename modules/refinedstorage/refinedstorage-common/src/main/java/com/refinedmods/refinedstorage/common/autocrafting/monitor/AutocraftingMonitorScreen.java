@@ -17,11 +17,10 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import org.jspecify.annotations.Nullable;
 
@@ -48,9 +47,9 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     private static final int ROW_HEIGHT = 30;
     private static final int ROW_WIDTH = 221;
 
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/autocrafting_monitor.png");
-    private static final Identifier ROW = createIdentifier("autocrafting_monitor/row");
-    private static final Identifier TASKS = createIdentifier("autocrafting_monitor/tasks");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/autocrafting_monitor.png");
+    private static final ResourceLocation ROW = createIdentifier("autocrafting_monitor/row");
+    private static final ResourceLocation TASKS = createIdentifier("autocrafting_monitor/tasks");
 
     private static final MutableComponent CANCEL = createTranslation("gui", "autocrafting_monitor.cancel");
     private static final MutableComponent CANCEL_ALL = createTranslation("gui", "autocrafting_monitor.cancel_all");
@@ -344,14 +343,14 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     }
 
     @Override
-    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-        if (taskItemsScrollbar != null && taskItemsScrollbar.mouseClicked(event, doubleClick)) {
+    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+        if (taskItemsScrollbar != null && taskItemsScrollbar.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        if (taskButtonsScrollbar != null && taskButtonsScrollbar.mouseClicked(event, doubleClick)) {
+        if (taskButtonsScrollbar != null && taskButtonsScrollbar.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -366,14 +365,14 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     }
 
     @Override
-    public boolean mouseReleased(final MouseButtonEvent event) {
-        if (taskItemsScrollbar != null && taskItemsScrollbar.mouseReleased(event)) {
+    public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
+        if (taskItemsScrollbar != null && taskItemsScrollbar.mouseReleased(mouseX, mouseY, button)) {
             return true;
         }
-        if (taskButtonsScrollbar != null && taskButtonsScrollbar.mouseReleased(event)) {
+        if (taskButtonsScrollbar != null && taskButtonsScrollbar.mouseReleased(mouseX, mouseY, button)) {
             return true;
         }
-        return super.mouseReleased(event);
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
@@ -412,7 +411,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

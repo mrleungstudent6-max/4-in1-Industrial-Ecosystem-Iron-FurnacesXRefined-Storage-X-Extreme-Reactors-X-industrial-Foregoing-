@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.TooltipFlag;
 import org.jspecify.annotations.Nullable;
 
@@ -62,7 +62,7 @@ final class ReactantType implements IIngredientType<Reactant>, IIngredientHelper
     }
 
     @Override
-    public Identifier getIdentifier(Reactant reactant) {
+    public ResourceLocation getResourceLocation(Reactant reactant) {
         return ExtremeReactors.id("reactant_" + reactant.id);
     }
 
@@ -78,8 +78,7 @@ final class ReactantType implements IIngredientType<Reactant>, IIngredientHelper
 
     @Override
     public void render(GuiGraphics graphics, Reactant reactant) {
-        var sprite = net.minecraft.client.Minecraft.getInstance().getAtlasManager()
-                .get(new Material(TextureAtlas.LOCATION_BLOCKS, ExtremeReactors.id("fluid/fluid.fuelcolumn.still")));
+        var sprite = new Material(TextureAtlas.LOCATION_BLOCKS, ExtremeReactors.id("fluid/fluid.fuelcolumn.still")).sprite();
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 0, 0, 16, 16, 0xff000000 | reactant.color);
     }
 

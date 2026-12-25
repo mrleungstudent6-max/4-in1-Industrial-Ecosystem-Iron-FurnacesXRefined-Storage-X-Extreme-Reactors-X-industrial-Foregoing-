@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[9,)"
+license = "LGPL-2.1-only"
+
+[[mods]]
+modId = "industrialnexus_transfer"
+version = "${version}"
+displayName = "Industrial Nexus Transfer"
+authors = "NeoForged and contributors; adapted by Industrial Nexus"
+credits = "The interfaces come from a later version of NeoForge, by NeoForged and contributors (LGPL-2.1). This is not NeoForge."
+description = '''
+The storages for items, fluids and energy that the bundled mods use, connected with those that this version of NeoForge has.
+'''
+
+[[dependencies.industrialnexus_transfer]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.6.20-beta,21.9)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.industrialnexus_transfer]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.6,1.21.8]"
+ordering = "NONE"
+side = "BOTH"

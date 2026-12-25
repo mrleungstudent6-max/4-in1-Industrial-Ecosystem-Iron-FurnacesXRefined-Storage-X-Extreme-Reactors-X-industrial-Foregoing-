@@ -11,6 +11,7 @@ allprojects {
 subprojects { p ->
     if (p.path == ':modules') return
     apply plugin: 'java-library'
+    dependencies { compileOnly 'org.jspecify:jspecify:1.0.0' }
     java.toolchain.languageVersion = JavaLanguageVersion.of(25)
     tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21; options.compilerArgs += ['-Xmaxerrs', '5000'] }
     // The files are build output, not something that depends on when it was built.
@@ -19,10 +20,35 @@ subprojects { p ->
         reproducibleFileOrder = true
     }
     repositories {
-        mavenCentral()
         maven { url = 'https://maven.neoforged.net/releases' }
+        mavenCentral()
         maven { url = 'https://maven.blamejared.com/' }
         maven { url = 'https://libraries.minecraft.net/' }
+    }
+}
+
+// The sources are those of the versions for later NeoForges, so they get the interfaces that this NeoForge does not have.
+configure(['refinedstorage', 'titanium', 'industrialforegoing', 'extremereactors', 'ironfurnaces'].collect { project(":modules:$it") }) { p ->
+    dependencies { compileOnly project(':modules:transfer') }
+    afterEvaluate {
+        def roots = p.sourceSets.main.java.srcDirs.toList()
+        def named = p.tasks.register('nameTransfer', Sync) {
+            inputs.file rootProject.file('build.gradle')
+            // Files that also exist for other loaders are taken from there.
+            roots.reverse().each { from it }
+            duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+            exclude '**/extremereactors/mekanism/Chemicals.java' // There is no Mekanism for this version of the game.
+            exclude '**/neoforge/datagen/**' // Makes the data that is already in src/generated.
+            into p.layout.buildDirectory.dir('named')
+            filteringCharset = 'UTF-8'
+            filter { it.replace('net.neoforged.neoforge.transfer', 'industrialnexus.transfer').replace('net.neoforged.neoforge.capabilities.Capabilities', 'industrialnexus.transfer.Capabilities')
+                    .replace('net.neoforged.neoforge.client.network.ClientPacketDistributor', 'industrialnexus.transfer.ToServer')
+                    .replace('ClientPacketDistributor.', 'ToServer.')
+                    .replace('FMLEnvironment.getDist()', 'FMLEnvironment.dist')
+                    .replace('Player player, ItemStack toolStack, boolean willHarvest', 'Player player, boolean willHarvest').replace('player, toolStack, willHarvest', 'player, willHarvest')
+                    .replaceAll(/(?<=\bregister(Block|Item)\(.{1,200}), \(\) -> (?=(Block|new Item)\.)/, ', ') }
+        }
+        p.sourceSets.main.java.srcDirs = [named]
     }
 }
 
@@ -37,6 +63,7 @@ dependencies {
     loaderClasses(project(':loader')) { transitive = false }
     bundledMods project(':modules:titanium')
     bundledMods project(':core')
+    bundledMods project(':modules:transfer')
     bundledMods project(':modules:refinedstorage')
     bundledMods project(':modules:ironfurnaces')
     bundledMods project(':modules:industrialforegoing')

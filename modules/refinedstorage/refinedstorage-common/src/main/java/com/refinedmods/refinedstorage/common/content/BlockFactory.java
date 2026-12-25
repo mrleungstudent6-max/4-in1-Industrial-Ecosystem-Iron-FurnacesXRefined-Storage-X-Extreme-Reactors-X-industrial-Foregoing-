@@ -1,11 +1,12 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.content;
 
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 
 @FunctionalInterface
 public interface BlockFactory<T extends Block> {
-    T createBlock(Identifier id, DyeColor color, MutableComponent name);
+    T createBlock(ResourceLocation id, DyeColor color, MutableComponent name);
 }

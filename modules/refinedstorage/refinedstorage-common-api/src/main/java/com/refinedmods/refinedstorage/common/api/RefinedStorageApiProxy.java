@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.api;
 
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
@@ -55,7 +56,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -406,12 +407,12 @@ public class RefinedStorageApiProxy implements RefinedStorageApi {
     }
 
     @Override
-    public Identifier getCreativeModeTabId() {
+    public ResourceLocation getCreativeModeTabId() {
         return ensureLoaded().getCreativeModeTabId();
     }
 
     @Override
-    public Identifier getColoredCreativeModeTabId() {
+    public ResourceLocation getColoredCreativeModeTabId() {
         return ensureLoaded().getColoredCreativeModeTabId();
     }
 

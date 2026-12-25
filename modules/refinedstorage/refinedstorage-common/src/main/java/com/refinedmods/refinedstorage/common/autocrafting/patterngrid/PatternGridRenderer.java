@@ -8,7 +8,6 @@ import java.util.function.Consumer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.inventory.Slot;
 import org.jspecify.annotations.Nullable;
 
@@ -53,7 +52,7 @@ interface PatternGridRenderer {
         // no op
     }
 
-    default boolean mouseClicked(final MouseButtonEvent e, final boolean doubleClick) {
+    default boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
         return false;
     }
 
@@ -61,7 +60,7 @@ interface PatternGridRenderer {
         // no op
     }
 
-    default boolean mouseReleased(final MouseButtonEvent e) {
+    default boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
         return false;
     }
 

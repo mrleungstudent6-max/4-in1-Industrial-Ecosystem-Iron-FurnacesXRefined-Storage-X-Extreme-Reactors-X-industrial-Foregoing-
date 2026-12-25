@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.buuz135.industrial.plugin;
 
 import com.buuz135.industrial.module.ModuleCore;
@@ -30,7 +31,7 @@ import com.hrznstudio.titanium.event.handler.EventManager;
 import com.hrznstudio.titanium.plugin.FeaturePluginInstance;
 import com.hrznstudio.titanium.plugin.PluginPhase;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 
 import vazkii.patchouli.api.PatchouliAPI;
@@ -44,14 +45,14 @@ public class PatchouliPlugin implements FeaturePluginInstance {
     public void execute(PluginPhase phase) {
         if (phase == PluginPhase.CONSTRUCTION) {
             EventManager.mod(BuildCreativeModeTabContentsEvent.class).process(buildCreativeModeTabContentsEvent -> {
-                if (ModuleCore.TAB_CORE.getIdentifier().equals(buildCreativeModeTabContentsEvent.getTabKey().identifier())) {
-                    var item = PatchouliAPI.get().getBookStack(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "industrial_foregoing"));
+                if (ModuleCore.TAB_CORE.getIdentifier().equals(buildCreativeModeTabContentsEvent.getTabKey().location())) {
+                    var item = PatchouliAPI.get().getBookStack(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "industrial_foregoing"));
                     buildCreativeModeTabContentsEvent.accept(item);
                 }
             }).subscribe();
         }
         if (phase == PluginPhase.CLIENT_SETUP) {
-            ClientBookRegistry.INSTANCE.pageTypes.put(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "dissolution"), PageDissolution.class);
+            ClientBookRegistry.INSTANCE.pageTypes.put(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "dissolution"), PageDissolution.class);
         }
     }
 

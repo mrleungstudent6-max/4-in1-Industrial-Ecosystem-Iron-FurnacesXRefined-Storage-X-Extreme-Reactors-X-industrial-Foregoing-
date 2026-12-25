@@ -17,7 +17,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
 
@@ -72,7 +71,7 @@ public class TextFieldScreenAddon extends BasicScreenAddon {
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
         // keypressed
-        return textFieldWidget.keyPressed(new KeyEvent(key, scan, modifiers)) || textFieldWidget.canConsumeInput();
+        return textFieldWidget.keyPressed(key, scan, modifiers) || textFieldWidget.canConsumeInput();
     }
 
     private IAsset getAsset(IAssetProvider assetProvider) {

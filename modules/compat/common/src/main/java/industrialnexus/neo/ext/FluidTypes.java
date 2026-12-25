@@ -5,7 +5,7 @@ import industrialnexus.neo.neoforge.common.SoundActions;
 import industrialnexus.neo.neoforge.fluids.FluidType;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;

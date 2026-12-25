@@ -46,7 +46,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamEncoder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Inventory;
@@ -215,7 +215,7 @@ public class PatternGridBlockEntity extends AbstractGridBlockEntity
         input.read(TAG_PROCESSING_INPUT_ALLOWED_TAG_IDS, ProcessingMatrixInputResourceContainer.ALLOWED_TAG_IDS_CODEC)
             .ifPresent(allowedTagIds -> {
                 for (int i = 0; i < allowedTagIds.size(); ++i) {
-                    final Set<Identifier> ids = allowedTagIds.get(i);
+                    final Set<ResourceLocation> ids = allowedTagIds.get(i);
                     processingInput.setAllowedTagIdsSilently(i, ids);
                 }
             });

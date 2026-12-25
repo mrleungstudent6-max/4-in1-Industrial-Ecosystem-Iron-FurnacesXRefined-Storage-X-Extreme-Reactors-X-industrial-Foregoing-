@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 /*
  * This file is part of Industrial Foregoing.
  *
@@ -28,7 +29,7 @@ import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -64,7 +65,7 @@ public class InfinityBackpackCurios implements ICurioItem {
 
         @Override
         public <S extends LivingEntityRenderState, M extends EntityModel<? super S>> void render(
-                ItemStack stack, SlotContext context, PoseStack pose, SubmitNodeCollector collector, int light,
+                ItemStack stack, SlotContext context, PoseStack pose, MultiBufferSource buffers, int light,
                 S state, RenderLayerParent<S, M> parent, EntityRendererProvider.Context rendererContext, float yaw, float pitch) {
             var entity = context.entity();
             var item = new ItemStackRenderState();
@@ -77,7 +78,7 @@ public class InfinityBackpackCurios implements ICurioItem {
             pose.mulPose(Axis.XP.rotationDegrees(180));
             pose.translate(0, -0.4, -0.2);
             pose.scale(0.65F, 0.65F, 0.65F);
-            item.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+            item.render(pose, buffers, light, OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
     }

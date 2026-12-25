@@ -5,6 +5,7 @@
  * license. This one was written from scratch for Industrial Nexus and replaces it. Licensed under the
  * MIT License, see the LICENSE file of Industrial Nexus.
  */
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.buuz135.industrial.utils.explosion;
 
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -92,7 +93,7 @@ public class ProcessExplosion {
 
     private void blast() {
         LOGGER.info("Infinity Nuke placed by '{}' goes off at {} in {} with radius {}", owner, origin.toShortString(),
-                level.dimension().identifier(), radius);
+                level.dimension().location(), radius);
         for (int x = -radius; x <= radius; x++) {
             for (int z = -radius; z <= radius; z++) {
                 int distanceSquared = x * x + z * z;

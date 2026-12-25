@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.security;
 
 import com.refinedmods.refinedstorage.api.network.impl.node.security.SecurityDecisionProviderProxyNetworkNode;
@@ -82,7 +83,7 @@ public class SecurityManagerBlockEntity
         return new NetworkNodeContainerProviderImpl() {
             @Override
             public boolean canBuild(final ServerPlayer player) {
-                return super.canBuild(player) || isPlacedBy(player.getGameProfile().id());
+                return super.canBuild(player) || isPlacedBy(player.getGameProfile().getId());
             }
         };
     }
@@ -199,6 +200,6 @@ public class SecurityManagerBlockEntity
     public boolean canOpen(final ServerPlayer player) {
         final boolean isAllowedViaSecuritySystem = NetworkNodeMenuProvider.super.canOpen(player)
             && SecurityHelper.isAllowed(player, BuiltinPermission.SECURITY, containers.getContainers());
-        return isAllowedViaSecuritySystem || isPlacedBy(player.getGameProfile().id());
+        return isAllowedViaSecuritySystem || isPlacedBy(player.getGameProfile().getId());
     }
 }

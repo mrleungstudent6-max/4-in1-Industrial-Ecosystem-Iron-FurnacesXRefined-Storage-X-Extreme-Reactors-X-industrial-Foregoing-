@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.fabric;
 
 import com.refinedmods.refinedstorage.api.resource.repository.SortingDirection;
@@ -17,7 +18,7 @@ import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 @SuppressWarnings({"FieldCanBeLocal", "FieldMayBeFinal", "CanBeFinal"})
 @Config(name = IdentifierUtil.MOD_ID)
@@ -415,15 +416,15 @@ public class ConfigImpl implements ConfigData, com.refinedmods.refinedstorage.co
         }
 
         @Override
-        public Optional<Identifier> getSynchronizer() {
+        public Optional<ResourceLocation> getSynchronizer() {
             if (synchronizer.trim().isBlank()) {
                 return Optional.empty();
             }
-            return Optional.of(synchronizer).map(Identifier::tryParse);
+            return Optional.of(synchronizer).map(ResourceLocation::tryParse);
         }
 
         @Override
-        public void setSynchronizer(final Identifier synchronizerId) {
+        public void setSynchronizer(final ResourceLocation synchronizerId) {
             this.synchronizer = synchronizerId.toString();
             save();
         }
@@ -468,15 +469,15 @@ public class ConfigImpl implements ConfigData, com.refinedmods.refinedstorage.co
         }
 
         @Override
-        public Optional<Identifier> getResourceType() {
+        public Optional<ResourceLocation> getResourceType() {
             if (resourceType.trim().isBlank()) {
                 return Optional.empty();
             }
-            return Optional.of(resourceType).map(Identifier::tryParse);
+            return Optional.of(resourceType).map(ResourceLocation::tryParse);
         }
 
         @Override
-        public void setResourceType(final Identifier resourceType) {
+        public void setResourceType(final ResourceLocation resourceType) {
             this.resourceType = resourceType.toString();
             save();
         }

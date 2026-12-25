@@ -1,10 +1,11 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.refinedmods.refinedstorage.common.security;
 
 import com.refinedmods.refinedstorage.common.api.security.PlatformPermission;
 import com.refinedmods.refinedstorage.common.content.ContentNames;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
@@ -35,7 +36,7 @@ public enum BuiltinPermission implements PlatformPermission {
      */
     SECURITY("security");
 
-    private final Identifier id;
+    private final ResourceLocation id;
     private final Component name;
     private final Component description;
 
@@ -45,7 +46,7 @@ public enum BuiltinPermission implements PlatformPermission {
         this.description = createTranslation("permission", id + ".description");
     }
 
-    public Identifier getId() {
+    public ResourceLocation getId() {
         return id;
     }
 

@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package com.hrznstudio.titanium.json.jsonprovider;
 
 import com.google.gson.JsonElement;
@@ -12,7 +13,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.hrznstudio.titanium.json.IJsonProvider;
 import com.hrznstudio.titanium.recipe.serializer.JSONSerializableDataHandler;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -27,9 +28,9 @@ public class GenericSerializerJsonProvider<T> implements IJsonProvider<T> {
     }
 
     @Override
-    public T provide(Identifier targetID, JsonObject jsonObject) throws JsonParseException {
+    public T provide(ResourceLocation targetID, JsonObject jsonObject) throws JsonParseException {
         try {
-            T target = tClass.getConstructor(Identifier.class).newInstance(targetID);
+            T target = tClass.getConstructor(ResourceLocation.class).newInstance(targetID);
             for (Map.Entry<String, JsonElement> entry : jsonObject.entrySet()) {
                 if (fieldExists(entry.getKey()) && JSONSerializableDataHandler.acceptField(tClass.getField(entry.getKey()), tClass.getField(entry.getKey()).getType())) {
                     tClass.getField(entry.getKey()).set(target, JSONSerializableDataHandler.read(tClass.getField(entry.getKey()).getType(), entry.getValue()));

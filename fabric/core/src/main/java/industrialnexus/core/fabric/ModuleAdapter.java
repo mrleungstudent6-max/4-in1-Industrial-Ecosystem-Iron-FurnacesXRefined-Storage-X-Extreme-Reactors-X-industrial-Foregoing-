@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
 package industrialnexus.core.fabric;
 
 import java.lang.reflect.InvocationHandler;
@@ -6,7 +7,7 @@ import java.lang.reflect.Proxy;
 import net.fabricmc.loader.api.LanguageAdapter;
 import net.fabricmc.loader.api.LanguageAdapterException;
 import net.fabricmc.loader.api.ModContainer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /** Makes the entrypoints of the modules. Those of a module that is off do nothing, and its classes are never loaded. */
 public final class ModuleAdapter implements LanguageAdapter {
@@ -21,7 +22,7 @@ public final class ModuleAdapter implements LanguageAdapter {
             if (method.getName().equals("equals")) return proxy == args[0];
             if (method.getName().equals("toString")) return id + " (switched off)";
             // JEI wants a name from each plugin.
-            return method.getReturnType() == Identifier.class ? Identifier.fromNamespaceAndPath(id, "switched_off") : null;
+            return method.getReturnType() == ResourceLocation.class ? ResourceLocation.fromNamespaceAndPath(id, "switched_off") : null;
         };
         return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, nothing));
     }
