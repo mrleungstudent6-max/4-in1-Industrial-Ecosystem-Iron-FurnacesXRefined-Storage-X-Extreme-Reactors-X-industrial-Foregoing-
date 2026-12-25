@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package ironfurnaces;
 
 import com.mojang.logging.LogUtils;
@@ -45,7 +46,7 @@ public class IronFurnaces
 
     public IronFurnaces(IEventBus modEventBus, ModContainer modContainer) {
 
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        modContainer.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
 
 
         modEventBus.addListener(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.class, ModSetup::init);

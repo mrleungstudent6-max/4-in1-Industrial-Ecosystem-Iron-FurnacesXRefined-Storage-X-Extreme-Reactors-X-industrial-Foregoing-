@@ -1,5 +1,8 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.refinedmods.refinedstorage.neoforge.storage.diskdrive;
 
+import java.util.stream.Stream;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 
 import java.util.ArrayList;
@@ -70,7 +73,7 @@ public class DiskDriveItemModel implements ItemModel {
         renderState.appendModelIdentityElement(this);
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
-        layer.prepareQuadList().addAll(baseQuads);
+        layer.setQuads(ItemQuads.split(baseQuads));
         final TypedEntityData<BlockEntityType<?>> customData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (customData == null) {
             return;
@@ -97,8 +100,7 @@ public class DiskDriveItemModel implements ItemModel {
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
         layer.setItemTransform(diskTransforms.get(itemDisplayContext).get(idx));
-        layer.prepareQuadList().addAll(diskQuads);
-        layer.prepareQuadList().addAll(ledQuads);
+        layer.setQuads(ItemQuads.split(Stream.concat(diskQuads.stream(), ledQuads.stream()).toList()));
     }
 
     private static Matrix4f getOffsetTransform(final ItemTransform baseTransform) {

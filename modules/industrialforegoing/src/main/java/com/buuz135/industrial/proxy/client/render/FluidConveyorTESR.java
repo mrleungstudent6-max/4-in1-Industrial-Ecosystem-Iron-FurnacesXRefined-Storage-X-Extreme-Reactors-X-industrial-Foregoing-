@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.buuz135.industrial.proxy.client.render;
 
 import com.buuz135.industrial.block.transportstorage.tile.ConveyorTile;
@@ -67,7 +68,7 @@ public class FluidConveyorTESR implements BlockEntityRenderer<ConveyorTile, Flui
         int color = model.fluidTintSource() == null ? -1 : ARGB.opaque(model.fluidTintSource().colorAsStack(state.fluid));
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot()));
+        pose.rotateDegrees(Axis.YP, (-state.facing.toYRot()));
         pose.translate(-0.5, 0, -0.5);
         int light = state.lightCoords;
         collector.submitCustomGeometry(pose, RenderTypes.text(TextureAtlas.LOCATION_BLOCKS), (transform, buffer) -> {

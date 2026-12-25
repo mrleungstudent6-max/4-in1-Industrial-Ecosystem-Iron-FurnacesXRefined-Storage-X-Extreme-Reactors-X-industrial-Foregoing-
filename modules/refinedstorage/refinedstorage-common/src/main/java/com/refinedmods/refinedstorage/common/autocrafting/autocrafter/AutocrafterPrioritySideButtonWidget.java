@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.refinedmods.refinedstorage.common.autocrafting.autocrafter;
 
 import com.refinedmods.refinedstorage.common.support.amount.PriorityScreen;
@@ -34,7 +35,7 @@ class AutocrafterPrioritySideButtonWidget extends AbstractSideButtonWidget {
     private static OnPress createPressAction(final ClientProperty<Integer> property,
                                              final Inventory playerInventory,
                                              final Screen parent) {
-        return btn -> Minecraft.getInstance().setScreen(
+        return btn -> Minecraft.getInstance().gui.setScreen(
             new PriorityScreen(TITLE, property.get(), property::setValue, parent, playerInventory)
         );
     }

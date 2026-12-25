@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.refinedmods.refinedstorage.common.storage.portablegrid;
 
 import com.refinedmods.refinedstorage.common.support.energy.AbstractEnergyLootItemFunction;
@@ -15,7 +16,7 @@ public class PortableGridLootItemFunction extends AbstractEnergyLootItemFunction
 
     @Override
     public ItemStack apply(final ItemStack itemStack, final LootContext lootContext) {
-        final BlockEntity blockEntity = lootContext.getParameter(LootContextParams.BLOCK_ENTITY);
+        final BlockEntity blockEntity = lootContext.getOptional(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof AbstractPortableGridBlockEntity portableGrid) {
             PortableGridBlockItem.setDiskInventory(
                 itemStack,

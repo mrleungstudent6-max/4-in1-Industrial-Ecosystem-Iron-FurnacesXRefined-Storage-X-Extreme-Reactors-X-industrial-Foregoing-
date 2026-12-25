@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:turbine/reinforced/bearing_alt"
+        "recipes": "bigreactors:turbine/reinforced/bearing_alt"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

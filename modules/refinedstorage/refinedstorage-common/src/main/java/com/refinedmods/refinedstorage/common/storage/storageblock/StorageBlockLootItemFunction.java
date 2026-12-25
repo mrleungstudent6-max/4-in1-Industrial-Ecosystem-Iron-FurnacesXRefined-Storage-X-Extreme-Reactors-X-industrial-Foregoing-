@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.refinedmods.refinedstorage.common.storage.storageblock;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
@@ -16,7 +17,7 @@ public class StorageBlockLootItemFunction implements LootItemFunction {
 
     @Override
     public ItemStack apply(final ItemStack stack, final LootContext lootContext) {
-        final BlockEntity blockEntity = lootContext.getParameter(LootContextParams.BLOCK_ENTITY);
+        final BlockEntity blockEntity = lootContext.getOptional(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof StorageBlockEntity transferable) {
             RefinedStorageApi.INSTANCE.getStorageContainerItemHelper().transferFromBlockEntity(stack, transferable);
         }

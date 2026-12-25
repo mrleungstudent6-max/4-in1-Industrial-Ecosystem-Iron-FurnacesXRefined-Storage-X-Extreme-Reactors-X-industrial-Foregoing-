@@ -5,8 +5,10 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.hrznstudio.titanium.client.screen.addon;
 
+import com.hrznstudio.titanium.api.client.ScreenMouse;
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -62,17 +64,17 @@ public class WidgetScreenAddon extends BasicScreenAddon {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return widget.mouseClicked(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(button, 0)), false);
+        return widget.mouseClicked(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(ScreenMouse.toMinecraft(button), 0)), false);
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        return widget.mouseReleased(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(button, 0)));
+        return widget.mouseReleased(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(ScreenMouse.toMinecraft(button), 0)));
     }
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        return widget.mouseDragged(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(button, 0)), dragX, dragY);
+        return widget.mouseDragged(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(ScreenMouse.toMinecraft(button), 0)), dragX, dragY);
     }
 
     @Override

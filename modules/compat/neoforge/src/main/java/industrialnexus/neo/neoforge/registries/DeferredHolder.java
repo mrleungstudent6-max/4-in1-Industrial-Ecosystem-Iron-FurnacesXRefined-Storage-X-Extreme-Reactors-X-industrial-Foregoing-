@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param <T> The type of object being held by this DeferredHolder.
  */
-public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
+public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implements Supplier<T> {
     /**
      * Creates a new DeferredHolder targeting the value with the specified name in the specified registry.
      *
@@ -86,6 +86,8 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
      * @see #create(ResourceKey)
      */
     protected DeferredHolder(ResourceKey<R> key) {
+        // Changed for Industrial Nexus: without NeoForge, Holder is sealed.
+        super(Holder.Reference.Type.STAND_ALONE, (Registry<R>) BuiltInRegistries.REGISTRY.getValue(key.registry()), key, null);
         this.key = Objects.requireNonNull(key);
         this.bind(false);
     }

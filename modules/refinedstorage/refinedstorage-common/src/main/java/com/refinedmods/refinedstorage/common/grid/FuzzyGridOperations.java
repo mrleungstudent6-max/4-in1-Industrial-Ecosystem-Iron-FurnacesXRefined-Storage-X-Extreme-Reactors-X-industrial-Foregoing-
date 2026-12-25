@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.refinedmods.refinedstorage.common.grid;
 
 import com.refinedmods.refinedstorage.api.network.node.grid.GridExtractMode;
@@ -59,11 +60,7 @@ public class FuzzyGridOperations implements GridOperations {
         if (!success) {
             LOGGER.warn("Failed to extract resource in Grid: {}", resource);
             if (resource instanceof ItemResource itemResource) {
-                itemResource.components().entrySet().forEach(e -> {
-                    final DataComponentType<?> componentType = e.getKey();
-                    final Identifier key = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(componentType);
-                    LOGGER.warn("Component {} = {}", key, e.getValue());
-                });
+                LOGGER.warn("Components: {}", itemResource.components());
             }
         }
         if (!success && tryFuzzyExtractBecauseModHasUnstableDataComponentEquality(resource, extractMode, destination)) {

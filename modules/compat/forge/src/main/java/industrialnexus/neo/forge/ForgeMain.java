@@ -137,7 +137,7 @@ public final class ForgeMain {
         for (var entry : BuiltInRegistries.RECIPE_TYPE.entrySet()) if (modules.contains(entry.getKey().identifier().getNamespace())) types.add(entry.getValue());
         List<RecipeHolder<?>> recipes = server.getRecipeManager().getRecipes().stream().filter(r -> types.contains(r.value().getType())).<RecipeHolder<?>>map(r -> r).toList();
         Map<String, String> files = new LinkedHashMap<>();
-        for (ModConfig config : ModConfig.all()) if (config.getType() == ModConfig.Type.SERVER && config.getLoadedConfig() != null) files.put(config.getFileName(), config.write());
+        for (ModConfig config : ModConfig.all()) if (config.getType() == ModConfig.Type.SYNCED && config.getLoadedConfig() != null) files.put(config.getFileName(), config.write());
         for (ServerPlayer player : players) {
             if (joined && !files.isEmpty()) PacketDistributor.sendToPlayer(player, new SyncPayloads.Config(files));
             PacketDistributor.sendToPlayer(player, new SyncPayloads.Recipes(recipes));
@@ -147,13 +147,13 @@ public final class ForgeMain {
     private static void server() {
         ServerAboutToStartEvent.BUS.addListener(e -> {
             ServerLifecycleHooks.setCurrentServer(e.getServer());
-            ModConfig.loadAll(ModConfig.Type.SERVER);
+            ModConfig.loadAll(ModConfig.Type.SYNCED);
         });
         net.minecraftforge.event.server.ServerStartingEvent.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ServerStartingEvent(e.getServer())); });
         net.minecraftforge.event.server.ServerStoppedEvent.BUS.addListener(e -> {
             NeoForge.EVENT_BUS.post(new ServerStoppedEvent(e.getServer()));
             ServerLifecycleHooks.setCurrentServer(null);
-            ModConfig.unloadAll(ModConfig.Type.SERVER);
+            ModConfig.unloadAll(ModConfig.Type.SYNCED);
         });
     }
 }

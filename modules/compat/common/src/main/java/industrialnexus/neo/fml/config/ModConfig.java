@@ -15,7 +15,7 @@ import java.util.*;
 /** One configuration file. Written for Industrial Nexus: files are read at startup, server files when a world starts. */
 public final class ModConfig {
     public enum Type {
-        COMMON, CLIENT, SERVER, STARTUP;
+        LOCAL, CLIENT, SYNCED, STARTUP;
 
         public String extension() { return name().toLowerCase(Locale.ROOT); }
     }
@@ -67,7 +67,7 @@ public final class ModConfig {
     }
 
     public static void acceptRemote(String fileName, String text) {
-        ALL.stream().filter(c -> c.type == Type.SERVER && c.fileName.equals(fileName)).forEach(c -> c.load(text));
+        ALL.stream().filter(c -> c.type == Type.SYNCED && c.fileName.equals(fileName)).forEach(c -> c.load(text));
     }
 
     /** The values in the form in which they are sent to players. */

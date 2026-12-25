@@ -1,5 +1,7 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.refinedmods.refinedstorage.common.storage;
 
+import net.minecraft.util.Prediction;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -59,7 +61,7 @@ public class BucketPlayerInventoryInsertableStorage implements InsertableStorage
                         final Runnable rollbackAction) {
         if (action == Action.EXECUTE && !playerInventory.add(filledBucketStack)) {
             if (mayDropFilledBucket) {
-                playerInventory.player.drop(filledBucketStack, false);
+                playerInventory.player.drop(filledBucketStack, false, Prediction.SERVER_ONLY);
             } else {
                 rollbackAction.run();
                 return 0;

@@ -14,10 +14,5 @@ public interface IItemStackExt {
 
     default <T> @Nullable T getCapability(ItemCapability<T, @Nullable Void> capability) { return capability.getCapability((ItemStack) this, null); }
 
-    default int getBurnTime(net.minecraft.world.item.crafting.@Nullable RecipeType<?> type, net.minecraft.world.level.block.entity.FuelValues fuels) {
-        ItemStack stack = (ItemStack) this;
-        return stack.isEmpty() ? 0 : fuels.burnDuration(stack);
-    }
-
     default boolean supportsEnchantment(net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment) { return ((ItemStack) this).getItem().supportsEnchantment((ItemStack) this, enchantment); }
 }

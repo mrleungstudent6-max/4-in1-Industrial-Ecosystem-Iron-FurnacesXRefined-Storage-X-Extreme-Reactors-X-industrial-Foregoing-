@@ -1,5 +1,7 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.refinedmods.refinedstorage.common.storagemonitor;
 
+import net.minecraft.util.Prediction;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.storage.StorageNetworkComponent;
@@ -30,7 +32,7 @@ public class ItemStorageMonitorExtractionStrategy implements StorageMonitorExtra
         if (extracted > 0) {
             final ItemStack stack = itemResource.toItemStack(extracted);
             if (!player.getInventory().add(stack)) {
-                player.drop(stack, false);
+                player.drop(stack, false, Prediction.SERVER_ONLY);
             }
             return true;
         }

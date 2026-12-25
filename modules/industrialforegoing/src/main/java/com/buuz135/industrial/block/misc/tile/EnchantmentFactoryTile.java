@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.block.misc.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
@@ -207,7 +208,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
                 var edit = new EditBox(Minecraft.getInstance().font, 0, 0, 40, 12,
                         Component.translatable("text.industrialforegoing.display.enchantment_level"));
                 edit.setValue(Integer.toString(tile.selectedLevel));
-                edit.setFilter(string -> {
+                java.util.function.Predicate<String> valid = string -> {
                     if (string.isEmpty()) return true;
                     try {
                         Integer.decode(string);
@@ -215,7 +216,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
                     } catch (NumberFormatException e) {
                         return false;
                     }
-                });
+                };
                 Consumer<String> sendLevel = string -> {
                     if (!string.isEmpty()) {
                         CompoundTag compoundTag = new CompoundTag();
@@ -223,7 +224,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
                         Titanium.NETWORK.sendToServer(new ButtonClickNetworkMessage(new TileEntityLocatorInstance(tile.getBlockPos()), 5487, compoundTag));
                     }
                 };
-                edit.setResponder(sendLevel);
+                edit.setResponder(com.buuz135.industrial.gui.component.EditBoxFilter.of(edit, valid, sendLevel));
                 return new WidgetScreenAddon(120, 22, edit) {
                     @Override
                     public boolean isMouseOver(double mouseX, double mouseY) {
@@ -236,7 +237,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
                         if (!edit.isFocused() && !edit.getValue().equals(level)) {
                             edit.setResponder(null);
                             edit.setValue(level);
-                            edit.setResponder(sendLevel);
+                            edit.setResponder(com.buuz135.industrial.gui.component.EditBoxFilter.of(edit, valid, sendLevel));
                         }
                         super.drawForegroundLayer(graphics, screen, provider, guiX, guiY, mouseX, mouseY, partialTicks);
                     }

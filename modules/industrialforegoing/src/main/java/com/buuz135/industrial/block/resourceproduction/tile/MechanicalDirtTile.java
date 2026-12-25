@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.buuz135.industrial.block.resourceproduction.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialWorkingTile;
@@ -93,7 +94,7 @@ public class MechanicalDirtTile extends IndustrialWorkingTile<MechanicalDirtTile
     }
 
     private Mob getMobToSpawn() {
-        var spawnListEntries = ((ServerLevel) this.level).getChunkSource().getGenerator().getMobsAt(this.level.getBiome(this.worldPosition.above()), ((ServerLevel) this.level).structureManager(), MobCategory.MONSTER, this.worldPosition.above());
+        var spawnListEntries = ((ServerLevel) this.level).getChunkSource().getGenerator().getMobsAt(this.level, ((ServerLevel) this.level).structureManager(), MobCategory.MONSTER, this.worldPosition.above());
         var spawnListEntry = spawnListEntries.getRandom(level.getRandom()).orElse(null);
         if (spawnListEntry == null) return null;
         if (!SpawnPlacements.checkSpawnRules(spawnListEntry.type(), (ServerLevelAccessor) this.level, EntitySpawnReason.NATURAL, worldPosition.above(), level.getRandom()))

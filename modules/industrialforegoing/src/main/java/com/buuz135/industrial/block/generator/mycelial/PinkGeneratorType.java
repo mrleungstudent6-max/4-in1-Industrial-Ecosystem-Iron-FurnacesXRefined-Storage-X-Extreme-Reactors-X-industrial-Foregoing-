@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.block.generator.mycelial;
 
 import com.buuz135.industrial.plugin.jei.generator.MycelialGeneratorRecipe;
@@ -90,7 +91,7 @@ public class PinkGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public Item getDisplay() {
-        return Items.PINK_DYE;
+        return Items.DYE.pick(net.minecraft.world.item.DyeColor.PINK);
     }
 
     @Override
@@ -110,7 +111,7 @@ public class PinkGeneratorType implements IMycelialGeneratorType {
     @Override
     public TitaniumShapedRecipeBuilder addIngredients(TitaniumShapedRecipeBuilder recipeBuilder) {
         recipeBuilder = recipeBuilder.define('B', Tags.Items.DYES_PINK)
-                .define('C', Blocks.PINK_WOOL)
+                .define('C', Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.PINK))
                 .define('M', IndustrialTags.Items.MACHINE_FRAME_SIMPLE);
         return recipeBuilder;
     }

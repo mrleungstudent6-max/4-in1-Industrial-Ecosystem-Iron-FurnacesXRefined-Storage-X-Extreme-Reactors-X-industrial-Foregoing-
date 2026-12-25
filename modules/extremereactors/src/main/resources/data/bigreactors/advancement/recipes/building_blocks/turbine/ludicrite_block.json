@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:turbine/ludicrite_block"
+        "recipes": "bigreactors:turbine/ludicrite_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reprocessor/wasteinjector"
+        "recipes": "bigreactors:reprocessor/wasteinjector"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

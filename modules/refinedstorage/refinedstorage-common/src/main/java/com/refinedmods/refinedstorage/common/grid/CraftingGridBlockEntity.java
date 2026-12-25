@@ -1,5 +1,7 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.refinedmods.refinedstorage.common.grid;
 
+import net.minecraft.util.Prediction;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.storage.StorageNetworkComponent;
@@ -117,7 +119,7 @@ public class CraftingGridBlockEntity extends AbstractGridBlockEntity
         if (inserted != craftedStack.getCount()) {
             final long remainder = craftedStack.getCount() - inserted;
             final ItemStack remainderStack = craftedStack.copyWithCount((int) remainder);
-            player.drop(remainderStack, false);
+            player.drop(remainderStack, false, Prediction.SERVER_ONLY);
         }
     }
 

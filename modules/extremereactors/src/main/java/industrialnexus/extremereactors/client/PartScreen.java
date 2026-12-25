@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package industrialnexus.extremereactors.client;
 
 import industrialnexus.extremereactors.ExtremeReactors;
@@ -350,7 +351,10 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     /** A number with a button to set it. */
     private void number(int x, int y, int width, String key, int min) {
         EditBox box = box(x, y + 1, width, 9);
-        box.setFilter(text -> text.chars().allMatch(Character::isDigit));
+        box.setResponder(text -> {
+            String digits = text.replaceAll("[^0-9]", "");
+            if (!digits.equals(text)) box.setValue(digits);
+        });
         updates.add(() -> fill(box, "" + state().getIntOr(key, min)));
         button(x + width + 4, y, 40, Component.translatable(R + "set"), null, () -> send(key, parse(box)));
     }

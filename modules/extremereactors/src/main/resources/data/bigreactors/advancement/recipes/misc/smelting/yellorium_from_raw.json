@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:smelting/yellorium_from_raw"
+        "recipes": "bigreactors:smelting/yellorium_from_raw"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

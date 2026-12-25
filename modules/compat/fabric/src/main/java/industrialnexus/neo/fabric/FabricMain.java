@@ -107,18 +107,18 @@ public final class FabricMain implements ModInitializer {
         PayloadTypeRegistry.clientboundConfiguration().registerLarge(ConfigPayload.TYPE, ConfigPayload.CODEC, 1 << 20);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             ServerLifecycleHooks.setCurrentServer(server);
-            ModConfig.loadAll(ModConfig.Type.SERVER);
+            ModConfig.loadAll(ModConfig.Type.SYNCED);
             NeoForge.EVENT_BUS.post(new ServerStartingEvent(server));
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             NeoForge.EVENT_BUS.post(new ServerStoppedEvent(server));
             ServerLifecycleHooks.setCurrentServer(null);
-            ModConfig.unloadAll(ModConfig.Type.SERVER);
+            ModConfig.unloadAll(ModConfig.Type.SYNCED);
         });
         ServerConfigurationConnectionEvents.CONFIGURE.register((listener, server) -> {
             if (!ServerConfigurationNetworking.canSend(listener, ConfigPayload.TYPE)) return;
             Map<String, String> files = new LinkedHashMap<>();
-            for (ModConfig config : ModConfig.all()) if (config.getType() == ModConfig.Type.SERVER && config.getLoadedConfig() != null) files.put(config.getFileName(), config.write());
+            for (ModConfig config : ModConfig.all()) if (config.getType() == ModConfig.Type.SYNCED && config.getLoadedConfig() != null) files.put(config.getFileName(), config.write());
             if (!files.isEmpty()) ServerConfigurationNetworking.send(listener, new ConfigPayload(files));
         });
     }

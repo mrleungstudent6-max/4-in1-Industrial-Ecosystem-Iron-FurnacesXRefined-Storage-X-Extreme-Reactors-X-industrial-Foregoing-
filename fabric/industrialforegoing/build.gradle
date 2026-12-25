@@ -1,6 +1,6 @@
-// Not part of the build: the generators of the data that is already in src/generated, and the support for mods that do not exist for Fabric.
-ext.nexusExclude = ['com/buuz135/industrial/recipe/provider/**', 'com/buuz135/industrial/utils/data/**', 'com/buuz135/industrial/plugin/emi/**',
-        'com/buuz135/industrial/plugin/CuriosPlugin.java', 'com/buuz135/industrial/plugin/curios/**', 'com/buuz135/industrial/plugin/FTBChunksPlugin.java']
+// Not part of the build: the generators of the data that is already in src/generated, and the support for mods that do not exist for this version yet.
+ext.nexusExclude = ['com/buuz135/industrial/recipe/provider/**', 'com/buuz135/industrial/utils/data/**', 'com/buuz135/industrial/plugin/emi/**', 'com/buuz135/industrial/plugin/patchouli/**',
+        'com/buuz135/industrial/plugin/CuriosPlugin.java', 'com/buuz135/industrial/plugin/curios/**', 'com/buuz135/industrial/plugin/FTBChunksPlugin.java', 'com/buuz135/industrial/plugin/PatchouliPlugin.java']
 apply from: '../neo-module.gradle'
 
 
@@ -8,7 +8,6 @@ apply from: '../neo-module.gradle'
 dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
-    compileOnly 'maven.modrinth:patchouli:AveV4Tjn'
-    compileOnly 'maven.modrinth:jade:26.1.11+fabric'
+    compileOnly 'maven.modrinth:jade:71CTWqdE'
     implementation project(':titanium')
 }

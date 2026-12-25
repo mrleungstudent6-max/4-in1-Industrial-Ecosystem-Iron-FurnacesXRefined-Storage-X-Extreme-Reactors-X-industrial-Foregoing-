@@ -20,8 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.entity.client;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.buuz135.industrial.entity.InfinityTridentEntity;
 import com.buuz135.industrial.utils.Reference;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -65,13 +67,13 @@ public class InfinityTridentRenderer extends EntityRenderer<InfinityTridentEntit
     @Override
     public void submit(ThrownTridentRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
-        pose.mulPose(Axis.ZP.rotationDegrees(state.xRot + 90.0F));
+        pose.rotateDegrees(Axis.YP, (state.yRot - 90.0F));
+        pose.rotateDegrees(Axis.ZP, (state.xRot + 90.0F));
         pose.translate(0.5, -0.5, -0.5);
-        collector.submitModel(tridentModel, Unit.INSTANCE, pose, TRIDENT, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        collector.submitModel(tridentModel, Unit.INSTANCE, pose, TRIDENT, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         if (state.isFoil) {
-            var glint = ItemFeatureRenderer.getFoilRenderType(tridentModel.renderType(TRIDENT), false);
-            collector.order(1).submitModel(tridentModel, Unit.INSTANCE, pose, glint, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+            var glint = RenderTypes.entitySolidGlint(TRIDENT);
+            collector.order(1).submitModel(tridentModel, Unit.INSTANCE, pose, glint, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         }
         pose.popPose();
         super.submit(state, pose, collector, camera);

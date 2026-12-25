@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:turbine/basic/activetap_fe"
+        "recipes": "bigreactors:turbine/basic/activetap_fe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

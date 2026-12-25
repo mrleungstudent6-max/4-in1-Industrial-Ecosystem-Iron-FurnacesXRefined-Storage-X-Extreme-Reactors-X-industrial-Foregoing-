@@ -1,5 +1,7 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.refinedmods.refinedstorage.common.autocrafting.preview;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.TreePreview;
 
 import net.minecraft.client.Minecraft;
@@ -9,7 +11,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 class FullscreenTreePreviewScreen extends Screen {
     private final Screen parent;
@@ -42,8 +43,8 @@ class FullscreenTreePreviewScreen extends Screen {
 
     @Override
     public boolean keyPressed(final KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
-            Minecraft.getInstance().setScreen(parent);
+        if (event.key() == InputConstants.KEY_ESCAPE) {
+            Minecraft.getInstance().gui.setScreen(parent);
             return true;
         }
         return super.keyPressed(event);

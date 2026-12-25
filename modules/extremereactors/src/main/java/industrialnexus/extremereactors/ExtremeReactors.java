@@ -1,5 +1,11 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package industrialnexus.extremereactors;
 
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import industrialnexus.extremereactors.computer.ComputerCraft;
 import industrialnexus.extremereactors.machine.MachineManager;
 import industrialnexus.extremereactors.mekanism.Mekanism;
@@ -25,7 +31,7 @@ public final class ExtremeReactors {
     public static final String ID = "bigreactors";
 
     public ExtremeReactors(IEventBus bus, ModContainer container) {
-        container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+        container.registerConfig(ModConfig.Type.SYNCED, Config.SPEC);
         Content.register(bus);
         bus.addListener(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent.class, ExtremeReactors::capabilities);
         bus.addListener(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent.class, Payloads::register);

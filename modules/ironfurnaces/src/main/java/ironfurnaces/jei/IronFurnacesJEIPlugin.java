@@ -14,8 +14,11 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.4.1.
 package ironfurnaces.jei;
 
+
+import ironfurnaces.util.FuelTime;
 import com.google.common.collect.Lists;
 import ironfurnaces.IronFurnaces;
 import ironfurnaces.init.Registration;
@@ -40,7 +43,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.neoforged.neoforge.event.EventHooks;
 
 import java.util.List;
 
@@ -80,11 +82,10 @@ public class IronFurnacesJEIPlugin implements IModPlugin {
 		List<SimpleGeneratorRecipe> recipes = Lists.newArrayList();
 		Level level = Minecraft.getInstance().level;
 		if (level != null) {
-			var fuelValues = level.fuelValues();
+			Level server = Minecraft.getInstance().hasSingleplayerServer() ? Minecraft.getInstance().getSingleplayerServer().overworld() : level;
 			for (Item item : BuiltInRegistries.ITEM.stream().toList()) {
 				ItemStack stack = new ItemStack(item);
-				int burnTime = stack.getBurnTime(RecipeType.SMELTING, fuelValues);
-				burnTime = EventHooks.getItemBurnTime(stack, burnTime, RecipeType.SMELTING, fuelValues);
+				int burnTime = FuelTime.of(stack, server);
 				if (burnTime > 0) {
 					recipes.add(new SimpleGeneratorRecipe(burnTime * 20, stack));
 				}

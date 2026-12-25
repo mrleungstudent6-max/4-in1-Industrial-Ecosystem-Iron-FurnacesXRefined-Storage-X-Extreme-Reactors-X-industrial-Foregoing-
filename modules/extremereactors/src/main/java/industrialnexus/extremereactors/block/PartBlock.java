@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package industrialnexus.extremereactors.block;
 
 import com.mojang.serialization.MapCodec;
@@ -25,11 +26,6 @@ public abstract class PartBlock extends Block {
     protected PartBlock(Part part, Properties properties) {
         super(properties);
         this.part = part;
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        throw new UnsupportedOperationException("Part blocks have no codec");
     }
 
     /** The state to show while the block is in a complete machine; {@code outward} holds the sides of the hull it is on. */

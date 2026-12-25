@@ -14,8 +14,10 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package ironfurnaces.tileentity.furnaces;
 
+import ironfurnaces.util.FuelTime;
 import com.google.common.collect.Maps;
 import ironfurnaces.Config;
 import ironfurnaces.blocks.furnaces.BlockIronFurnaceBase;
@@ -1978,9 +1980,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         if (level == null) {
             return 0;
         }
-        var fuelValues = level.fuelValues();
-        int vanilla = stack.getBurnTime(recipeType, fuelValues);
-        return EventHooks.getItemBurnTime(stack, vanilla, recipeType, fuelValues);
+        return FuelTime.of(stack, level);
     }
 
     public int getBurnTime(ItemStack stack, RecipeType<?> recipeType) {

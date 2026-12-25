@@ -20,8 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.buuz135.industrial.block.generator.tile;
 
+import com.buuz135.industrial.utils.FuelTime;
 import com.buuz135.industrial.block.tile.IndustrialGeneratorTile;
 import com.buuz135.industrial.config.machine.generator.PitifulGeneratorConfig;
 import com.buuz135.industrial.module.ModuleGenerator;
@@ -46,7 +48,7 @@ public class PitifulGeneratorTile extends IndustrialGeneratorTile<PitifulGenerat
         super(ModuleGenerator.PITIFUL_GENERATOR, blockPos, blockState);
         this.addInventory(fuel = (SidedInventoryComponent<PitifulGeneratorTile>) new SidedInventoryComponent<PitifulGeneratorTile>("fuel_input", 46, 22, 1, 0)
                 .setColor(DyeColor.ORANGE)
-                .setInputFilter((itemStack, integer) -> itemStack.getBurnTime(RecipeType.SMELTING, this.level.fuelValues()) != 0)
+                .setInputFilter((itemStack, integer) -> FuelTime.of(itemStack) != 0)
                 .setComponentHarness(this)
         );
         this.getPowerPerTick = PitifulGeneratorConfig.powerPerTick;
@@ -54,7 +56,7 @@ public class PitifulGeneratorTile extends IndustrialGeneratorTile<PitifulGenerat
 
     @Override
     public int consumeFuel() {
-        int time = fuel.getStackInSlot(0).getBurnTime(RecipeType.SMELTING, this.level.fuelValues());
+        int time = FuelTime.of(fuel.getStackInSlot(0));
         if (fuel.getStackInSlot(0).getCraftingRemainder() != null) {
             fuel.setStackInSlot(0, fuel.getStackInSlot(0).getCraftingRemainder().create());
         } else {
@@ -66,7 +68,7 @@ public class PitifulGeneratorTile extends IndustrialGeneratorTile<PitifulGenerat
 
     @Override
     public boolean canStart() {
-        return !fuel.getStackInSlot(0).isEmpty() && fuel.getStackInSlot(0).getBurnTime(RecipeType.SMELTING, this.level.fuelValues()) != 0;
+        return !fuel.getStackInSlot(0).isEmpty() && FuelTime.of(fuel.getStackInSlot(0)) != 0;
     }
 
     @Override

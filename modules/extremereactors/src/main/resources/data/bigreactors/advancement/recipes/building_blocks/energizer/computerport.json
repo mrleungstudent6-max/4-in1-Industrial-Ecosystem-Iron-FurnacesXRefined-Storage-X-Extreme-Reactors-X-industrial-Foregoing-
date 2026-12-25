@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:energizer/computerport"
+        "recipes": "bigreactors:energizer/computerport"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

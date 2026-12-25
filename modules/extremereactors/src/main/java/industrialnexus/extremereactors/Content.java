@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package industrialnexus.extremereactors;
 
 import industrialnexus.extremereactors.block.CasingBlock;
@@ -123,7 +124,7 @@ public final class Content {
         part(kind, tier, PartType.CASING, "casing", CasingBlock::new, p -> p);
         if (kind != Kind.ENERGIZER) {
             part(kind, tier, PartType.GLASS, "glass", GlassBlock::new, p -> p.sound(SoundType.GLASS).noOcclusion()
-                    .isRedstoneConductor((s, l, q) -> false).isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q) -> false));
+                    .isRedstoneConductor((s, l, q) -> false).isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, box) -> false));
         }
         part(kind, tier, PartType.CONTROLLER, "controller", DeviceBlock.Controller::new, p -> p);
     }
@@ -326,7 +327,7 @@ public final class Content {
         Supplier<FlowingFluid> source = FLUIDS.register(name, () -> new BaseFlowingFluid.Source(fluidProperties.get()));
         Supplier<FlowingFluid> flowing = FLUIDS.register(name + "_flowing", () -> new BaseFlowingFluid.Flowing(fluidProperties.get()));
         Supplier<LiquidBlock> block = BLOCKS.registerBlock(blockName, p -> new LiquidBlock(source.get(), p), p -> p.noCollision()
-                .strength(100).noLootTable().replaceable().liquid().pushReaction(PushReaction.DESTROY).sound(SoundType.EMPTY).lightLevel(s -> gas ? 6 : 5));
+                .strength(100).noLootTable().replaceable().liquid().pushReaction(PushReaction.POPPED).sound(SoundType.EMPTY).lightLevel(s -> gas ? 6 : 5));
         DeferredItem<BucketItem> bucket = ITEMS.registerItem(name + "_bucket", p -> new BucketItem(source.get(), p),
                 p -> p.craftRemainder(Items.BUCKET).stacksTo(1));
         GENERAL.add(bucket);

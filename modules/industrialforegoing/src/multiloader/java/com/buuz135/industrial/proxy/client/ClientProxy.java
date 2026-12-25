@@ -20,9 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// Modified for Industrial Nexus (2026-12): without what only NeoForge has.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.buuz135.industrial.proxy.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
 import com.buuz135.industrial.api.transporter.TransporterTypeFactory;
@@ -131,7 +132,7 @@ public class ClientProxy extends CommonProxy {
 
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
-        OPEN_BACKPACK = new KeyMapping("key.industrialforegoing.backpack.desc", -1,
+        OPEN_BACKPACK = new KeyMapping("key.industrialforegoing.backpack.desc", InputConstants.UNKNOWN.getValue(),
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "category")));
         event.register(OPEN_BACKPACK);
     }
@@ -189,11 +190,6 @@ public class ClientProxy extends CommonProxy {
                 state.setRenderData(PLAYER_ID, avatar.getUUID());
             }
         });
-    }
-
-    @SubscribeEvent
-    public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
-        MycelialReactorTESR.registerRenderPipelines(event);
     }
 
     @SubscribeEvent

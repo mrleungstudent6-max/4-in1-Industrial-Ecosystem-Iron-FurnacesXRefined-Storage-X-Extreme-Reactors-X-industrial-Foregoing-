@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.hrznstudio.titanium.annotation.config;
 
 
@@ -23,7 +24,7 @@ public @interface ConfigFile {
      *
      * @return the type
      */
-    ModConfig.Type type() default ModConfig.Type.COMMON;
+    ModConfig.Type type() default ModConfig.Type.LOCAL;
 
     /**
      * The file name of the config

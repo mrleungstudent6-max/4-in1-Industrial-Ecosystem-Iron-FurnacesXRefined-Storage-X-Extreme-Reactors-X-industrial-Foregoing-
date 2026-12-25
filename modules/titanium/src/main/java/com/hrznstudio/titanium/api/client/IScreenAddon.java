@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.hrznstudio.titanium.api.client;
 
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
@@ -95,7 +96,7 @@ public interface IScreenAddon extends GuiEventListener {
 
     @Override
     default boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return mouseClicked(event.x(), event.y(), event.button());
+        return mouseClicked(event.x(), event.y(), ScreenMouse.toAddon(event.button()));
     }
 
     /**
@@ -112,7 +113,7 @@ public interface IScreenAddon extends GuiEventListener {
 
     @Override
     default boolean mouseReleased(MouseButtonEvent event) {
-        return mouseReleased(event.x(), event.y(), event.button());
+        return mouseReleased(event.x(), event.y(), ScreenMouse.toAddon(event.button()));
     }
 
     /**
@@ -131,7 +132,7 @@ public interface IScreenAddon extends GuiEventListener {
 
     @Override
     default boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        return mouseDragged(event.x(), event.y(), event.button(), dragX, dragY);
+        return mouseDragged(event.x(), event.y(), ScreenMouse.toAddon(event.button()), dragX, dragY);
     }
 
     /**
@@ -160,7 +161,7 @@ public interface IScreenAddon extends GuiEventListener {
 
     @Override
     default boolean keyPressed(KeyEvent event) {
-        return keyPressed(event.key(), event.scancode(), event.modifiers());
+        return keyPressed(event.key(), event.keycode(), event.modifiers());
     }
 
     /**
@@ -177,7 +178,7 @@ public interface IScreenAddon extends GuiEventListener {
 
     @Override
     default boolean keyReleased(KeyEvent event) {
-        return keyReleased(event.key(), event.scancode(), event.modifiers());
+        return keyReleased(event.key(), event.keycode(), event.modifiers());
     }
 
     /**

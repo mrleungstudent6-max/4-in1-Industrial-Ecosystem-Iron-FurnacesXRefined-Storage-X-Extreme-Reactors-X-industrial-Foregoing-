@@ -5,8 +5,11 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.hrznstudio.titanium.datagenerator.loot;
 
+import net.minecraft.data.loot.LootTableSubProvider;
+import java.util.Set;
 import com.hrznstudio.titanium.datagenerator.loot.block.BasicBlockLootTables;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.WritableRegistry;
@@ -28,23 +31,17 @@ import java.util.function.Supplier;
 public class TitaniumLootTableProvider extends LootTableProvider {
     private final Supplier<List<Block>> blocksToProcess;
 
-    public TitaniumLootTableProvider(DataGenerator dataGenerator, Supplier<List<Block>> blocks, CompletableFuture<HolderLookup.Provider> providerCompletableFuture) {
-        super(dataGenerator.getPackOutput(), new HashSet<>(), new ArrayList<>(), providerCompletableFuture);
+    public TitaniumLootTableProvider(Supplier<List<Block>> blocks) {
+        this(blocks, new ArrayList<>());
+    }
+
+    private TitaniumLootTableProvider(Supplier<List<Block>> blocks, List<SubProviderEntry> tables) {
+        super(Set.of(), tables);
         this.blocksToProcess = blocks;
+        tables.add(new SubProviderEntry(this::createBlockLootTables, LootContextParamSets.BLOCK));
     }
 
-    @Override
-    public List<SubProviderEntry> getTables() {
-        return Collections.singletonList(
-            new SubProviderEntry(this::createBlockLootTables, LootContextParamSets.BLOCK)
-        );
-    }
-
-    protected BasicBlockLootTables createBlockLootTables(HolderLookup.Provider prov) {
-        return new BasicBlockLootTables(blocksToProcess, prov);
-    }
-
-    @Override
-    protected void validate(WritableRegistry<LootTable> writableregistry, ValidationContextSource validationcontext, ProblemReporter.Collector problemreporter$collector) {
+    protected BasicBlockLootTables createBlockLootTables(LootTableSubProvider.Context context) {
+        return new BasicBlockLootTables(blocksToProcess, context);
     }
 }

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.common.support.containermenu.PropertyTypes;
@@ -66,8 +67,7 @@ public abstract class AbstractFilterScreen<T extends AbstractBaseContainerMenu> 
                     mouseX,
                     mouseY,
                     DefaultTooltipPositioner.INSTANCE,
-                    null
-                );
+                    null, false);
                 return true;
             }
         }

@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// Modified for Industrial Nexus (2026-12): the support for Apotheosis, which only exists for NeoForge, is in a class of its own.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.buuz135.industrial.item.infinity.item;
 
 import com.buuz135.industrial.IndustrialForegoing;
@@ -95,7 +95,7 @@ public class ItemInfinityDrill extends ItemInfinity {
     @Override
     public boolean canPerformAction(ItemInstance stack, ItemAbility itemAbility) {
         // Lets other mods (e.g. Apotheosis' "breaker" loot category) recognise the drill as a pickaxe and shovel.
-        return ItemAbilities.DEFAULT_SHOVEL_ACTIONS.contains(itemAbility);
+        return itemAbility == ItemAbilities.SHOVEL_DOUSE;
     }
 
     /**

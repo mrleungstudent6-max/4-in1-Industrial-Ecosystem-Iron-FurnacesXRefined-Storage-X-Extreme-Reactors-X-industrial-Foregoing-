@@ -23,7 +23,4 @@ public final class EventHooks {
     public static @Nullable SpawnGroupData finalizeMobSpawn(Mob mob, ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData data) {
         return mob.finalizeSpawn(level, difficulty, reason, data);
     }
-
-    /** The place to change it is {@code IItemExt.getBurnTime}. */
-    public static int getItemBurnTime(net.minecraft.world.item.ItemStack stack, int time, net.minecraft.world.item.crafting.@org.jspecify.annotations.Nullable RecipeType<?> type, net.minecraft.world.level.block.entity.FuelValues fuels) { return time; }
 }

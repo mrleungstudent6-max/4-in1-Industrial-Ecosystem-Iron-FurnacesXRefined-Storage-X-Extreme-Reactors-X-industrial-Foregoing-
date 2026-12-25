@@ -58,7 +58,7 @@ public final class ModLoader {
     }
 
     public static void setup() {
-        ModConfig.loadAll(ModConfig.Type.COMMON);
+        ModConfig.loadAll(ModConfig.Type.LOCAL);
         if (Services.PLATFORM.isClient()) ModConfig.loadAll(ModConfig.Type.CLIENT);
         Services.PLATFORM.registerPayload(industrialnexus.neo.neoforge.common.extensions.MenuDataPayload.TYPE, industrialnexus.neo.neoforge.common.extensions.MenuDataPayload.CODEC,
                 null, (payload, context) -> industrialnexus.neo.neoforge.common.extensions.DataMenuType.receive(payload));

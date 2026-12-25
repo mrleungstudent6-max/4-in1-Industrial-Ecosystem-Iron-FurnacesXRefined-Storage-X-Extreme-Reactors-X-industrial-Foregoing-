@@ -20,8 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
+import net.minecraft.world.level.block.BonemealSource;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.RangeManager;
 import com.buuz135.industrial.config.machine.agriculturehusbandry.PlantFertilizerConfig;
@@ -70,10 +72,10 @@ public class PlantFertilizerTile extends IndustrialAreaWorkingTile<PlantFertiliz
                 BlockState state = this.level.getBlockState(pointer);
                 Block block = state.getBlock();
                 if (block instanceof BonemealableBlock) {
-                    if (((BonemealableBlock) block).isValidBonemealTarget(level, pointer, state) && ((BonemealableBlock) block).isBonemealSuccess(level, level.getRandom(), pointer, state)) {
+                    if (((BonemealableBlock) block).isValidBonemealTarget(level, pointer, state, BonemealSource.INTERACTION) && ((BonemealableBlock) block).isBonemealSuccess(level, level.getRandom(), pointer, state, BonemealSource.INTERACTION)) {
                         ItemStackUtils.extractForced(fertilizer, slot, 1);
-                        ((BonemealableBlock) block).performBonemeal((ServerLevel) level, level.getRandom(), pointer, state);
-                        if (((BonemealableBlock) block).isValidBonemealTarget(level, pointer, state)) {
+                        ((BonemealableBlock) block).performBonemeal((ServerLevel) level, level.getRandom(), pointer, state, BonemealSource.INTERACTION);
+                        if (((BonemealableBlock) block).isValidBonemealTarget(level, pointer, state, BonemealSource.INTERACTION)) {
                             return new WorkAction(0.25f, powerPerOperation);
                         } else {
                             increasePointer();

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:turbine/basic/casing_recycle"
+        "recipes": "bigreactors:turbine/basic/casing_recycle"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

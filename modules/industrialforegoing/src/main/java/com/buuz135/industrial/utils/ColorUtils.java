@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.buuz135.industrial.utils;
 
 import net.minecraft.client.Minecraft;
@@ -52,7 +53,7 @@ public class ColorUtils {
         float total = 0, red = 0, blue = 0, green = 0;
         for (int x = 0; x < sprite.contents().width(); x++) {
             for (int y = 0; y < sprite.contents().height(); y++) {
-                int color = sprite.getPixelRGBA(0, x, y);
+                int color = sprite.getPixelARGB(0, x, y);
                 int alpha = color >> 24 & 0xFF;
                 // if (alpha != 255) continue; // this creates problems for translucent textures
                 total += alpha;

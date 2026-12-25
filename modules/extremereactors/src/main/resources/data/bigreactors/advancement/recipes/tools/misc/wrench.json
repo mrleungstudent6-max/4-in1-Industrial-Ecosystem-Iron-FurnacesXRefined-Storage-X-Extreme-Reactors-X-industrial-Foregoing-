@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:misc/wrench"
+        "recipes": "bigreactors:misc/wrench"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

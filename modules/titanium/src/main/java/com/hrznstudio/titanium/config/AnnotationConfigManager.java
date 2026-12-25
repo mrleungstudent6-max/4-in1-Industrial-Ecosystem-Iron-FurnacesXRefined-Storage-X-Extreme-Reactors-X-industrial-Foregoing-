@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.hrznstudio.titanium.config;
 
 import com.hrznstudio.titanium.annotation.config.ConfigFile;
@@ -135,11 +136,11 @@ public class AnnotationConfigManager {
         }
 
         public static Type common(Class... classes) {
-            return new Type(ModConfig.Type.COMMON, classes);
+            return new Type(ModConfig.Type.LOCAL, classes);
         }
 
         public static Type server(Class... classes) {
-            return new Type(ModConfig.Type.SERVER, classes);
+            return new Type(ModConfig.Type.SYNCED, classes);
         }
 
         public static Type of(ModConfig.Type type, Class... classes) {

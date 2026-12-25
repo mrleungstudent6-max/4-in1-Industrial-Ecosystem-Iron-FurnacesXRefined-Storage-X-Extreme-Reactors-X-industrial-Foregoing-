@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:turbine/reinforced/glass"
+        "recipes": "bigreactors:turbine/reinforced/glass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

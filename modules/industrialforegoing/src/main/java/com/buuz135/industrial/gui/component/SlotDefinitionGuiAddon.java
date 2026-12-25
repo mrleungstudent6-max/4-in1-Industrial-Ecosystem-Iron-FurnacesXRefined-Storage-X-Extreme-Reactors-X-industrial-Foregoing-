@@ -20,8 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.gui.component;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.NumberUtils;
 import com.buuz135.industrial.worlddata.BackpackDataManager;
@@ -88,7 +90,7 @@ public abstract class SlotDefinitionGuiAddon extends BasicButtonAddon {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (!(Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen)
+        if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)
                 || !(screen.getMenu() instanceof ILocatable locatable)
                 || !isMouseOver(event.x(), event.y())) {
             return false;
@@ -99,7 +101,7 @@ public abstract class SlotDefinitionGuiAddon extends BasicButtonAddon {
         CompoundTag click = new CompoundTag();
         click.putString("Id", backpackId);
         click.putInt("Slot", slotId);
-        click.putInt("Button", event.button());
+        click.putInt("Button", event.button() == InputConstants.MOUSE_BUTTON_LEFT ? 0 : event.button() == InputConstants.MOUSE_BUTTON_RIGHT ? 1 : 2);
         click.putBoolean("Shift", event.hasShiftDown());
         click.putBoolean("Ctrl", event.hasControlDown());
         Titanium.NETWORK.sendToServer(new ButtonClickNetworkMessage(locatable.getLocatorInstance(), getButton().getId(), click));
@@ -115,7 +117,7 @@ public abstract class SlotDefinitionGuiAddon extends BasicButtonAddon {
         if (handler != null) {
             BackpackDataManager.SlotDefinition display = handler.getSlotDefinition(slotId);
             if (!display.getStack().isEmpty()) {
-                lines.addAll(Minecraft.getInstance().screen.getTooltipFromItem(Minecraft.getInstance(), display.getStack()));
+                lines.addAll(Minecraft.getInstance().gui.screen().getTooltipFromItem(Minecraft.getInstance(), display.getStack()));
                 lines.add(Component.literal(ChatFormatting.GOLD + new DecimalFormat().format(display.getAmount())));
             }
             String changeVoid = ChatFormatting.DARK_GRAY + Component.translatable("text.industrialforegoing.tooltip.ctrl_left").getString();

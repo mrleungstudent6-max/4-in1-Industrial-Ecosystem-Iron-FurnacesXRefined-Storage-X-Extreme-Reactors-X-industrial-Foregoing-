@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.fluids.crafting.display;
 
 import com.mojang.serialization.MapCodec;
@@ -15,18 +15,18 @@ import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.crafting.display.DisplayContentsFactory;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import industrialnexus.neo.neoforge.common.NeoForgeMod;
-import industrialnexus.neo.neoforge.fluids.FluidStack;
+import industrialnexus.neo.neoforge.fluids.FluidStackTemplate;
 
 /**
  * Slot display for a given fluid stack, including fluid amount and data components.
  *
  * @param stack The fluid stack to be displayed.
  */
-public record FluidStackSlotDisplay(FluidStack stack) implements SlotDisplay {
-    public static final MapCodec<FluidStackSlotDisplay> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(FluidStack.CODEC.fieldOf("fluid").forGetter(FluidStackSlotDisplay::stack))
-            .apply(instance, FluidStackSlotDisplay::new));
+public record FluidStackSlotDisplay(FluidStackTemplate stack) implements SlotDisplay {
+    public static final MapCodec<FluidStackSlotDisplay> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            FluidStackTemplate.CODEC.fieldOf("fluid").forGetter(FluidStackSlotDisplay::stack)).apply(instance, FluidStackSlotDisplay::new));
     public static final StreamCodec<RegistryFriendlyByteBuf, FluidStackSlotDisplay> STREAM_CODEC = StreamCodec.composite(
-            FluidStack.STREAM_CODEC, FluidStackSlotDisplay::stack, FluidStackSlotDisplay::new);
+            FluidStackTemplate.STREAM_CODEC, FluidStackSlotDisplay::stack, FluidStackSlotDisplay::new);
 
     @Override
     public SlotDisplay.Type<FluidStackSlotDisplay> type() {
@@ -35,19 +35,6 @@ public record FluidStackSlotDisplay(FluidStack stack) implements SlotDisplay {
 
     @Override
     public <T> Stream<T> resolve(ContextMap context, DisplayContentsFactory<T> factory) {
-        return switch (factory) {
-            case ForFluidStacks<T> fluids -> Stream.of(fluids.forStack(stack));
-            default -> Stream.empty();
-        };
-    }
-
-    @Override
-    public boolean equals(Object other) {
-        if (this == other) {
-            return true;
-        } else {
-            return other instanceof FluidStackSlotDisplay fluidStackDisplay
-                    && FluidStack.matches(this.stack, fluidStackDisplay.stack);
-        }
+        return factory instanceof ForFluidStacks<T> stacks ? Stream.of(stacks.forStack(stack.create())) : Stream.empty();
     }
 }

@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.hrznstudio.titanium.client.screen.addon;
 
 import com.hrznstudio.titanium.Titanium;
@@ -139,7 +140,7 @@ public class FacingHandlerScreenAddon extends BasicScreenAddon {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 1) return false;
-        Screen screen = Minecraft.getInstance().screen;
+        Screen screen = Minecraft.getInstance().gui.screen();
         if (screen instanceof IScreenAddonConsumer && screen instanceof AbstractContainerScreen) {
             if (!isMouseOver(mouseX, mouseY))
                 return false;
@@ -185,7 +186,7 @@ public class FacingHandlerScreenAddon extends BasicScreenAddon {
 
                         @Override
                         public boolean mouseClicked(double mouseX, double mouseY, int mouse) {
-                            Screen gui = Minecraft.getInstance().screen;
+                            Screen gui = Minecraft.getInstance().gui.screen();
                             StateButtonInfo info = getStateInfo();
                             if (info != null && gui instanceof MenuAccess<?>) {
                                 if (!isMouseOver(mouseX, mouseY))

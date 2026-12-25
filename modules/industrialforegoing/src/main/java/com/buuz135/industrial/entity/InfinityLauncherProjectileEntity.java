@@ -19,6 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.entity;
 
 import com.buuz135.industrial.IndustrialForegoing;
@@ -155,7 +156,7 @@ public class InfinityLauncherProjectileEntity extends AbstractArrow {
                     ((LivingEntity) entity1).setLastHurtMob(entity);
                 }
             }
-            boolean flag = entity.getType() == EntityType.ENDERMAN;
+            boolean flag = entity.getType() == net.minecraft.world.entity.EntityTypes.ENDERMAN;
             int k = entity.getRemainingFireTicks();
             if (this.isOnFire() && !flag) {
                 entity.igniteForSeconds(5);

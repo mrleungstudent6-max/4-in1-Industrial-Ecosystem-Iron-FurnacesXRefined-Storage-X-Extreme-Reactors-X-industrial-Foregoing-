@@ -5,8 +5,12 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.hrznstudio.titanium.client.screen.container;
 
+import com.hrznstudio.titanium.api.client.ScreenMouse;
+import net.minecraft.network.chat.TextColor;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.hrznstudio.titanium.api.client.AssetTypes;
 import com.hrznstudio.titanium.api.client.IScreenAddon;
 import com.hrznstudio.titanium.client.screen.IScreenAddonConsumer;
@@ -25,7 +29,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -119,7 +122,7 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
                         return true;
                     }
                     if (widget.isFocused()) {
-                        if (event.scancode() == 18) {
+                        if (event.key() == InputConstants.KEY_E) {
                             return true;
                         }
                     }
@@ -130,14 +133,13 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
     }
 
     private void checkForMouseDrag(int mouseX, int mouseY) {
-        int pressedButton = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT);
-        if (pressedButton == GLFW.GLFW_PRESS) {//Main Window
+        if (ScreenMouse.isLeftPressed()) {//Main Window
             if (!this.isMouseDragging) {
                 this.isMouseDragging = true;
             } else {
                 for (IScreenAddon iScreenAddon : this.addons) {
                     if (iScreenAddon.isMouseOver(mouseX, mouseY)) {
-                        iScreenAddon.mouseDragged(mouseX - this.xCenter, mouseY - this.yCenter, pressedButton, dragX, dragY);
+                        iScreenAddon.mouseDragged(mouseX - this.xCenter, mouseY - this.yCenter, 0, dragX, dragY);
                     }
                 }
             }
@@ -198,7 +200,7 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
         if (container instanceof BasicAddonContainer addonContainer) {
             return addonContainer.getTitleColorFromProvider();
         }
-        return ChatFormatting.DARK_GRAY.getColor();
+        return net.minecraft.network.chat.TextColor.DARK_GRAY.getValue();
     }
 
     public float getTitleX(float xCenter) {

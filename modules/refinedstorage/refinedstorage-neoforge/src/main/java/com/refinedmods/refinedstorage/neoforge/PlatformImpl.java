@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.refinedmods.refinedstorage.neoforge;
 
 import com.refinedmods.refinedstorage.api.core.Action;
@@ -104,7 +105,7 @@ public final class PlatformImpl extends AbstractPlatform {
 
     public PlatformImpl(final ModContainer modContainer) {
         super(new MenuOpenerImpl(), new FluidStackFluidRenderer(), ItemGridInsertionStrategy::new);
-        modContainer.registerConfig(ModConfig.Type.COMMON, config.getSpec());
+        modContainer.registerConfig(ModConfig.Type.LOCAL, config.getSpec());
     }
 
     @Override
@@ -125,7 +126,6 @@ public final class PlatformImpl extends AbstractPlatform {
     @Override
     public boolean isKeyDown(final KeyMapping keyMapping) {
         return !keyMapping.isUnbound() && InputConstants.isKeyDown(
-            Minecraft.getInstance().getWindow(),
             keyMapping.getKey().getValue()
         );
     }
@@ -265,7 +265,7 @@ public final class PlatformImpl extends AbstractPlatform {
             return false;
         }
         final net.neoforged.neoforge.transfer.fluid.FluidResource platformResource = toPlatform(fluidResource);
-        return FluidUtil.tryPlaceFluid(platformResource, player, level, InteractionHand.MAIN_HAND, pos);
+        return FluidUtil.tryPlaceFluid(platformResource, player, level, pos, true);
     }
 
     @Override

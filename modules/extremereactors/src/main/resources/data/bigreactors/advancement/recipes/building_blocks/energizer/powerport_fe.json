@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:energizer/powerport_fe"
+        "recipes": "bigreactors:energizer/powerport_fe"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

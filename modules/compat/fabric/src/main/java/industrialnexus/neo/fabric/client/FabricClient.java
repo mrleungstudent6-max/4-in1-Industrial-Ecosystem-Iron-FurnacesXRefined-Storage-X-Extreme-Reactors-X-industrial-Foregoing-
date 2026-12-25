@@ -100,7 +100,7 @@ public final class FabricClient implements ClientModInitializer {
         ClientConfigurationNetworking.registerGlobalReceiver(ConfigPayload.TYPE, (payload, context) -> { if (ServerLifecycleHooks.getCurrentServer() == null) payload.files().forEach(ModConfig::acceptRemote); });
         ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(() -> {
             NeoForge.EVENT_BUS.post(new ClientPlayerNetworkEvent.LoggingOut(client.gameMode, client.player, listener.getConnection()));
-            if (ServerLifecycleHooks.getCurrentServer() == null) ModConfig.unloadAll(ModConfig.Type.SERVER);
+            if (ServerLifecycleHooks.getCurrentServer() == null) ModConfig.unloadAll(ModConfig.Type.SYNCED);
         }));
     }
 }

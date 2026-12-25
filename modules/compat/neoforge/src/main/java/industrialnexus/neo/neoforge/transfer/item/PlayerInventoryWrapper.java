@@ -3,11 +3,12 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.transfer.item;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -186,7 +187,7 @@ public final class PlayerInventoryWrapper extends VanillaContainerWrapper {
         // Drop in the world on the server side (will be synced by the game with the client).
         // Dropping items is server-side only because it involves randomness.
         if (!inventory.player.level().isClientSide()) {
-            droppedItems.addDrop(resource, amount, dropAround, includeThrowerName, transaction);
+            droppedItems.addDrop(resource, amount, dropAround, Prediction.SERVER_ONLY, transaction);
         }
     }
 
@@ -198,9 +199,9 @@ public final class PlayerInventoryWrapper extends VanillaContainerWrapper {
     private class DroppedItems extends SnapshotJournal<Integer> {
         final Deque<DropInfo> entries = new ArrayDeque<>();
 
-        void addDrop(ItemResource resource, int amount, boolean dropAround, boolean includeThrowerName, TransactionContext transaction) {
+        void addDrop(ItemResource resource, int amount, boolean dropAround, Prediction prediction, TransactionContext transaction) {
             updateSnapshots(transaction);
-            entries.add(new DropInfo(resource, amount, dropAround, includeThrowerName));
+            entries.add(new DropInfo(resource, amount, dropAround, prediction));
         }
 
         @Override
@@ -230,13 +231,13 @@ public final class PlayerInventoryWrapper extends VanillaContainerWrapper {
                 while (remainder > 0) {
                     int dropped = Math.min(maxStackSize, remainder);
                     // This takes care of firing ItemTossEvent + dropping the entity if the event is not canceled
-                    inventory.player.drop(dropInfo.resource.toStack(dropped), dropInfo.dropAround, dropInfo.includeThrowerName);
+                    inventory.player.drop(dropInfo.resource.toStack(dropped), dropInfo.dropAround, dropInfo.prediction);
                     remainder -= dropped;
                 }
             }
         }
 
-        private record DropInfo(ItemResource resource, int amount, boolean dropAround, boolean includeThrowerName) {}
+        private record DropInfo(ItemResource resource, int amount, boolean dropAround, Prediction prediction) {}
     }
 
     /**

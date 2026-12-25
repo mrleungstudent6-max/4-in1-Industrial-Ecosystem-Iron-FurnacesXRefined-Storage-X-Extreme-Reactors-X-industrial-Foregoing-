@@ -1,5 +1,7 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.refinedmods.refinedstorage.common.grid;
 
+import net.minecraft.util.Prediction;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.support.RecipeMatrixContainer;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
@@ -82,7 +84,7 @@ class CraftingGridResultSlot extends ResultSlot {
                 remainingItem.grow(matrixStack.getCount());
                 craftingGrid.getCraftingMatrix().setItem(index, remainingItem);
             } else if (!player.getInventory().add(remainingItem)) {
-                player.drop(remainingItem, false);
+                player.drop(remainingItem, false, Prediction.SERVER_ONLY);
             }
         });
     }

@@ -29,7 +29,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reactor/reinforced/passivefluidport_mekanism"
+        "recipes": "bigreactors:reactor/reinforced/passivefluidport_mekanism"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

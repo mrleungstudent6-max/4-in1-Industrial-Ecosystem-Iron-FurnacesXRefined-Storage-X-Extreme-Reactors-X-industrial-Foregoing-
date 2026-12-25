@@ -15,13 +15,13 @@ UNOFFICIAL: built by Industrial Nexus from the source of Titanium; its authors d
 [[dependencies.titanium]]
 modId = "neoforge"
 type = "required"
-versionRange = "[26.1.2,)"
+versionRange = "[26.3.0.119,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.titanium]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.1.2]"
+versionRange = "[26.3]"
 ordering = "NONE"
 side = "BOTH"

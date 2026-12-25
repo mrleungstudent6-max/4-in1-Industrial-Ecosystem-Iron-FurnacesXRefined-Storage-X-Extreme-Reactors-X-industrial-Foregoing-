@@ -17,9 +17,6 @@ import org.jspecify.annotations.Nullable;
 public interface IItemExt {
     default boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) { return stack.is(Items.ENCHANTED_BOOK) || enchantment.value().isSupportedItem(stack); }
 
-    /** @return ticks, or -1 to leave it to vanilla */
-    default int getBurnTime(ItemStack stack, net.minecraft.world.item.crafting.@Nullable RecipeType<?> type, net.minecraft.world.level.block.entity.FuelValues fuels) { return -1; }
-
     default @Nullable ItemStackTemplate getCraftingRemainder(ItemInstance instance) { return ((Item) this).getCraftingRemainder(); }
 
     default boolean canPerformAction(ItemInstance stack, ItemAbility ability) { return false; }

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): content that no longer exists leaves an empty slot.
 /*
  * This file is part of Titanium
  * Copyright (C) 2026, Horizon Studio <contact@hrznstudio.com>.
@@ -7,6 +8,8 @@
 
 package com.hrznstudio.titanium.component.inventory;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.NonNullList;
 import com.google.common.collect.Lists;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.IScreenAddonProvider;
@@ -78,6 +81,16 @@ public class InventoryComponent<T extends IComponentHarness> extends ItemStacksR
         this.slotLimit = 64;
         this.slotPosition = integer -> Pair.of(18 * (integer % xSize), 18 * (integer / xSize));
         this.slotVisiblePredicate = integer -> true;
+    }
+
+    @Override
+    public void deserialize(ValueInput input) {
+        // Content that no longer exists (its mod was removed) becomes an empty slot. A shorter list would make the machine crash.
+        input.read("stacks", ItemStack.OPTIONAL_CODEC.orElse(ItemStack.EMPTY).listOf()).ifPresent(loaded -> {
+            NonNullList<ItemStack> all = NonNullList.withSize(Math.max(size(), loaded.size()), ItemStack.EMPTY);
+            for (int i = 0; i < loaded.size(); i++) all.set(i, loaded.get(i));
+            setStacks(all);
+        });
     }
 
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {

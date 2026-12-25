@@ -12,6 +12,8 @@ sourceSets.main {
     resources.srcDirs = parts.collect { "refinedstorage-$it/src/main/resources" } +
             ['refinedstorage-common/src/generated/resources', 'refinedstorage-neoforge/src/main/templates']
     resources.exclude '.cache/**'
+    // The generators of the data that is already in src/generated.
+    java.exclude '**/neoforge/datagen/**'
 }
 
 neoForge {

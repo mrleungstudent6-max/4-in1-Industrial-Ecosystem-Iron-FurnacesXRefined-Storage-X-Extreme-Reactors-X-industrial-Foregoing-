@@ -22,7 +22,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:turbine/reinforced/shaft"
+        "recipes": "bigreactors:turbine/reinforced/shaft"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

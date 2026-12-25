@@ -20,8 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.buuz135.industrial.proxy.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
 import com.buuz135.industrial.api.transporter.TransporterTypeFactory;
@@ -54,7 +56,6 @@ import com.buuz135.industrial.proxy.client.render.item.HydroponicSimProcessorIST
 import com.buuz135.industrial.proxy.network.BackpackOpenMessage;
 import com.buuz135.industrial.utils.ItemStackUtils;
 import com.buuz135.industrial.utils.Reference;
-import com.buuz135.industrial.utils.data.IndustrialBlockstateProvider;
 import com.hrznstudio.titanium.event.handler.EventManager;
 import com.hrznstudio.titanium.fluid.ClientFluidTypeExtensions;
 import com.hrznstudio.titanium.module.BlockWithTile;
@@ -132,7 +133,7 @@ public class ClientProxy extends CommonProxy {
 
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
-        OPEN_BACKPACK = new KeyMapping("key.industrialforegoing.backpack.desc", -1,
+        OPEN_BACKPACK = new KeyMapping("key.industrialforegoing.backpack.desc", InputConstants.UNKNOWN.getValue(),
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "category")));
         event.register(OPEN_BACKPACK);
     }
@@ -142,11 +143,6 @@ public class ClientProxy extends CommonProxy {
         if (OPEN_BACKPACK != null && OPEN_BACKPACK.consumeClick()) {
             IndustrialForegoing.NETWORK.sendToServer(new BackpackOpenMessage(Minecraft.getInstance().hasControlDown()));
         }
-    }
-
-    @SubscribeEvent
-    public static void addDatagenModels(GatherDataEvent.Client event) {
-        event.createProvider(output -> new IndustrialBlockstateProvider(output, Lazy.of(IndustrialForegoing::getDatagenBlocks)));
     }
 
     @SubscribeEvent
@@ -195,11 +191,6 @@ public class ClientProxy extends CommonProxy {
                 state.setRenderData(PLAYER_ID, avatar.getUUID());
             }
         });
-    }
-
-    @SubscribeEvent
-    public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
-        MycelialReactorTESR.registerRenderPipelines(event);
     }
 
     @SubscribeEvent

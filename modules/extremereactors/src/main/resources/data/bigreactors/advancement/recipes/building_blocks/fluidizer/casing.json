@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:fluidizer/casing"
+        "recipes": "bigreactors:fluidizer/casing"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reprocessor/cyanite_to_blutonium"
+        "recipes": "bigreactors:reprocessor/cyanite_to_blutonium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

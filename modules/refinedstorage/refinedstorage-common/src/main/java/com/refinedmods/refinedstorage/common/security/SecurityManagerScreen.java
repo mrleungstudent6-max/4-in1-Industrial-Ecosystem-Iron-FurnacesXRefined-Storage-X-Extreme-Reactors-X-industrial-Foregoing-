@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.refinedmods.refinedstorage.common.security;
 
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
@@ -46,7 +47,7 @@ public class SecurityManagerScreen extends AbstractBaseScreen<SecurityManagerCon
                 HelpClientTooltipComponent.create(
                     createTranslation("gui", "security_manager.no_fallback_security_card_consequence")
                 )
-            ), x, y, DefaultTooltipPositioner.INSTANCE, null);
+            ), x, y, DefaultTooltipPositioner.INSTANCE, null, false);
             return;
         }
         super.extractTooltip(graphics, x, y);

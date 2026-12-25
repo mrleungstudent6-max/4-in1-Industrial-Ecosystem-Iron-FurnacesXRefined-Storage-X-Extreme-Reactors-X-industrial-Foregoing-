@@ -3,7 +3,7 @@
   "id": "industrialforegoing",
   "version": "${version}",
   "name": "Industrial Foregoing",
-  "description": "Machines that automate farming and more. Unofficial port to Minecraft 26.1.2 and Fabric by Industrial Nexus.",
+  "description": "Machines that automate farming and more. Unofficial port to Minecraft 26.3 and Fabric by Industrial Nexus.",
   "authors": [
     "Buuz135"
   ],
@@ -19,7 +19,7 @@
   ],
   "depends": {
     "fabricloader": ">=0.20.0",
-    "minecraft": "26.1.2",
+    "minecraft": "26.3",
     "industrialnexus_compat": "*",
     "titanium": "*"
   }

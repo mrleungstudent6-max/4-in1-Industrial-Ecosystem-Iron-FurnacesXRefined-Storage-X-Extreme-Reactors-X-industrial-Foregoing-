@@ -19,6 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.buuz135.industrial.proxy.client.render;
 
 import com.buuz135.industrial.api.transporter.TransporterTypeFactory;
@@ -158,7 +159,7 @@ public class TransporterTESR implements BlockEntityRenderer<TransporterTile, Tra
             if (transfer.item != null) {
                 transfer.item.submit(pose, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
             } else {
-                pose.mulPose(camera.orientation);
+                pose.rotate(camera.orientation);
                 int color = ARGB.opaque(transfer.color);
                 collector.submitCustomGeometry(pose, TYPE, (transform, buffer) -> {
                     buffer.addVertex(transform, -0.5F, -0.5F, 0).setColor(color).setUv(0, 1).setLight(0xF000F0);

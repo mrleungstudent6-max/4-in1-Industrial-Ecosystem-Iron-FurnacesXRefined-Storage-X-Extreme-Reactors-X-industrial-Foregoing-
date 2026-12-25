@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.refinedmods.refinedstorage.common.support.widget;
 
 import com.refinedmods.refinedstorage.common.support.amount.PriorityScreen;
@@ -84,7 +85,7 @@ public class StoragePrioritySideButtonWidget extends AbstractSideButtonWidget {
                     extractProperty.setValue(value);
                 };
             }
-            Minecraft.getInstance().setScreen(new PriorityScreen(title, priority, listener, parent, playerInventory));
+            Minecraft.getInstance().gui.setScreen(new PriorityScreen(title, priority, listener, parent, playerInventory));
         };
     }
 

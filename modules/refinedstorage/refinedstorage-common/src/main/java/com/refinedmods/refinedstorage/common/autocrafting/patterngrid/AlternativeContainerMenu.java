@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -45,7 +46,7 @@ class AlternativeContainerMenu extends AbstractResourceContainerMenu {
     void filter(final String query) {
         final String normalizedQuery = query.trim().toLowerCase(Locale.ROOT);
         alternatives.forEach(alternative -> {
-            final boolean titleMatch = I18n.exists(alternative.getTranslationKey())
+            final boolean titleMatch = net.minecraft.locale.Language.getInstance().has(alternative.getTranslationKey())
                 && I18n.get(alternative.getTranslationKey()).trim().toLowerCase(Locale.ROOT).contains(normalizedQuery);
             final boolean idMatch = alternative.getId().toString().trim().toLowerCase(Locale.ROOT)
                 .contains(normalizedQuery);

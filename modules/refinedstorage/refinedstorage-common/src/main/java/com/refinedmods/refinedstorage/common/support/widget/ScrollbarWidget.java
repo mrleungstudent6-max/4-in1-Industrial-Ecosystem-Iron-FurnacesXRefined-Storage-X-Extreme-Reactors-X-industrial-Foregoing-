@@ -1,5 +1,7 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.refinedmods.refinedstorage.common.support.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.refinedmods.refinedstorage.common.Platform;
 
 import java.util.function.DoubleConsumer;
@@ -125,7 +127,7 @@ public class ScrollbarWidget extends AbstractWidget {
             && mouseY >= getY()
             && mouseX <= getX() + width
             && mouseY <= getY() + height;
-        if (button == 0 && inBounds) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && inBounds) {
             updateOffset(mouseY);
             clicked = true;
             return true;

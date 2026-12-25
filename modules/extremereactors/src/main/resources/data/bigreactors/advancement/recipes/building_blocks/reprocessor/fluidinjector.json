@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:reprocessor/fluidinjector"
+        "recipes": "bigreactors:reprocessor/fluidinjector"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

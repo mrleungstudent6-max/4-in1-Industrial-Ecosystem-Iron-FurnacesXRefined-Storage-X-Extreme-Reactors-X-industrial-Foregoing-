@@ -1,5 +1,7 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.refinedmods.refinedstorage.common.support;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
@@ -180,19 +182,19 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
         if (hoveredSlot instanceof UpgradeSlot upgradeSlot) {
             final List<ClientTooltipComponent> tooltip = getUpgradeTooltip(menu.getCarried(), upgradeSlot);
             if (!tooltip.isEmpty()) {
-                graphics.tooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
+                graphics.tooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null, false);
                 return;
             }
         }
         if (hoveredSlot instanceof ResourceSlot resourceSlot && canInteractWithResourceSlot(resourceSlot, x, y)) {
             final List<ClientTooltipComponent> tooltip = getResourceSlotTooltip(menu.getCarried(), resourceSlot);
             if (!tooltip.isEmpty()) {
-                graphics.tooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
+                graphics.tooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null, false);
                 return;
             }
         }
         if (deferredTooltip != null) {
-            graphics.tooltip(font, deferredTooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
+            graphics.tooltip(font, deferredTooltip, x, y, DefaultTooltipPositioner.INSTANCE, null, false);
             deferredTooltip = null;
         }
         super.extractTooltip(graphics, x, y);
@@ -301,7 +303,7 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
             && canInteractWithResourceSlot(resourceSlot, event.x(), event.y())) {
             if (!tryOpenResourceAmountScreen(resourceSlot)
                 && getMenu() instanceof AbstractResourceContainerMenu resourceMenu) {
-                resourceMenu.sendResourceSlotChange(hoveredSlot.index, event.button() == 1);
+                resourceMenu.sendResourceSlotChange(hoveredSlot.index, event.button() == InputConstants.MOUSE_BUTTON_RIGHT);
             }
             return true;
         }
@@ -318,7 +320,7 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
             && isNotTryingToRemoveFilter
             && isNotCarryingItem;
         if (canOpen) {
-            minecraft.setScreen(createResourceAmountScreen(slot));
+            minecraft.gui.setScreen(createResourceAmountScreen(slot));
         }
         return canOpen;
     }

@@ -19,14 +19,13 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial;
 
 import com.buuz135.industrial.module.*;
 import com.buuz135.industrial.proxy.CommonProxy;
 import com.buuz135.industrial.proxy.network.*;
 import com.buuz135.industrial.recipe.LaserDrillRarity;
-import com.buuz135.industrial.recipe.provider.IndustrialRecipeProvider;
-import com.buuz135.industrial.recipe.provider.IndustrialTagsProvider;
 import com.buuz135.industrial.registry.IFRegistries;
 import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.IFFakePlayer;
@@ -158,18 +157,6 @@ public class IndustrialForegoing extends ModuleController {
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public void addDataProvider(GatherDataEvent event) {
-        super.addDataProvider(event);
-        Lazy<List<Block>> blocksToProcess = Lazy.of(IndustrialForegoing::getDatagenBlocks);
-        var blockProvider = new IndustrialTagsProvider.Blocks(event.getGenerator(), event.getLookupProvider(), Reference.MOD_ID);
-        event.getGenerator().addProvider(true, blockProvider);
-        event.getGenerator().addProvider(true, new IndustrialTagsProvider.Items(event.getGenerator(), event.getLookupProvider(), Reference.MOD_ID));
-        event.getGenerator().addProvider(true, IndustrialRecipeProvider.runner(event.getGenerator().getPackOutput(),
-                event.getLookupProvider(), blocksToProcess, event.getResourceManager(PackType.SERVER_DATA)));
-        //event.getGenerator().addProvider(true, new IndustrialSerializableProvider(event.getGenerator(), Reference.MOD_ID));
-        event.getGenerator().addProvider(true, new TitaniumLootTableProvider(event.getGenerator(), blocksToProcess, event.getLookupProvider()));
-    }
 
     @Override
     protected void initModules() {

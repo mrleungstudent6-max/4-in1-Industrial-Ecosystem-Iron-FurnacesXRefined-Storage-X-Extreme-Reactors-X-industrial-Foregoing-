@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 26.3.
 package com.refinedmods.refinedstorage.fabric;
 
 import com.refinedmods.refinedstorage.api.core.Action;
@@ -128,7 +129,6 @@ public final class PlatformImpl extends AbstractPlatform {
     @Override
     public boolean isKeyDown(final KeyMapping keyMapping) {
         return !keyMapping.isUnbound() && InputConstants.isKeyDown(
-            Minecraft.getInstance().getWindow(),
             keyMapping.key.getValue()
         );
     }

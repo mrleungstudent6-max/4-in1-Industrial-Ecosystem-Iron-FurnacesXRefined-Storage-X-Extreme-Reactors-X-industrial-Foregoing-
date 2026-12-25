@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:fluidizer/solid/cyanite"
+        "recipes": "bigreactors:fluidizer/solid/cyanite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

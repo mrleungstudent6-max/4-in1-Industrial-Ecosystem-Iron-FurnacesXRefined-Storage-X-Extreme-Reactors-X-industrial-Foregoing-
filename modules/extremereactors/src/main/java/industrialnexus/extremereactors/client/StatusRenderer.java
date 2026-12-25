@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package industrialnexus.extremereactors.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -62,9 +63,9 @@ final class StatusRenderer implements BlockEntityRenderer<PartEntity, StatusRend
         pose.translate(0.5f, 0.5f, 0.5f);
         // Turn the south side of the block towards the outside.
         switch (state.facing) {
-            case UP -> pose.mulPose(Axis.XP.rotationDegrees(-90));
-            case DOWN -> pose.mulPose(Axis.XP.rotationDegrees(90));
-            default -> pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot()));
+            case UP -> pose.rotateDegrees(Axis.XP, (-90));
+            case DOWN -> pose.rotateDegrees(Axis.XP, (90));
+            default -> pose.rotateDegrees(Axis.YP, (-state.facing.toYRot()));
         }
         pose.translate(0, 0, 0.5f);
 

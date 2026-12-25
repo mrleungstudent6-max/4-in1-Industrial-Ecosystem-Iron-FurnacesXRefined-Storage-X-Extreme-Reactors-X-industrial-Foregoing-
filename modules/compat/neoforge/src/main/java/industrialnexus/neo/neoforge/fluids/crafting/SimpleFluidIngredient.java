@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.fluids.crafting;
 
 import com.mojang.serialization.Codec;
@@ -11,10 +11,10 @@ import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.codec.HolderSetCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.HolderSetCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.material.Fluid;
@@ -23,6 +23,7 @@ import industrialnexus.neo.neoforge.common.NeoForgeMod;
 import industrialnexus.neo.neoforge.fluids.FluidInstance;
 import industrialnexus.neo.neoforge.fluids.FluidStack;
 import industrialnexus.neo.neoforge.fluids.crafting.display.FluidTagSlotDisplay;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Fluid ingredient that matches the fluids specified by the given {@link HolderSet}.
@@ -89,7 +90,7 @@ public class SimpleFluidIngredient extends FluidIngredient {
     }
 
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(@Nullable Object obj) {
         if (this == obj) return true;
         return obj instanceof SimpleFluidIngredient other && other.fluidSet().equals(this.fluidSet());
     }

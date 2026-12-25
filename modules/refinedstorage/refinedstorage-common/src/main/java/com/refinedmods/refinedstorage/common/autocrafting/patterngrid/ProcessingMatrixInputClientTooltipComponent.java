@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
@@ -96,7 +97,7 @@ class ProcessingMatrixInputClientTooltipComponent implements ClientTooltipCompon
 
     private static Component getName(final ResourceTag alternative) {
         final String translationKey = IdentifierUtil.getTagTranslationKey(alternative.key());
-        final boolean hasTranslation = I18n.exists(translationKey);
+        final boolean hasTranslation = net.minecraft.locale.Language.getInstance().has(translationKey);
         return hasTranslation
             ? Component.translatable(translationKey)
             : Component.literal(alternative.key().location().toString());

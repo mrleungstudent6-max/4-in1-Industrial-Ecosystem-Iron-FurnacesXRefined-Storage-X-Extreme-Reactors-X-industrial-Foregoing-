@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
+// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.fluids.crafting.display;
 
 import com.mojang.serialization.MapCodec;
@@ -43,7 +43,7 @@ public record FluidTagSlotDisplay(TagKey<Fluid> tag) implements SlotDisplay {
     @Override
     public <T> Stream<T> resolve(ContextMap context, DisplayContentsFactory<T> factory) {
         if (factory instanceof ForFluidStacks<T> fluids) {
-            HolderLookup.Provider registries = context.getOptional(SlotDisplayContext.REGISTRIES);
+            HolderLookup.Provider registries = context.get(SlotDisplayContext.REGISTRIES);
             if (registries != null) {
                 return registries.lookupOrThrow(Registries.FLUID)
                         .get(this.tag)

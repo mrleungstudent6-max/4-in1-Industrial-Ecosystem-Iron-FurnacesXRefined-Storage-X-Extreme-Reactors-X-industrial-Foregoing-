@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:turbine/basic/passivefluidport_forge"
+        "recipes": "bigreactors:turbine/basic/passivefluidport_forge"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

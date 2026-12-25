@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:blasting/yellorium_from_ore"
+        "recipes": "bigreactors:blasting/yellorium_from_ore"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

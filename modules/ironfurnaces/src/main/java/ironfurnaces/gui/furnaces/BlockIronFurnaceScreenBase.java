@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package ironfurnaces.gui.furnaces;
 
 import com.google.common.collect.Lists;
@@ -41,7 +42,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -143,7 +143,7 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
                 String name = this.name.getString();
                 ArrayList<Component> names = Lists.newArrayList();
                 for (int i = 0; i < name.length(); i++) {
-                    names.add((Component) Component.literal("" + name.charAt(i)).withStyle(ChatFormatting.getById(ItemMillionFurnace.getIDRandom(rand.nextInt(6)))));
+                    names.add((Component) Component.literal("" + name.charAt(i)).withStyle(ChatFormatting.values()[ItemMillionFurnace.getIDRandom(rand.nextInt(6))]));
                 }
                 MutableComponent component = Component.literal("");
                 for (int i = 0; i < names.size(); i++) {
@@ -663,11 +663,11 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
             }
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 0.6F, 0.3F));
         }
-        else if (buttonid == GLFW.GLFW_MOUSE_BUTTON_1) {
+        else if (buttonid == InputConstants.MOUSE_BUTTON_LEFT) {
             int set = setting == FurnaceSettings.FUEL_INPUT ? FurnaceSettings.NONE : setting + 1;
             button.onClick(mouseX, mouseY, buttonid, true, () -> sendSideButtonClick(direction, set));
         }
-        else if (buttonid == GLFW.GLFW_MOUSE_BUTTON_2) {
+        else if (buttonid == InputConstants.MOUSE_BUTTON_RIGHT) {
             int set = setting == FurnaceSettings.NONE ? FurnaceSettings.FUEL_INPUT : setting - 1;
             button.onRightClick(mouseX, mouseY, buttonid, true, () -> sendSideButtonClick(direction, set));
         }
@@ -684,23 +684,10 @@ public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceConta
     }
 
     public static boolean isShiftKeyDown() {
-        return isKeyDown(GLFW.GLFW_KEY_LEFT_SHIFT) || isKeyDown(GLFW.GLFW_KEY_RIGHT_SHIFT);
+        return isKeyDown(InputConstants.KEY_LSHIFT) || isKeyDown(InputConstants.KEY_RSHIFT);
     }
 
-    public static boolean isKeyDown(int glfw) {
-        InputConstants.Key key = InputConstants.Type.KEYSYM.getOrCreate(glfw);
-        int keyCode = key.getValue();
-        if (keyCode != InputConstants.UNKNOWN.getValue()) {
-            var window = Minecraft.getInstance().getWindow();
-            try {
-                if (key.getType() == InputConstants.Type.KEYSYM) {
-                    return InputConstants.isKeyDown(window, keyCode);
-                } /**else if (key.getType() == InputMappings.Type.MOUSE) {
-                 return GLFW.glfwGetMouseButton(windowHandle, keyCode) == GLFW.GLFW_PRESS;
-                 }**/
-            } catch (Exception ignored) {
-            }
-        }
-        return false;
+    public static boolean isKeyDown(int key) {
+        return InputConstants.isKeyDown(key);
     }
 }

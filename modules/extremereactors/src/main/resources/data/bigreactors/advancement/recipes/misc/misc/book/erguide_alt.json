@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bigreactors:misc/book/erguide_alt"
+        "recipes": "bigreactors:misc/book/erguide_alt"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

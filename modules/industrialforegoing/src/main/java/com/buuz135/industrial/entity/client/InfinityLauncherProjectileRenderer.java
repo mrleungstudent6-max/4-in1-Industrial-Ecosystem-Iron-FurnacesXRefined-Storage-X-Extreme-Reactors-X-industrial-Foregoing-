@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package com.buuz135.industrial.entity.client;
 
 import com.buuz135.industrial.entity.InfinityLauncherProjectileEntity;
@@ -63,10 +64,10 @@ public class InfinityLauncherProjectileRenderer extends EntityRenderer<InfinityL
     @Override
     public void submit(ThrownTridentRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
-        pose.mulPose(Axis.ZP.rotationDegrees(state.xRot + 90.0F));
+        pose.rotateDegrees(Axis.YP, (state.yRot - 90.0F));
+        pose.rotateDegrees(Axis.ZP, (state.xRot + 90.0F));
         pose.translate(0, -0.8, 0);
-        collector.submitModel(projectileModel, Unit.INSTANCE, pose, PROJECTILE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        collector.submitModel(projectileModel, Unit.INSTANCE, pose, PROJECTILE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         pose.popPose();
         super.submit(state, pose, collector, camera);
     }

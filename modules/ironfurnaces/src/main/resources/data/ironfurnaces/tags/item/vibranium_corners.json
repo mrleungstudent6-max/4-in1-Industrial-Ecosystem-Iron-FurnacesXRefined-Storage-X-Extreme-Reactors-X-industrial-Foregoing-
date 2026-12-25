@@ -1,7 +1,10 @@
 {
   "replace": false,
   "values": [
-    "#c:storage_blocks/vibranium",
+    {
+      "id": "#c:storage_blocks/vibranium",
+      "required": false
+    },
     {
       "id": "allthemodium:vibranium_block",
       "required": false

@@ -1,5 +1,7 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 
 import java.util.List;
@@ -85,7 +87,7 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
         if (level == null) {
             return;
         }
-        this.armorStandPreview.entityType = EntityType.ARMOR_STAND;
+        this.armorStandPreview.entityType = net.minecraft.world.entity.EntityTypes.ARMOR_STAND;
         this.armorStandPreview.showBasePlate = false;
         this.armorStandPreview.showArms = true;
         this.armorStandPreview.xRot = 25.0F;
@@ -153,15 +155,15 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
         menu.getSmithingTableTemplateItem().ifPresentOrElse(template -> {
             if (hoveredSlot.index == firstSlotIndex + 1) {
                 graphics.tooltip(font, split(font, template.getBaseSlotDescription()), mouseX, mouseY,
-                    DefaultTooltipPositioner.INSTANCE, null);
+                    DefaultTooltipPositioner.INSTANCE, null, false);
             } else if (hoveredSlot.index == firstSlotIndex + 2) {
                 graphics.tooltip(font, split(font, template.getAdditionSlotDescription()), mouseX, mouseY,
-                    DefaultTooltipPositioner.INSTANCE, null);
+                    DefaultTooltipPositioner.INSTANCE, null, false);
             }
         }, () -> {
             if (hoveredSlot.index == firstSlotIndex) {
                 graphics.tooltip(font, split(font, MISSING_SMITHING_TEMPLATE_TOOLTIP), mouseX, mouseY,
-                    DefaultTooltipPositioner.INSTANCE, null);
+                    DefaultTooltipPositioner.INSTANCE, null, false);
             }
         });
     }

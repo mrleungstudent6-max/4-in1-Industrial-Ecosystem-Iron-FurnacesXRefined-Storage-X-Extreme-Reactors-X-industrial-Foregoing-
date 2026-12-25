@@ -1,5 +1,8 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 26.3.
 package com.refinedmods.refinedstorage.common.api.storage;
 
+
+import net.minecraft.world.item.context.BlockPlaceContext;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 
 import java.util.function.Consumer;
@@ -59,15 +62,15 @@ public abstract class AbstractStorageContainerBlockItem extends BlockItem {
     }
 
     @Override
-    protected boolean updateCustomBlockEntityTag(final BlockPos pos,
-                                                 final Level level,
-                                                 @Nullable final Player player,
-                                                 final ItemStack stack,
-                                                 final BlockState state) {
-        if (!level.isClientSide()) {
-            updateBlockEntityTag(pos, level, stack);
+    protected boolean placeBlock(final BlockPlaceContext context, final BlockState state) {
+        if (!super.placeBlock(context, state)) {
+            return false;
         }
-        return super.updateCustomBlockEntityTag(pos, level, player, stack, state);
+        final Level level = context.getLevel();
+        if (!level.isClientSide()) {
+            updateBlockEntityTag(context.getClickedPos(), level, context.getItemInHand());
+        }
+        return true;
     }
 
     private void updateBlockEntityTag(final BlockPos pos,

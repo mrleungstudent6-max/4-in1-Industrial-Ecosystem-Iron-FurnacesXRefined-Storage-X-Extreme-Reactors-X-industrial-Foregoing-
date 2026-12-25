@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.buuz135.industrial.gui.component;
 
 import com.hrznstudio.titanium.api.client.AssetTypes;
@@ -86,7 +87,7 @@ public abstract class BigItemGuiAddon extends BasicScreenAddon {
     @Override
     public List<Component> getTooltipLines() {
         if (this.tooltip && !getItemStack().isEmpty()) {
-            List<Component> tp = Minecraft.getInstance().screen.getTooltipFromItem(Minecraft.getInstance(), getItemStack());
+            List<Component> tp = Minecraft.getInstance().gui.screen().getTooltipFromItem(Minecraft.getInstance(), getItemStack());
             tp.add(Component.literal(ChatFormatting.GOLD + new DecimalFormat().format(getAmount())));
             return tp;
         }

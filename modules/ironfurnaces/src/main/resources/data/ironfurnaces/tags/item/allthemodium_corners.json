@@ -1,7 +1,10 @@
 {
   "replace": false,
   "values": [
-    "#c:storage_blocks/allthemodium",
+    {
+      "id": "#c:storage_blocks/allthemodium",
+      "required": false
+    },
     {
       "id": "allthemodium:allthemodium_block",
       "required": false

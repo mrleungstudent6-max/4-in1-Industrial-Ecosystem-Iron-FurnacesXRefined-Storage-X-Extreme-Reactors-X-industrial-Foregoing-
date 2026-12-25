@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.3.
 package industrialnexus.extremereactors.block;
 
 import industrialnexus.extremereactors.Content;
@@ -177,7 +178,7 @@ public class DeviceBlock extends PartBlock implements EntityBlock {
                 && ItemAccess.forPlayerInteraction(player, hand).getCapability(Capabilities.Fluid.ITEM) != null) {
             var tank = level.getCapability(Capabilities.Fluid.BLOCK, pos, state.getValue(FACING));
             if (tank != null) {
-                FluidUtil.interactWithFluidHandler(player, hand, pos, tank);
+                FluidUtil.interactWithFluidHandler(player, hand, pos, tank, null);
                 return InteractionResult.SUCCESS_SERVER;
             }
         }

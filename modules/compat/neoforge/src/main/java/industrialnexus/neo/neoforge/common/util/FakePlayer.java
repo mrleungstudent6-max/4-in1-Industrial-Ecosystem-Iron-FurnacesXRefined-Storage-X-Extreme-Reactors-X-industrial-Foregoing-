@@ -3,17 +3,19 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 
-// Copied from NeoForge 26.1.2.126 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge. Its advancements stay with the real player of the same name (December 2026).
+// Copied from NeoForge 26.4.1.5-beta for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge. Its advancements stay with the real player of the same name (December 2026).
 package industrialnexus.neo.neoforge.common.util;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.datafixers.DataFixer;
 import io.netty.channel.ChannelFutureListener;
+import java.nio.file.Path;
 import java.util.OptionalInt;
 import java.util.Set;
-import java.util.function.Consumer;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.PacketListener;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.PlayerChatMessage;
@@ -48,6 +50,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
+import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookSeenRecipePacket;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
@@ -61,17 +64,19 @@ import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.network.protocol.game.ServerboundSetJigsawBlockPacket;
 import net.minecraft.network.protocol.game.ServerboundSetStructureBlockPacket;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
-import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerAdvancements;
+import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.stats.Stat;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
@@ -93,7 +98,7 @@ public class FakePlayer extends ServerPlayer {
         // The game would tell this one what the real player with this name achieves.
         ServerPlayer real = level.getServer().getPlayerList().getPlayer(getUUID());
         if (real != null) getAdvancements().setPlayer(real);
-        this.setInvulnerable(true);
+        this.setPermanentlyInvulnerable(true);
     }
 
     @Override
@@ -117,7 +122,7 @@ public class FakePlayer extends ServerPlayer {
     public void updateOptions(ClientInformation information) {}
 
     @Override
-    public OptionalInt openMenu(@Nullable MenuProvider menuProvider, @Nullable Consumer<RegistryFriendlyByteBuf> extraDataWriter) {
+    public OptionalInt openMenu(@Nullable MenuProvider menuProvider) {
         return OptionalInt.empty();
     }
 
@@ -131,6 +136,48 @@ public class FakePlayer extends ServerPlayer {
 
     public boolean isFakePlayer() {
         return true;
+    }
+
+    public static class FakePlayerAdvancements extends PlayerAdvancements {
+        public FakePlayerAdvancements(DataFixer fixer, PlayerList playerList, ServerAdvancementManager manager, Path path, ServerPlayer player) {
+            super(fixer, playerList, manager, path, player);
+        }
+
+        @Override
+        protected void load(ServerAdvancementManager manager) {}
+
+        @Override
+        public void setPlayer(ServerPlayer player) {}
+
+        @Override
+        public void clearTriggers() {}
+
+        @Override
+        public void reload(ServerAdvancementManager manager) {}
+
+        @Override
+        public void save() {}
+
+        @Override
+        public boolean award(AdvancementHolder advancement, String criterion) {
+            return false;
+        }
+
+        @Override
+        public boolean revoke(AdvancementHolder advancement, String criterion) {
+            return false;
+        }
+
+        @Override
+        public void flushDirty(ServerPlayer player, boolean showAdvancements) {}
+
+        @Override
+        public void setSelectedTab(@Nullable AdvancementHolder advancement) {}
+
+        @Override
+        public AdvancementProgress getOrStartProgress(AdvancementHolder advancement) {
+            return new AdvancementProgress();
+        }
     }
 
     private static class FakePlayerNetHandler extends ServerGamePacketListenerImpl {
@@ -243,7 +290,7 @@ public class FakePlayer extends ServerPlayer {
         public void handleChat(ServerboundChatPacket packet) {}
 
         @Override
-        public void handleAnimate(ServerboundSwingPacket packet) {}
+        public void handlePunch(ServerboundPunchPacket packet) {}
 
         @Override
         public void handlePlayerCommand(ServerboundPlayerCommandPacket packet) {}

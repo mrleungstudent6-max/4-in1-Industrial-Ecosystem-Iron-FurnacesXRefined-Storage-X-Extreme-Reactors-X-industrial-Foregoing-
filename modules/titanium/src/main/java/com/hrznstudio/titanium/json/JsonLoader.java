@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 26.2.
 package com.hrznstudio.titanium.json;
 
 import com.google.gson.JsonElement;
@@ -14,7 +15,6 @@ import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
-import net.minecraft.util.Tuple;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.apache.logging.log4j.Logger;
 
@@ -61,8 +61,8 @@ public class JsonLoader<T> extends SimplePreparableReloadListener<Map<Identifier
         director.clear();
         ts.entrySet()
             .parallelStream()
-            .map(entry -> new Tuple<>(entry.getKey(), jsonProvider.provide(entry.getKey(), entry.getValue().getAsJsonObject())))
-            .forEach(tuple -> director.put(tuple.getA(), tuple.getB()));
+            .map(entry -> Map.entry(entry.getKey(), jsonProvider.provide(entry.getKey(), entry.getValue().getAsJsonObject())))
+            .forEach(tuple -> director.put(tuple.getKey(), tuple.getValue()));
         logger.info("Loaded " + ts.size() + " " + type);
     }
 }
