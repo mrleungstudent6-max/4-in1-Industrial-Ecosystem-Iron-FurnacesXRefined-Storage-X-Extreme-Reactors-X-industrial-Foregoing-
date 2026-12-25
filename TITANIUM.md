@@ -30,6 +30,9 @@
 | 1.19、1.19.1、1.19.2 | 4.0.57-nexus.5 | — | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.19.2/downloads/titanium/titanium-unofficial-fabric-1.19.2-4.0.57-nexus.5.jar) | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.19.2/downloads/titanium/titanium-unofficial-forge-1.19.2-4.0.57-nexus.5.jar) | [原始碼和修改清單](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/blob/1.19.2/modules/titanium/CHANGES-1.19.2.md) |
 | 1.18.2 | 4.0.57-nexus.4 | — | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.18.2/downloads/titanium/titanium-unofficial-fabric-1.18.2-4.0.57-nexus.4.jar) | [下載](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.18.2/downloads/titanium/titanium-unofficial-forge-1.18.2-4.0.57-nexus.4.jar) | [原始碼和修改清單](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/blob/1.18.2/modules/titanium/CHANGES-1.18.2.md) |
 
+**Known issue 已知問題：** The stand-alone JARs for 1.21.6 and newer can still lose what is inside a machine when it is broken. The Titanium inside Industrial Nexus is already fixed (nexus.13).
+1.21.6 或以上的獨立版仍有「拆機器時內容可能遺失」的問題，未更新。Industrial Nexus 內附的 Titanium 已修正（nexus.13）。
+
 把**一個** JAR 放進 `mods` 資料夾。Fabric 版還需要 [Fabric API](https://modrinth.com/mod/fabric-api)。
 
 ## 使用前要知道
