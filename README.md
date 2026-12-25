@@ -7,8 +7,8 @@
 
 | Loader | 下載 | 需要 |
 |---|---|---|
-| Forge | [0.11.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.19.2/downloads/industrialnexus-forge-1.19.2-0.11.2.jar) | Forge 43.4.0 或以上（建議 43.5.2），1.19.1 要 42.0.9，1.19 要 41.1.0，Java 17 |
-| Fabric | [0.11.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.19.2/downloads/industrialnexus-fabric-1.19.2-0.11.2.jar) | Fabric Loader 0.20.0 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.76.1 或以上，Java 17 |
+| Forge | [0.11.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.19.2/downloads/Forge1.19.2-IndustrialNexus-0.11.2_projectid-1894256.jar) | Forge 43.4.0 或以上（建議 43.5.2），1.19.1 要 42.0.9，1.19 要 41.1.0，Java 17 |
+| Fabric | [0.11.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.19.2/downloads/Fabric1.19.2-IndustrialNexus-0.11.2_projectid-1894256.jar) | Fabric Loader 0.20.0 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.76.1 或以上，Java 17 |
 
 **用 Forge 1.19.2？** 這些 mod 的作者自己也有 Forge 1.19.2 版（內容較舊），兩者不可以同時運作：裝了官方版的模組會自動改用官方版。
 已有官方版世界的話，請繼續用官方版。
