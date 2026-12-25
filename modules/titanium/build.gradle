@@ -5,11 +5,11 @@ version = titanium_version
 neoForge { version = neo_version }
 
 dependencies {
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    compileOnly "mezz.jei:jei-26.1.2-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-26.1.2-neoforge-api:${jei_version}"
 }
 
-jar { from('LICENSE.md', 'COPYING.GPL-3.0.txt', 'CHANGES-26.1.2.md') }
+jar { from('LICENSE.md', 'COPYING.GPL-3.0.txt', 'CHANGES-26.1.1.md') }
 
 processResources {
     def props = [version: version, neo_version: neo_version, minecraft_version: minecraft_version]

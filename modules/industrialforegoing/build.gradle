@@ -27,8 +27,8 @@ neoForge { version = neo_version }
 dependencies {
     // Everything here is only compiled against.
     compileOnly project(':modules:titanium')
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    compileOnly "mezz.jei:jei-26.1.2-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-26.1.2-neoforge-api:${jei_version}"
     compileOnly 'curse.maven:jade-324717:9156414'
     compileOnly 'curse.maven:patchouli-306770:8404543'
     compileOnly "maven.modrinth:curios:${curios_version}"

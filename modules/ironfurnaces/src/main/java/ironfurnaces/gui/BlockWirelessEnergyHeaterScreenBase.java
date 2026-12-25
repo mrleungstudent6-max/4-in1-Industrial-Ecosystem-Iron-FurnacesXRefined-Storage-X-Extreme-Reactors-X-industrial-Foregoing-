@@ -41,7 +41,7 @@ public abstract class BlockWirelessEnergyHeaterScreenBase<T extends BlockWireles
         super(t, inv, name);
         playerInv = inv;
         this.name = name;
-        this.titleX = 49; //this.getImageWidth() / 2 - this.minecraft.font.width(name.getString()) / 2
+        this.titleX = 49; //this.imageWidth / 2 - this.minecraft.font.width(name.getString()) / 2
         this.titleY = 6;
     }
 
@@ -57,8 +57,8 @@ public abstract class BlockWirelessEnergyHeaterScreenBase<T extends BlockWireles
         graphics.text(font, this.playerInventoryTitle, 8, imageHeight - 94, -12566464, false);
         graphics.text(font, name, titleX, titleY, -12566464, false);
 
-        int actualMouseX = mouseX - ((this.width - this.getImageWidth()) / 2);
-        int actualMouseY = mouseY - ((this.height - this.getImageHeight()) / 2);
+        int actualMouseX = mouseX - ((this.width - this.imageWidth) / 2);
+        int actualMouseY = mouseY - ((this.height - this.imageHeight) / 2);
         if (actualMouseX >= 68 && actualMouseX <= 108 && actualMouseY >= 64 && actualMouseY <= 76) {
             int energy = ((BlockWirelessEnergyHeaterContainer) this.getMenu()).getEnergy();
             int capacity = ((BlockWirelessEnergyHeaterContainer) this.getMenu()).getMaxEnergy();
@@ -72,13 +72,13 @@ public abstract class BlockWirelessEnergyHeaterScreenBase<T extends BlockWireles
 
         super.extractBackground(graphics, mouseX, mouseY, partialTicks);
 
-        int relX = (this.width - this.getImageWidth()) / 2;
-        int relY = (this.height - this.getImageHeight()) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, relX, relY, 0, 0, this.getImageWidth(), this.getImageHeight(), 256, 256);
+        int relX = (this.width - this.imageWidth) / 2;
+        int relY = (this.height - this.imageHeight) / 2;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, relX, relY, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
         int i;
         i = ((BlockWirelessEnergyHeaterContainer) this.getMenu()).getEnergyScaled(42);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, getLeftPos() + 67, getTopPos() + 63, 176, 0, i + 1, 14, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, leftPos + 67, topPos + 63, 176, 0, i + 1, 14, 256, 256);
 
     }
 

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 26.1.1.
 /*
  * This file is part of Titanium
  * Copyright (C) 2026, Horizon Studio <contact@hrznstudio.com>.
@@ -97,7 +98,7 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
     @Override
     @ParametersAreNonnullByDefault
     public InteractionResult onActivated(Player player, InteractionHand hand, Direction facing, double hitX, double hitY, double hitZ) {
-        if (multiTankComponent != null && FluidUtil.interactWithFluidHandler(player, hand, worldPosition, multiTankComponent.getCapabilityForSide(null).orElse(new MultiTankComponent.MultiTankCapabilityHandler(new ArrayList<>())), null)) {
+        if (multiTankComponent != null && FluidUtil.interactWithFluidHandler(player, hand, worldPosition, multiTankComponent.getCapabilityForSide(null).orElse(new MultiTankComponent.MultiTankCapabilityHandler(new ArrayList<>())))) {
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.FAIL;

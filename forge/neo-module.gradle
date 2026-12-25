@@ -95,7 +95,7 @@ dependencies {
     implementation project(':compat')
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     compileOnly 'org.jetbrains:annotations:26.0.2'
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-26.1.2-common-api:${jei_version}"
 }
 
 jar { from(moduleRoot) { include 'LICENSE*', 'README-LICENSE*', 'NOTICE*', 'COPYING*', 'CHANGES*' } }

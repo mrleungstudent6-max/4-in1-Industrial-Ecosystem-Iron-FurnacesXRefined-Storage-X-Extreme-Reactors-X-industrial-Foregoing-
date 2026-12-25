@@ -3,6 +3,6 @@ apply from: '../neo-module.gradle'
 
 dependencies {
     compileOnly "maven.modrinth:cc-tweaked:${cctweaked_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    compileOnly "mezz.jei:jei-26.1.2-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-26.1.2-fabric-api:${jei_version}"
 }

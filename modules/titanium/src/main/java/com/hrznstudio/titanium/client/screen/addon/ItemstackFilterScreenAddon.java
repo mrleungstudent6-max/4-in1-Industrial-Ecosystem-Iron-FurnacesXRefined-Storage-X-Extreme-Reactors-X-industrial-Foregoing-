@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 26.1.1.
 /*
  * This file is part of Titanium
  * Copyright (C) 2026, Horizon Studio <contact@hrznstudio.com>.
@@ -81,8 +82,8 @@ public class ItemstackFilterScreenAddon extends BasicScreenAddon {
             if (!isMouseOver(mouseX, mouseY))
                 return false;
             ILocatable locatable = (ILocatable) ((AbstractContainerScreen) screen).getMenu();
-            mouseX -= abstractContainerScreen.getLeftPos();
-            mouseY -= abstractContainerScreen.getTopPos();
+            mouseX -= abstractContainerScreen.getGuiLeft();
+            mouseY -= abstractContainerScreen.getGuiTop();
             for (FilterSlot<ItemStack> filterSlot : filter.getFilterSlots()) {
                 if (filterSlot != null && mouseX > filterSlot.getX() + 1 && mouseX < filterSlot.getX() + 16 && mouseY > filterSlot.getY() + 1 && mouseY < +filterSlot.getY() + 16) {
                     CompoundTag compoundNBT = new CompoundTag();

@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): written for the NeoForge of 26.1 and 26.1.1, where the event and the render state modifier have other names.
 package com.buuz135.industrial.module;
 
 import com.buuz135.industrial.block.tool.InfinityBackpackBlock;
@@ -62,7 +63,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -146,7 +147,7 @@ public class ModuleTool implements IModule {
         ItemStackHarnessRegistry.register(INFINITY_BACKPACK, ModuleTool::createInfinityHarness);
         ItemStackHarnessRegistry.register(INFINITY_LAUNCHER, ModuleTool::createInfinityHarness);
         ItemStackHarnessRegistry.register(INFINITY_NUKE, ModuleTool::createInfinityHarness);
-        EventManager.forge(BreakBlockEvent.class).filter(breakEvent -> breakEvent.getPlayer().getMainHandItem().getItem() == INFINITY_SAW.get() && BlockUtils.isLog((Level) breakEvent.getLevel(), breakEvent.getPos())).process(breakEvent -> {
+        EventManager.forge(BlockEvent.BreakEvent.class).filter(breakEvent -> breakEvent.getPlayer().getMainHandItem().getItem() == INFINITY_SAW.get() && BlockUtils.isLog((Level) breakEvent.getLevel(), breakEvent.getPos())).process(breakEvent -> {
             breakEvent.setCanceled(true);
             breakEvent.getPlayer().getMainHandItem().mineBlock((Level) breakEvent.getLevel(), breakEvent.getState(), breakEvent.getPos(), breakEvent.getPlayer());
         }).subscribe();

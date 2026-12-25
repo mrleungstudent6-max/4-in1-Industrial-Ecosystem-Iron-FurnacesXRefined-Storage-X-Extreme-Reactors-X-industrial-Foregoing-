@@ -3,19 +3,13 @@
 把 Refined Storage 2、Iron Furnaces、Industrial Foregoing 和 Extreme Reactors 2 放進一個 JAR 的**非官方**整合。
 每個模組都可以獨立開關，缺少依賴時只會關閉需要它的那一個。
 
-下載（全部都是測試版，按你的 Minecraft 版本和 loader 選**一個**）：
+這一頁是 **Minecraft 26.1、26.1.1** 版。下載（測試版，按你的 loader 選**一個**）：[NeoForge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.1.1/downloads/industrialnexus-neoforge-26.1.1-0.6.1.jar)、[Fabric](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-fabric-26.1.2-0.6.2.jar)（和 26.1.2 同一個檔案）、[Forge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-forge-26.1.2-0.6.3.jar)（和 26.1.2 同一個檔案）
 
-| Minecraft | JAR | 詳情 |
-|---|---|---|
-| 26.4.1 | [NeoForge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-neoforge-26.4.1-0.6.1.jar)、[Fabric](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-fabric-26.4.1-0.7.2.jar)、[Forge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-forge-26.4.1-0.7.3.jar) | [`26.4.1` 分支](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/26.4.1) |
-| 26.1.2 | [NeoForge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-neoforge-26.1.2-0.6.0.jar)、[Fabric](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-fabric-26.1.2-0.6.1.jar)、[Forge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/main/downloads/industrialnexus-forge-26.1.2-0.6.2.jar) | 本頁 |
-| 1.21.11 | [NeoForge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.11/downloads/industrialnexus-neoforge-1.21.11-0.13.0.jar)、[Fabric](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.11/downloads/industrialnexus-fabric-1.21.11-0.13.0.jar)、[Forge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.11/downloads/industrialnexus-forge-1.21.11-0.13.0.jar) | [`1.21.11` 分支](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.21.11) |
-| 1.21.1 | [NeoForge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/industrialnexus-neoforge-1.21.1-0.11.1.jar)、[Fabric](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/industrialnexus-fabric-1.21.1-0.8.2.jar)、[Forge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/industrialnexus-forge-1.21.1-0.8.2.jar) | [`1.21.1` 分支](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.21.1) |
-| 1.20.1 | [Fabric](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.20.1/downloads/industrialnexus-fabric-1.20.1-0.9.2.jar)、[Forge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.20.1/downloads/industrialnexus-forge-1.20.1-0.10.2.jar) | [`1.20.1` 分支](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.20.1) |
-| 1.19.2 | [Fabric](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.19.2/downloads/industrialnexus-fabric-1.19.2-0.11.0.jar)、[Forge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.19.2/downloads/industrialnexus-forge-1.19.2-0.11.1.jar) | [`1.19.2` 分支](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.19.2) |
-| 1.18.2 | [Fabric](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.18.2/downloads/industrialnexus-fabric-1.18.2-0.12.0.jar)、[Forge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.18.2/downloads/industrialnexus-forge-1.18.2-0.12.0.jar) | [`1.18.2` 分支](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.18.2) |
+其他 Minecraft 版本：[全部版本](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-#readme)
 
-只想要 Titanium（給開發者和其他 mod 用）？見 [Titanium 非官方版](TITANIUM.md)。
+只想要 Titanium（給開發者和其他 mod 用）？見 [Titanium 非官方版](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/blob/main/TITANIUM.md)。
+
+> 這個分支只有 **NeoForge** 版。Fabric 和 Forge 26.1、26.1.1 用 `main` 分支的 26.1.2 檔案。NeoForge 26.1 和 26.1.1 只有 beta 版，建議直接用 26.1.2。
 
 > **尚未上傳到 CurseForge。** 上傳之前，需要先取得各原作者的許可。
 
@@ -30,7 +24,7 @@
 
 | Loader | 需要 |
 |---|---|
-| NeoForge | NeoForge 26.1.2.126 或以上 |
+| NeoForge | NeoForge 26.1.0.19-beta 或以上（26.1），或 26.1.1.15-beta 或以上（26.1.1） |
 | Fabric | Fabric Loader 0.20.0 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.145.4 或以上 |
 | Forge | Forge 26.1.2-64.1.8 或以上 |
 
@@ -54,7 +48,7 @@
 
 ## 使用
 
-1. 把 `industrialnexus-<loader>-26.1.2-*.jar` 放進 `mods` 資料夾，不用另外安裝 Titanium。
+1. 把 `industrialnexus-<loader>-26.1.1-*.jar` 放進 `mods` 資料夾，不用另外安裝 Titanium。
 2. 想關閉某個模組，在 `config/industrialnexus-modules.properties` 把它改成 `false`，然後重新啟動。伺服器和所有玩家的設定要一致。
 
 在遊戲輸入 `/industrialnexus` 可以看到哪些模組已啟用。關閉的原因寫在 log，搜尋 `[Industrial Nexus]`。
@@ -65,10 +59,10 @@
 ## Titanium
 
 Industrial Foregoing 需要前置 mod Titanium。Titanium 的授權是 LGPL-3.0，容許修改和再發佈，所以這裡直接附上：NeoForge 版用原作者的原始碼編譯，只修正了一個斷線問題，並改了 mod 名稱和說明；Fabric 和 Forge 沒有官方版，用的是非官方修改版。
-它是獨立的 JAR，放在這個 JAR 裡面；原始碼和修改清單在 [`modules/titanium`](modules/titanium/CHANGES-26.1.2.md)。
+它是獨立的 JAR，放在這個 JAR 裡面；原始碼和修改清單在 [`modules/titanium`](modules/titanium/CHANGES-26.1.1.md)。
 
 - 如果你自己在 `mods` 資料夾放了 Titanium，會改用你的版本（NeoForge 官方 4.0.18 或以上可以用）。它要直接放在 `mods`；如果只是內嵌在另一個 mod 裡，會偵測不到。
-- **單獨安裝：** Titanium 也有獨立的 JAR，見 [Titanium 非官方版](TITANIUM.md)。
+- **單獨安裝：** Titanium 也有獨立的 JAR，見 [Titanium 非官方版](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/blob/main/TITANIUM.md)。
 - 關閉 Industrial Foregoing 後，附帶的 Titanium 也不會載入。
 
 ## Extreme Reactors 2 非官方重寫版

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 26.1.1.
 /*
  * This file is part of Titanium
  * Copyright (C) 2026, Horizon Studio <contact@hrznstudio.com>.
@@ -28,8 +29,8 @@ public abstract class BasicScreenAddon implements IScreenAddon {
     public boolean isMouseOver(double mouseX, double mouseY) {
         Screen screen = Minecraft.getInstance().screen;
         if (screen instanceof AbstractContainerScreen abstractContainerScreen) {
-            mouseX -= abstractContainerScreen.getLeftPos();
-            mouseY -= abstractContainerScreen.getTopPos();
+            mouseX -= abstractContainerScreen.getGuiLeft();
+            mouseY -= abstractContainerScreen.getGuiTop();
         }
         return mouseX >= this.getPosX() && mouseX <= this.getPosX() + getXSize() && mouseY >= this.getPosY() && mouseY <= this.getPosY() + getYSize();
     }

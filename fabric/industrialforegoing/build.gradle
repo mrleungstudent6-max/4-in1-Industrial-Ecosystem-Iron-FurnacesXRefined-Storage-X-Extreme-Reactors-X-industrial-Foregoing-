@@ -6,8 +6,8 @@ apply from: '../neo-module.gradle'
 
 
 dependencies {
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    compileOnly "mezz.jei:jei-26.1.2-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-26.1.2-fabric-api:${jei_version}"
     compileOnly 'maven.modrinth:patchouli:AveV4Tjn'
     compileOnly 'maven.modrinth:jade:26.1.11+fabric'
     implementation project(':titanium')

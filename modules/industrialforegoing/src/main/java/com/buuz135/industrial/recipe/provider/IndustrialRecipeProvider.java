@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 26.1.1.
 /*
  * This file is part of Industrial Foregoing.
  *
@@ -98,7 +99,7 @@ public class IndustrialRecipeProvider extends RecipeProvider {
                 var tags = TagLoader.loadTagsForExistingRegistries(resources, staticRegistries);
                 tags.forEach(Registry.PendingTags::apply);
                 var registryData = RegistryDataLoader.load(resources, staticRegistries.listRegistries().toList(),
-                        RegistryDataLoader.WORLDGEN_REGISTRIES, Util.backgroundExecutor(), tags).join();
+                        RegistryDataLoader.WORLDGEN_REGISTRIES, Util.backgroundExecutor()).join();
                 var componentsContext = HolderLookup.Provider.create(Stream.concat(staticRegistries.listRegistries(), registryData.listRegistries()));
                 BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(componentsContext)
                         .forEach(DataComponentInitializers.PendingComponents::apply);
