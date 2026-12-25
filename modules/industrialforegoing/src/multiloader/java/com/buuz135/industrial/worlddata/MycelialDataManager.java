@@ -63,7 +63,7 @@ public class MycelialDataManager extends SavedData {
     }
 
     public static void setGeneratorInfo(String uuid, Level world, BlockPos pos, IMycelialGeneratorType type) {
-        if (world instanceof ServerLevel) {
+        if (uuid != null && world instanceof ServerLevel) {
             MycelialDataManager dataManager = getData(world);
             List<GeneratorInfo> generatorInfos = dataManager.getInfos().computeIfAbsent(uuid, s -> new HashMap<>()).computeIfAbsent(type.getName(), s -> new ArrayList<>());
             boolean updated = false;
@@ -81,6 +81,8 @@ public class MycelialDataManager extends SavedData {
     }
 
     public static void removeGeneratorInfo(String uuid, Level world, BlockPos pos, IMycelialGeneratorType type) {
+        // Nobody owns a generator that no player placed, and an entry without an owner makes saving the world fail.
+        if (uuid == null) return;
         MycelialDataManager dataManager = getData(world);
         List<GeneratorInfo> generatorInfos = dataManager.getInfos().computeIfAbsent(uuid, s -> new HashMap<>()).computeIfAbsent(type.getName(), s -> new ArrayList<>());
         generatorInfos.removeIf(generatorInfo -> generatorInfo.world.equals(world.dimension()) && generatorInfo.pos.equals(pos));
@@ -89,7 +91,7 @@ public class MycelialDataManager extends SavedData {
 
     public static List<String> getReactorAvailable(String uuid, Level world, boolean execute) {
         List<String> names = new ArrayList<>();
-        if (world instanceof ServerLevel) {
+        if (uuid != null && world instanceof ServerLevel) {
             MycelialDataManager dataManager = getData(world);
             HashMap<String, List<GeneratorInfo>> generators = dataManager.getInfos().computeIfAbsent(uuid, s -> new HashMap<>());
             for (IMycelialGeneratorType type : IMycelialGeneratorType.TYPES) {
