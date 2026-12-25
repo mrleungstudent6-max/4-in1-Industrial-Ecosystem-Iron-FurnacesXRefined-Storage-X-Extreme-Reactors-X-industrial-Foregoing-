@@ -9,7 +9,7 @@
 |---|---|---|
 | NeoForge | [0.6.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-neoforge-26.4.1-0.6.1.jar) | NeoForge 26.4.1.5-beta 或以上 |
 | Fabric | [0.7.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-fabric-26.4.1-0.7.2.jar) | Fabric Loader 0.20.1 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.170.1 或以上 |
-| Forge | [0.7.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-forge-26.4.1-0.7.2.jar) | Forge 26.4.1-68.0.1 或以上 |
+| Forge | [0.7.3](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/26.4.1/downloads/industrialnexus-forge-26.4.1-0.7.3.jar) | Forge 26.4.1-68.0.1 或以上 |
 
 其他 Minecraft 版本：[26.1.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/main)、[1.21.11](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.21.11)、[1.21.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.21.1)、[1.20.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.20.1)、[1.19.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.19.2)、[1.18.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.18.2)。
 
@@ -46,7 +46,6 @@ Refined Storage 2 供開發者使用的網絡除錯畫面已移除。
 - **兩個版本都沒有：** Curios 支援、Extreme Reactors 2 的遊戲內設定畫面（請直接改 `config` 裡的檔案）、浸在模組流體裡時的畫面效果。
 - **Forge 沒有：** JEI 配方顯示、Jade 支援、Refined Storage 2 的設定畫面。
 - **Forge 與其他 mod：** 帶有額外資料的流體（例如藥水）不能送到其他 mod 的容器。
-- **Forge 的「實驗性設定」警告：** 第一次開啟世界時可能會出現，因為這裡有礦物生成。這是 Forge 對這類 mod 的正常提示。
 - **轉換 loader：** 沒有測試過把同一個世界由一個 loader 搬到另一個。請先備份。
 
 ## 使用
