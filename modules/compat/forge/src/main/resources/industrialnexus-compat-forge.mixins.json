@@ -9,6 +9,7 @@
     "FluidMixin",
     "IngredientMixin",
     "ItemMixin",
+    "RegistryLoadMixin",
     "ServerGamePacketListenerImplMixin"
   ],
   "client": [
