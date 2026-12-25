@@ -17,7 +17,8 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.MOD_ID;
 
-@EventBusSubscriber(modid = MOD_ID)
+// Modified for Industrial Nexus (2026-12): names the bus, which NeoForge for 1.21 does not find out by itself.
+@EventBusSubscriber(modid = MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class DataGenerators {
     private DataGenerators() {
     }

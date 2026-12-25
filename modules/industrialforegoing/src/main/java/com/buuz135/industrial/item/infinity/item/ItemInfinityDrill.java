@@ -20,9 +20,11 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): also runs on Minecraft 1.21.
 package com.buuz135.industrial.item.infinity.item;
 
 
+import com.buuz135.industrial.utils.EnchantmentSupport;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.item.infinity.InfinityTier;
 import com.buuz135.industrial.item.infinity.ItemInfinity;
@@ -79,7 +81,7 @@ public class ItemInfinityDrill extends ItemInfinity {
         Item shovel = netheriteInfinityTier ? Items.NETHERITE_SHOVEL : Items.DIAMOND_SHOVEL;
         ItemStack pickaxeItemStack = new ItemStack(pickaxe);
         ItemStack shovelItemStack = new ItemStack(shovel);
-        return pickaxe.supportsEnchantment(pickaxeItemStack, enchantment) || shovel.supportsEnchantment(shovelItemStack, enchantment);
+        return EnchantmentSupport.of(pickaxeItemStack, enchantment) || EnchantmentSupport.of(shovelItemStack, enchantment);
     }
 
     @Override

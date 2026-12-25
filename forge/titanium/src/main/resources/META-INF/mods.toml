@@ -12,14 +12,14 @@ description='''UNOFFICIAL: changed by Industrial Nexus to run on Forge; its auth
 [[dependencies.titanium]]
 modId="forge"
 mandatory=true
-versionRange="[52.0.40,)"
+versionRange="[51.0.33,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.titanium]]
 modId="minecraft"
 mandatory=true
-versionRange="[${minecraft}]"
+versionRange="[1.21,1.21.1]"
 ordering="NONE"
 side="BOTH"
 

@@ -26,6 +26,7 @@ do not run there.
 
 ## Versions
 
+- 4.0.57-nexus.5: also accepts Minecraft 1.21; the library itself is the same.
 - 4.0.57-nexus.2: the correction below.
 - 4.0.57-nexus.1: the first one.
 

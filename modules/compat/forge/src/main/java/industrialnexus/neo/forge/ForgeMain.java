@@ -48,7 +48,9 @@ public final class ForgeMain {
     private static MinecraftServer started;
     private boolean registered, ready;
 
-    public ForgeMain(FMLJavaModLoadingContext context) {
+    // The Forge for 1.21 gives the context to no constructor; this one is found by all versions.
+    public ForgeMain() {
+        var context = FMLJavaModLoadingContext.get();
         IEventBus bus = context.getModEventBus();
         ModLoader.construct();
         on(bus, RegisterEvent.class, this::register);

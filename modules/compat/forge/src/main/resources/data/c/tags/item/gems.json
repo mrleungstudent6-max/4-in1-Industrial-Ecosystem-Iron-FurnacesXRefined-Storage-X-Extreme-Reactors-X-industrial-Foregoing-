@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:amethyst_shard",
+    "#forge:gems/amethyst",
+    "minecraft:diamond",
+    "#forge:gems/diamond",
+    "minecraft:emerald",
+    "#forge:gems/emerald",
+    "minecraft:lapis_lazuli",
+    "#forge:gems/lapis",
+    "minecraft:prismarine_crystals",
+    "#forge:gems/prismarine",
+    "minecraft:quartz",
+    "#forge:gems/quartz",
+    "#forge:gems"
+  ]
+}

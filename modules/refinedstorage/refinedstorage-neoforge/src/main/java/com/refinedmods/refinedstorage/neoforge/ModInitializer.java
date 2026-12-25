@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.1.
 package com.refinedmods.refinedstorage.neoforge;
 
 import com.refinedmods.refinedstorage.common.AbstractClientModInitializer;
@@ -490,8 +491,18 @@ public class ModInitializer extends AbstractModInitializer {
 
     private void registerAttachmentTypes(final IEventBus eventBus) {
         TenthAnniversaryCape.setAttachment(attachmentTypeDeferredRegister.register(TENTH_ANNIVERSARY_CAPE.getPath(),
-            () -> AttachmentType.builder(() -> false).sync(ByteBufCodecs.BOOL).serialize(Codec.BOOL).build()));
+            ModInitializer::createCapeAttachment));
         attachmentTypeDeferredRegister.register(eventBus);
+    }
+
+    private static AttachmentType<Boolean> createCapeAttachment() {
+        final AttachmentType.Builder<Boolean> builder = AttachmentType.builder(() -> false);
+        try {
+            builder.sync(ByteBufCodecs.BOOL);
+        } catch (final NoSuchMethodError e) {
+            // NeoForge for Minecraft 1.21 cannot sync attachments: there, players do not see each other's cape.
+        }
+        return builder.serialize(Codec.BOOL).build();
     }
 
     private void registerCapabilities(final RegisterCapabilitiesEvent event) {

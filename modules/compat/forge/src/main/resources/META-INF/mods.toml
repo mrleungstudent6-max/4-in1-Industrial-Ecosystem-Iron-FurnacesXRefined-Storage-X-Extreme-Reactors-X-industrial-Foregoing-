@@ -11,13 +11,13 @@ description='''Lets modules of Industrial Nexus that were written for NeoForge r
 [[dependencies.industrialnexus_compat]]
 modId="forge"
 mandatory=true
-versionRange="[52.0.40,)"
+versionRange="[51.0.33,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.industrialnexus_compat]]
 modId="minecraft"
 mandatory=true
-versionRange="[1.21.1]"
+versionRange="[1.21,1.21.1]"
 ordering="NONE"
 side="BOTH"

@@ -1,0 +1,32 @@
+{
+  "values": [
+    "minecraft:bone_block",
+    "minecraft:coal_block",
+    "#forge:storage_blocks/coal",
+    "minecraft:copper_block",
+    "#forge:storage_blocks/copper",
+    "minecraft:diamond_block",
+    "#forge:storage_blocks/diamond",
+    "minecraft:dried_kelp_block",
+    "minecraft:emerald_block",
+    "#forge:storage_blocks/emerald",
+    "minecraft:gold_block",
+    "#forge:storage_blocks/gold",
+    "minecraft:iron_block",
+    "#forge:storage_blocks/iron",
+    "minecraft:lapis_block",
+    "#forge:storage_blocks/lapis",
+    "minecraft:netherite_block",
+    "#forge:storage_blocks/netherite",
+    "minecraft:raw_copper_block",
+    "#forge:storage_blocks/raw_copper",
+    "minecraft:raw_gold_block",
+    "#forge:storage_blocks/raw_gold",
+    "minecraft:raw_iron_block",
+    "#forge:storage_blocks/raw_iron",
+    "minecraft:redstone_block",
+    "#forge:storage_blocks/redstone",
+    "minecraft:slime_block",
+    "minecraft:hay_block"
+  ]
+}

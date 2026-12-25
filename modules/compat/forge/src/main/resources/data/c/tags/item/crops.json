@@ -1,0 +1,20 @@
+{
+  "values": [
+    "minecraft:beetroot",
+    "#forge:crops/beetroot",
+    "minecraft:cactus",
+    "minecraft:carrot",
+    "#forge:crops/carrot",
+    "minecraft:cocoa_beans",
+    "minecraft:melon",
+    "minecraft:nether_wart",
+    "#forge:crops/nether_wart",
+    "minecraft:potato",
+    "#forge:crops/potato",
+    "minecraft:pumpkin",
+    "minecraft:sugar_cane",
+    "minecraft:wheat",
+    "#forge:crops/wheat",
+    "#forge:crops"
+  ]
+}

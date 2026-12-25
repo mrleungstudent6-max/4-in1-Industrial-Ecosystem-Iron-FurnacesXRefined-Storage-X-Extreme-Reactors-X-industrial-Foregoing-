@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:stick",
+    "#forge:rods/wooden",
+    "minecraft:blaze_rod",
+    "#forge:rods/blaze",
+    "minecraft:breeze_rod",
+    "#forge:rods"
+  ]
+}

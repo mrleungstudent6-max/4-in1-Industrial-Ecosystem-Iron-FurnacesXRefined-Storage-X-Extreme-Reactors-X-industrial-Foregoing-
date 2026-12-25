@@ -20,8 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): also runs on Minecraft 1.21.
 package com.buuz135.industrial.item.infinity.item;
 
+import com.buuz135.industrial.utils.EnchantmentSupport;
 import com.buuz135.industrial.entity.InfinityTridentEntity;
 import com.buuz135.industrial.item.infinity.InfinityTier;
 import com.buuz135.industrial.item.infinity.ItemInfinity;
@@ -136,7 +138,7 @@ public class ItemInfinityTrident extends ItemInfinity {
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
         if (enchantment.equals(Enchantments.LOYALTY) || enchantment.equals(Enchantments.RIPTIDE) || enchantment.equals(Enchantments.CHANNELING))
             return false;
-        return Items.TRIDENT.supportsEnchantment(new ItemStack(Items.TRIDENT), enchantment);
+        return EnchantmentSupport.of(new ItemStack(Items.TRIDENT), enchantment);
     }
 
     @Override

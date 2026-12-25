@@ -1,0 +1,12 @@
+{
+  "values": [
+    "minecraft:copper_ingot",
+    "#forge:ingots/copper",
+    "minecraft:gold_ingot",
+    "#forge:ingots/gold",
+    "minecraft:iron_ingot",
+    "#forge:ingots/iron",
+    "minecraft:netherite_ingot",
+    "#forge:ingots/netherite"
+  ]
+}

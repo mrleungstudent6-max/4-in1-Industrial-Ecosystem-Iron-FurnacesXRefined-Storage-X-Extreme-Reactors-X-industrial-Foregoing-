@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:gold_nugget",
+    "#forge:nuggets/gold",
+    "minecraft:iron_nugget",
+    "#forge:nuggets/iron",
+    "#forge:nuggets"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#forge:chests/ender",
+    "#forge:chests/trapped",
+    "minecraft:chest",
+    "minecraft:trapped_chest",
+    "#forge:chests/wooden",
+    "#forge:chests"
+  ]
+}

@@ -12,14 +12,14 @@ description='''Furnaces of better materials. Unofficial port to Forge by Industr
 [[dependencies.ironfurnaces]]
 modId="forge"
 mandatory=true
-versionRange="[52.0.40,)"
+versionRange="[51.0.33,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.ironfurnaces]]
 modId="minecraft"
 mandatory=true
-versionRange="[${minecraft}]"
+versionRange="[1.21,1.21.1]"
 ordering="NONE"
 side="BOTH"
 

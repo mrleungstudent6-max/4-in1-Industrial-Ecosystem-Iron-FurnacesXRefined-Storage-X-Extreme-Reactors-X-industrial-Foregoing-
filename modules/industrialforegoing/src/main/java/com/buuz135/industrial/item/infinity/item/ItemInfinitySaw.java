@@ -20,8 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): also runs on Minecraft 1.21.
 package com.buuz135.industrial.item.infinity.item;
 
+import com.buuz135.industrial.utils.EnchantmentSupport;
 import com.buuz135.industrial.item.infinity.InfinityTier;
 import com.buuz135.industrial.item.infinity.ItemInfinity;
 import com.buuz135.industrial.module.ModuleCore;
@@ -75,7 +77,7 @@ public class ItemInfinitySaw extends ItemInfinity {
 
     @Override
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-        return Items.DIAMOND_AXE.supportsEnchantment(new ItemStack(Items.DIAMOND_AXE), enchantment);
+        return EnchantmentSupport.of(new ItemStack(Items.DIAMOND_AXE), enchantment);
     }
 
     @Override

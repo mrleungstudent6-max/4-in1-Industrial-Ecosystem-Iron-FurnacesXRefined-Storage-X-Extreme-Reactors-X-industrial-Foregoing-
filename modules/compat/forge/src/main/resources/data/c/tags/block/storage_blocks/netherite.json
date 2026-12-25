@@ -1,0 +1,6 @@
+{
+  "values": [
+    "minecraft:netherite_block",
+    "#forge:storage_blocks/netherite"
+  ]
+}

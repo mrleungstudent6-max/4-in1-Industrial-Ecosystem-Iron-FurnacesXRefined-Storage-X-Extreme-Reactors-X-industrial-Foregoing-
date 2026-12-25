@@ -72,7 +72,7 @@ public final class ForgePlatform implements Platform {
             IModInfo other = all.get(need.getModId());
             if (need.isMandatory() && other != null && other != mod) add(other, all, sorted);
         }
-        String authors = mod.getConfig().<String>getConfigElement("authors").orElse("");
+        String authors = mod.getConfig().<String>getConfigElement(new String[]{"authors"}).orElse("");
         sorted.put(mod.getModId(), new ModInfo(mod.getModId(), mod.getDisplayName(), mod.getVersion().toString(), List.of(mod.getOwningFile().getFile().getSecureJar().getRootPath()), authors, nexus));
     }
 
@@ -133,6 +133,16 @@ public final class ForgePlatform implements Platform {
     @Override
     @SuppressWarnings("unchecked")
     public <T, C> @Nullable T findItem(ItemCapability<T, C> capability, ItemStack stack, C context) {
+        try {
+            return foreignItem(capability, stack);
+        } catch (NoSuchMethodError e) {
+            // Forge for Minecraft 1.21 has no capabilities of items, only that for 1.21.1.
+            return null;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T, C> @Nullable T foreignItem(ItemCapability<T, C> capability, ItemStack stack) {
         if ((Object) capability == Capabilities.FluidHandler.ITEM) return (T) stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).map(Foreign.FluidItem::new).orElse(null);
         if ((Object) capability == Capabilities.EnergyStorage.ITEM) return (T) stack.getCapability(ForgeCapabilities.ENERGY).map(Foreign.Energy::new).orElse(null);
         if ((Object) capability == Capabilities.ItemHandler.ITEM) return (T) stack.getCapability(ForgeCapabilities.ITEM_HANDLER).map(Foreign.Items::new).orElse(null);

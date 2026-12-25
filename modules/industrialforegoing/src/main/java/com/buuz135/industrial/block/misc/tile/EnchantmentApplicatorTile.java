@@ -19,8 +19,10 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): also runs on Minecraft 1.21.
 package com.buuz135.industrial.block.misc.tile;
 
+import com.buuz135.industrial.utils.EnchantmentSupport;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.misc.EnchantmentApplicatorConfig;
 import com.buuz135.industrial.gui.component.TextureScreenAddon;
@@ -244,7 +246,7 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
                             int enchantmentValue = map.getLevel(holder);
                             int j2 = enchantment1.getIntValue();
                             j2 = enchantmentValue == j2 ? j2 + 1 : Math.max(j2, enchantmentValue);
-                            boolean flag1 = inputFirst.supportsEnchantment(holder);
+                            boolean flag1 = EnchantmentSupport.of(inputFirst, holder);
                             for (Holder<Enchantment> enchantment : map.keySet()) {
                                 if (!enchantment.equals(holder) && !Enchantment.areCompatible(holder, enchantment)) {
                                     flag1 = false;
