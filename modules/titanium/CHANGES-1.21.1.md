@@ -17,6 +17,7 @@ The library is a separate jar inside the Industrial Nexus jar. To use another ve
 
 ## Versions
 
+- 4.0.57-nexus.5: also accepts Minecraft 1.20; the library itself is the same.
 - 4.0.57-nexus.2: the correction below.
 - 4.0.57-nexus.1: the first one.
 

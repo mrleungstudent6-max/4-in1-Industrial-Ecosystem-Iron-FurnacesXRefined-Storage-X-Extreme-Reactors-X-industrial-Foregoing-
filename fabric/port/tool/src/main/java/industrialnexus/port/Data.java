@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.20.1.
 package industrialnexus.port;
 
 import com.google.gson.Gson;
@@ -50,7 +51,7 @@ public final class Data {
             try {
                 if (name.equals("fabric.mod.json")) write(out, mod(read(file)));
                 else if (name.endsWith(".mixins.json")) write(out, mixins(read(file)));
-                else if (forge && name.equals("META-INF/mods.toml")) Files.writeString(out, Files.readString(file).replace("[52.0.40,)", "[47.2.0,)").replace("[1.21.1]", "[1.20.1]"));
+                else if (forge && name.equals("META-INF/mods.toml")) Files.writeString(out, Files.readString(file).replace("[52.0.40,)", "[46.0.14,47),[47.1.100,)").replace("[1.21.1]", "[1.20,1.20.1]"));
                 else if (forge && target.matches("data/c/tags/(items|blocks|fluids)/.*")) write(out, common(target.substring("data/c/tags/".length(), target.length() - ".json".length()), read(file), tags));
                 else if (name.startsWith("data/") && name.endsWith(".json")) write(out, data(name.split("/")[2], read(file)));
                 else Files.copy(file, out);
@@ -110,7 +111,7 @@ public final class Data {
     private static JsonObject mod(JsonObject mod) {
         mod.remove("accessWidener");
         JsonObject depends = mod.getAsJsonObject("depends");
-        depends.addProperty("minecraft", "1.20.1");
+        depends.addProperty("minecraft", ">=1.20 <=1.20.1");
         depends.addProperty("java", ">=17");
         depends.addProperty("fabric-api", ">=0.92.2");
         depends.addProperty("industrialnexus_back", "*");
