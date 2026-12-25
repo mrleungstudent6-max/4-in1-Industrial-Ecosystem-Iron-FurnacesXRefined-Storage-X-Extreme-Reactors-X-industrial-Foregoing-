@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 26.4.1.
 /*
  * This file is part of Industrial Foregoing.
  *
@@ -223,7 +224,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
                         Titanium.NETWORK.sendToServer(new ButtonClickNetworkMessage(new TileEntityLocatorInstance(tile.getBlockPos()), 5487, compoundTag));
                     }
                 };
-                edit.setResponder(sendLevel);
+                edit.setResponder(com.buuz135.industrial.gui.component.EditBoxFilter.of(edit, valid, sendLevel));
                 return new WidgetScreenAddon(120, 22, edit) {
                     @Override
                     public boolean isMouseOver(double mouseX, double mouseY) {
@@ -236,7 +237,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
                         if (!edit.isFocused() && !edit.getValue().equals(level)) {
                             edit.setResponder(null);
                             edit.setValue(level);
-                            edit.setResponder(sendLevel);
+                            edit.setResponder(com.buuz135.industrial.gui.component.EditBoxFilter.of(edit, valid, sendLevel));
                         }
                         super.drawForegroundLayer(graphics, screen, provider, guiX, guiY, mouseX, mouseY, partialTicks);
                     }

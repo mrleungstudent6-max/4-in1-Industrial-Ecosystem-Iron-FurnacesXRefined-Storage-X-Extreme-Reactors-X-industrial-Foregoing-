@@ -30,12 +30,12 @@ UNOFFICIAL: changed by Industrial Nexus to run on Minecraft 26.4.1; its authors 
 [[dependencies.titanium]] #optional
 modId = "neoforge" #mandatory
 type = "required" #mandatory
-versionRange = "[${neo_version},)" #mandatory
+versionRange = "[26.4.0.34-beta,)" #mandatory
 ordering = "NONE"
 side = "BOTH"
 [[dependencies.titanium]]
 modId = "minecraft"
 type = "required"
-versionRange = "[${minecraft_version}]"
+versionRange = "[26.4,26.4.1]"
 ordering = "NONE"
 side = "BOTH"

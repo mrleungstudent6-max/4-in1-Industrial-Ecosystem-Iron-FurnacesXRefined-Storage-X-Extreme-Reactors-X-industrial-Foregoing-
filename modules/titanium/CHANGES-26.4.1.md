@@ -25,6 +25,9 @@ NeoForge do not run there.
 
 ## Versions
 
+- 4.0.19-nexus.5: a tank or inventory whose content no longer exists, because the mod it came from was removed, keeps its size and has an
+  empty slot there. In the original it gets smaller, and a machine that uses it can crash the world (`FluidTankComponent`, `InventoryComponent`).
+  It also accepts Minecraft 26.4.
 - 4.0.19-nexus.3: a container whose block the client does not have closes its screen, instead of ending the connection
   (`BasicAddonContainer`, `BasicAddonScreen`).
 - 4.0.19-nexus.2: the two generators of data and `ModuleController.addDataProvider` are back. Nothing changes in the game.
