@@ -27,6 +27,7 @@ do not run there.
 
 ## Versions
 
+- 4.0.19-nexus.13: what is in the slots of a machine is no longer lost when the machine is removed.
 - 4.0.19-nexus.5: a tank or inventory whose content no longer exists, because the mod it came from was removed, keeps its size and has an
   empty slot there. In the original it gets smaller, and a machine that uses it can crash the world (`FluidTankComponent`, `InventoryComponent`).
 - 4.0.19-nexus.4: the first one for Minecraft 1.21.11. The numbers before it belong to other versions of Minecraft.
@@ -44,6 +45,8 @@ There are no new features.
 
 A container whose block the client does not have closes its screen. In the original it ends the connection to the server.
 Changed files: `src/main/java/com/hrznstudio/titanium/container/BasicAddonContainer.java` and
+`src/main/java/com/hrznstudio/titanium/block/BasicBlock.java`.
+`src/main/java/com/hrznstudio/titanium/block/tile/BasicTile.java`.
 `src/main/java/com/hrznstudio/titanium/client/screen/container/BasicAddonScreen.java`.
 
 `META-INF/neoforge.mods.toml` says that this is an unofficial version for 1.21.11.
