@@ -39,7 +39,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import org.lwjgl.glfw.GLFW;
@@ -51,19 +51,19 @@ import java.util.Random;
 
 public abstract class BlockIronFurnaceScreenBase<T extends BlockIronFurnaceContainerBase> extends AbstractContainerScreen<T> {
 
-    public Identifier GUI = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace.png");
-    public static final Identifier GUI_NETHERITE = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_netherite.png");
-    public static final Identifier GUI_ATM = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_allthemodium.png");
-    public static final Identifier GUI_VIB = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_vibranium.png");
-    public static final Identifier GUI_UNOB = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_unobtainium.png");
-    public static final Identifier GUI_FACTORY = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_factory.png");
-    public static final Identifier GUI_GENERATOR = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator.png");
-    public static final Identifier GUI_GENERATOR_NETHERITE = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_netherite.png");
-    public static final Identifier GUI_GENERATOR_ALLTHEMODIUM = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_allthemodium.png");
-    public static final Identifier GUI_GENERATOR_VIBRANIUM = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_vibranium.png");
-    public static final Identifier GUI_GENERATOR_UNOBTAINIUM = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_unobtainium.png");
-    public static final Identifier GUI_AUGMENTS = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/augment.png");
-    public static final Identifier WIDGETS = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/widgets.png");
+    public ResourceLocation GUI = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace.png");
+    public static final ResourceLocation GUI_NETHERITE = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_netherite.png");
+    public static final ResourceLocation GUI_ATM = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_allthemodium.png");
+    public static final ResourceLocation GUI_VIB = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_vibranium.png");
+    public static final ResourceLocation GUI_UNOB = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_unobtainium.png");
+    public static final ResourceLocation GUI_FACTORY = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_factory.png");
+    public static final ResourceLocation GUI_GENERATOR = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator.png");
+    public static final ResourceLocation GUI_GENERATOR_NETHERITE = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_netherite.png");
+    public static final ResourceLocation GUI_GENERATOR_ALLTHEMODIUM = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_allthemodium.png");
+    public static final ResourceLocation GUI_GENERATOR_VIBRANIUM = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_vibranium.png");
+    public static final ResourceLocation GUI_GENERATOR_UNOBTAINIUM = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/furnace_generator_unobtainium.png");
+    public static final ResourceLocation GUI_AUGMENTS = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/augment.png");
+    public static final ResourceLocation WIDGETS = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/widgets.png");
     Inventory playerInv;
     Component name;
 

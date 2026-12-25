@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -19,19 +19,19 @@ public class ActiveInactiveCablePartUnbakedBlockStateModel implements CustomUnba
     public static final MapCodec<ActiveInactiveCablePartUnbakedBlockStateModel> MODEL_CODEC =
         RecordCodecBuilder.mapCodec(instance -> instance.group(
             DyeColor.CODEC.fieldOf("color").forGetter(model -> model.color),
-            Identifier.CODEC.fieldOf("active_part_model").forGetter(model -> model.activePartModel),
-            Identifier.CODEC.fieldOf("inactive_part_model").forGetter(model -> model.inactivePartModel)
+            ResourceLocation.CODEC.fieldOf("active_part_model").forGetter(model -> model.activePartModel),
+            ResourceLocation.CODEC.fieldOf("inactive_part_model").forGetter(model -> model.inactivePartModel)
         ).apply(instance, ActiveInactiveCablePartUnbakedBlockStateModel::new));
 
     private final DyeColor color;
-    private final Identifier activePartModel;
-    private final Identifier inactivePartModel;
-    private final Identifier coreModel;
-    private final Identifier extensionModel;
+    private final ResourceLocation activePartModel;
+    private final ResourceLocation inactivePartModel;
+    private final ResourceLocation coreModel;
+    private final ResourceLocation extensionModel;
 
     public ActiveInactiveCablePartUnbakedBlockStateModel(final DyeColor color,
-                                                         final Identifier activePartModel,
-                                                         final Identifier inactivePartModel) {
+                                                         final ResourceLocation activePartModel,
+                                                         final ResourceLocation inactivePartModel) {
         this.color = color;
         this.activePartModel = activePartModel;
         this.inactivePartModel = inactivePartModel;

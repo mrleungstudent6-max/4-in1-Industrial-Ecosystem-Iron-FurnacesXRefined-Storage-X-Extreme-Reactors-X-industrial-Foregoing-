@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.Slot;
@@ -39,18 +39,18 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createId
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 class SmithingTablePatternGridRenderer implements PatternGridRenderer {
-    private static final Identifier EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM =
-        Identifier.withDefaultNamespace("container/slot/smithing_template_armor_trim");
-    private static final Identifier EMPTY_SLOT_SMITHING_TEMPLATE_NETHERITE_UPGRADE =
-        Identifier.withDefaultNamespace("container/slot/smithing_template_netherite_upgrade");
-    private static final List<Identifier> EMPTY_SLOT_SMITHING_TEMPLATES =
+    private static final ResourceLocation EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM =
+        ResourceLocation.withDefaultNamespace("container/slot/smithing_template_armor_trim");
+    private static final ResourceLocation EMPTY_SLOT_SMITHING_TEMPLATE_NETHERITE_UPGRADE =
+        ResourceLocation.withDefaultNamespace("container/slot/smithing_template_netherite_upgrade");
+    private static final List<ResourceLocation> EMPTY_SLOT_SMITHING_TEMPLATES =
         List.of(EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM, EMPTY_SLOT_SMITHING_TEMPLATE_NETHERITE_UPGRADE);
     private static final Component MISSING_SMITHING_TEMPLATE_TOOLTIP =
         Component.translatable("container.upgrade.missing_template_tooltip");
     private static final Vector3f ARMOR_STAND_TRANSLATION = new Vector3f();
     private static final Quaternionf ARMOR_STAND_ANGLE =
         (new Quaternionf()).rotationXYZ(0.43633232F, 0.0F, 3.1415927F);
-    private static final Identifier SPRITE = createIdentifier("pattern_grid/smithing_table");
+    private static final ResourceLocation SPRITE = createIdentifier("pattern_grid/smithing_table");
 
     private final PatternGridContainerMenu menu;
     private final int leftPos;
@@ -175,8 +175,7 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
     }
 
     private void updatePreview() {
-        this.armorStandPreview.leftHandItemStack = ItemStack.EMPTY;
-        this.armorStandPreview.leftHandItemState.clear();
+        this.armorStandPreview.leftHandItem.clear();
         this.armorStandPreview.headEquipment = ItemStack.EMPTY;
         this.armorStandPreview.headItem.clear();
         this.armorStandPreview.chestEquipment = ItemStack.EMPTY;
@@ -207,8 +206,7 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
                 break;
             case null:
             default:
-                this.armorStandPreview.leftHandItemStack = result.copy();
-                itemModelResolver.updateForTopItem(this.armorStandPreview.leftHandItemState, result,
+                itemModelResolver.updateForTopItem(this.armorStandPreview.leftHandItem, result,
                     ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
         }
     }

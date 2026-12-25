@@ -10,7 +10,7 @@ repositories {
     }
 }
 
-// There is no Mekanism for Minecraft 1.21.11, so the port for it is left out, as on Fabric and Forge.
+// There is no Mekanism for Minecraft 1.21.10, so the port for it is left out, as on Fabric and Forge.
 def mekanism = file('src/main/java/industrialnexus/extremereactors/mekanism')
 sourceSets.main.java {
     srcDir 'src/multiloader/java'
@@ -26,7 +26,7 @@ dependencies {
 }
 
 processResources {
-    def props = [version: project.version, minecraft_version: minecraft_version, neo_version: '21.11.42']
+    def props = [version: project.version, minecraft_version: minecraft_version, neo_version: '21.10.64']
     inputs.properties props
     filesMatching('META-INF/neoforge.mods.toml') { expand props }
 }

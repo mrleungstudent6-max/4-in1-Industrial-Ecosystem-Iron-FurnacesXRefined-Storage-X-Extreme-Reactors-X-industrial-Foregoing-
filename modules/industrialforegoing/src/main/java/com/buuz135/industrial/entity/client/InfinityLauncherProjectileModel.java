@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.10.
 /*
  * This file is part of Industrial Foregoing.
  *
@@ -29,14 +30,14 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 
 public class InfinityLauncherProjectileModel extends Model.Simple {
 
     private final ModelPart bone;
 
     public InfinityLauncherProjectileModel(ModelPart model) {
-        super(model, RenderTypes::entityCutout);
+        super(model, RenderType::entityCutout);
         this.bone = model;
     }
 

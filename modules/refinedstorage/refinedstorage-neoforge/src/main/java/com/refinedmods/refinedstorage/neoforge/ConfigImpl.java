@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.neoforge;
 
 import com.refinedmods.refinedstorage.api.resource.repository.SortingDirection;
@@ -13,7 +14,7 @@ import com.refinedmods.refinedstorage.common.support.stretching.ScreenSize;
 
 import java.util.Optional;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslationKey;
@@ -529,15 +530,15 @@ public class ConfigImpl implements Config {
         }
 
         @Override
-        public Optional<Identifier> getSynchronizer() {
+        public Optional<ResourceLocation> getSynchronizer() {
             if (synchronizer.get().trim().isBlank()) {
                 return Optional.empty();
             }
-            return Optional.of(synchronizer.get()).map(Identifier::tryParse);
+            return Optional.of(synchronizer.get()).map(ResourceLocation::tryParse);
         }
 
         @Override
-        public void setSynchronizer(final Identifier synchronizerId) {
+        public void setSynchronizer(final ResourceLocation synchronizerId) {
             if (!synchronizerId.toString().equals(this.synchronizer.get())) {
                 this.synchronizer.set(synchronizerId.toString());
                 ConfigImpl.this.spec.save();
@@ -592,15 +593,15 @@ public class ConfigImpl implements Config {
         }
 
         @Override
-        public Optional<Identifier> getResourceType() {
+        public Optional<ResourceLocation> getResourceType() {
             if (resourceType.get().trim().isBlank()) {
                 return Optional.empty();
             }
-            return Optional.of(resourceType.get()).map(Identifier::tryParse);
+            return Optional.of(resourceType.get()).map(ResourceLocation::tryParse);
         }
 
         @Override
-        public void setResourceType(final Identifier resourceTypeId) {
+        public void setResourceType(final ResourceLocation resourceTypeId) {
             if (!resourceTypeId.toString().equals(this.resourceType.get())) {
                 this.resourceType.set(resourceTypeId.toString());
                 ConfigImpl.this.spec.save();

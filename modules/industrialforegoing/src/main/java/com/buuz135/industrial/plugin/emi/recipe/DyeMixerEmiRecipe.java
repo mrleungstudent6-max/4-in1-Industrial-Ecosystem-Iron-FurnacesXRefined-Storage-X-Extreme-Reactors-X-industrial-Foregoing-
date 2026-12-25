@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.buuz135.industrial.plugin.emi.recipe;
 
 import com.buuz135.industrial.config.machine.resourceproduction.DyeMixerConfig;
@@ -16,7 +17,7 @@ import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.tuple.Pair;
@@ -32,7 +33,7 @@ public class DyeMixerEmiRecipe extends CustomEmiRecipe {
     private final ProgressBarEmiWidget blueWidget;
 
     public DyeMixerEmiRecipe(int red, int green, int blue, int dye) {
-        super(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "/emi/dye_mixer_" + dye), IFEmiPlugin.DYE_MIXER_EMI_CATEGORY,
+        super(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "/emi/dye_mixer_" + dye), IFEmiPlugin.DYE_MIXER_EMI_CATEGORY,
                 List.of(EmiStack.EMPTY), List.of(EmiStack.of(ColorUtils.dyeItem(DyeColor.byId(dye)))));
 
         var redProgress = new ProgressBarScreenAddon<>(20, 0, new ProgressBarComponent<>(0, 0, 3)) {

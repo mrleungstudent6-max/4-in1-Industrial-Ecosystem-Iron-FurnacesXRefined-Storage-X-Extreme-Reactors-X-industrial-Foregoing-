@@ -23,6 +23,8 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.proxy.client;
 
+import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
@@ -79,7 +81,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Avatar;
@@ -111,12 +113,12 @@ import java.util.*;
 @EventBusSubscriber(Dist.CLIENT)
 public class ClientProxy extends CommonProxy {
 
-    public static final Identifier CAT_EARS_MODEL_ID = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/catears");
+    public static final ResourceLocation CAT_EARS_MODEL_ID = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/catears");
     public static final StandaloneModelKey<BlockStateModel> CAT_EARS_MODEL = new StandaloneModelKey<>(CAT_EARS_MODEL_ID::toString);
-    public static final Map<Identifier, StandaloneModelKey<BlockModelPart>> CONVEYOR_UPGRADES_CACHE = new HashMap<>();
-    public static final Map<Identifier, StandaloneModelKey<BlockModelPart>> TRANSPORTER_CACHE = new HashMap<>();
-    public static final ContextKey<UUID> PLAYER_ID = new ContextKey<>(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "player_id"));
-    public static Identifier GUI = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
+    public static final Map<ResourceLocation, StandaloneModelKey<BlockModelPart>> CONVEYOR_UPGRADES_CACHE = new HashMap<>();
+    public static final Map<ResourceLocation, StandaloneModelKey<BlockModelPart>> TRANSPORTER_CACHE = new HashMap<>();
+    public static final ContextKey<UUID> PLAYER_ID = new ContextKey<>(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "player_id"));
+    public static ResourceLocation GUI = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
 
     public static KeyMapping OPEN_BACKPACK;
 
@@ -142,7 +144,7 @@ public class ClientProxy extends CommonProxy {
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         OPEN_BACKPACK = new KeyMapping("key.industrialforegoing.backpack.desc", -1,
-                KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "category")));
+                KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "category")));
         event.register(OPEN_BACKPACK);
     }
 
@@ -175,10 +177,11 @@ public class ClientProxy extends CommonProxy {
     }
 
     private static void registerTransportModel(ModelEvent.RegisterStandalone event,
-                                               Map<Identifier, StandaloneModelKey<BlockModelPart>> models, Identifier id) {
+                                               Map<ResourceLocation, StandaloneModelKey<BlockModelPart>> models, ResourceLocation id) {
         var key = new StandaloneModelKey<BlockModelPart>(id::toString);
         if (models.putIfAbsent(id, key) == null) {
-            event.register(key, SimpleUnbakedStandaloneModel.simpleModelWrapper(id));
+            event.register(key, new SimpleUnbakedStandaloneModel<>(id, (model, baker) ->
+                    SimpleModelWrapper.bake(baker, id, BlockModelRotation.X0_Y0)));
         }
     }
 
@@ -259,8 +262,8 @@ public class ClientProxy extends CommonProxy {
     public static IClientFluidTypeExtensions createFluidRenderProperties(String name) {
         String texture = "block/fluids/" + name;
         return new ClientFluidTypeExtensions(
-                Identifier.fromNamespaceAndPath(Reference.MOD_ID, texture + "_still"),
-                Identifier.fromNamespaceAndPath(Reference.MOD_ID, texture + "_flow"));
+                ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, texture + "_still"),
+                ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, texture + "_flow"));
     }
 
     @SubscribeEvent
@@ -286,7 +289,7 @@ public class ClientProxy extends CommonProxy {
 
     @SubscribeEvent
     public static void registerItemModels(RegisterItemModelsEvent event) {
-        event.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "hydroponic_processor"), HydroponicSimProcessorISTER.Unbaked.CODEC);
+        event.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "hydroponic_processor"), HydroponicSimProcessorISTER.Unbaked.CODEC);
     }
 
     @SubscribeEvent
@@ -297,8 +300,8 @@ public class ClientProxy extends CommonProxy {
 
     @SubscribeEvent
     public static void registerItemTints(RegisterColorHandlersEvent.ItemTintSources event) {
-        event.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "infinity_tier"), InfinityTierTint.CODEC);
-        event.register(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "imprisoned_mob"), ImprisonedMobTint.CODEC);
+        event.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "infinity_tier"), InfinityTierTint.CODEC);
+        event.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "imprisoned_mob"), ImprisonedMobTint.CODEC);
     }
 
     @Override
@@ -339,7 +342,7 @@ public class ClientProxy extends CommonProxy {
         public int calculate(ItemStack stack, ClientLevel level, LivingEntity owner) {
             if (!(stack.getItem() instanceof MobImprisonmentToolItem tool) || !tool.containsEntity(stack))
                 return 0xFF636363;
-            var id = Identifier.tryParse(tool.getID(stack));
+            var id = ResourceLocation.tryParse(tool.getID(stack));
             var entity = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getValue(id);
             if (entity == null) return 0xFF636363;
             if (layer == 3) return tool.isBlacklisted(entity) ? 0xFFDB201A : 0xFF636363;

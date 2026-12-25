@@ -39,7 +39,7 @@
   "depends": {
     "fabricloader": "*",
     "fabric-api": "*",
-    "minecraft": "1.21.11",
+    "minecraft": "1.21.10",
     "java": ">=21",
     "cloth-config2": "*",
     "team_reborn_energy": "*"

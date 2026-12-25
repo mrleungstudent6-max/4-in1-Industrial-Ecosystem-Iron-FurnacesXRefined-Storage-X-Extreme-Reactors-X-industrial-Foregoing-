@@ -5,13 +5,14 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.hrznstudio.titanium.block_network.element;
 
 import com.hrznstudio.titanium.block_network.Network;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.logging.log4j.LogManager;
@@ -74,9 +75,9 @@ public abstract class NetworkElement {
         return tag;
     }
 
-    public abstract Identifier getId();
+    public abstract ResourceLocation getId();
 
-    public abstract Identifier getNetworkType();
+    public abstract ResourceLocation getNetworkType();
 
     public abstract boolean canConnectFrom(Direction direction);
     @Override

@@ -28,18 +28,18 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 
 public class ColorUtils {
     public static Item dyeItem(DyeColor color) {
-        return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(color.getSerializedName() + "_dye"));
+        return BuiltInRegistries.ITEM.getValue(ResourceLocation.withDefaultNamespace(color.getSerializedName() + "_dye"));
     }
 
 
-    public static int getColorFrom(Identifier location) {
+    public static int getColorFrom(ResourceLocation location) {
         AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
         if (texture instanceof TextureAtlas) {
             return getColorFrom(((TextureAtlas) texture).getSprite(location));

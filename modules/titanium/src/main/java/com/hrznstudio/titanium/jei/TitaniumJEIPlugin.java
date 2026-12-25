@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.hrznstudio.titanium.jei;
 
 
@@ -13,7 +14,7 @@ import com.hrznstudio.titanium.client.screen.container.BasicContainerScreen;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nonnull;
 
@@ -21,8 +22,8 @@ import javax.annotation.Nonnull;
 public class TitaniumJEIPlugin implements IModPlugin {
     @Override
     @Nonnull
-    public Identifier getPluginUid() {
-        return Identifier.fromNamespaceAndPath(Titanium.MODID, "default");
+    public ResourceLocation getPluginUid() {
+        return ResourceLocation.fromNamespaceAndPath(Titanium.MODID, "default");
     }
 
     @Override

@@ -39,7 +39,7 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class StoneWorkCategory implements IRecipeCategory<StoneWorkWrapper> {
     private final IGuiHelper helper;
@@ -60,21 +60,21 @@ public class StoneWorkCategory implements IRecipeCategory<StoneWorkWrapper> {
 
     @Override
     public int getWidth() {
-        return getBackground().getWidth();
+        return background().getWidth();
     }
 
     @Override
     public int getHeight() {
-        return getBackground().getHeight();
+        return background().getHeight();
     }
 
     @Override
     public void draw(StoneWorkWrapper recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
-        getBackground().draw(graphics);
+        background().draw(graphics);
     }
 
-    private IDrawable getBackground() {
-        return helper.createDrawable(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/jei.png"), 94, 0, 160, 26);
+    private IDrawable background() {
+        return helper.createDrawable(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/jei.png"), 94, 0, 160, 26);
     }
 
     @Override

@@ -5,13 +5,13 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
 public record MenuDataPayload(int containerId, byte[] data) implements CustomPacketPayload {
-    public static final Type<MenuDataPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath("industrialnexus", "menu_data"));
+    public static final Type<MenuDataPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("industrialnexus", "menu_data"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MenuDataPayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, MenuDataPayload::containerId, ByteBufCodecs.BYTE_ARRAY, MenuDataPayload::data, MenuDataPayload::new);
 

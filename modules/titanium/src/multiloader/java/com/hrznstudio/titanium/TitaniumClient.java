@@ -25,7 +25,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.state.BlockOutlineRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -81,11 +81,11 @@ public class TitaniumClient {
                 double d2 = info.position().z();
 
                 BlockOutlineRenderState state = event.getLevelRenderState().blockOutlineRenderState;
-                int outlineColor = state != null && state.highContrast() ? -11010079 : ARGB.black(102);
+                int outlineColor = state != null && state.highContrast() ? -11010079 : ARGB.color(102, 0);
                 event.addCustomRenderer((renderState, buffer, stack, translucentPass, levelRenderState) -> {
-                    VertexConsumer builder = buffer.getBuffer(RenderTypes.lines());
+                    VertexConsumer builder = buffer.getBuffer(RenderType.lines());
                     ShapeRenderer.renderShape(stack, builder, shape, blockpos.getX() - d0,
-                        blockpos.getY() - d1, blockpos.getZ() - d2, outlineColor, Minecraft.getInstance().getWindow().getAppropriateLineWidth());
+                        blockpos.getY() - d1, blockpos.getZ() - d2, outlineColor);
                     return true;
                 });
             }

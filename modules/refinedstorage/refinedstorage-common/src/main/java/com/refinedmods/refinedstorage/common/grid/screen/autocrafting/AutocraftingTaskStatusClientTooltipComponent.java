@@ -19,7 +19,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
@@ -32,7 +32,7 @@ public class AutocraftingTaskStatusClientTooltipComponent implements ClientToolt
     private static final int STATUS_HEIGHT = 17;
     private static final int STATUS_SPACING = 2;
 
-    private static final Identifier ROW = createIdentifier("autocrafting_monitor/row");
+    private static final ResourceLocation ROW = createIdentifier("autocrafting_monitor/row");
 
     private final Collection<TaskStatus> statuses;
     private final List<TaskStatus.Item> items;

@@ -23,7 +23,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -38,7 +38,7 @@ public class PatternGridScreen extends AbstractGridScreen<PatternGridContainerMe
     static final int INSET_WIDTH = 138;
     static final int INSET_HEIGHT = 71;
 
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/pattern_grid.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/pattern_grid.png");
     private static final MutableComponent CREATE_PATTERN = createTranslation("gui", "pattern_grid.create_pattern");
     private static final MutableComponent CLEAR = createTranslation("gui", "pattern_grid.clear");
 
@@ -65,7 +65,7 @@ public class PatternGridScreen extends AbstractGridScreen<PatternGridContainerMe
 
     private final Map<PatternType, PatternTypeButton> patternTypeButtons = new EnumMap<>(PatternType.class);
     private final Inventory playerInventory;
-    private final Map<Pair<PlatformResourceKey, Set<Identifier>>, ProcessingMatrixInputClientTooltipComponent>
+    private final Map<Pair<PlatformResourceKey, Set<ResourceLocation>>, ProcessingMatrixInputClientTooltipComponent>
         processingMatrixInputTooltipCache = new HashMap<>();
     private final Map<PatternType, PatternGridRenderer> renderers = new EnumMap<>(PatternType.class);
 
@@ -202,12 +202,12 @@ public class PatternGridScreen extends AbstractGridScreen<PatternGridContainerMe
     protected void addResourceSlotTooltips(final ResourceSlot resourceSlot,
                                            final List<ClientTooltipComponent> tooltip) {
         if (resourceSlot instanceof ProcessingMatrixResourceSlot matrixSlot && matrixSlot.isInput()) {
-            final Set<Identifier> allowedAlternatives = getMenu().getAllowedAlternatives(
+            final Set<ResourceLocation> allowedAlternatives = getMenu().getAllowedAlternatives(
                 matrixSlot.getContainerSlot()
             );
             final PlatformResourceKey matrixSlotResource = matrixSlot.getResource();
             if (matrixSlotResource != null && !allowedAlternatives.isEmpty()) {
-                final Pair<PlatformResourceKey, Set<Identifier>> cacheKey = Pair.of(
+                final Pair<PlatformResourceKey, Set<ResourceLocation>> cacheKey = Pair.of(
                     matrixSlotResource,
                     allowedAlternatives
                 );
@@ -273,7 +273,7 @@ public class PatternGridScreen extends AbstractGridScreen<PatternGridContainerMe
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

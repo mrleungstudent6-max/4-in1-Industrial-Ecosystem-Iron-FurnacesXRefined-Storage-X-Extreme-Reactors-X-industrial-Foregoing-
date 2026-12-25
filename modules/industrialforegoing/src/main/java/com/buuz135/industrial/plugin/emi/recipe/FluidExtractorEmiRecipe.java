@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.buuz135.industrial.plugin.emi.recipe;
 
 import com.buuz135.industrial.plugin.emi.IFEmiPlugin;
@@ -18,7 +19,7 @@ public class FluidExtractorEmiRecipe extends CustomEmiRecipe {
     private final RecipeHolder<FluidExtractorRecipe> recipe;
 
     public FluidExtractorEmiRecipe(RecipeHolder<FluidExtractorRecipe> recipe) {
-        super(recipe.id().identifier(), IFEmiPlugin.FLUID_EXTRACTOR_EMI_CATEGORY,
+        super(recipe.id().location(), IFEmiPlugin.FLUID_EXTRACTOR_EMI_CATEGORY,
                 combineIng(
                         fromInput(EmiIngredient.of(recipe.value().input))
                 ),

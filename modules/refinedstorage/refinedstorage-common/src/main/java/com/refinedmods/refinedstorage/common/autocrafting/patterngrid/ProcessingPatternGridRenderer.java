@@ -17,7 +17,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_HEIGHT;
@@ -28,8 +28,8 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTr
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 class ProcessingPatternGridRenderer implements PatternGridRenderer {
-    private static final Identifier PROCESSING = createIdentifier("pattern_grid/processing");
-    private static final Identifier PROCESSING_MATRIX = createIdentifier("pattern_grid/processing_matrix");
+    private static final ResourceLocation PROCESSING = createIdentifier("pattern_grid/processing");
+    private static final ResourceLocation PROCESSING_MATRIX = createIdentifier("pattern_grid/processing_matrix");
     private static final int INDIVIDUAL_PROCESSING_MATRIX_SIZE = 54;
     private static final int PROCESSING_MATRIX_SLOT_SIZE = 18;
     private static final int PROCESSING_INSET_Y_PADDING = 9;

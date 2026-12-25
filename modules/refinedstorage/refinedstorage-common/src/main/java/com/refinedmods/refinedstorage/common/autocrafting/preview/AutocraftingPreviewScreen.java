@@ -34,7 +34,7 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -49,7 +49,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     static final int REQUEST_BUTTON_HEIGHT = 96 / 4;
     static final int REQUEST_BUTTON_WIDTH = 64;
 
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/autocrafting_preview.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/autocrafting_preview.png");
     private static final MutableComponent TITLE = createTranslation("gui", "autocrafting_preview.title");
     private static final MutableComponent START = createTranslation("gui", "autocrafting_preview.start");
     private static final MutableComponent PENDING = createTranslation("gui", "autocrafting_preview.pending");
@@ -101,15 +101,15 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         "autocrafting_preview.not_available"
     );
     private static final MutableComponent ZOOM = createTranslation("gui", "autocrafting_preview.zoom");
-    private static final Identifier ROW = createIdentifier("autocrafting_preview/row");
-    private static final Identifier CRAFTING_REQUESTS = createIdentifier("autocrafting_preview/requests");
-    private static final Identifier LIST_PREVIEW = createIdentifier("autocrafting_preview/list_preview");
-    private static final Identifier TREE_PREVIEW = createIdentifier("autocrafting_preview/tree_preview");
-    private static final Identifier TREE_PREVIEW_VIGNETTE =
+    private static final ResourceLocation ROW = createIdentifier("autocrafting_preview/row");
+    private static final ResourceLocation CRAFTING_REQUESTS = createIdentifier("autocrafting_preview/requests");
+    private static final ResourceLocation LIST_PREVIEW = createIdentifier("autocrafting_preview/list_preview");
+    private static final ResourceLocation TREE_PREVIEW = createIdentifier("autocrafting_preview/tree_preview");
+    private static final ResourceLocation TREE_PREVIEW_VIGNETTE =
         createIdentifier("autocrafting_preview/tree_preview_vignette");
-    private static final Identifier LIST_ICON = createIdentifier("widget/autocrafting_list_preview");
-    private static final Identifier TREE_ICON = createIdentifier("widget/autocrafting_tree_preview");
-    private static final Identifier ZOOM_ICON = createIdentifier("widget/autocrafting_zoom_tree_preview");
+    private static final ResourceLocation LIST_ICON = createIdentifier("widget/autocrafting_list_preview");
+    private static final ResourceLocation TREE_ICON = createIdentifier("widget/autocrafting_tree_preview");
+    private static final ResourceLocation ZOOM_ICON = createIdentifier("widget/autocrafting_zoom_tree_preview");
 
     private static final int ROWS_VISIBLE = 4;
     private static final int COLUMNS = 3;
@@ -864,7 +864,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

@@ -1,14 +1,15 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.neoforge.storage.diskinterface;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import org.joml.Vector3f;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 
 class DiskInterfaceRenderingProperties {
-    static final Identifier INACTIVE_BASE_MODEL = createIdentifier("block/disk_interface/inactive");
-    static final Identifier INACTIVE_LED_MODEL = createIdentifier("block/disk/led/inactive");
+    static final ResourceLocation INACTIVE_BASE_MODEL = createIdentifier("block/disk_interface/inactive");
+    static final ResourceLocation INACTIVE_LED_MODEL = createIdentifier("block/disk/led/inactive");
     static final int DISKS = 6;
     static final Vector3f[] TRANSLATIONS = new Vector3f[DISKS];
 
@@ -21,7 +22,7 @@ class DiskInterfaceRenderingProperties {
     private DiskInterfaceRenderingProperties() {
     }
 
-    static Identifier getActiveBaseModel(final DyeColor color) {
+    static ResourceLocation getActiveBaseModel(final DyeColor color) {
         return createIdentifier("block/disk_interface/" + color);
     }
 

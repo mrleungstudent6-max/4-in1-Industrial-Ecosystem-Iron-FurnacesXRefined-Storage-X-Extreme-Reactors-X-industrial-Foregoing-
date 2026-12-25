@@ -22,7 +22,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPosition
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -48,7 +48,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     private static final Component EDIT = createTranslation("gui", "autocrafter.edit_name");
     private static final Component CURRENTLY_LOCKED = createTranslation("gui", "autocrafter.currently_locked");
 
-    private static final Identifier NAME_BACKGROUND = createIdentifier("widget/autocrafter_name");
+    private static final ResourceLocation NAME_BACKGROUND = createIdentifier("widget/autocrafter_name");
     private static final List<String> CRAFTER_NAME_HISTORY = new ArrayList<>();
 
     private final Inventory playerInventory;
@@ -253,7 +253,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return AbstractFilterScreen.TEXTURE;
     }
 

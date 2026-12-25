@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.upgrade;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -6,7 +7,7 @@ import com.refinedmods.refinedstorage.common.api.upgrade.UpgradeRegistry;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 
@@ -18,7 +19,7 @@ public class RangeUpgradeItem extends AbstractUpgradeItem {
 
     private final boolean creative;
 
-    public RangeUpgradeItem(final Identifier id, final UpgradeRegistry registry, final boolean creative) {
+    public RangeUpgradeItem(final ResourceLocation id, final UpgradeRegistry registry, final boolean creative) {
         super(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)), registry,
             creative ? CREATIVE_HELP : HELP);
         this.creative = creative;

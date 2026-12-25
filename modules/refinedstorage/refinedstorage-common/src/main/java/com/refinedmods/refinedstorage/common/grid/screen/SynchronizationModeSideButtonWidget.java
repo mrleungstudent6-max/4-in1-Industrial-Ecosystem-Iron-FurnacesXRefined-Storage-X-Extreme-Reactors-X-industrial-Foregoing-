@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.grid.screen;
 
 import com.refinedmods.refinedstorage.common.grid.AbstractGridContainerMenu;
@@ -8,7 +9,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 
@@ -27,7 +28,7 @@ class SynchronizationModeSideButtonWidget extends AbstractSideButtonWidget {
     }
 
     @Override
-    protected Identifier getSprite() {
+    protected ResourceLocation getSprite() {
         return menu.getSynchronizer().getSprite();
     }
 

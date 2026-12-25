@@ -13,7 +13,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING_SIZE;
@@ -21,7 +21,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createId
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public abstract class AbstractFilterScreen<T extends AbstractBaseContainerMenu> extends AbstractBaseScreen<T> {
-    public static final Identifier TEXTURE = createIdentifier("textures/gui/generic_filter.png");
+    public static final ResourceLocation TEXTURE = createIdentifier("textures/gui/generic_filter.png");
 
     protected AbstractFilterScreen(final T menu,
                                    final Inventory playerInventory,
@@ -38,7 +38,7 @@ public abstract class AbstractFilterScreen<T extends AbstractBaseContainerMenu> 
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 
@@ -54,7 +54,7 @@ public abstract class AbstractFilterScreen<T extends AbstractBaseContainerMenu> 
             final ExportingIndicator indicator = indicatorProvider.apply(i);
             final int xx = leftPos + 7 + (i * 18) + 18 - 10 + 1;
             final int yy = topPos + 19 + 18 - 10 + 1;
-            final Identifier sprite = indicator.getSprite();
+            final ResourceLocation sprite = indicator.getSprite();
             if (sprite != null) {
                 graphics.blitSprite(GUI_TEXTURED, sprite, xx, yy, WARNING_SIZE, WARNING_SIZE);
             }

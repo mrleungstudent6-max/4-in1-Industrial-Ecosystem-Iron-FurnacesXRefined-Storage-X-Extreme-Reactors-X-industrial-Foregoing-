@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.api.support.registry;
 
 import java.util.List;
@@ -6,7 +7,7 @@ import java.util.Optional;
 import com.mojang.serialization.Codec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.apiguardian.api.API;
 import org.jspecify.annotations.Nullable;
 
@@ -22,19 +23,19 @@ public interface PlatformRegistry<T> {
      * @param id    the id
      * @param value the value
      */
-    void register(Identifier id, T value);
+    void register(ResourceLocation id, T value);
 
     /**
      * @param value the value
      * @return the id of the value, if present
      */
-    Optional<Identifier> getId(T value);
+    Optional<ResourceLocation> getId(T value);
 
     /**
      * @param id the id
      * @return the value, if present
      */
-    Optional<T> get(Identifier id);
+    Optional<T> get(ResourceLocation id);
 
     /**
      * @return an unmodifiable list of all values

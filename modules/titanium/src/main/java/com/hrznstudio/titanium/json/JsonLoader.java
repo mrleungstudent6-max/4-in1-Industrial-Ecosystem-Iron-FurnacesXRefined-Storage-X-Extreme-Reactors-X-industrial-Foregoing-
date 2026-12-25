@@ -5,13 +5,14 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.hrznstudio.titanium.json;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.hrznstudio.titanium.json.jsondirector.IJsonDirector;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.Tuple;
@@ -25,7 +26,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @ParametersAreNonnullByDefault
-public class JsonLoader<T> extends SimplePreparableReloadListener<Map<Identifier, JsonElement>> {
+public class JsonLoader<T> extends SimplePreparableReloadListener<Map<ResourceLocation, JsonElement>> {
     private final IJsonDirector<T> director;
     private final String type;
     private final Logger logger;
@@ -39,9 +40,9 @@ public class JsonLoader<T> extends SimplePreparableReloadListener<Map<Identifier
     }
 
     @Override
-    protected Map<Identifier, JsonElement> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected Map<ResourceLocation, JsonElement> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
         FileToIdConverter converter = FileToIdConverter.json(type);
-        Map<Identifier, JsonElement> result = new HashMap<>();
+        Map<ResourceLocation, JsonElement> result = new HashMap<>();
         converter.listMatchingResources(resourceManager).forEach((file, resource) -> {
             try (Reader reader = resource.openAsReader()) {
                 result.put(converter.fileToId(file), JsonParser.parseReader(reader));
@@ -52,12 +53,12 @@ public class JsonLoader<T> extends SimplePreparableReloadListener<Map<Identifier
         return result;
     }
 
-    private Identifier transformRL(Identifier resource) {
-        return Identifier.fromNamespaceAndPath(resource.getNamespace(), resource.getPath().replace(type + "/", ""));
+    private ResourceLocation transformRL(ResourceLocation resource) {
+        return ResourceLocation.fromNamespaceAndPath(resource.getNamespace(), resource.getPath().replace(type + "/", ""));
     }
 
     @Override
-    protected void apply(Map<Identifier, JsonElement> ts, ResourceManager resourceManagerIn, ProfilerFiller profilerIn) {
+    protected void apply(Map<ResourceLocation, JsonElement> ts, ResourceManager resourceManagerIn, ProfilerFiller profilerIn) {
         director.clear();
         ts.entrySet()
             .parallelStream()

@@ -35,13 +35,13 @@ import java.util.Optional;
 
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
@@ -87,7 +87,7 @@ public class LaserDrillFluidRecipe extends DrillRecipe<SizedFluidIngredient> {
                         new LaserDrillRarity.BiomeRarity(new ArrayList<>(), new ArrayList<>()),
                         new LaserDrillRarity.DimensionRarity(new ArrayList<>(), new ArrayList<>()),
                         -64, 256, 8)));
-        BuiltInRegistries.FLUID.getOptional(Identifier.fromNamespaceAndPath("pneumaticcraft", "oil")).ifPresent(oil -> {
+        BuiltInRegistries.FLUID.getOptional(ResourceLocation.fromNamespaceAndPath("pneumaticcraft", "oil")).ifPresent(oil -> {
             createRecipe(output, "oil", "pneumaticcraft",
                     new LaserDrillFluidRecipe(new SizedFluidIngredient(FluidIngredient.of(oil), 50), 15,
                             new LaserDrillRarity(
@@ -107,8 +107,8 @@ public class LaserDrillFluidRecipe extends DrillRecipe<SizedFluidIngredient> {
         recipeOutput.accept(key, recipe, advancementHolder, new ModLoadedCondition(modIdCondition));
     }
 
-    public static Identifier generateRL(String key) {
-        return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_fluid/" + key);
+    public static ResourceLocation generateRL(String key) {
+        return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_fluid/" + key);
     }
 
     @Override

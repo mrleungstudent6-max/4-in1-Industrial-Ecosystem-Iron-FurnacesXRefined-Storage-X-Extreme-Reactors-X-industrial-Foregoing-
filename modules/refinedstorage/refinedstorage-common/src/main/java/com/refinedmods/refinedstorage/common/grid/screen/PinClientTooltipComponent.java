@@ -7,7 +7,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
@@ -16,7 +16,7 @@ import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 class PinClientTooltipComponent implements ClientTooltipComponent {
     public static final PinClientTooltipComponent INSTANCE = new PinClientTooltipComponent();
 
-    private static final Identifier ICON = createIdentifier("grid/pin");
+    private static final ResourceLocation ICON = createIdentifier("grid/pin");
     private static final int ICON_SIZE = 16;
     private static final int ICON_MARGIN = 4;
 

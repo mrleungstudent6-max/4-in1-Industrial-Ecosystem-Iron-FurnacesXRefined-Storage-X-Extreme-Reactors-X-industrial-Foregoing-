@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package ironfurnaces.init;
 
 import com.mojang.serialization.Codec;
@@ -46,7 +47,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
@@ -85,7 +86,7 @@ public class Registration {
     //private static final DeferredRegister<ModDimension> DIMENSIONS = new DeferredRegister<>(ForgeRegistries.MOD_DIMENSIONS, MOD_ID);
 
 
-    private static final TagKey<Item> ALLTHEMODIUM_INGOTS = TagKey.create(Registries.ITEM, Identifier.parse("c:ingots/allthemodium"));
+    private static final TagKey<Item> ALLTHEMODIUM_INGOTS = TagKey.create(Registries.ITEM, ResourceLocation.parse("c:ingots/allthemodium"));
 
     public static boolean isAtmContentAvailable(HolderLookup.Provider registries) {
         if (ModList.get().isLoaded("allthemodium")) {

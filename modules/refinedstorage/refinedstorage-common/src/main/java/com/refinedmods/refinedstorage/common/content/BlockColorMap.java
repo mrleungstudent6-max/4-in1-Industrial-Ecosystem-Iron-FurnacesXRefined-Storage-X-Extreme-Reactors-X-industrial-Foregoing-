@@ -10,7 +10,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +33,7 @@ public class BlockColorMap<T extends Block & BlockItemProvider<I>, I extends Blo
     private final MutableComponent baseName;
 
     public BlockColorMap(final BlockFactory<T> blockFactory,
-                         final Identifier baseId,
+                         final ResourceLocation baseId,
                          final MutableComponent baseName,
                          final DyeColor defaultColor) {
         super(baseId, defaultColor);

@@ -30,16 +30,16 @@ import com.hrznstudio.titanium.reward.storage.ClientRewardStorage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 
@@ -47,7 +47,7 @@ import java.util.Calendar;
 
 public class ContributorsCatEarsRender extends RenderLayer<AvatarRenderState, PlayerModel> {
 
-    private static final Identifier REWARD = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "cat_ears");
+    private static final ResourceLocation REWARD = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "cat_ears");
 
     public ContributorsCatEarsRender(AvatarRenderer<?> renderer) {
         super(renderer);

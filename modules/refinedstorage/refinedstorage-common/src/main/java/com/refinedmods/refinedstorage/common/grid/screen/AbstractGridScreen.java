@@ -52,7 +52,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -71,8 +71,8 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractGridScreen.class);
 
-    private static final Identifier ROW_SPRITE = createIdentifier("grid/row");
-    private static final Identifier PIN_SPRITE = createIdentifier("grid/pin");
+    private static final ResourceLocation ROW_SPRITE = createIdentifier("grid/row");
+    private static final ResourceLocation PIN_SPRITE = createIdentifier("grid/pin");
     private static final int MODIFIED_JUST_NOW_MAX_SECONDS = 10;
     private static final int COLUMNS = 9;
     private static final int DISABLED_SLOT_COLOR = 0xFF5B5B5B;
@@ -379,10 +379,9 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     @Override
-    protected void renderSlot(final GuiGraphics graphics, final Slot slot, final int mouseX,
-                               final int mouseY) {
+    protected void renderSlot(final GuiGraphics graphics, final Slot slot) {
         tryRenderAutocraftableResourceHintBackground(graphics, slot);
-        super.renderSlot(graphics, slot, mouseX, mouseY);
+        super.renderSlot(graphics, slot);
     }
 
     private void renderSlot(final GuiGraphics graphics,

@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package ironfurnaces.jei;
 
 import com.google.common.collect.Lists;
@@ -34,7 +35,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -54,8 +55,8 @@ public class IronFurnacesJEIPlugin implements IModPlugin {
 	}
 
 	@Override
-	public Identifier getPluginUid() {
-		return Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "plugin_" + IronFurnaces.MOD_ID);
+	public ResourceLocation getPluginUid() {
+		return ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "plugin_" + IronFurnaces.MOD_ID);
 	}
 
 	@Override

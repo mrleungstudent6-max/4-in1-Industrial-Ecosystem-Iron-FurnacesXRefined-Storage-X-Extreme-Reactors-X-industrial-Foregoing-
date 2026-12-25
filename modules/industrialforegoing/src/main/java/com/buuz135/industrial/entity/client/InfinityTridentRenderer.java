@@ -36,13 +36,13 @@ import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 
 public class InfinityTridentRenderer extends EntityRenderer<InfinityTridentEntity, ThrownTridentRenderState> {
 
-    public static final ModelLayerLocation TRIDENT_LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "infinity_trident"), "main");
-    public static final Identifier TRIDENT = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/item/infinity_trident.png");
+    public static final ModelLayerLocation TRIDENT_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "infinity_trident"), "main");
+    public static final ResourceLocation TRIDENT = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/item/infinity_trident.png");
     private final InfinityTridentModel tridentModel;
 
     public InfinityTridentRenderer(EntityRendererProvider.Context p_174286_) {

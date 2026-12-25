@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.detector;
 
 import com.refinedmods.refinedstorage.common.content.BlockColorMap;
@@ -18,7 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -58,11 +59,11 @@ public class DetectorBlock extends AbstractDirectionalBlock<Direction>
     private static final VoxelShape SHAPE_SOUTH = box(0, 0, 11, 16, 16, 16);
     private static final VoxelShape SHAPE_WEST = box(0, 0, 0, 5, 16, 16);
 
-    private final Identifier id;
+    private final ResourceLocation id;
     private final DyeColor color;
     private final MutableComponent name;
 
-    public DetectorBlock(final Identifier id, final DyeColor color, final MutableComponent name) {
+    public DetectorBlock(final ResourceLocation id, final DyeColor color, final MutableComponent name) {
         super(BlockProperties.stone(id));
         this.id = id;
         this.color = color;

@@ -4,7 +4,7 @@ package com.refinedmods.refinedstorage.common.support.energy;
 import com.refinedmods.refinedstorage.common.content.LootFunctions;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -12,7 +12,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createId
 public class EnergyLootItemFunction extends AbstractEnergyLootItemFunction {
     public static final MapCodec<EnergyLootItemFunction> FUNCTION_CODEC =
         MapCodec.unit(EnergyLootItemFunction::new);
-    public static final Identifier NAME = createIdentifier("energy");
+    public static final ResourceLocation NAME = createIdentifier("energy");
 
     @Override
     public LootItemFunctionType<? extends LootItemFunction> getType() {

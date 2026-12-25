@@ -3,7 +3,7 @@ package industrialnexus.extremereactors.computer;
 import industrialnexus.extremereactors.machine.Turbine;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Map;
 
@@ -42,6 +42,6 @@ final class TurbineMethods {
     /** The original gives the name of the fluid here, not its id. */
     private static String name(CompoundTag shown, String tank) {
         return shown.getCompoundOrEmpty(tank).getString("fluid")
-                .map(id -> BuiltInRegistries.FLUID.getValue(Identifier.parse(id)).getFluidType().getDescription().getString()).orElse("");
+                .map(id -> BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(id)).getFluidType().getDescription().getString()).orElse("");
     }
 }

@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -16,7 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
@@ -46,7 +47,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTr
 public abstract class AbstractBaseBlock extends Block {
     private static final TagKey<Item> WRENCH_TAG = TagKey.create(
         Registries.ITEM,
-        Identifier.fromNamespaceAndPath("c", "tools/wrench")
+        ResourceLocation.fromNamespaceAndPath("c", "tools/wrench")
     );
 
     protected AbstractBaseBlock(final Properties properties) {

@@ -10,7 +10,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -18,7 +18,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTr
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class HelpClientTooltipComponent implements ClientTooltipComponent {
-    private static final Identifier SPRITE = createIdentifier("help");
+    private static final ResourceLocation SPRITE = createIdentifier("help");
     private static final ClientTooltipComponent PRESS_SHIFT_FOR_HELP = new SmallTextClientTooltipComponent(
         createTranslationAsHeading("misc", "press_shift_for_help")
     );

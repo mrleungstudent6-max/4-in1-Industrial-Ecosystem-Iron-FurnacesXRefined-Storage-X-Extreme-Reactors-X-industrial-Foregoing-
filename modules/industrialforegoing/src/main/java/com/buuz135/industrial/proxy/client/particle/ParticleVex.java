@@ -34,7 +34,7 @@ import net.minecraft.client.particle.ParticleGroup;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.state.ParticleGroupRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -131,16 +131,16 @@ public class ParticleVex extends Particle {
         public ParticleGroupRenderState extractRenderState(Frustum frustum, Camera camera, float partialTick) {
             var origin = camera.position();
             var paths = particles.stream().filter(ParticleVex::isVisible).map(particle -> particle.lines).toList();
-            return (collector, cameraState) -> collector.submitCustomGeometry(new PoseStack(), RenderTypes.lines(), (pose, buffer) -> {
+            return (collector, cameraState) -> collector.submitCustomGeometry(new PoseStack(), RenderType.lines(), (pose, buffer) -> {
                 for (var path : paths) {
                     for (int i = 1; i < path.size(); i++) {
                         var start = path.get(i - 1);
                         var end = path.get(i);
                         var direction = new Vector3f(end).sub(start).normalize();
                         buffer.addVertex(start.x - (float) origin.x, start.y - (float) origin.y, start.z - (float) origin.z)
-                                .setColor(-1).setNormal(direction.x, direction.y, direction.z).setLineWidth(1.5F);
+                                .setColor(-1).setNormal(direction.x, direction.y, direction.z);
                         buffer.addVertex(end.x - (float) origin.x, end.y - (float) origin.y, end.z - (float) origin.z)
-                                .setColor(-1).setNormal(direction.x, direction.y, direction.z).setLineWidth(1.5F);
+                                .setColor(-1).setNormal(direction.x, direction.y, direction.z);
                     }
                 }
             });

@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -22,8 +22,8 @@ public class CableUnbakedBlockStateModel implements CustomUnbakedBlockStateModel
         ).apply(instance, CableUnbakedBlockStateModel::new));
 
     private final DyeColor color;
-    private final Identifier coreModel;
-    private final Identifier extensionModel;
+    private final ResourceLocation coreModel;
+    private final ResourceLocation extensionModel;
 
     public CableUnbakedBlockStateModel(final DyeColor color) {
         this.color = color;

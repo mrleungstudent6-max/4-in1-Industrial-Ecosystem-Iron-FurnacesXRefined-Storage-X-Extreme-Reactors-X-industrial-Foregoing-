@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.neoforge.grid.view;
 
 import com.refinedmods.refinedstorage.common.grid.view.AbstractFluidGridResourceType;
@@ -30,17 +31,8 @@ public class ForgeFluidGridResourceType extends AbstractFluidGridResourceType {
 
     @Override
     protected String getTooltip(final FluidResource resource) {
-        try {
-            return toStack(resource)
-                .getTooltipLines(Item.TooltipContext.of(ClientPlatformUtil.getClientLevel()),
-                    ClientPlatformUtil.getClientPlayer(), TooltipFlag.ADVANCED)
-                .stream()
-                .map(Component::getString)
-                .collect(Collectors.joining("\n"));
-        } catch (final Throwable t) {
-            LOGGER.warn("Failed to get tooltip for fluid {}", resource, t);
-            return "";
-        }
+        return toStack(resource).getHoverName().getString() + "\n"
+            + BuiltInRegistries.FLUID.getKey(resource.fluid());
     }
 
     @Override

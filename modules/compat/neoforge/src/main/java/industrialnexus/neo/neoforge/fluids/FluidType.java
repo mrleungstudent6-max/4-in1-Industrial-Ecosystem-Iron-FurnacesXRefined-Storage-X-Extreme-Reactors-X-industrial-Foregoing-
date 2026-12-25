@@ -13,18 +13,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.Util;
-import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.AbstractBoat;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -823,7 +822,7 @@ public class FluidType {
      * @see BucketItem#emptyContents(LivingEntity, Level, BlockPos, BlockHitResult)
      */
     public boolean isVaporizedOnPlacement(Level level, BlockPos pos, FluidStack stack) {
-        if (level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)) {
+        if (level.dimensionType().ultraWarm()) {
             return this == industrialnexus.neo.ext.FluidTypes.of(net.minecraft.world.level.material.Fluids.WATER) || this.getStateForPlacement(level, pos, stack).is(FluidTags.WATER);
         }
         return false;
@@ -851,7 +850,7 @@ public class FluidType {
     @Override
     public String toString() {
         @Nullable
-        Identifier name = NeoForgeRegistries.FLUID_TYPES.getKey(this);
+        ResourceLocation name = NeoForgeRegistries.FLUID_TYPES.getKey(this);
         return name != null ? name.toString() : "Unregistered FluidType";
     }
 

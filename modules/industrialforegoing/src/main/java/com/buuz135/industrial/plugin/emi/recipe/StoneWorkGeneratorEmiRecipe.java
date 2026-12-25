@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.buuz135.industrial.plugin.emi.recipe;
 
 import com.buuz135.industrial.plugin.emi.IFEmiPlugin;
@@ -25,7 +26,7 @@ public class StoneWorkGeneratorEmiRecipe extends CustomEmiRecipe {
     private final RecipeHolder<StoneWorkGenerateRecipe> recipe;
 
     public StoneWorkGeneratorEmiRecipe(RecipeHolder<StoneWorkGenerateRecipe> recipe) {
-        super(recipe.id().identifier(), IFEmiPlugin.STONE_WORK_GENERATOR,
+        super(recipe.id().location(), IFEmiPlugin.STONE_WORK_GENERATOR,
                 List.of(),
                 fromOutput(EmiStack.of(recipe.value().getOutput())));
         this.recipe = recipe;

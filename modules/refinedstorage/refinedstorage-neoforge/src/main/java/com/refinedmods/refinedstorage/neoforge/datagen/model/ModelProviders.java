@@ -61,7 +61,7 @@ import net.minecraft.client.renderer.item.RangeSelectItemModel;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -73,7 +73,7 @@ import static net.minecraft.client.data.models.BlockModelGenerators.condition;
 import static net.minecraft.client.data.models.BlockModelGenerators.plainVariant;
 
 public class ModelProviders extends ModelProvider {
-    private static final Identifier BOTTOM_TEXTURE = createIdentifier("block/bottom");
+    private static final ResourceLocation BOTTOM_TEXTURE = createIdentifier("block/bottom");
 
     private static final TextureSlot CUTOUT = TextureSlot.create("cutout");
     private static final TextureSlot NORTH_CUTOUT = TextureSlot.create("cutout_north");
@@ -296,11 +296,11 @@ public class ModelProviders extends ModelProvider {
     }
 
     private void registerDiskInterfaces(final BlockModelGenerators blockModels, final ItemModelGenerators itemModels) {
-        final Identifier back = createIdentifier("block/disk_interface/back");
-        final Identifier front = createIdentifier("block/disk_interface/front");
-        final Identifier left = createIdentifier("block/disk_interface/left");
-        final Identifier right = createIdentifier("block/disk_interface/right");
-        final Identifier top = createIdentifier("block/disk_interface/top");
+        final ResourceLocation back = createIdentifier("block/disk_interface/back");
+        final ResourceLocation front = createIdentifier("block/disk_interface/front");
+        final ResourceLocation left = createIdentifier("block/disk_interface/left");
+        final ResourceLocation right = createIdentifier("block/disk_interface/right");
+        final ResourceLocation top = createIdentifier("block/disk_interface/top");
 
         NORTH_CUTOUT_MODEL.create(
             createIdentifier("block/disk_interface/inactive"),
@@ -353,8 +353,8 @@ public class ModelProviders extends ModelProvider {
 
     private void registerCables(final BlockModelGenerators blockModels, final ItemModelGenerators itemModels) {
         Blocks.INSTANCE.getCable().forEach((color, id, cable) -> {
-            final Identifier texture = createIdentifier("block/cable/" + color.getName());
-            final Identifier coloredItemModel = CABLE_ITEM_MODEL.create(
+            final ResourceLocation texture = createIdentifier("block/cable/" + color.getName());
+            final ResourceLocation coloredItemModel = CABLE_ITEM_MODEL.create(
                 createIdentifier("item/cable/" + color.getName()),
                 new TextureMapping().put(CABLE, texture(texture)),
                 blockModels.modelOutput
@@ -372,17 +372,17 @@ public class ModelProviders extends ModelProvider {
 
     private void registerControllers(final BlockModelGenerators blockModels,
                                      final ItemModelGenerators itemModels) {
-        final Identifier off = createIdentifier("block/controller/off");
-        final Identifier on = createIdentifier("block/controller/on");
-        final Identifier nearlyOff = createIdentifier("block/controller/nearly_off");
-        final Identifier nearlyOn = createIdentifier("block/controller/nearly_on");
+        final ResourceLocation off = createIdentifier("block/controller/off");
+        final ResourceLocation on = createIdentifier("block/controller/on");
+        final ResourceLocation nearlyOff = createIdentifier("block/controller/nearly_off");
+        final ResourceLocation nearlyOn = createIdentifier("block/controller/nearly_on");
         Blocks.INSTANCE.getController().forEach((color, id, controller) -> {
-            final Identifier cutout = createIdentifier("block/controller/cutouts/" + color.getName());
+            final ResourceLocation cutout = createIdentifier("block/controller/cutouts/" + color.getName());
             final TexturedModel model = new TexturedModel(new TextureMapping()
                 .put(TextureSlot.PARTICLE, texture(off))
                 .put(TextureSlot.ALL, texture(on))
                 .put(CUTOUT, texture(cutout)), EMISSIVE_ALL_CUTOUT_MODEL);
-            final Identifier modelId = createIdentifier("block/controller/" + color.getName());
+            final ResourceLocation modelId = createIdentifier("block/controller/" + color.getName());
             model.getTemplate().create(modelId, model.getMapping(), blockModels.modelOutput);
         });
         Blocks.INSTANCE.getController().forEach((color, id, controller) ->
@@ -395,9 +395,9 @@ public class ModelProviders extends ModelProvider {
                                                       final ItemModelGenerators itemModels,
                                                       final DyeColor color,
                                                       final AbstractControllerBlock<?> controller,
-                                                      final Identifier off, final Identifier nearlyOff,
-                                                      final Identifier nearlyOn) {
-        final Identifier model = createIdentifier("block/controller/" + color.getName());
+                                                      final ResourceLocation off, final ResourceLocation nearlyOff,
+                                                      final ResourceLocation nearlyOn) {
+        final ResourceLocation model = createIdentifier("block/controller/" + color.getName());
         blockModels.blockStateOutput.accept(MultiPartGenerator.multiPart(controller)
             .with(condition().term(AbstractControllerBlock.ENERGY_TYPE, ControllerEnergyType.OFF),
                 plainVariant(off))
@@ -418,7 +418,7 @@ public class ModelProviders extends ModelProvider {
 
     private void registerImporters(final BlockModelGenerators blockModels, final ItemModelGenerators itemModels) {
         Blocks.INSTANCE.getImporter().forEach((color, id, importer) -> {
-            final Identifier itemModel = IMPORTER_ITEM_MODEL.create(
+            final ResourceLocation itemModel = IMPORTER_ITEM_MODEL.create(
                 createIdentifier("item/importer/" + color.getName()),
                 new TextureMapping().put(CABLE, texture(createIdentifier("block/cable/" + color.getName()))),
                 itemModels.modelOutput
@@ -433,7 +433,7 @@ public class ModelProviders extends ModelProvider {
 
     private void registerExporters(final BlockModelGenerators blockModels, final ItemModelGenerators itemModels) {
         Blocks.INSTANCE.getExporter().forEach((color, id, exporter) -> {
-            final Identifier itemModel = EXPORTER_ITEM_MODEL.create(
+            final ResourceLocation itemModel = EXPORTER_ITEM_MODEL.create(
                 createIdentifier("item/exporter/" + color.getName()),
                 new TextureMapping().put(CABLE, texture(createIdentifier("block/cable/" + color.getName()))),
                 itemModels.modelOutput
@@ -449,7 +449,7 @@ public class ModelProviders extends ModelProvider {
     private void registerExternalStorages(final BlockModelGenerators blockModels,
                                           final ItemModelGenerators itemModels) {
         Blocks.INSTANCE.getExternalStorage().forEach((color, id, externalStorage) -> {
-            final Identifier itemModel = EXTERNAL_STORAGE_ITEM_MODEL.create(
+            final ResourceLocation itemModel = EXTERNAL_STORAGE_ITEM_MODEL.create(
                 createIdentifier("item/external_storage/" + color.getName()),
                 new TextureMapping().put(CABLE, texture(createIdentifier("block/cable/" + color.getName()))),
                 itemModels.modelOutput
@@ -463,15 +463,15 @@ public class ModelProviders extends ModelProvider {
     }
 
     private void registerConstructors(final BlockModelGenerators blockModels, final ItemModelGenerators itemModels) {
-        final Identifier front = createIdentifier("block/constructor/front");
-        final Identifier inactiveBlockModel = INACTIVE_CONSTRUCTOR_DESTRUCTOR_MODEL.create(
+        final ResourceLocation front = createIdentifier("block/constructor/front");
+        final ResourceLocation inactiveBlockModel = INACTIVE_CONSTRUCTOR_DESTRUCTOR_MODEL.create(
             createIdentifier("block/constructor/inactive"),
             new TextureMapping()
                 .put(FRONT, texture(front))
                 .put(CUTOUT, texture(createIdentifier("block/constructor/cutouts/inactive"))),
             blockModels.modelOutput
         );
-        final Identifier activeBlockModel = ACTIVE_CONSTRUCTOR_DESTRUCTOR_MODEL.create(
+        final ResourceLocation activeBlockModel = ACTIVE_CONSTRUCTOR_DESTRUCTOR_MODEL.create(
             createIdentifier("block/constructor/active"),
             new TextureMapping()
                 .put(FRONT, texture(front))
@@ -480,7 +480,7 @@ public class ModelProviders extends ModelProvider {
         );
 
         Blocks.INSTANCE.getConstructor().forEach((color, id, constructor) -> {
-            final Identifier itemModel = CONSTRUCTOR_ITEM_MODEL.create(
+            final ResourceLocation itemModel = CONSTRUCTOR_ITEM_MODEL.create(
                 createIdentifier("item/constructor/" + color.getName()),
                 new TextureMapping().put(CABLE, texture(createIdentifier("block/cable/" + color.getName()))),
                 itemModels.modelOutput
@@ -498,15 +498,15 @@ public class ModelProviders extends ModelProvider {
     }
 
     private void registerDestructors(final BlockModelGenerators blockModels, final ItemModelGenerators itemModels) {
-        final Identifier front = createIdentifier("block/destructor/front");
-        final Identifier inactiveBlockModel = INACTIVE_CONSTRUCTOR_DESTRUCTOR_MODEL.create(
+        final ResourceLocation front = createIdentifier("block/destructor/front");
+        final ResourceLocation inactiveBlockModel = INACTIVE_CONSTRUCTOR_DESTRUCTOR_MODEL.create(
             createIdentifier("block/destructor/inactive"),
             new TextureMapping()
                 .put(FRONT, texture(front))
                 .put(CUTOUT, texture(createIdentifier("block/destructor/cutouts/inactive"))),
             blockModels.modelOutput
         );
-        final Identifier activeBlockModel = ACTIVE_CONSTRUCTOR_DESTRUCTOR_MODEL.create(
+        final ResourceLocation activeBlockModel = ACTIVE_CONSTRUCTOR_DESTRUCTOR_MODEL.create(
             createIdentifier("block/destructor/active"),
             new TextureMapping()
                 .put(FRONT, texture(front))
@@ -515,7 +515,7 @@ public class ModelProviders extends ModelProvider {
         );
 
         Blocks.INSTANCE.getDestructor().forEach((color, id, destructor) -> {
-            final Identifier itemModel = DESTRUCTOR_ITEM_MODEL.create(
+            final ResourceLocation itemModel = DESTRUCTOR_ITEM_MODEL.create(
                 createIdentifier("item/destructor/" + color.getName()),
                 new TextureMapping().put(CABLE, texture(createIdentifier("block/cable/" + color.getName()))),
                 itemModels.modelOutput
@@ -534,19 +534,19 @@ public class ModelProviders extends ModelProvider {
 
     private void registerWirelessTransmitters(final BlockModelGenerators blockModels,
                                               final ItemModelGenerators itemModels) {
-        final Identifier inactiveBlockModel = createIdentifier("block/wireless_transmitter/inactive");
+        final ResourceLocation inactiveBlockModel = createIdentifier("block/wireless_transmitter/inactive");
 
         Blocks.INSTANCE.getWirelessTransmitter().forEach((color, id, transmitter) -> {
-            final Identifier cutout = createIdentifier("block/wireless_transmitter/cutouts/" + color.getName());
+            final ResourceLocation cutout = createIdentifier("block/wireless_transmitter/cutouts/" + color.getName());
 
-            final Identifier itemModel = ACTIVE_WIRELESS_TRANSMITTER_MODEL.create(
+            final ResourceLocation itemModel = ACTIVE_WIRELESS_TRANSMITTER_MODEL.create(
                 createIdentifier("item/wireless_transmitter/" + color.getName()),
                 new TextureMapping().put(CUTOUT, texture(cutout)),
                 itemModels.modelOutput
             );
             itemModels.itemModelOutput.accept(transmitter.get().asItem(), ItemModelUtils.plainModel(itemModel));
 
-            final Identifier activeBlockModel = ACTIVE_WIRELESS_TRANSMITTER_MODEL.create(
+            final ResourceLocation activeBlockModel = ACTIVE_WIRELESS_TRANSMITTER_MODEL.create(
                 createIdentifier("block/wireless_transmitter/" + color.getName()),
                 new TextureMapping().put(CUTOUT, texture(cutout)),
                 blockModels.modelOutput
@@ -565,19 +565,19 @@ public class ModelProviders extends ModelProvider {
 
     private void registerDetectors(final BlockModelGenerators blockModels,
                                    final ItemModelGenerators itemModels) {
-        final Identifier unpoweredBlockModel = createIdentifier("block/detector/unpowered");
+        final ResourceLocation unpoweredBlockModel = createIdentifier("block/detector/unpowered");
 
         Blocks.INSTANCE.getDetector().forEach((color, id, transmitter) -> {
-            final Identifier cutout = createIdentifier("block/detector/cutouts/" + color.getName());
+            final ResourceLocation cutout = createIdentifier("block/detector/cutouts/" + color.getName());
 
-            final Identifier itemModel = POWERED_DETECTOR_MODEL.create(
+            final ResourceLocation itemModel = POWERED_DETECTOR_MODEL.create(
                 createIdentifier("item/detector/" + color.getName()),
                 new TextureMapping().put(TORCH, texture(cutout)),
                 itemModels.modelOutput
             );
             itemModels.itemModelOutput.accept(transmitter.get().asItem(), ItemModelUtils.plainModel(itemModel));
 
-            final Identifier poweredBlockModel = POWERED_DETECTOR_MODEL.create(
+            final ResourceLocation poweredBlockModel = POWERED_DETECTOR_MODEL.create(
                 createIdentifier("block/detector/" + color.getName()),
                 new TextureMapping().put(TORCH, texture(cutout)),
                 blockModels.modelOutput
@@ -596,7 +596,7 @@ public class ModelProviders extends ModelProvider {
 
     private void registerNetworkReceivers(final BlockModelGenerators blockModels,
                                           final ItemModelGenerators itemModels) {
-        final Identifier inactiveModel = ALL_CUTOUT_MODEL.create(
+        final ResourceLocation inactiveModel = ALL_CUTOUT_MODEL.create(
             createIdentifier("block/network_receiver/inactive"),
             new TextureMapping()
                 .put(TextureSlot.PARTICLE, texture(createIdentifier("block/network_receiver/base")))
@@ -606,8 +606,8 @@ public class ModelProviders extends ModelProvider {
         );
 
         Blocks.INSTANCE.getNetworkReceiver().forEach((color, id, receiver) -> {
-            final Identifier cutout = createIdentifier("block/network_receiver/cutouts/" + color.getName());
-            final Identifier activeModel = EMISSIVE_ALL_CUTOUT_MODEL.create(
+            final ResourceLocation cutout = createIdentifier("block/network_receiver/cutouts/" + color.getName());
+            final ResourceLocation activeModel = EMISSIVE_ALL_CUTOUT_MODEL.create(
                 createIdentifier("block/network_receiver/" + color.getName()),
                 new TextureMapping()
                     .put(TextureSlot.PARTICLE, texture(createIdentifier("block/network_receiver/base")))
@@ -627,7 +627,7 @@ public class ModelProviders extends ModelProvider {
 
     private void registerNetworkTransmitters(final BlockModelGenerators blockModels,
                                              final ItemModelGenerators itemModels) {
-        final Identifier inactiveModel = ALL_CUTOUT_MODEL.create(
+        final ResourceLocation inactiveModel = ALL_CUTOUT_MODEL.create(
             createIdentifier("block/network_transmitter/inactive"),
             new TextureMapping()
                 .put(TextureSlot.PARTICLE, texture(createIdentifier("block/network_transmitter/base")))
@@ -635,7 +635,7 @@ public class ModelProviders extends ModelProvider {
                 .put(CUTOUT, texture(createIdentifier("block/network_transmitter/cutouts/inactive"))),
             blockModels.modelOutput
         );
-        final Identifier errorModel = EMISSIVE_ALL_CUTOUT_MODEL.create(
+        final ResourceLocation errorModel = EMISSIVE_ALL_CUTOUT_MODEL.create(
             createIdentifier("block/network_transmitter/error"),
             new TextureMapping()
                 .put(TextureSlot.PARTICLE, texture(createIdentifier("block/network_transmitter/base")))
@@ -645,8 +645,8 @@ public class ModelProviders extends ModelProvider {
         );
 
         Blocks.INSTANCE.getNetworkTransmitter().forEach((color, id, transmitter) -> {
-            final Identifier cutout = createIdentifier("block/network_transmitter/cutouts/" + color.getName());
-            final Identifier activeModel = EMISSIVE_ALL_CUTOUT_MODEL.create(
+            final ResourceLocation cutout = createIdentifier("block/network_transmitter/cutouts/" + color.getName());
+            final ResourceLocation activeModel = EMISSIVE_ALL_CUTOUT_MODEL.create(
                 createIdentifier("block/network_transmitter/" + color.getName()),
                 new TextureMapping()
                     .put(TextureSlot.PARTICLE, texture(createIdentifier("block/network_transmitter/base")))
@@ -667,12 +667,12 @@ public class ModelProviders extends ModelProvider {
 
     private void registerAutocrafters(final BlockModelGenerators blockModels,
                                       final ItemModelGenerators itemModels) {
-        final Identifier side = createIdentifier("block/autocrafter/side");
-        final Identifier top = createIdentifier("block/autocrafter/top");
-        final Identifier cutoutSide = createIdentifier("block/autocrafter/cutouts/side/inactive");
-        final Identifier cutoutTop = createIdentifier("block/autocrafter/cutouts/top/inactive");
+        final ResourceLocation side = createIdentifier("block/autocrafter/side");
+        final ResourceLocation top = createIdentifier("block/autocrafter/top");
+        final ResourceLocation cutoutSide = createIdentifier("block/autocrafter/cutouts/side/inactive");
+        final ResourceLocation cutoutTop = createIdentifier("block/autocrafter/cutouts/top/inactive");
 
-        final Identifier inactiveModel = SIDES_CUTOUT_MODEL.create(
+        final ResourceLocation inactiveModel = SIDES_CUTOUT_MODEL.create(
             createIdentifier("block/autocrafter/inactive"),
             new TextureMapping()
                 .put(TextureSlot.PARTICLE, texture(side))
@@ -691,9 +691,9 @@ public class ModelProviders extends ModelProvider {
         );
 
         Blocks.INSTANCE.getAutocrafter().forEach((color, id, autocrafter) -> {
-            final Identifier cutoutSideActive = createIdentifier("block/autocrafter/cutouts/side/" + color.getName());
-            final Identifier cutoutTopActive = createIdentifier("block/autocrafter/cutouts/top/" + color.getName());
-            final Identifier activeModel = EMISSIVE_SIDES_CUTOUT_MODEL.create(
+            final ResourceLocation cutoutSideActive = createIdentifier("block/autocrafter/cutouts/side/" + color.getName());
+            final ResourceLocation cutoutTopActive = createIdentifier("block/autocrafter/cutouts/top/" + color.getName());
+            final ResourceLocation activeModel = EMISSIVE_SIDES_CUTOUT_MODEL.create(
                 createIdentifier("block/autocrafter/" + color.getName()),
                 new TextureMapping()
                     .put(TextureSlot.PARTICLE, texture(side))
@@ -726,13 +726,13 @@ public class ModelProviders extends ModelProvider {
 
     private void registerSecurityManagers(final BlockModelGenerators blockModels,
                                           final ItemModelGenerators itemModels) {
-        final Identifier back = createIdentifier("block/security_manager/back");
-        final Identifier front = createIdentifier("block/security_manager/front");
-        final Identifier left = createIdentifier("block/security_manager/left");
-        final Identifier right = createIdentifier("block/security_manager/right");
-        final Identifier top = createIdentifier("block/security_manager/top");
+        final ResourceLocation back = createIdentifier("block/security_manager/back");
+        final ResourceLocation front = createIdentifier("block/security_manager/front");
+        final ResourceLocation left = createIdentifier("block/security_manager/left");
+        final ResourceLocation right = createIdentifier("block/security_manager/right");
+        final ResourceLocation top = createIdentifier("block/security_manager/top");
 
-        final Identifier inactiveModel = SIDES_CUTOUT_MODEL.create(
+        final ResourceLocation inactiveModel = SIDES_CUTOUT_MODEL.create(
             createIdentifier("block/security_manager/inactive"),
             new TextureMapping()
                 .put(TextureSlot.PARTICLE, texture(back))
@@ -751,23 +751,23 @@ public class ModelProviders extends ModelProvider {
         );
 
         Blocks.INSTANCE.getSecurityManager().forEach((color, id, securityManager) -> {
-            final Identifier cutoutBack = createIdentifier(
+            final ResourceLocation cutoutBack = createIdentifier(
                 "block/security_manager/cutouts/back/" + color.getName()
             );
-            final Identifier cutoutFront = createIdentifier(
+            final ResourceLocation cutoutFront = createIdentifier(
                 "block/security_manager/cutouts/front/" + color.getName()
             );
-            final Identifier cutoutLeft = createIdentifier(
+            final ResourceLocation cutoutLeft = createIdentifier(
                 "block/security_manager/cutouts/left/" + color.getName()
             );
-            final Identifier cutoutRight = createIdentifier(
+            final ResourceLocation cutoutRight = createIdentifier(
                 "block/security_manager/cutouts/right/" + color.getName()
             );
-            final Identifier cutoutTop = createIdentifier(
+            final ResourceLocation cutoutTop = createIdentifier(
                 "block/security_manager/cutouts/top/" + color.getName()
             );
 
-            final Identifier activeModel = EMISSIVE_SIDES_CUTOUT_MODEL.create(
+            final ResourceLocation activeModel = EMISSIVE_SIDES_CUTOUT_MODEL.create(
                 createIdentifier("block/security_manager/" + color.getName()),
                 new TextureMapping()
                     .put(TextureSlot.PARTICLE, texture(back))
@@ -799,12 +799,12 @@ public class ModelProviders extends ModelProvider {
     }
 
     private void registerRelays(final BlockModelGenerators blockModels, final ItemModelGenerators itemModels) {
-        final Identifier in = createIdentifier("block/relay/in");
-        final Identifier out = createIdentifier("block/relay/out");
-        final Identifier inactiveOutCutout = createIdentifier("block/relay/cutouts/out/inactive");
-        final Identifier inactiveInCutout = createIdentifier("block/relay/cutouts/in/inactive");
+        final ResourceLocation in = createIdentifier("block/relay/in");
+        final ResourceLocation out = createIdentifier("block/relay/out");
+        final ResourceLocation inactiveOutCutout = createIdentifier("block/relay/cutouts/out/inactive");
+        final ResourceLocation inactiveInCutout = createIdentifier("block/relay/cutouts/in/inactive");
 
-        final Identifier inactiveModel = CUTOUT_MODEL.create(
+        final ResourceLocation inactiveModel = CUTOUT_MODEL.create(
             createIdentifier("block/relay/inactive"),
             new TextureMapping()
                 .put(TextureSlot.PARTICLE, texture(in))
@@ -824,10 +824,10 @@ public class ModelProviders extends ModelProvider {
         );
 
         Blocks.INSTANCE.getRelay().forEach((color, id, relay) -> {
-            final Identifier cutoutIn = createIdentifier("block/relay/cutouts/in/" + color.getName());
-            final Identifier cutoutOut = createIdentifier("block/relay/cutouts/out/" + color.getName());
+            final ResourceLocation cutoutIn = createIdentifier("block/relay/cutouts/in/" + color.getName());
+            final ResourceLocation cutoutOut = createIdentifier("block/relay/cutouts/out/" + color.getName());
 
-            final Identifier activeModel = EMISSIVE_CUTOUT_MODEL.create(
+            final ResourceLocation activeModel = EMISSIVE_CUTOUT_MODEL.create(
                 createIdentifier("block/relay/" + color.getName()),
                 new TextureMapping()
                     .put(TextureSlot.PARTICLE, texture(in))
@@ -864,7 +864,7 @@ public class ModelProviders extends ModelProvider {
             texture(createIdentifier("block/machine_casing/side")),
             texture(createIdentifier("block/machine_casing/end"))
         );
-        final Identifier machineCasingModel = ModelTemplates.CUBE_COLUMN.create(Blocks.INSTANCE.getMachineCasing(),
+        final ResourceLocation machineCasingModel = ModelTemplates.CUBE_COLUMN.create(Blocks.INSTANCE.getMachineCasing(),
             textures, blockModels.modelOutput);
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.INSTANCE.getMachineCasing(),
             plainVariant(machineCasingModel)));
@@ -873,12 +873,12 @@ public class ModelProviders extends ModelProvider {
     }
 
     private void registerInterface(final ItemModelGenerators itemModels, final BlockModelGenerators blockModels) {
-        final Identifier activeModel = ModelTemplates.CUBE_ALL.create(
+        final ResourceLocation activeModel = ModelTemplates.CUBE_ALL.create(
             createIdentifier("block/interface/active"),
             TextureMapping.cube(texture(createIdentifier("block/interface/active"))),
             blockModels.modelOutput
         );
-        final Identifier inactiveModel = ModelTemplates.CUBE_ALL.create(
+        final ResourceLocation inactiveModel = ModelTemplates.CUBE_ALL.create(
             createIdentifier("block/interface/inactive"),
             TextureMapping.cube(texture(createIdentifier("block/interface/inactive"))),
             blockModels.modelOutput
@@ -893,7 +893,7 @@ public class ModelProviders extends ModelProvider {
 
     private void registerStorageBlocks(final ItemModelGenerators itemModels, final BlockModelGenerators blockModels) {
         for (final ItemStorageVariant variant : ItemStorageVariant.values()) {
-            final Identifier blockModel = ModelTemplates.CUBE_ALL.create(
+            final ResourceLocation blockModel = ModelTemplates.CUBE_ALL.create(
                 createIdentifier("block/storage_block/" + variant.getName() + "_storage_block"),
                 TextureMapping.cube(texture(
                     createIdentifier("block/storage_block/" + variant.getName() + "_storage_block"))),
@@ -904,7 +904,7 @@ public class ModelProviders extends ModelProvider {
             itemModels.itemModelOutput.accept(block.asItem(), ItemModelUtils.plainModel(blockModel));
         }
         for (final FluidStorageVariant variant : FluidStorageVariant.values()) {
-            final Identifier blockModel = ModelTemplates.CUBE_ALL.create(
+            final ResourceLocation blockModel = ModelTemplates.CUBE_ALL.create(
                 createIdentifier("block/fluid_storage_block/" + variant.getName() + "_fluid_storage_block"),
                 TextureMapping.cube(texture(createIdentifier("block/fluid_storage_block/" + variant.getName()
                     + "_fluid_storage_block"))),
@@ -917,7 +917,7 @@ public class ModelProviders extends ModelProvider {
     }
 
     private void registerStorageMonitor(final ItemModelGenerators itemModels, final BlockModelGenerators blockModels) {
-        final Identifier blockModel = ModelTemplates.CUBE.create(
+        final ResourceLocation blockModel = ModelTemplates.CUBE.create(
             createIdentifier("block/storage_monitor"),
             new TextureMapping()
                 .put(TextureSlot.PARTICLE, texture(createIdentifier("block/side")))
@@ -943,12 +943,12 @@ public class ModelProviders extends ModelProvider {
                                           final BlockModelGenerators blockModels,
                                           final String name,
                                           final BlockColorMap<?, ?> blocks) {
-        final Identifier right = createIdentifier("block/" + name + "/right");
-        final Identifier front = createIdentifier("block/" + name + "/front");
-        final Identifier back = createIdentifier("block/" + name + "/back");
-        final Identifier left = createIdentifier("block/" + name + "/left");
-        final Identifier top = createIdentifier("block/" + name + "/top");
-        final Identifier inactiveBlockModel = NORTH_CUTOUT_MODEL.create(
+        final ResourceLocation right = createIdentifier("block/" + name + "/right");
+        final ResourceLocation front = createIdentifier("block/" + name + "/front");
+        final ResourceLocation back = createIdentifier("block/" + name + "/back");
+        final ResourceLocation left = createIdentifier("block/" + name + "/left");
+        final ResourceLocation top = createIdentifier("block/" + name + "/top");
+        final ResourceLocation inactiveBlockModel = NORTH_CUTOUT_MODEL.create(
             createIdentifier("block/" + name + "/inactive"),
             new TextureMapping()
                 .put(TextureSlot.PARTICLE, texture(right))
@@ -962,7 +962,7 @@ public class ModelProviders extends ModelProvider {
             blockModels.modelOutput
         );
         blocks.forEach((color, id, block) -> {
-            final Identifier blockModel = EMISSIVE_NORTH_CUTOUT_MODEL.create(
+            final ResourceLocation blockModel = EMISSIVE_NORTH_CUTOUT_MODEL.create(
                 createIdentifier("block/" + name + "/" + color.getName()),
                 new TextureMapping()
                     .put(TextureSlot.PARTICLE, texture(right))
@@ -1039,9 +1039,9 @@ public class ModelProviders extends ModelProvider {
     }
 
     private void registerPatterns(final ItemModelGenerators itemModels) {
-        final Identifier empty = ModelTemplates.FLAT_ITEM.create(createIdentifier("item/pattern/empty"),
+        final ResourceLocation empty = ModelTemplates.FLAT_ITEM.create(createIdentifier("item/pattern/empty"),
             TextureMapping.layer0(texture(createIdentifier("item/pattern/empty"))), itemModels.modelOutput);
-        final Map<PatternType, Identifier> patternModels = Arrays.stream(PatternType.values())
+        final Map<PatternType, ResourceLocation> patternModels = Arrays.stream(PatternType.values())
             .collect(Collectors.toMap(type -> type, type -> ModelTemplates.FLAT_ITEM.create(
                 createIdentifier("item/pattern/" + type.getSerializedName()),
                 TextureMapping.layer0(texture(createIdentifier("item/pattern/" + type.getSerializedName()))),
@@ -1058,12 +1058,12 @@ public class ModelProviders extends ModelProvider {
     }
 
     private void registerConfigurationCard(final ItemModelGenerators itemModels) {
-        final Identifier activeItemModel = ModelTemplates.FLAT_ITEM.create(
+        final ResourceLocation activeItemModel = ModelTemplates.FLAT_ITEM.create(
             createIdentifier("item/configuration_card/active"),
             TextureMapping.layer0(texture(createIdentifier("item/configuration_card/active"))),
             itemModels.modelOutput
         );
-        final Identifier inactiveItemModel = ModelTemplates.FLAT_ITEM.create(
+        final ResourceLocation inactiveItemModel = ModelTemplates.FLAT_ITEM.create(
             createIdentifier("item/configuration_card/inactive"),
             TextureMapping.layer0(texture(createIdentifier("item/configuration_card/inactive"))),
             itemModels.modelOutput
@@ -1076,12 +1076,12 @@ public class ModelProviders extends ModelProvider {
     }
 
     private void registerNetworkCard(final ItemModelGenerators itemModels) {
-        final Identifier activeItemModel = ModelTemplates.FLAT_ITEM.create(
+        final ResourceLocation activeItemModel = ModelTemplates.FLAT_ITEM.create(
             createIdentifier("item/network_card/active"),
             TextureMapping.layer0(texture(createIdentifier("item/network_card/active"))),
             itemModels.modelOutput
         );
-        final Identifier inactiveItemModel = ModelTemplates.FLAT_ITEM.create(
+        final ResourceLocation inactiveItemModel = ModelTemplates.FLAT_ITEM.create(
             createIdentifier("item/network_card/inactive"),
             TextureMapping.layer0(texture(createIdentifier("item/network_card/inactive"))),
             itemModels.modelOutput
@@ -1094,12 +1094,12 @@ public class ModelProviders extends ModelProvider {
     }
 
     private void registerSecurityCard(final ItemModelGenerators itemModels) {
-        final Identifier activeItemModel = ModelTemplates.FLAT_ITEM.create(
+        final ResourceLocation activeItemModel = ModelTemplates.FLAT_ITEM.create(
             createIdentifier("item/security_card/active"),
             TextureMapping.layer0(texture(createIdentifier("item/security_card/active"))),
             itemModels.modelOutput
         );
-        final Identifier inactiveItemModel = ModelTemplates.FLAT_ITEM.create(
+        final ResourceLocation inactiveItemModel = ModelTemplates.FLAT_ITEM.create(
             createIdentifier("item/security_card/inactive"),
             TextureMapping.layer0(texture(createIdentifier("item/security_card/inactive"))),
             itemModels.modelOutput
@@ -1112,12 +1112,12 @@ public class ModelProviders extends ModelProvider {
     }
 
     private void registerNetworkBound(final ItemModelGenerators itemModels, final String name, final Item... items) {
-        final Identifier activeItemModel = ModelTemplates.FLAT_ITEM.create(
+        final ResourceLocation activeItemModel = ModelTemplates.FLAT_ITEM.create(
             createIdentifier("item/" + name + "/active"),
             TextureMapping.layer0(texture(createIdentifier("item/" + name + "/active"))),
             itemModels.modelOutput
         );
-        final Identifier inactiveItemModel = ModelTemplates.FLAT_ITEM.create(
+        final ResourceLocation inactiveItemModel = ModelTemplates.FLAT_ITEM.create(
             createIdentifier("item/" + name + "/inactive"),
             TextureMapping.layer0(texture(createIdentifier("item/" + name + "/inactive"))),
             itemModels.modelOutput
@@ -1142,7 +1142,7 @@ public class ModelProviders extends ModelProvider {
         itemModels.generateFlatItem(Items.INSTANCE.getSilkTouchUpgrade(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(Items.INSTANCE.getConstructionCore(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(Items.INSTANCE.getDestructionCore(), ModelTemplates.FLAT_ITEM);
-        final Identifier fortuneUpgradeId = createIdentifier("item/fortune_upgrade");
+        final ResourceLocation fortuneUpgradeId = createIdentifier("item/fortune_upgrade");
         ModelTemplates.FLAT_ITEM.create(fortuneUpgradeId, TextureMapping.layer0(texture(fortuneUpgradeId)),
             itemModels.modelOutput);
         final ItemModel.Unbaked fortuneUpgrade = ItemModelUtils.plainModel(fortuneUpgradeId);
@@ -1169,8 +1169,8 @@ public class ModelProviders extends ModelProvider {
         }
         itemModels.generateFlatItem(Items.INSTANCE.getStorageHousing(), ModelTemplates.FLAT_ITEM);
         itemModels.itemModelOutput.accept(Items.INSTANCE.getDebugStick(),
-            ItemModelUtils.plainModel(Identifier.withDefaultNamespace("item/stick")));
-        final Identifier fallbackSecurityCardModel = ModelTemplates.FLAT_ITEM.create(
+            ItemModelUtils.plainModel(ResourceLocation.withDefaultNamespace("item/stick")));
+        final ResourceLocation fallbackSecurityCardModel = ModelTemplates.FLAT_ITEM.create(
             Items.INSTANCE.getFallbackSecurityCard(),
             TextureMapping.layer0(texture(createIdentifier("item/security_card/fallback"))),
             itemModels.modelOutput
@@ -1179,7 +1179,7 @@ public class ModelProviders extends ModelProvider {
             ItemModelUtils.plainModel(fallbackSecurityCardModel));
     }
 
-    private static Identifier texture(final Identifier location) {
+    private static ResourceLocation texture(final ResourceLocation location) {
         return location;
     }
 }

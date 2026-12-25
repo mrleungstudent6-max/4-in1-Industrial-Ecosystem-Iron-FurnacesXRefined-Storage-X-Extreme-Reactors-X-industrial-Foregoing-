@@ -32,7 +32,7 @@ public final class ClientHooks {
 
     /** What the layer itself adds to the client. */
     public static void registerContent() {
-        net.minecraft.client.color.item.ItemTintSources.ID_MAPPER.put(net.minecraft.resources.Identifier.fromNamespaceAndPath("industrialnexus", "fluid_contents"), FluidContentsTint.CODEC);
+        net.minecraft.client.color.item.ItemTintSources.ID_MAPPER.put(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("industrialnexus", "fluid_contents"), FluidContentsTint.CODEC);
         ModLoader.post(new industrialnexus.neo.neoforge.client.event.RegisterColorHandlersEvent.ItemTintSources(net.minecraft.client.color.item.ItemTintSources.ID_MAPPER));
         ModLoader.post(new industrialnexus.neo.neoforge.client.event.RegisterItemModelsEvent(net.minecraft.client.renderer.item.ItemModels.ID_MAPPER));
         ModLoader.post(new industrialnexus.neo.neoforge.client.event.RegisterConditionalItemModelPropertyEvent(net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties.ID_MAPPER));
@@ -44,15 +44,15 @@ public final class ClientHooks {
     public static void registerFluids() {
         FLUID_TYPES.put(industrialnexus.neo.neoforge.common.NeoForgeMod.MILK_TYPE.get(), new industrialnexus.neo.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
             @Override
-            public net.minecraft.resources.Identifier getStillTexture() { return milk("still"); }
+            public net.minecraft.resources.ResourceLocation getStillTexture() { return milk("still"); }
 
             @Override
-            public net.minecraft.resources.Identifier getFlowingTexture() { return milk("flowing"); }
+            public net.minecraft.resources.ResourceLocation getFlowingTexture() { return milk("flowing"); }
         });
         ModLoader.post(new industrialnexus.neo.neoforge.client.extensions.common.RegisterClientExtensionsEvent());
     }
 
-    private static net.minecraft.resources.Identifier milk(String name) { return net.minecraft.resources.Identifier.fromNamespaceAndPath("industrialnexus", "block/milk_" + name); }
+    private static net.minecraft.resources.ResourceLocation milk(String name) { return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("industrialnexus", "block/milk_" + name); }
 
     public static net.minecraft.world.item.crafting.RecipeMap recipes(java.util.Collection<net.minecraft.world.item.crafting.RecipeHolder<?>> recipes) {
         var byType = com.google.common.collect.ImmutableMultimap.<net.minecraft.world.item.crafting.RecipeType<?>, net.minecraft.world.item.crafting.RecipeHolder<?>>builder();

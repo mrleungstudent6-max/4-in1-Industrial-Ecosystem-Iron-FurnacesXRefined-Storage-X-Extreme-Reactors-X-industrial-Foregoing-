@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.autocrafting.autocrafter;
 
 import com.refinedmods.refinedstorage.common.content.BlockColorMap;
@@ -17,7 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
@@ -37,9 +38,9 @@ public class AutocrafterBlock extends AbstractActiveColoredDirectionalBlock<Dire
         ACTIVE
     );
 
-    private final Identifier id;
+    private final ResourceLocation id;
 
-    public AutocrafterBlock(final Identifier id, final DyeColor color, final MutableComponent name) {
+    public AutocrafterBlock(final ResourceLocation id, final DyeColor color, final MutableComponent name) {
         super(BlockProperties.stone(id), color, name);
         this.id = id;
     }

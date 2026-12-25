@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.security;
 
 import com.refinedmods.refinedstorage.common.content.BlockColorMap;
@@ -16,7 +17,7 @@ import com.refinedmods.refinedstorage.common.support.network.NetworkNodeBlockEnt
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
@@ -35,9 +36,9 @@ public class SecurityManagerBlock
     private static final AbstractBlockEntityTicker<SecurityManagerBlockEntity> TICKER =
         new NetworkNodeBlockEntityTicker<>(BlockEntities.INSTANCE::getSecurityManager, ACTIVE);
 
-    private final Identifier id;
+    private final ResourceLocation id;
 
-    public SecurityManagerBlock(final Identifier id, final DyeColor color, final MutableComponent name) {
+    public SecurityManagerBlock(final ResourceLocation id, final DyeColor color, final MutableComponent name) {
         super(BlockProperties.stone(id), color, name);
         this.id = id;
     }

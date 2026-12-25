@@ -7,14 +7,14 @@ import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 class SimpleCablePart implements CablePart {
-    private final Identifier model;
+    private final ResourceLocation model;
 
-    SimpleCablePart(final Identifier model) {
+    SimpleCablePart(final ResourceLocation model) {
         this.model = model;
     }
 
@@ -27,7 +27,7 @@ class SimpleCablePart implements CablePart {
         return null;
     }
 
-    private record OperationKey(Direction direction, Identifier model)
+    private record OperationKey(Direction direction, ResourceLocation model)
         implements ModelBaker.SharedOperationKey<BlockModelPart> {
         @Override
         public BlockModelPart compute(final ModelBaker modelBaker) {

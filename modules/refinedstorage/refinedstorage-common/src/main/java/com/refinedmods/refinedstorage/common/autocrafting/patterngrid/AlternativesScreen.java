@@ -32,7 +32,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -46,7 +46,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     static final int ALTERNATIVE_HEIGHT = ALTERNATIVE_ROW_HEIGHT * 2;
     static final int RESOURCES_PER_ROW = 9;
 
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/alternatives.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/alternatives.png");
     private static final MutableComponent TITLE = createTranslation("gui", "configure_amount");
     private static final MutableComponent ALTERNATIVES = createTranslation("gui", "pattern_grid.alternatives");
     private static final MutableComponent EXPAND = createTranslation("gui", "pattern_grid.alternatives.expand");
@@ -77,11 +77,11 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
 
     private final List<CheckboxWidget> alternativeCheckboxes = new ArrayList<>();
     private final List<Button> expandButtons = new ArrayList<>();
-    private final Set<Identifier> initialAllowedAlternativeIds;
+    private final Set<ResourceLocation> initialAllowedAlternativeIds;
 
     AlternativesScreen(final Screen parent,
                        final Inventory playerInventory,
-                       final Set<Identifier> allowedAlternativeIds,
+                       final Set<ResourceLocation> allowedAlternativeIds,
                        final ResourceSlot slot) {
         super(
             new AlternativeContainerMenu(slot),
@@ -517,7 +517,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

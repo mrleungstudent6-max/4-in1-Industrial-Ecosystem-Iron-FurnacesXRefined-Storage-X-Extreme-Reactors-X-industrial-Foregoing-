@@ -1,10 +1,11 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.api.support.slotreference;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.apiguardian.api.API;
@@ -16,14 +17,14 @@ public interface PlayerSlotReference {
         (buf, playerSlotReference) -> {
             final StreamCodec<RegistryFriendlyByteBuf, PlayerSlotReference> codec =
                 (StreamCodec<RegistryFriendlyByteBuf, PlayerSlotReference>) playerSlotReference.getStreamCodec();
-            final Identifier factoryId = RefinedStorageApi.INSTANCE.getPlayerSlotReferenceFactories()
+            final ResourceLocation factoryId = RefinedStorageApi.INSTANCE.getPlayerSlotReferenceFactories()
                 .getId(codec)
                 .orElseThrow();
-            buf.writeIdentifier(factoryId);
+            buf.writeResourceLocation(factoryId);
             codec.encode(buf, playerSlotReference);
         },
         buf -> {
-            final Identifier factoryId = buf.readIdentifier();
+            final ResourceLocation factoryId = buf.readResourceLocation();
             final var streamCodec = RefinedStorageApi.INSTANCE.getPlayerSlotReferenceFactories()
                 .get(factoryId)
                 .orElseThrow();

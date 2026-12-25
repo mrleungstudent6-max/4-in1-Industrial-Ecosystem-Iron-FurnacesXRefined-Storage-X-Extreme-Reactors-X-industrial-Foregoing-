@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -88,7 +88,7 @@ final class InsideRenderer implements BlockEntityRenderer<PartEntity, InsideRend
             state.axis = entity.facing().getOpposite();
         } else if (entity.type() == PartType.COLLECTOR) {
             entity.shown().getString("item").ifPresent(id -> {
-                ItemStack stack = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.parse(id)));
+                ItemStack stack = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id)));
                 items.updateForTopItem(state.item, stack, ItemDisplayContext.FIXED, level, null, 0);
                 state.angle = (float) (time * 4 % 360);
                 state.size = 0.4f + entity.shown().getIntOr("progress", 0) * 0.06f;

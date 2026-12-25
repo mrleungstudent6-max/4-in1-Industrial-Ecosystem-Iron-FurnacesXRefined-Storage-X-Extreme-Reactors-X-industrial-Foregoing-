@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.buuz135.industrial.block.transportstorage.tile;
 
 import com.buuz135.industrial.api.IBlockContainer;
@@ -38,7 +39,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -241,7 +242,7 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
                     continue;
                 }
                 CompoundTag upgradeTag = upgradesTag.getCompoundOrEmpty(facing.getSerializedName());
-                Identifier factoryId = Identifier.tryParse(upgradeTag.getStringOr("factory", ""));
+                ResourceLocation factoryId = ResourceLocation.tryParse(upgradeTag.getStringOr("factory", ""));
                 ConveyorUpgradeFactory factory = null;
                 for (ConveyorUpgradeFactory conveyorUpgradeFactory : ConveyorUpgradeFactory.FACTORIES) {
                     if (BuiltInRegistries.ITEM.getKey(conveyorUpgradeFactory.getUpgradeItem()).equals(factoryId)) {

@@ -42,7 +42,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -1931,7 +1931,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         recipesUsed = this.getBurnTime(this.getItem(1), recipeType);
         input.read("RecipesUsed", CompoundTag.CODEC).ifPresent(compoundtag -> {
             for (String s : compoundtag.keySet()) {
-                compoundtag.getInt(s).ifPresent(v -> this.recipes.put(ResourceKey.create(Registries.RECIPE, Identifier.parse(s)), v));
+                compoundtag.getInt(s).ifPresent(v -> this.recipes.put(ResourceKey.create(Registries.RECIPE, ResourceLocation.parse(s)), v));
             }
         });
         furnaceSettings.read(input);
@@ -1967,7 +1967,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         output.putInt("Energy", getEnergy());
 
         CompoundTag compoundtag = new CompoundTag();
-        this.recipes.forEach((key, count) -> compoundtag.putInt(key.identifier().toString(), count));
+        this.recipes.forEach((key, count) -> compoundtag.putInt(key.location().toString(), count));
         output.store("RecipesUsed", CompoundTag.CODEC, compoundtag);
 
         //tag.putString("SavedPlayer", savedPlayer.getStringUUID());

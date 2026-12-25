@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.environment.FogEnvironment;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
@@ -75,7 +75,7 @@ public interface IClientFluidTypeExtensions {
      * @return the reference of the texture to apply to a source fluid
      */
     // TODO: Make abstract in 1.22, implement missing on default
-    default Identifier getStillTexture() {
+    default ResourceLocation getStillTexture() {
         return MissingTextureAtlasSprite.getLocation();
     }
 
@@ -92,7 +92,7 @@ public interface IClientFluidTypeExtensions {
      * @return the reference of the texture to apply to a flowing fluid
      */
     // TODO: Make abstract in 1.22, implement missing on default
-    default Identifier getFlowingTexture() {
+    default ResourceLocation getFlowingTexture() {
         return MissingTextureAtlasSprite.getLocation();
     }
 
@@ -110,7 +110,7 @@ public interface IClientFluidTypeExtensions {
      *         a non-opaque block
      */
     @Nullable
-    default Identifier getOverlayTexture() {
+    default ResourceLocation getOverlayTexture() {
         return null;
     }
 
@@ -123,7 +123,7 @@ public interface IClientFluidTypeExtensions {
     //  *
     //  * @return a stream of textures applied to a fluid
     //  */
-    // default Stream<Identifier> getTextures()
+    // default Stream<ResourceLocation> getTextures()
     // {
     //     return Stream.of(this.getStillTexture(), this.getFlowingTexture(), this.getOverlayTexture())
     //                  .filter(Objects::nonNull);
@@ -142,7 +142,7 @@ public interface IClientFluidTypeExtensions {
      *         within the fluid
      */
     @Nullable
-    default Identifier getRenderOverlayTexture(Minecraft mc) {
+    default ResourceLocation getRenderOverlayTexture(Minecraft mc) {
         return null;
     }
 
@@ -203,7 +203,7 @@ public interface IClientFluidTypeExtensions {
      * @param pos    the position of the fluid
      * @return the reference of the texture to apply to a source fluid
      */
-    default Identifier getStillTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+    default ResourceLocation getStillTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
         return this.getStillTexture();
     }
 
@@ -222,7 +222,7 @@ public interface IClientFluidTypeExtensions {
      * @param pos    the position of the fluid
      * @return the reference of the texture to apply to a flowing fluid
      */
-    default Identifier getFlowingTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+    default ResourceLocation getFlowingTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
         return this.getFlowingTexture();
     }
 
@@ -242,7 +242,7 @@ public interface IClientFluidTypeExtensions {
      * @return the reference of the texture to apply to a fluid directly touching
      *         a non-opaque block
      */
-    default Identifier getOverlayTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+    default ResourceLocation getOverlayTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
         return this.getOverlayTexture();
     }
 
@@ -289,7 +289,7 @@ public interface IClientFluidTypeExtensions {
      * @param stack the stack the fluid is in
      * @return the reference of the texture to apply to a source fluid
      */
-    default Identifier getStillTexture(FluidStack stack) {
+    default ResourceLocation getStillTexture(FluidStack stack) {
         return this.getStillTexture();
     }
 
@@ -306,7 +306,7 @@ public interface IClientFluidTypeExtensions {
      * @param stack the stack the fluid is in
      * @return the reference of the texture to apply to a flowing fluid
      */
-    default Identifier getFlowingTexture(FluidStack stack) {
+    default ResourceLocation getFlowingTexture(FluidStack stack) {
         return this.getFlowingTexture();
     }
 
@@ -324,7 +324,7 @@ public interface IClientFluidTypeExtensions {
      * @return the reference of the texture to apply to a fluid directly touching
      *         a non-opaque block
      */
-    default Identifier getOverlayTexture(FluidStack stack) {
+    default ResourceLocation getOverlayTexture(FluidStack stack) {
         return this.getOverlayTexture();
     }
 

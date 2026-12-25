@@ -5,13 +5,14 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.hrznstudio.titanium.block_network.graph;
 
 import com.hrznstudio.titanium.block_network.NetworkManager;
 import com.hrznstudio.titanium.block_network.element.NetworkElement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 import java.util.*;
@@ -22,12 +23,12 @@ public class NetworkGraphScanner {
     private final Set<NetworkElement> removedElements = new HashSet<>();
 
     private final Set<NetworkElement> currentElements;
-    private final Identifier requiredNetworkType;
+    private final ResourceLocation requiredNetworkType;
 
     private final List<NetworkGraphScannerRequest> allRequests = new ArrayList<>();
     private final Queue<NetworkGraphScannerRequest> requests = new ArrayDeque<>();
 
-    public NetworkGraphScanner(Set<NetworkElement> currentElements, Identifier requiredNetworkType) {
+    public NetworkGraphScanner(Set<NetworkElement> currentElements, ResourceLocation requiredNetworkType) {
         this.currentElements = currentElements;
         this.removedElements.addAll(currentElements);
         this.requiredNetworkType = requiredNetworkType;

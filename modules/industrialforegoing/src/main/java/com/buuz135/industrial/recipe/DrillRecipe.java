@@ -6,11 +6,11 @@ import com.buuz135.industrial.recipe.data.EntityData;
 import com.buuz135.industrial.utils.Reference;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
@@ -23,7 +23,7 @@ import java.util.Optional;
 
 public abstract class DrillRecipe<I> implements Recipe<CraftingInput> {
 
-    public static Identifier EMPTY = Identifier.fromNamespaceAndPath("minecraft", "empty");
+    public static ResourceLocation EMPTY = ResourceLocation.fromNamespaceAndPath("minecraft", "empty");
 
     public I output;
     public List<LaserDrillRarity> rarity;
@@ -58,8 +58,8 @@ public abstract class DrillRecipe<I> implements Recipe<CraftingInput> {
         recipeOutput.accept(key, recipe, advancementHolder, new ModLoadedCondition(modIdCondition));
     }
 
-    public static Identifier generateRL(String key) {
-        return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_fluid/" + key);
+    public static ResourceLocation generateRL(String key) {
+        return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_fluid/" + key);
     }
 
     @Override

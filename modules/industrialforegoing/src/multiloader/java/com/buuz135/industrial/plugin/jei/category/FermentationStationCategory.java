@@ -42,7 +42,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class FermentationStationCategory implements IRecipeCategory<OreFluidEntryFermenter> {
 
@@ -51,7 +51,7 @@ public class FermentationStationCategory implements IRecipeCategory<OreFluidEntr
 
     public FermentationStationCategory(IGuiHelper helper) {
         this.helper = helper;
-        tankOverlay = helper.createDrawable(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/jei.png"), 1, 207, 12, 48);
+        tankOverlay = helper.createDrawable(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/jei.png"), 1, 207, 12, 48);
     }
 
     @Override
@@ -66,17 +66,17 @@ public class FermentationStationCategory implements IRecipeCategory<OreFluidEntr
 
     @Override
     public int getWidth() {
-        return getBackground().getWidth();
+        return background().getWidth();
     }
 
     @Override
     public int getHeight() {
-        return getBackground().getHeight();
+        return background().getHeight();
     }
 
-    private IDrawable getBackground() {
+    private IDrawable background() {
         int offset = 45;
-        return helper.createDrawable(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/jei.png"), 142 + offset, 29, 112 - offset, 60);
+        return helper.createDrawable(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/jei.png"), 142 + offset, 29, 112 - offset, 60);
     }
 
     @Override
@@ -92,7 +92,7 @@ public class FermentationStationCategory implements IRecipeCategory<OreFluidEntr
 
     @Override
     public void draw(OreFluidEntryFermenter recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        getBackground().draw(guiGraphics);
+        background().draw(guiGraphics);
         guiGraphics.drawString(Minecraft.getInstance().font, ChatFormatting.DARK_AQUA + Component.translatable("text.industrialforegoing.jei.recipe.up_to_500mb").getString(), 3, 52, 0xFFFFFF);
     }
 }

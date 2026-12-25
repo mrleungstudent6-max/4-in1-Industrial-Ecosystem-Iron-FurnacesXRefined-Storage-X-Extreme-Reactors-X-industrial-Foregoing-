@@ -5,16 +5,17 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.hrznstudio.titanium.api.client;
 
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.awt.*;
 
 public interface IAsset {
 
-    default Identifier getIdentifier() {
+    default ResourceLocation getIdentifier() {
         return IAssetProvider.DEFAULT_LOCATION;
     }
 

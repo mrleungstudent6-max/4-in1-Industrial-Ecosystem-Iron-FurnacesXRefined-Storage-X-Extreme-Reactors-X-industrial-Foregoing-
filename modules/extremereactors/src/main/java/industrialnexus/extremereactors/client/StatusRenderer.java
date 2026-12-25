@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -70,7 +70,7 @@ final class StatusRenderer implements BlockEntityRenderer<PartEntity, StatusRend
 
         text(pose, collector, Component.translatable(KEY + (active ? "on" : "off")), 0.33f, 0.09f, active ? 0xff40ff40 : 0xff909090);
         text(pose, collector, Component.literal(PartScreen.percent(fill)), 0.22f, 0.16f, 0xffffffff);
-        var white = Boxes.sprite(Identifier.withDefaultNamespace("block/white_concrete"));
+        var white = Boxes.sprite(ResourceLocation.withDefaultNamespace("block/white_concrete"));
         float full = 2 * SCREEN * (float) fill;
         Boxes.submit(pose, collector, white, 0xff303840, LIGHT, true, -SCREEN, -0.03f, 0, SCREEN, 0.04f, 0.002f);
         Boxes.submit(pose, collector, white, 0xff20c040, LIGHT, true, -SCREEN, -0.03f, 0, -SCREEN + full, 0.04f, 0.004f);

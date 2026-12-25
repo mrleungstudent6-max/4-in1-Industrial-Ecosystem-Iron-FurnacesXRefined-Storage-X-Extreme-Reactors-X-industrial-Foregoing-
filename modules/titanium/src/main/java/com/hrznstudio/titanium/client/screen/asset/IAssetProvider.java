@@ -5,20 +5,21 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.hrznstudio.titanium.client.screen.asset;
 
 import com.hrznstudio.titanium.Titanium;
 import com.hrznstudio.titanium.api.client.IAsset;
 import com.hrznstudio.titanium.api.client.IAssetType;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 
 public interface IAssetProvider {
-    Identifier DEFAULT_LOCATION = Identifier.fromNamespaceAndPath(Titanium.MODID, "textures/gui/background.png");
-    Identifier DEFAULT_LOCATION_ALT = Identifier.fromNamespaceAndPath(Titanium.MODID, "textures/gui/background_alt.png");
+    ResourceLocation DEFAULT_LOCATION = ResourceLocation.fromNamespaceAndPath(Titanium.MODID, "textures/gui/background.png");
+    ResourceLocation DEFAULT_LOCATION_ALT = ResourceLocation.fromNamespaceAndPath(Titanium.MODID, "textures/gui/background_alt.png");
 
     DefaultAssetProvider DEFAULT_PROVIDER = new DefaultAssetProvider();
 

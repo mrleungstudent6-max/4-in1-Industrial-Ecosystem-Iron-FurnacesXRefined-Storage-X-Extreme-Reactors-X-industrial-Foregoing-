@@ -62,7 +62,7 @@ import java.util.Locale;
 public class DyeMixerCategory implements IRecipeCategory<DyeMixerCategory.Recipe> {
     @Override
     public int getWidth() {
-        return getBackground().getWidth();
+        return background().getWidth();
     }
     public static final RecipeType<Recipe> RECIPE_TYPE = RecipeType.create(Reference.MOD_ID, "dummy/dye_mixer", Recipe.class);
 
@@ -84,10 +84,10 @@ public class DyeMixerCategory implements IRecipeCategory<DyeMixerCategory.Recipe
 
     @Override
     public int getHeight() {
-        return getBackground().getHeight();
+        return background().getHeight();
     }
 
-    private IDrawable getBackground() {
+    private IDrawable background() {
         return helper.createBlankDrawable(112, 60);
     }
 

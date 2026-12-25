@@ -36,7 +36,7 @@ import com.hrznstudio.titanium.util.RayTraceUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
@@ -205,7 +205,7 @@ public class ItemInfinityDrill extends ItemInfinity {
      */
     private static final class ApotheosisRadialCompat {
 
-        private static final Identifier RADIAL_MINING_MODE = Identifier.fromNamespaceAndPath("apotheosis", "radial_mining_mode");
+        private static final ResourceLocation RADIAL_MINING_MODE = ResourceLocation.fromNamespaceAndPath("apotheosis", "radial_mining_mode");
         private static final String DISABLED = "DISABLED";
         private static final Runnable NO_OP = () -> {};
 

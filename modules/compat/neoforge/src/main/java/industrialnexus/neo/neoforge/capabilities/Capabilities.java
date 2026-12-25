@@ -7,7 +7,7 @@
 package industrialnexus.neo.neoforge.capabilities;
 
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import industrialnexus.neo.neoforge.transfer.ResourceHandler;
 import industrialnexus.neo.neoforge.transfer.access.ItemAccess;
 import industrialnexus.neo.neoforge.transfer.energy.EnergyHandler;
@@ -52,8 +52,8 @@ public final class Capabilities {
         private Item() {}
     }
 
-    private static Identifier create(String path) {
-        return Identifier.fromNamespaceAndPath("neoforge", path);
+    private static ResourceLocation create(String path) {
+        return ResourceLocation.fromNamespaceAndPath("neoforge", path);
     }
 
     private Capabilities() {}

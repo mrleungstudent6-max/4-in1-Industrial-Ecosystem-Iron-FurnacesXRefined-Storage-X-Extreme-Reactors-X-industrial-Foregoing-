@@ -17,7 +17,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import org.jspecify.annotations.Nullable;
@@ -38,7 +38,7 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
      * @param registryKey The name of the registry the target value is a member of.
      * @param valueName   The name of the target value.
      */
-    public static <R, T extends R> DeferredHolder<R, T> create(ResourceKey<? extends Registry<R>> registryKey, Identifier valueName) {
+    public static <R, T extends R> DeferredHolder<R, T> create(ResourceKey<? extends Registry<R>> registryKey, ResourceLocation valueName) {
         return create(ResourceKey.create(registryKey, valueName));
     }
 
@@ -49,7 +49,7 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
      * @param registryName The name of the registry the target value is a member of.
      * @param valueName    The name of the target value.
      */
-    public static <R, T extends R> DeferredHolder<R, T> create(Identifier registryName, Identifier valueName) {
+    public static <R, T extends R> DeferredHolder<R, T> create(ResourceLocation registryName, ResourceLocation valueName) {
         return create(ResourceKey.createRegistryKey(registryName), valueName);
     }
 
@@ -80,8 +80,8 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
      * <p>Attempts to bind immediately if possible.
      *
      * @param key The resource key of the target object.
-     * @see #create(ResourceKey, Identifier)
-     * @see #create(Identifier, Identifier)
+     * @see #create(ResourceKey, ResourceLocation)
+     * @see #create(ResourceLocation, ResourceLocation)
      * @see #create(ResourceKey)
      */
     protected DeferredHolder(ResourceKey<R> key) {
@@ -159,8 +159,8 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
     /**
      * @return The ID of the object pointed to by this DeferredHolder.
      */
-    public Identifier getId() {
-        return this.key.identifier();
+    public ResourceLocation getId() {
+        return this.key.location();
     }
 
     /**
@@ -199,11 +199,11 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
     }
 
     /**
-     * {@return true if the passed Identifier is the same as the ID of the target object}
+     * {@return true if the passed ResourceLocation is the same as the ID of the target object}
      */
     @Override
-    public boolean is(Identifier id) {
-        return id.equals(this.key.identifier());
+    public boolean is(ResourceLocation id) {
+        return id.equals(this.key.location());
     }
 
     /**

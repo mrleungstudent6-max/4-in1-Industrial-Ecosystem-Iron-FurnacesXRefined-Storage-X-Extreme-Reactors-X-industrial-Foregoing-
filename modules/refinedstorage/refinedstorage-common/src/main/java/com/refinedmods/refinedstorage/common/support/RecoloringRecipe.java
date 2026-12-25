@@ -24,7 +24,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
@@ -124,7 +124,7 @@ public class RecoloringRecipe extends ShapelessRecipe {
     private static TagKey<Item> createTag(final DyeColor color) {
         return TagKey.create(
             Registries.ITEM,
-            Identifier.fromNamespaceAndPath("c", "dyes/" + color.getSerializedName())
+            ResourceLocation.fromNamespaceAndPath("c", "dyes/" + color.getSerializedName())
         );
     }
 

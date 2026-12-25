@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.common.api.support.HelpTooltipComponent;
@@ -6,7 +7,7 @@ import java.util.Optional;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.BlockItem;
@@ -19,11 +20,11 @@ public class BaseBlockItem extends BlockItem {
     @Nullable
     private final Component helpText;
 
-    public BaseBlockItem(final Identifier id, final Block block) {
+    public BaseBlockItem(final ResourceLocation id, final Block block) {
         this(id, block, null);
     }
 
-    public BaseBlockItem(final Identifier id, final Block block, @Nullable final Component helpText) {
+    public BaseBlockItem(final ResourceLocation id, final Block block, @Nullable final Component helpText) {
         this(block, new Properties().useBlockDescriptionPrefix().overrideDescription(block.getDescriptionId()).setId(
             ResourceKey.create(Registries.ITEM, id)), helpText);
     }

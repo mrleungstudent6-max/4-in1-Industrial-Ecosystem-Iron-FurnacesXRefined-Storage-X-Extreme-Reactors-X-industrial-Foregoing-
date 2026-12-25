@@ -2,7 +2,7 @@
 package com.refinedmods.refinedstorage.common.networking;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
@@ -11,10 +11,10 @@ class TransmittingIcon {
     private static final int WIDTH_0 = 11;
     private static final int WIDTH_3 = 20;
     private static final int TRANSMITTING_FRAMES = 20;
-    private static final Identifier NOT_TRANSMITTING = createIdentifier("transmitting/0");
-    private static final Identifier TRANSMITTING_1 = createIdentifier("transmitting/1");
-    private static final Identifier TRANSMITTING_2 = createIdentifier("transmitting/2");
-    private static final Identifier TRANSMITTING_3 = createIdentifier("transmitting/3");
+    private static final ResourceLocation NOT_TRANSMITTING = createIdentifier("transmitting/0");
+    private static final ResourceLocation TRANSMITTING_1 = createIdentifier("transmitting/1");
+    private static final ResourceLocation TRANSMITTING_2 = createIdentifier("transmitting/2");
+    private static final ResourceLocation TRANSMITTING_3 = createIdentifier("transmitting/3");
 
     private int frames;
     private int cycle;

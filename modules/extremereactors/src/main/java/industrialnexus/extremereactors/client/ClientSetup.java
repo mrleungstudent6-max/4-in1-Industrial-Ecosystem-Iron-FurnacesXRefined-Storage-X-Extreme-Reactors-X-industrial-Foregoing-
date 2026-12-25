@@ -12,7 +12,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import industrialnexus.extremereactors.Content;
 import industrialnexus.extremereactors.ExtremeReactors;
 import industrialnexus.extremereactors.PartType;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -51,13 +51,13 @@ public final class ClientSetup {
         for (Content.FluidSet fluid : Content.FLUID_SETS) {
             event.registerFluidType(new IClientFluidTypeExtensions() {
                 @Override
-                public Identifier getStillTexture() {
-                    return Identifier.withDefaultNamespace("block/water_still");
+                public ResourceLocation getStillTexture() {
+                    return ResourceLocation.withDefaultNamespace("block/water_still");
                 }
 
                 @Override
-                public Identifier getFlowingTexture() {
-                    return Identifier.withDefaultNamespace("block/water_flow");
+                public ResourceLocation getFlowingTexture() {
+                    return ResourceLocation.withDefaultNamespace("block/water_flow");
                 }
 
                 @Override

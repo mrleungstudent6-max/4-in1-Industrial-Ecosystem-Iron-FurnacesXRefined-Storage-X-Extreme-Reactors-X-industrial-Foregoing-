@@ -5,11 +5,12 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.hrznstudio.titanium.reward;
 
 import com.google.gson.JsonParser;
 import com.hrznstudio.titanium.util.URLUtil;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 
 import java.io.IOException;
@@ -29,14 +30,14 @@ public class Reward {
         BUUZ_BIRTH_DATE.set(BUUZ_BIRTH_DATE.get(Calendar.YEAR), Calendar.FEBRUARY, 12);
     }
 
-    private final Identifier resourceLocation;
+    private final ResourceLocation resourceLocation;
     private final URL contributorsURL;
     private String unlocalizedName;
     private List<UUID> players;
     private Supplier<Consumer<Dist>> register;
     private String[] options;
 
-    public Reward(Identifier resourceLocation, URL contributorsURL, Supplier<Consumer<Dist>> register, String[] options) {
+    public Reward(ResourceLocation resourceLocation, URL contributorsURL, Supplier<Consumer<Dist>> register, String[] options) {
         this.resourceLocation = resourceLocation;
         this.contributorsURL = contributorsURL;
         this.players = new ArrayList<>();
@@ -67,7 +68,7 @@ public class Reward {
         this.register.get().accept(dist);
     }
 
-    public Identifier getIdentifier() {
+    public ResourceLocation getIdentifier() {
         return resourceLocation;
     }
 

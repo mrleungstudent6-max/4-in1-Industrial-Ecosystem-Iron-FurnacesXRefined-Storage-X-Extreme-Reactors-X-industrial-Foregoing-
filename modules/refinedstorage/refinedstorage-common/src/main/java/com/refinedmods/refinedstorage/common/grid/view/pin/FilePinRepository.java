@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.grid.view.pin;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -16,7 +17,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.util.FileUtil;
+import net.minecraft.FileUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

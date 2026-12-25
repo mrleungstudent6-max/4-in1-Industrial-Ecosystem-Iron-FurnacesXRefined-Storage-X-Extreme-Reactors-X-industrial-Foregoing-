@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.controller;
 
 import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
@@ -16,7 +17,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -37,7 +38,7 @@ public class ControllerBlockItem extends AbstractEnergyBlockItem {
 
     private final Block block;
 
-    ControllerBlockItem(final Identifier id, final Block block) {
+    ControllerBlockItem(final ResourceLocation id, final Block block) {
         super(block, new Item.Properties()
                 .stacksTo(1)
                 .setId(ResourceKey.create(Registries.ITEM, id))

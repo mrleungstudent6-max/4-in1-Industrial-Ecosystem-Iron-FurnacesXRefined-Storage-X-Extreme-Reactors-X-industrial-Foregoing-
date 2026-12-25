@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.grid.screen;
 
 import com.refinedmods.refinedstorage.common.api.grid.view.GridResourceType;
@@ -8,7 +9,7 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
@@ -18,7 +19,7 @@ class ResourceTypeSideButtonWidget extends AbstractSideButtonWidget {
     private static final MutableComponent EMPTY_WARNING = createTranslation("gui", "grid.resource_type.empty_warning");
     private static final List<MutableComponent> SUBTEXT_ALL =
         List.of(createTranslation("gui", "grid.resource_type.all").withStyle(ChatFormatting.GRAY));
-    private static final Identifier ALL = createIdentifier("widget/side_button/grid/resource_type/all");
+    private static final ResourceLocation ALL = createIdentifier("widget/side_button/grid/resource_type/all");
 
     private final AbstractGridContainerMenu menu;
 
@@ -32,7 +33,7 @@ class ResourceTypeSideButtonWidget extends AbstractSideButtonWidget {
     }
 
     @Override
-    protected Identifier getSprite() {
+    protected ResourceLocation getSprite() {
         final GridResourceType resourceType = menu.getResourceType();
         if (resourceType == null) {
             return ALL;

@@ -25,7 +25,7 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -40,7 +40,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createId
 
 public class MainRecipeProvider extends RecipeProvider {
     private static final TagKey<Item> SILICON = TagKey.create(Registries.ITEM,
-        Identifier.fromNamespaceAndPath("c", "silicon"));
+        ResourceLocation.fromNamespaceAndPath("c", "silicon"));
 
     public MainRecipeProvider(final HolderLookup.Provider registries, final RecipeOutput output) {
         super(registries, output);
@@ -329,7 +329,7 @@ public class MainRecipeProvider extends RecipeProvider {
                 continue;
             }
             final ItemLike part = partProvider.apply(variant);
-            final Identifier recipeId = createIdentifier(variant.getName() + "_" + name);
+            final ResourceLocation recipeId = createIdentifier(variant.getName() + "_" + name);
             output.accept(ResourceKey.create(Registries.RECIPE, recipeId), new StorageContainerUpgradeRecipe(
                 lowerVariants.stream()
                     .map(containerProvider)

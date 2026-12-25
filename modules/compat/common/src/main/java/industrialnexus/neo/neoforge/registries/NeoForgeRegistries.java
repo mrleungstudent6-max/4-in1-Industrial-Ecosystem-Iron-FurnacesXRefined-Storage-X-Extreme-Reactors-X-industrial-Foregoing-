@@ -5,7 +5,7 @@ import industrialnexus.neo.neoforge.attachment.AttachmentType;
 import industrialnexus.neo.neoforge.common.conditions.ICondition;
 import industrialnexus.neo.neoforge.fluids.crafting.FluidIngredientType;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 
 /** Registries that NeoForge adds; the names stay in the {@code neoforge} namespace so that the same data files work. */
@@ -30,6 +30,6 @@ public final class NeoForgeRegistries {
 
         private Keys() {}
 
-        private static <T> ResourceKey<Registry<T>> key(String name) { return ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("neoforge", name)); }
+        private static <T> ResourceKey<Registry<T>> key(String name) { return ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("neoforge", name)); }
     }
 }

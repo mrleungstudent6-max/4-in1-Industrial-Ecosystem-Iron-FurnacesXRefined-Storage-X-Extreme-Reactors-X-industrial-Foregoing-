@@ -9,7 +9,7 @@ def sources = tasks.register('layerSources', Sync) {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     exclude '**/TrunkPlacerMixin.java' // Forge asks blocks about trees itself.
     // Forge has aliases in a registry class of its own.
-    filesMatching('**/DeferredRegister.java') { filter { it.replace('this.aliases.forEach(registry::addAlias);', 'this.aliases.forEach((from, to) -> ((net.minecraftforge.registries.ForgeRegistry<?>) net.minecraftforge.registries.RegistryManager.ACTIVE.getRegistry(this.registryKey.identifier())).addAlias(from, to));') } }
+    filesMatching('**/DeferredRegister.java') { filter { it.replace('this.aliases.forEach(registry::addAlias);', 'this.aliases.forEach((from, to) -> ((net.minecraftforge.registries.ForgeRegistry<?>) net.minecraftforge.registries.RegistryManager.ACTIVE.getRegistry(this.registryKey.location())).addAlias(from, to));') } }
     // Forge has this method itself.
     filesMatching('**/IItemStackExt.java') { filter { it.contains('ItemStack getCraftingRemainder()') ? '' : it } }
     // Forge gives players a method like this one that returns nothing.

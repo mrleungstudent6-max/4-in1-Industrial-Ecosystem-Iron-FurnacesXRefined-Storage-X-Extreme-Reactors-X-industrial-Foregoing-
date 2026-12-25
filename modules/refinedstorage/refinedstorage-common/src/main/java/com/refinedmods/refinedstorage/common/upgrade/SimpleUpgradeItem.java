@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.upgrade;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -10,7 +11,7 @@ import java.util.function.LongSupplier;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,7 +22,7 @@ public final class SimpleUpgradeItem extends AbstractUpgradeItem {
     private final LongSupplier energyUsageResolver;
     private final boolean foil;
 
-    private SimpleUpgradeItem(final Identifier id,
+    private SimpleUpgradeItem(final ResourceLocation id,
                               final UpgradeRegistry registry,
                               final LongSupplier energyUsageResolver,
                               final boolean foil,

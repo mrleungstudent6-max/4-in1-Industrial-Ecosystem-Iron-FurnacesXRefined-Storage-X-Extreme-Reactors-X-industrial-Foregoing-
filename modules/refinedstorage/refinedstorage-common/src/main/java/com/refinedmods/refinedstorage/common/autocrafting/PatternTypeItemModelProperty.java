@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.autocrafting;
 
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternType;
@@ -7,7 +8,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperty;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -17,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 
 public class PatternTypeItemModelProperty implements SelectItemModelProperty<PatternType> {
-    public static final Identifier NAME = createIdentifier("pattern_type");
+    public static final ResourceLocation NAME = createIdentifier("pattern_type");
 
     private static final Codec<PatternType> CODEC = StringRepresentable.fromValues(PatternType::values);
     public static final Type<? extends SelectItemModelProperty<PatternType>, PatternType> PROPERTY_TYPE

@@ -3,7 +3,7 @@ package industrialnexus.neo.forge.client;
 import industrialnexus.neo.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import industrialnexus.neo.neoforge.fluids.FluidStack;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -18,13 +18,13 @@ public final class Looks {
             private IClientFluidTypeExtensions look() { return IClientFluidTypeExtensions.of(fluid.nexusFluidType()); }
 
             @Override
-            public Identifier getStillTexture() { return look().getStillTexture(); }
+            public ResourceLocation getStillTexture() { return look().getStillTexture(); }
 
             @Override
-            public Identifier getFlowingTexture() { return look().getFlowingTexture(); }
+            public ResourceLocation getFlowingTexture() { return look().getFlowingTexture(); }
 
             @Override
-            public Identifier getOverlayTexture() { return look().getOverlayTexture(); }
+            public ResourceLocation getOverlayTexture() { return look().getOverlayTexture(); }
 
             @Override
             public int getTintColor() { return look().getTintColor(); }
@@ -39,13 +39,13 @@ public final class Looks {
         private net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions look() { return net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions.of(fluid); }
 
         @Override
-        public Identifier getStillTexture() { return look().getStillTexture(); }
+        public ResourceLocation getStillTexture() { return look().getStillTexture(); }
 
         @Override
-        public Identifier getFlowingTexture() { return look().getFlowingTexture(); }
+        public ResourceLocation getFlowingTexture() { return look().getFlowingTexture(); }
 
         @Override
-        public Identifier getOverlayTexture() { return look().getOverlayTexture(); }
+        public ResourceLocation getOverlayTexture() { return look().getOverlayTexture(); }
 
         @Override
         public int getTintColor() { return look().getTintColor(); }

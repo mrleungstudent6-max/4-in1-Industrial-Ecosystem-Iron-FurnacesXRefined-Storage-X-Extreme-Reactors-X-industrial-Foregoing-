@@ -31,7 +31,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPosition
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -107,16 +107,15 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
         exclusionZones.clear();
     }
 
-    protected abstract Identifier getTexture();
+    protected abstract ResourceLocation getTexture();
 
     @Override
-    protected void renderSlot(final GuiGraphics graphics, final Slot slot, final int mouseX,
-                               final int mouseY) {
+    protected void renderSlot(final GuiGraphics graphics, final Slot slot) {
         // This slot is already rendered somewhere else. Don't render items twice.
         if (slot instanceof ResourceSlot resourceSlot && resourceSlot.supportsItemSlotInteractions()) {
             return;
         }
-        super.renderSlot(graphics, slot, mouseX, mouseY);
+        super.renderSlot(graphics, slot);
     }
 
     @Override
@@ -152,8 +151,8 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
     }
 
     @Override
-    protected void renderSlots(final GuiGraphics graphics, final int mouseX, final int mouseY) {
-        super.renderSlots(graphics, mouseX, mouseY);
+    protected void renderSlots(final GuiGraphics graphics) {
+        super.renderSlots(graphics);
         renderResourceSlots(graphics);
     }
 

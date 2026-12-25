@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.support.containermenu;
 
 import com.refinedmods.refinedstorage.api.resource.filter.FilterMode;
@@ -6,7 +7,7 @@ import com.refinedmods.refinedstorage.common.support.RedstoneMode;
 import com.refinedmods.refinedstorage.common.support.RedstoneModeSettings;
 import com.refinedmods.refinedstorage.common.support.SchedulingModeType;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 
@@ -34,7 +35,7 @@ public final class PropertyTypes {
     private PropertyTypes() {
     }
 
-    public static PropertyType<Boolean> createBooleanProperty(final Identifier id) {
+    public static PropertyType<Boolean> createBooleanProperty(final ResourceLocation id) {
         return new PropertyType<>(
             id,
             value -> Boolean.TRUE.equals(value) ? 1 : 0,
@@ -42,7 +43,7 @@ public final class PropertyTypes {
         );
     }
 
-    public static PropertyType<Integer> createIntegerProperty(final Identifier id) {
+    public static PropertyType<Integer> createIntegerProperty(final ResourceLocation id) {
         return new PropertyType<>(
             id,
             value -> value,

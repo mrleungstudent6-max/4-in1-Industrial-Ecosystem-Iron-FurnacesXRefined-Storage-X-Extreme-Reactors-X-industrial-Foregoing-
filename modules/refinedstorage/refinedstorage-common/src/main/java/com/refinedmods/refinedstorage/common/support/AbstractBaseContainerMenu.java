@@ -14,7 +14,7 @@ import com.refinedmods.refinedstorage.common.support.containermenu.TransferManag
 import java.util.HashMap;
 import java.util.Map;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -46,7 +46,7 @@ public abstract class AbstractBaseContainerMenu extends AbstractContainerMenu {
         return (ClientProperty<T>) requireNonNull(propertyMap.get(type), "Property not found");
     }
 
-    public void receivePropertyChangeFromClient(final Identifier id, final int newValue) {
+    public void receivePropertyChangeFromClient(final ResourceLocation id, final int newValue) {
         for (final Map.Entry<PropertyType<?>, Property<?>> entry : propertyMap.entrySet()) {
             final PropertyType<?> type = entry.getKey();
             if (!type.id().equals(id)) {

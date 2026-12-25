@@ -16,7 +16,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING;
@@ -27,9 +27,9 @@ import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 public abstract class AbstractSideButtonWidget extends Button {
     public static final int SIZE = 18;
 
-    private static final Identifier SPRITE = createIdentifier("widget/side_button/base");
-    private static final Identifier HOVERED_SPRITE = createIdentifier("widget/side_button/hovered");
-    private static final Identifier HOVER_OVERLAY_SPRITE = createIdentifier("widget/side_button/hover_overlay");
+    private static final ResourceLocation SPRITE = createIdentifier("widget/side_button/base");
+    private static final ResourceLocation HOVERED_SPRITE = createIdentifier("widget/side_button/hovered");
+    private static final ResourceLocation HOVER_OVERLAY_SPRITE = createIdentifier("widget/side_button/hover_overlay");
 
     private static final int ICON_SIZE = 16;
 
@@ -40,7 +40,7 @@ public abstract class AbstractSideButtonWidget extends Button {
         super(-1, -1, SIZE, SIZE, Component.empty(), pressAction, DEFAULT_NARRATION);
     }
 
-    protected abstract Identifier getSprite();
+    protected abstract ResourceLocation getSprite();
 
     public void setWarning(@Nullable final Component text) {
         if (text == null) {
@@ -51,7 +51,7 @@ public abstract class AbstractSideButtonWidget extends Button {
     }
 
     @Override
-    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
+    public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
         graphics.blitSprite(GUI_TEXTURED, isHovered ? HOVERED_SPRITE : SPRITE, getX(), getY(), SIZE, SIZE);
         graphics.blitSprite(

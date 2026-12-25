@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.buuz135.industrial.proxy.client;
 
 import com.buuz135.industrial.utils.Reference;
@@ -27,15 +28,15 @@ import com.hrznstudio.titanium.api.client.GenericAssetType;
 import com.hrznstudio.titanium.api.client.IAsset;
 import com.hrznstudio.titanium.api.client.IAssetType;
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
 import java.awt.*;
 
 public class IndustrialAssetProvider implements IAssetProvider {
 
-    public static final Identifier ASSET_LOCATION = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
-    public static final Identifier ASSET_EXTRA_LOCATION = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines_extra.png");
+    public static final ResourceLocation ASSET_LOCATION = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
+    public static final ResourceLocation ASSET_EXTRA_LOCATION = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines_extra.png");
 
     public static final IAssetType<IAsset> BUTTON_SHOW_AREA = new GenericAssetType<>(IAssetProvider.DEFAULT_PROVIDER::getAsset, IAsset.class);
     public static final IAssetType<IAsset> BUTTON_HIDE_AREA = new GenericAssetType<>(IAssetProvider.DEFAULT_PROVIDER::getAsset, IAsset.class);
@@ -58,7 +59,7 @@ public class IndustrialAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return ASSET_LOCATION;
         }
     };
@@ -70,7 +71,7 @@ public class IndustrialAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return ASSET_LOCATION;
         }
     };
@@ -81,7 +82,7 @@ public class IndustrialAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return ASSET_LOCATION;
         }
     };
@@ -93,7 +94,7 @@ public class IndustrialAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return ASSET_LOCATION;
         }
     };
@@ -104,7 +105,7 @@ public class IndustrialAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return ASSET_EXTRA_LOCATION;
         }
     };
@@ -115,7 +116,7 @@ public class IndustrialAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return ASSET_EXTRA_LOCATION;
         }
     };
@@ -126,7 +127,7 @@ public class IndustrialAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return ASSET_EXTRA_LOCATION;
         }
     };
@@ -137,7 +138,7 @@ public class IndustrialAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return ASSET_EXTRA_LOCATION;
         }
     };
@@ -148,7 +149,7 @@ public class IndustrialAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return ASSET_EXTRA_LOCATION;
         }
     };
@@ -159,7 +160,7 @@ public class IndustrialAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return ASSET_EXTRA_LOCATION;
         }
     };
@@ -170,7 +171,7 @@ public class IndustrialAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return ASSET_EXTRA_LOCATION;
         }
     };

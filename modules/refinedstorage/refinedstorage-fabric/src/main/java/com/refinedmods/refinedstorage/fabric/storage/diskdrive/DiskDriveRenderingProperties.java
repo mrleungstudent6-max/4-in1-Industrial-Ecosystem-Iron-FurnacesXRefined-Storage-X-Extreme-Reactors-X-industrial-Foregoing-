@@ -1,13 +1,14 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.fabric.storage.diskdrive;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector3f;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 
 class DiskDriveRenderingProperties {
-    static final Identifier BASE_MODEL = createIdentifier("block/disk_drive/base");
-    static final Identifier INACTIVE_LED_MODEL = createIdentifier("block/disk/led/inactive");
+    static final ResourceLocation BASE_MODEL = createIdentifier("block/disk_drive/base");
+    static final ResourceLocation INACTIVE_LED_MODEL = createIdentifier("block/disk/led/inactive");
     static final int DISKS = 8;
     static final Vector3f[] TRANSLATIONS = new Vector3f[DISKS];
 

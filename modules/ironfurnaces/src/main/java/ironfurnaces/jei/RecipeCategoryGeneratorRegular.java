@@ -35,7 +35,7 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -43,8 +43,8 @@ import static mezz.jei.api.recipe.RecipeIngredientRole.INPUT;
 
 public class RecipeCategoryGeneratorRegular implements IRecipeCategory<SimpleGeneratorRecipe> {
 
-    public static final Identifier UID = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "category_generator_regular");
-    private static final Identifier GUI = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/jei.png");
+    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "category_generator_regular");
+    private static final ResourceLocation GUI = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "textures/gui/jei.png");
     public IGuiHelper guiHelper;
     protected final IDrawableStatic staticGUI;
     protected final IDrawableStatic staticFlame;

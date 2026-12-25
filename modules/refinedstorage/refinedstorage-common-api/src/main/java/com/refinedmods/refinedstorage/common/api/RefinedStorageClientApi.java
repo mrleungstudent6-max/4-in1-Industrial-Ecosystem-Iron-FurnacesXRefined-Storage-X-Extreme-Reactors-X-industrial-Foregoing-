@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.api;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -13,7 +14,7 @@ import java.util.Set;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
@@ -41,9 +42,9 @@ public interface RefinedStorageClientApi {
 
     GridInsertionHints getGridInsertionHints();
 
-    void registerDiskModel(Item item, Identifier model);
+    void registerDiskModel(Item item, ResourceLocation model);
 
-    Set<Identifier> getDiskModels();
+    Set<ResourceLocation> getDiskModels();
 
-    Map<Item, Identifier> getDiskModelsByItem();
+    Map<Item, ResourceLocation> getDiskModelsByItem();
 }

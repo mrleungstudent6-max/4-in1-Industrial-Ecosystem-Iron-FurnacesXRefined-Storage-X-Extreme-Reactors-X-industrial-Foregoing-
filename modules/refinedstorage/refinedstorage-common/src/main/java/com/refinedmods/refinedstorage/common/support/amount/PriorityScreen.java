@@ -1,17 +1,18 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.support.amount;
 
 import java.util.function.IntConsumer;
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import org.joml.Vector3f;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 
 public class PriorityScreen extends AbstractAmountScreen<AbstractAmountScreen.DefaultDummyContainerMenu, Integer> {
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/priority.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/priority.png");
 
     private final IntConsumer priorityChanged;
 
@@ -48,7 +49,7 @@ public class PriorityScreen extends AbstractAmountScreen<AbstractAmountScreen.De
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 }

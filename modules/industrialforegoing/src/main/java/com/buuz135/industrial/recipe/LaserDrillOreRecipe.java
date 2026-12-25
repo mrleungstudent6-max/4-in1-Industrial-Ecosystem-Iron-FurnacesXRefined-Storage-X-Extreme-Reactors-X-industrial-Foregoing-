@@ -36,12 +36,12 @@ import java.util.Optional;
 
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.item.ItemStack;
@@ -222,7 +222,7 @@ public class LaserDrillOreRecipe extends DrillRecipe<SizedIngredient> {
     }
 
     public static void createTagRecipe(RecipeOutput recipeOutput, String tagString, int color, LaserDrillRarity... rarity) {
-        var tag = TagUtil.getItemTag(Identifier.fromNamespaceAndPath("c", tagString));
+        var tag = TagUtil.getItemTag(ResourceLocation.fromNamespaceAndPath("c", tagString));
         var output = new SizedIngredient(CraftingUtils.ingredient(tag), 1);
         var recipe = new LaserDrillOreRecipe(output, color, rarity);
         var rl = generateRL(tagString);
@@ -234,8 +234,8 @@ public class LaserDrillOreRecipe extends DrillRecipe<SizedIngredient> {
         recipeOutput.accept(key, recipe, advancementHolder, new NotCondition(new TagEmptyCondition(tag)));
     }
 
-    public static Identifier generateRL(String key) {
-        return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_ore/" + key);
+    public static ResourceLocation generateRL(String key) {
+        return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_ore/" + key);
     }
 
     @Override

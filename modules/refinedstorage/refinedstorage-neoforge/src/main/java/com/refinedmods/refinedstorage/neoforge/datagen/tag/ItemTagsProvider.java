@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.neoforge.datagen.tag;
 
 import com.refinedmods.refinedstorage.common.content.Blocks;
@@ -14,7 +15,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -47,11 +48,11 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.MOD_ID;
 
 public class ItemTagsProvider extends BlockTagCopyingItemTagProvider {
     private static final TagKey<Item> WRENCH = TagKey.create(
-        Registries.ITEM, Identifier.fromNamespaceAndPath("c", "tools/wrench"));
+        Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "tools/wrench"));
     private static final TagKey<Item> INGOTS = TagKey.create(
-        Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots"));
+        Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ingots"));
     private static final TagKey<Item> SILICON = TagKey.create(
-        Registries.ITEM, Identifier.fromNamespaceAndPath("c", "silicon"));
+        Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "silicon"));
 
     public ItemTagsProvider(final PackOutput packOutput,
                             final CompletableFuture<HolderLookup.Provider> registries,

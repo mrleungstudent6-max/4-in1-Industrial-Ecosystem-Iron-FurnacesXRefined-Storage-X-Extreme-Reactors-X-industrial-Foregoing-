@@ -8,7 +8,7 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapCodec;
 import industrialnexus.neo.neoforge.client.event.RegisterBlockStateModels;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /** A model for a block state that the code of a mod makes. */
 public interface CustomUnbakedBlockStateModel extends BlockStateModel.Unbaked {
@@ -19,7 +19,7 @@ public interface CustomUnbakedBlockStateModel extends BlockStateModel.Unbaked {
         return Codec.of(vanilla, new Decoder<>() {
             @Override
             public <T> DataResult<Pair<BlockStateModel.Unbaked, T>> decode(DynamicOps<T> ops, T input) {
-                Identifier type = ops.get(input, "type").flatMap(ops::getStringValue).result().map(Identifier::tryParse).orElse(null);
+                ResourceLocation type = ops.get(input, "type").flatMap(ops::getStringValue).result().map(ResourceLocation::tryParse).orElse(null);
                 MapCodec<? extends CustomUnbakedBlockStateModel> codec = type == null ? null : RegisterBlockStateModels.MODELS.get(type);
                 return codec == null ? vanilla.decode(ops, input) : codec.codec().decode(ops, input).map(pair -> pair.mapFirst(model -> model));
             }

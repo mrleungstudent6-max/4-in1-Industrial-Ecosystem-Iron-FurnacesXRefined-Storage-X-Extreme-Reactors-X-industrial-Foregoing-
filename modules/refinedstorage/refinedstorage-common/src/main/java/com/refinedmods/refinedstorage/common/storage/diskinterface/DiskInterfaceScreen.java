@@ -11,14 +11,14 @@ import com.refinedmods.refinedstorage.common.support.widget.RedstoneModeSideButt
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 
 public class DiskInterfaceScreen extends AbstractBaseScreen<DiskInterfaceContainerMenu> {
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/disk_interface.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/disk_interface.png");
 
     private static final MutableComponent IN_TEXT = createTranslation("gui", "disk_interface.in");
     private static final MutableComponent OUT_TEXT = createTranslation("gui", "disk_interface.out");
@@ -59,7 +59,7 @@ public class DiskInterfaceScreen extends AbstractBaseScreen<DiskInterfaceContain
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 }

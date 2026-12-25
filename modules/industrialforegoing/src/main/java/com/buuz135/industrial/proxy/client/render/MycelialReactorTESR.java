@@ -37,10 +37,10 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
@@ -48,7 +48,7 @@ import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 public class MycelialReactorTESR implements BlockEntityRenderer<MycelialReactorTile, MycelialReactorTESR.State> {
 
     private static final RenderPipeline GLOW_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "pipeline/mycelial_reactor_glow"))
+            .withLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "pipeline/mycelial_reactor_glow"))
             .withVertexShader("core/position_tex_color")
             .withFragmentShader("core/position_tex_color")
             .withSampler("Sampler0")
@@ -57,10 +57,8 @@ public class MycelialReactorTESR implements BlockEntityRenderer<MycelialReactorT
             .withCull(false)
             .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
             .build();
-    private static final RenderType TYPE = RenderType.create("mycelial_reactor_glow", RenderSetup.builder(GLOW_PIPELINE)
-            .withTexture("Sampler0", Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial.png"))
-            .sortOnUpload()
-            .createRenderSetup());
+    private static final RenderType TYPE = RenderType.create("mycelial_reactor_glow", 1536, false, true, GLOW_PIPELINE,
+            RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial.png"), false)).createCompositeState(false));
 
     public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(GLOW_PIPELINE);

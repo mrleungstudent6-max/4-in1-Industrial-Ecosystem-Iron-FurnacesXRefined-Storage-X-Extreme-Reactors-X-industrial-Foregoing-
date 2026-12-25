@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.support.widget;
 
 import com.refinedmods.refinedstorage.common.support.amount.PriorityScreen;
@@ -14,7 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -46,7 +47,7 @@ public class StoragePrioritySideButtonWidget extends AbstractSideButtonWidget {
         .append(CMD_INSERT_PRIORITY_HELP)
         .append(" ")
         .append(EXTRACT_PRIORITY_HELP);
-    private static final Identifier SPRITE = createIdentifier("widget/side_button/priority");
+    private static final ResourceLocation SPRITE = createIdentifier("widget/side_button/priority");
 
     private final ClientProperty<Integer> insertProperty;
     private final ClientProperty<Integer> extractProperty;
@@ -89,7 +90,7 @@ public class StoragePrioritySideButtonWidget extends AbstractSideButtonWidget {
     }
 
     @Override
-    protected Identifier getSprite() {
+    protected ResourceLocation getSprite() {
         return SPRITE;
     }
 

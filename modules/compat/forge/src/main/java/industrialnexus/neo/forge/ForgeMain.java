@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -82,7 +82,7 @@ public final class ForgeMain {
         if (!registered) {
             registered = true;
             for (Registry<?> registry : BuiltInRegistries.REGISTRY) {
-                var forge = RegistryManager.ACTIVE.getRegistry(registry.key().identifier());
+                var forge = RegistryManager.ACTIVE.getRegistry(registry.key().location());
                 if (forge != null) forge.unfreeze();
             }
             ModLoader.registerAll();
@@ -132,7 +132,7 @@ public final class ForgeMain {
         types.add(RecipeType.CRAFTING);
         types.add(RecipeType.SMELTING);
         Set<String> modules = Services.PLATFORM.mods().stream().filter(Platform.ModInfo::nexus).map(Platform.ModInfo::id).collect(Collectors.toSet());
-        for (var entry : BuiltInRegistries.RECIPE_TYPE.entrySet()) if (modules.contains(entry.getKey().identifier().getNamespace())) types.add(entry.getValue());
+        for (var entry : BuiltInRegistries.RECIPE_TYPE.entrySet()) if (modules.contains(entry.getKey().location().getNamespace())) types.add(entry.getValue());
         List<RecipeHolder<?>> recipes = server.getRecipeManager().getRecipes().stream().filter(r -> types.contains(r.value().getType())).<RecipeHolder<?>>map(r -> r).toList();
         Map<String, String> files = new LinkedHashMap<>();
         for (ModConfig config : ModConfig.all()) if (config.getType() == ModConfig.Type.SERVER && config.getLoadedConfig() != null) files.put(config.getFileName(), config.write());

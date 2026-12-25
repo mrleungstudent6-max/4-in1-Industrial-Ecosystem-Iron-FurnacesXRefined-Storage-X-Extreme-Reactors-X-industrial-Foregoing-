@@ -19,6 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.buuz135.industrial.block.transportstorage.transporter;
 
 import com.buuz135.industrial.api.IBlockContainer;
@@ -35,7 +36,7 @@ import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -162,13 +163,13 @@ public class TransporterWorldType extends FilteredTransporterType<ItemStack, Res
 
         @Override
         @Nonnull
-        public Identifier getModel(Direction upgradeSide, TransporterAction action) {
-            return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/transporters/world_transporter_" + action.name().toLowerCase(Locale.ROOT) + "_" + upgradeSide.getSerializedName().toLowerCase(Locale.ROOT));
+        public ResourceLocation getModel(Direction upgradeSide, TransporterAction action) {
+            return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/transporters/world_transporter_" + action.name().toLowerCase(Locale.ROOT) + "_" + upgradeSide.getSerializedName().toLowerCase(Locale.ROOT));
         }
 
         @Override
-        public Set<Identifier> getTextures() {
-            return Sets.newHashSet(Identifier.parse("industrialforegoing:block/transporters/world"), Identifier.parse("industrialforegoing:block/base/bottom"));
+        public Set<ResourceLocation> getTextures() {
+            return Sets.newHashSet(ResourceLocation.parse("industrialforegoing:block/transporters/world"), ResourceLocation.parse("industrialforegoing:block/base/bottom"));
         }
 
         @Override
@@ -178,8 +179,8 @@ public class TransporterWorldType extends FilteredTransporterType<ItemStack, Res
 
         @Nonnull
         @Override
-        public Identifier getItemModel() {
-            return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/transporters/world_transporter_" + TransporterAction.EXTRACT.name().toLowerCase(Locale.ROOT) + "_" + Direction.NORTH.getSerializedName().toLowerCase(Locale.ROOT));
+        public ResourceLocation getItemModel() {
+            return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/transporters/world_transporter_" + TransporterAction.EXTRACT.name().toLowerCase(Locale.ROOT) + "_" + Direction.NORTH.getSerializedName().toLowerCase(Locale.ROOT));
         }
 
         @Override

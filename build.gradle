@@ -11,6 +11,7 @@ allprojects {
 subprojects { p ->
     if (p.path == ':modules') return
     apply plugin: 'java-library'
+    dependencies { compileOnly 'org.jspecify:jspecify:1.0.0' }
     java.toolchain.languageVersion = JavaLanguageVersion.of(25)
     tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21; options.compilerArgs += ['-Xmaxerrs', '5000'] }
     // The files are build output, not something that depends on when it was built.

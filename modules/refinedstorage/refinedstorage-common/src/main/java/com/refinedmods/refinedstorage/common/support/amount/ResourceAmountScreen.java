@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.support.amount;
 
 import com.refinedmods.refinedstorage.common.support.containermenu.AbstractResourceContainerMenu;
@@ -5,7 +6,7 @@ import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -16,7 +17,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTr
 
 public class ResourceAmountScreen
     extends AbstractAmountScreen<ResourceAmountScreen.SingleResourceContainerMenu, Double> {
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/resource_amount.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/resource_amount.png");
     private static final MutableComponent TITLE = createTranslation("gui", "configure_amount");
 
     private final ResourceSlot slot;
@@ -53,7 +54,7 @@ public class ResourceAmountScreen
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

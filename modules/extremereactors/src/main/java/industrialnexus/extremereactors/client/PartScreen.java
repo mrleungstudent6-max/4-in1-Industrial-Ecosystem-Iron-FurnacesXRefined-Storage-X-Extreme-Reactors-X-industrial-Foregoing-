@@ -20,7 +20,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
@@ -35,7 +35,7 @@ import java.util.function.Supplier;
 
 /** The screen of every part. What it shows depends on the part; the values come from {@link PartMenu#state}. */
 public class PartScreen extends AbstractContainerScreen<PartMenu> {
-    private static final Identifier ICONS = ExtremeReactors.id("textures/gui/multiblock/common_icons.png");
+    private static final ResourceLocation ICONS = ExtremeReactors.id("textures/gui/multiblock/common_icons.png");
     private static final int TEXT = 0xff202020;
     private static final int GAUGE_TOP = 22;
     private static final String G = "gui.bigreactors.";
@@ -49,7 +49,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         void paint(GuiGraphics graphics, int x, int y);
     }
 
-    private final Identifier background;
+    private final ResourceLocation background;
     private final Kind kind;
     private final PartType type;
     private final List<Widget> widgets = new ArrayList<>();
@@ -387,7 +387,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     private void item(int x, int y, String key) {
-        Supplier<ItemStack> stack = () -> state().getString(key).map(id -> new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)),
+        Supplier<ItemStack> stack = () -> state().getString(key).map(id -> new ItemStack(BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id)),
                 state().getIntOr(key + "_count", 1))).orElse(ItemStack.EMPTY);
         widgets.add(new Widget(x, y, 16, 16, (graphics, px, py) -> {
             if (state().contains(key)) {
@@ -450,13 +450,13 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
             }
             graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, px, py, 174, 126, 18, 66, 192, 192);
             int height = (int) Math.ceil(64 * fraction(tank.get().getIntOr("amount", 0), tank.get().getIntOr("capacity", 0)));
-            tank.get().getString("fluid").ifPresent(id -> fluid(graphics, px + 1, py + 65 - height, height, BuiltInRegistries.FLUID.getValue(Identifier.parse(id))));
+            tank.get().getString("fluid").ifPresent(id -> fluid(graphics, px + 1, py + 65 - height, height, BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(id))));
         }, () -> {
             if (!visible.getAsBoolean()) {
                 return List.of();
             }
             List<Component> lines = lines(title);
-            tank.get().getString("fluid").ifPresent(id -> lines.add(new FluidStack(BuiltInRegistries.FLUID.getValue(Identifier.parse(id)), 1).getHoverName()));
+            tank.get().getString("fluid").ifPresent(id -> lines.add(new FluidStack(BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(id)), 1).getHoverName()));
             lines.add(Component.literal(mb(tank.get().getIntOr("amount", 0)) + " / " + mb(tank.get().getIntOr("capacity", 0))));
             if (tooltip != null) {
                 lines.add(body(tooltip));

@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.hrznstudio.titanium.datagenerator.model;
 
 import com.google.gson.Gson;
@@ -14,7 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 import javax.annotation.Nonnull;
@@ -42,7 +43,7 @@ public class BlockItemModelGeneratorProvider implements DataProvider {
 
     private static JsonObject createModel(Block block) {
         JsonObject object = new JsonObject();
-        Identifier blockRL = BuiltInRegistries.BLOCK.getKey(block);
+        ResourceLocation blockRL = BuiltInRegistries.BLOCK.getKey(block);
         object.addProperty("parent", blockRL.getNamespace() + ":block/" + blockRL.getPath());
         return object;
     }

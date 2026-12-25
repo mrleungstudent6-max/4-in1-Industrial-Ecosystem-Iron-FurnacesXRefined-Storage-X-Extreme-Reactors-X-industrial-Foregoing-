@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.storage.storageblock;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
@@ -16,7 +17,7 @@ import java.util.Optional;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -37,7 +38,7 @@ public class ItemStorageBlockBlockItem extends AbstractStorageContainerBlockItem
     private final ItemStorageVariant variant;
     private final Component helpText;
 
-    public ItemStorageBlockBlockItem(final Identifier id, final Block block, final ItemStorageVariant variant) {
+    public ItemStorageBlockBlockItem(final ResourceLocation id, final Block block, final ItemStorageVariant variant) {
         super(
             block,
             new Item.Properties().stacksTo(1).useBlockDescriptionPrefix().fireResistant()

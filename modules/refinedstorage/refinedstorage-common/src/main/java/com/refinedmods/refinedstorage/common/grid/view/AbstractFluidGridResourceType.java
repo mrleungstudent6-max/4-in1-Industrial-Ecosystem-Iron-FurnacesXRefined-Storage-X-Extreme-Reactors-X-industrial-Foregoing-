@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.grid.view;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -18,14 +19,14 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluid;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 
 public abstract class AbstractFluidGridResourceType implements GridResourceType {
-    private static final Identifier SPRITE = createIdentifier("widget/side_button/grid/resource_type/fluid");
+    private static final ResourceLocation SPRITE = createIdentifier("widget/side_button/grid/resource_type/fluid");
     private static final MutableComponent TITLE = createTranslation("gui", "grid.resource_type.fluid");
 
     @Override
@@ -63,7 +64,7 @@ public abstract class AbstractFluidGridResourceType implements GridResourceType 
     }
 
     @Override
-    public Identifier getSprite() {
+    public ResourceLocation getSprite() {
         return SPRITE;
     }
 

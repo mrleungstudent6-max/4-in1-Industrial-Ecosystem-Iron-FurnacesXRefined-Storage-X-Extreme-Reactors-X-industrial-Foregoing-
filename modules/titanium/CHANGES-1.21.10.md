@@ -1,10 +1,10 @@
-# Titanium: unofficial version for Minecraft 1.21.11
+# Titanium: unofficial version for Minecraft 1.21.10
 
 **This is a modified version.** It is not made, approved or supported by the authors of Titanium. Please report its problems
 to Industrial Nexus, not to them.
 
 - Original: https://github.com/InnovativeOnlineIndustries/Titanium, version 4.0.19, branch `26.1.2`, commit `fd03829bc54ce79653f82080c04cf288fb6a20c8`
-- There is no version for Minecraft 1.21.11 from the authors, so this one was made from the one for 26.1.2 by going back to what the older game has
+- There is no version for Minecraft 1.21.10 from the authors, so this one was made from the one for 26.1.2
 - Copyright of the original: Horizon Studio (TheCodedOne, Buuz135 and contributors)
 - Modified by Industrial Nexus, December 2026
 - License: unchanged, GNU LGPL 3.0 ([LICENSE.md](LICENSE.md)), which adds to the GNU GPL 3.0 ([COPYING.GPL-3.0.txt](COPYING.GPL-3.0.txt))
@@ -16,7 +16,7 @@ to Industrial Nexus, not to them.
 
 The library is a separate jar inside the Industrial Nexus jar. To use another version, for example one you built from this folder with
 `./gradlew :modules:titanium:standalone` (NeoForge) or `./gradlew :titanium:standalone` in `fabric/` or `forge/`, put it in the `mods`
-folder: a separately installed Titanium always replaces the bundled one. On NeoForge that can also be the one of its authors.
+folder: a separately installed Titanium always replaces the bundled one.
 
 ## The jar on its own
 
@@ -27,26 +27,28 @@ do not run there.
 
 ## Versions
 
-- 4.0.19-nexus.4: the first one for Minecraft 1.21.11. The numbers before it belong to other versions of Minecraft.
+- 4.0.19-nexus.9: the first one for Minecraft 1.21.10. The numbers before it belong to other versions of Minecraft.
 
 ## What was changed
 
 There are no new features.
 
-**All loaders:** Minecraft 1.21.11 has older names and methods than 26.1.2, among others:
+**For Minecraft 1.21.10:**
 
-- Screens draw with `GuiGraphics` and the `render…` methods.
-- Fluids have their look from `IClientFluidTypeExtensions` with textures and a color; `client/fluid/TitaniumFluidModelRegistrar.java` was removed.
-- The remainder of a crafting ingredient is an `ItemStack`, and saved data has a text as its name.
-- Recipe serializers are written with the interface of the older game.
+This version was made from the one for 1.21.11, which is a port of the one for 26.1.2 back to the older game. In 1.21.10, among others:
 
-A container whose block the client does not have closes its screen. In the original it ends the connection to the server.
-Changed files: `src/main/java/com/hrznstudio/titanium/container/BasicAddonContainer.java` and
-`src/main/java/com/hrznstudio/titanium/client/screen/container/BasicAddonScreen.java`.
+- `Identifier` is still named `ResourceLocation`, and several classes are in other packages.
+- Screens draw with `GuiGraphics` and the `render...` methods.
+- Render types are made with the older `RenderType.create`.
 
-`META-INF/neoforge.mods.toml` says that this is an unofficial version for 1.21.11.
+**Corrections:**
 
-**NeoForge:** nothing else.
+- A container whose block the client does not have closes its screen. In the original it ends the connection to the server
+  (`BasicAddonContainer`, `BasicAddonScreen`).
+- A tank or inventory whose content no longer exists, because the mod it came from was removed, keeps its size and has an empty slot there.
+  In the original it gets smaller, and a machine that uses it can crash the world (`FluidTankComponent`, `InventoryComponent`).
+
+`META-INF/neoforge.mods.toml` says that this is an unofficial version for 1.21.10.
 
 **Fabric and Forge:**
 
@@ -55,7 +57,7 @@ Changed files: `src/main/java/com/hrznstudio/titanium/container/BasicAddonContai
 - `ModuleController.addDataProvider` does not exist, and the test blocks (only present while developing) are not built.
 - `TitaniumLootTableProvider` and `BlockItemModelGeneratorProvider` are made with a `PackOutput`.
 
-### Changed files for Fabric and Forge
+### Files for Fabric and Forge
 
 src/multiloader/java/com/hrznstudio/titanium/Titanium.java
 src/multiloader/java/com/hrznstudio/titanium/TitaniumClient.java
@@ -67,15 +69,24 @@ src/multiloader/java/com/hrznstudio/titanium/module/ModuleController.java
 src/multiloader/java/com/hrznstudio/titanium/network/NetworkHandler.java
 src/multiloader/java/com/hrznstudio/titanium/reward/storage/RewardWorldStorage.java
 
-### Files in `src/main` that were changed for Minecraft 1.21.11
+### Changed files in `src/main`
 
+src/main/java/com/hrznstudio/titanium/Titanium.java
 src/main/java/com/hrznstudio/titanium/TitaniumClient.java
+src/main/java/com/hrznstudio/titanium/_impl/test/assetsystem/TestAssetProvider.java
 src/main/java/com/hrznstudio/titanium/_impl/test/recipe/TestSerializableRecipe.java
 src/main/java/com/hrznstudio/titanium/api/client/DefaultDrawable.java
+src/main/java/com/hrznstudio/titanium/api/client/IAsset.java
 src/main/java/com/hrznstudio/titanium/api/client/IDrawable.java
 src/main/java/com/hrznstudio/titanium/api/client/IScreenAddon.java
 src/main/java/com/hrznstudio/titanium/block/tile/ActiveTile.java
+src/main/java/com/hrznstudio/titanium/block_network/Network.java
 src/main/java/com/hrznstudio/titanium/block_network/NetworkManager.java
+src/main/java/com/hrznstudio/titanium/block_network/NetworkRegistry.java
+src/main/java/com/hrznstudio/titanium/block_network/element/NetworkElement.java
+src/main/java/com/hrznstudio/titanium/block_network/element/NetworkElementRegistry.java
+src/main/java/com/hrznstudio/titanium/block_network/graph/NetworkGraphScanner.java
+src/main/java/com/hrznstudio/titanium/capability/CapabilityItemStackHolder.java
 src/main/java/com/hrznstudio/titanium/client/screen/ScreenAddonScreen.java
 src/main/java/com/hrznstudio/titanium/client/screen/addon/ArrowButtonScreenAddon.java
 src/main/java/com/hrznstudio/titanium/client/screen/addon/AssetScreenAddon.java
@@ -95,14 +106,41 @@ src/main/java/com/hrznstudio/titanium/client/screen/addon/WidgetScreenAddon.java
 src/main/java/com/hrznstudio/titanium/client/screen/addon/color/ColorPickerAddon.java
 src/main/java/com/hrznstudio/titanium/client/screen/addon/color/HuePickerAddon.java
 src/main/java/com/hrznstudio/titanium/client/screen/addon/color/ShadePickerAddon.java
+src/main/java/com/hrznstudio/titanium/client/screen/asset/DefaultAssetProvider.java
+src/main/java/com/hrznstudio/titanium/client/screen/asset/IAssetProvider.java
 src/main/java/com/hrznstudio/titanium/client/screen/container/BasicAddonScreen.java
 src/main/java/com/hrznstudio/titanium/client/screen/container/BasicContainerScreen.java
+src/main/java/com/hrznstudio/titanium/command/RewardCommand.java
+src/main/java/com/hrznstudio/titanium/command/RewardGrantCommand.java
+src/main/java/com/hrznstudio/titanium/component/fluid/FluidTankComponent.java
+src/main/java/com/hrznstudio/titanium/component/inventory/InventoryComponent.java
 src/main/java/com/hrznstudio/titanium/component/progress/ProgressBarComponent.java
 src/main/java/com/hrznstudio/titanium/container/BasicAddonContainer.java
 src/main/java/com/hrznstudio/titanium/datagenerator/loot/TitaniumLootTableProvider.java
+src/main/java/com/hrznstudio/titanium/datagenerator/model/BlockItemModelGeneratorProvider.java
 src/main/java/com/hrznstudio/titanium/fluid/ClientFluidTypeExtensions.java
 src/main/java/com/hrznstudio/titanium/fluid/TitaniumFluidRenderProperties.java
+src/main/java/com/hrznstudio/titanium/jei/TitaniumJEIPlugin.java
+src/main/java/com/hrznstudio/titanium/json/IJsonProvider.java
+src/main/java/com/hrznstudio/titanium/json/JsonLoader.java
+src/main/java/com/hrznstudio/titanium/json/jsondirector/IJsonDirector.java
+src/main/java/com/hrznstudio/titanium/json/jsondirector/MapJsonDirector.java
+src/main/java/com/hrznstudio/titanium/json/jsonprovider/GenericSerializerJsonProvider.java
+src/main/java/com/hrznstudio/titanium/module/ModuleController.java
+src/main/java/com/hrznstudio/titanium/network/CompoundSerializableDataHandler.java
+src/main/java/com/hrznstudio/titanium/network/NetworkHandler.java
+src/main/java/com/hrznstudio/titanium/recipe/condition/ContentExistsCondition.java
+src/main/java/com/hrznstudio/titanium/recipe/generator/TitaniumShapedRecipeBuilder.java
+src/main/java/com/hrznstudio/titanium/recipe/generator/TitaniumShapelessRecipeBuilder.java
 src/main/java/com/hrznstudio/titanium/recipe/serializer/CodecRecipeSerializer.java
 src/main/java/com/hrznstudio/titanium/recipe/serializer/GenericSerializer.java
+src/main/java/com/hrznstudio/titanium/recipe/serializer/JSONSerializableDataHandler.java
+src/main/java/com/hrznstudio/titanium/reward/Reward.java
+src/main/java/com/hrznstudio/titanium/reward/RewardGiver.java
+src/main/java/com/hrznstudio/titanium/reward/RewardManager.java
+src/main/java/com/hrznstudio/titanium/reward/storage/EnabledRewards.java
 src/main/java/com/hrznstudio/titanium/reward/storage/RewardWorldStorage.java
+src/main/java/com/hrznstudio/titanium/tab/TitaniumTab.java
 src/main/java/com/hrznstudio/titanium/util/AssetUtil.java
+src/main/java/com/hrznstudio/titanium/util/TagUtil.java
+src/main/resources/META-INF/neoforge.mods.toml

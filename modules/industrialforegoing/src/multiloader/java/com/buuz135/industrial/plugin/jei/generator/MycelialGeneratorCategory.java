@@ -81,15 +81,15 @@ public class MycelialGeneratorCategory implements IRecipeCategory<MycelialGenera
 
     @Override
     public int getWidth() {
-        return getBackground().getWidth();
+        return background().getWidth();
     }
 
     @Override
     public int getHeight() {
-        return getBackground().getHeight();
+        return background().getHeight();
     }
 
-    private IDrawable getBackground() {
+    private IDrawable background() {
         return guiHelper.createBlankDrawable(20 * type.getInputs().length + 110, Minecraft.getInstance().font.lineHeight * 3);
     }
 

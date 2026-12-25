@@ -18,7 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -66,7 +66,7 @@ public class FluidVariantFluidRenderer implements FluidRenderer {
         final FluidVariant variant = getVariant(resource);
         final TextureAtlasSprite sprite = FluidVariantRendering.getSprite(variant);
         final int tint = getTint(variant);
-        nodes.submitCustomGeometry(poseStack, RenderTypes.entitySolid(sprite.atlasLocation()), (pose, buffer) -> {
+        nodes.submitCustomGeometry(poseStack, RenderType.entitySolid(sprite.atlasLocation()), (pose, buffer) -> {
             final float scale = 0.3F;
             final var x0 = -scale / 2;
             final var y0 = scale / 2;

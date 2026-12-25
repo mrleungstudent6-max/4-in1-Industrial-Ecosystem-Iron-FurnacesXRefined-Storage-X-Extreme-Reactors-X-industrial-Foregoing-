@@ -20,20 +20,21 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.buuz135.industrial.gui.component;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class StateButtonInfo {
 
     private final int state;
-    private final Identifier texture;
+    private final ResourceLocation texture;
     private final int textureX;
     private final int textureY;
     private final Component[] tooltip;
 
-    public StateButtonInfo(int state, Identifier texture, int textureX, int textureY, String[] tooltip) {
+    public StateButtonInfo(int state, ResourceLocation texture, int textureX, int textureY, String[] tooltip) {
         this.state = state;
         this.texture = texture;
         this.textureX = textureX;
@@ -48,7 +49,7 @@ public class StateButtonInfo {
         return state;
     }
 
-    public Identifier getTexture() {
+    public ResourceLocation getTexture() {
         return texture;
     }
 

@@ -167,7 +167,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
@@ -422,7 +422,7 @@ public abstract class AbstractModInitializer {
     }
 
     private void registerProcessor(final RegistryCallback<Item> callback, final ProcessorItem.Type type) {
-        final Identifier id = ContentIds.forProcessor(type);
+        final ResourceLocation id = ContentIds.forProcessor(type);
         Items.INSTANCE.setProcessor(type, callback.register(id, () -> new ProcessorItem(id)));
     }
 

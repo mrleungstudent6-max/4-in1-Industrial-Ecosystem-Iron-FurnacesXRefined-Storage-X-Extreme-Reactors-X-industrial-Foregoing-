@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
@@ -30,10 +30,10 @@ public class CustomButton extends Button {
     }
 
     @Override
-    protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
+    protected void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                    final float partialTicks) {
         // only takes isHovered in account, not isFocused
-        final Identifier location = sprites.get(isActive(), isHovered());
+        final ResourceLocation location = sprites.get(isActive(), isHovered());
         graphics.blitSprite(GUI_TEXTURED, location, getX(), getY(), width, height);
     }
 }

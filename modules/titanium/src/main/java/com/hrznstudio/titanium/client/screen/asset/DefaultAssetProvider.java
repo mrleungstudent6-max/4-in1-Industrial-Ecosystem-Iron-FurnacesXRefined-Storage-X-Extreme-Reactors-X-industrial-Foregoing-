@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.hrznstudio.titanium.client.screen.asset;
 
 import com.hrznstudio.titanium.api.client.AssetTypes;
@@ -13,7 +14,7 @@ import com.hrznstudio.titanium.api.client.IAssetType;
 import com.hrznstudio.titanium.api.client.assets.types.IBackgroundAsset;
 import com.hrznstudio.titanium.api.client.assets.types.ITankAsset;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
 import java.awt.*;
@@ -111,7 +112,7 @@ public final class DefaultAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return DEFAULT_LOCATION_ALT;
         }
     };
@@ -122,7 +123,7 @@ public final class DefaultAssetProvider implements IAssetProvider {
         }
 
         @Override
-        public Identifier getIdentifier() {
+        public ResourceLocation getIdentifier() {
             return DEFAULT_LOCATION_ALT;
         }
     };

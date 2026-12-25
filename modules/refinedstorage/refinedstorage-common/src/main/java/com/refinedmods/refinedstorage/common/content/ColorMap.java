@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.content;
 
 import java.util.Collection;
@@ -8,15 +9,15 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 
 public class ColorMap<T> {
     protected final DyeColor defaultColor;
     private final Map<DyeColor, Supplier<T>> map = new EnumMap<>(DyeColor.class);
-    private final Identifier baseId;
+    private final ResourceLocation baseId;
 
-    public ColorMap(final Identifier baseId, final DyeColor defaultColor) {
+    public ColorMap(final ResourceLocation baseId, final DyeColor defaultColor) {
         this.baseId = Objects.requireNonNull(baseId);
         this.defaultColor = Objects.requireNonNull(defaultColor);
     }
@@ -31,11 +32,11 @@ public class ColorMap<T> {
         }
     }
 
-    protected final Identifier getId(final DyeColor color) {
+    protected final ResourceLocation getId(final DyeColor color) {
         if (color == defaultColor) {
             return baseId;
         }
-        return Identifier.fromNamespaceAndPath(baseId.getNamespace(), color.getName() + "_" + baseId.getPath());
+        return ResourceLocation.fromNamespaceAndPath(baseId.getNamespace(), color.getName() + "_" + baseId.getPath());
     }
 
     public void forEach(final ColoredConsumer<T> consumer) {
@@ -69,6 +70,6 @@ public class ColorMap<T> {
 
     @FunctionalInterface
     public interface ColoredConsumer<T> {
-        void accept(DyeColor color, Identifier id, Supplier<T> supplier);
+        void accept(DyeColor color, ResourceLocation id, Supplier<T> supplier);
     }
 }

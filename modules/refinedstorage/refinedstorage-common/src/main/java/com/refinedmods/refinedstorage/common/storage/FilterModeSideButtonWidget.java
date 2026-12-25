@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.storage;
 
 import com.refinedmods.refinedstorage.api.resource.filter.FilterMode;
@@ -9,7 +10,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
@@ -23,8 +24,8 @@ public class FilterModeSideButtonWidget extends AbstractSideButtonWidget {
         createTranslation("gui", "filter_mode.allow").withStyle(ChatFormatting.GRAY)
     );
     private static final Component FILTER_MODE_WARNING = createTranslation("gui", "storage.filter_mode.empty_warning");
-    private static final Identifier ALLOW = createIdentifier("widget/side_button/storage/filter_mode/allow");
-    private static final Identifier BLOCK = createIdentifier("widget/side_button/storage/filter_mode/block");
+    private static final ResourceLocation ALLOW = createIdentifier("widget/side_button/storage/filter_mode/allow");
+    private static final ResourceLocation BLOCK = createIdentifier("widget/side_button/storage/filter_mode/block");
 
     private final ClientProperty<FilterMode> property;
     private final Component helpAllow;
@@ -56,7 +57,7 @@ public class FilterModeSideButtonWidget extends AbstractSideButtonWidget {
     }
 
     @Override
-    protected Identifier getSprite() {
+    protected ResourceLocation getSprite() {
         return property.getValue() == FilterMode.BLOCK ? BLOCK : ALLOW;
     }
 

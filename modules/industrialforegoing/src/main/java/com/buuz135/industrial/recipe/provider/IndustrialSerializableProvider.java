@@ -20,6 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.buuz135.industrial.recipe.provider;
 
 import com.buuz135.industrial.module.ModuleCore;
@@ -128,7 +129,7 @@ public class IndustrialSerializableProvider {
 
     }
 
-    /*public void save(RecipeOutput consumerIn, Recipe recipe, Identifier id)
+    /*public void save(RecipeOutput consumerIn, Recipe recipe, ResourceLocation id)
     {
         this.validate(id);
 
@@ -138,7 +139,7 @@ public class IndustrialSerializableProvider {
                 .rewards(AdvancementRewards.Builder.recipe(id))
                 .requirements(AdvancementRequirements.Strategy.OR);
         criteria.forEach(advancementBuilder::addCriterion);
-        Identifier advancementId = id.withPrefix("recipes/" + category.getFolderName() + "/" );
+        ResourceLocation advancementId = id.withPrefix("recipes/" + category.getFolderName() + "/" );
 
 
 

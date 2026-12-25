@@ -5,10 +5,11 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.hrznstudio.titanium.block_network;
 
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -19,12 +20,12 @@ import java.util.Map;
 public class NetworkRegistry {
     public static final NetworkRegistry INSTANCE = new NetworkRegistry();
     private static final Logger LOGGER = LogManager.getLogger(NetworkRegistry.class);
-    private final Map<Identifier, NetworkFactory> factories = new HashMap<>();
+    private final Map<ResourceLocation, NetworkFactory> factories = new HashMap<>();
 
     private NetworkRegistry() {
     }
 
-    public void addFactory(Identifier type, NetworkFactory factory) {
+    public void addFactory(ResourceLocation type, NetworkFactory factory) {
         if (factories.containsKey(type)) {
             throw new RuntimeException("Cannot register duplicate network type " + type.toString());
         }
@@ -35,7 +36,7 @@ public class NetworkRegistry {
     }
 
     @Nullable
-    public NetworkFactory getFactory(Identifier type) {
+    public NetworkFactory getFactory(ResourceLocation type) {
         return factories.get(type);
     }
 }

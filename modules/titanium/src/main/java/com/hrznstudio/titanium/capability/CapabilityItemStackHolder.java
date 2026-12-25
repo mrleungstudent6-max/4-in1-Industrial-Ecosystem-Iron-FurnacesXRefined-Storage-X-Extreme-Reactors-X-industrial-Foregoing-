@@ -5,13 +5,14 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.hrznstudio.titanium.capability;
 
 import com.hrznstudio.titanium.Titanium;
 import com.hrznstudio.titanium.api.capability.IStackHolder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.capabilities.ItemCapability;
 
 public class CapabilityItemStackHolder {
-    public static final ItemCapability<IStackHolder, Void> ITEMSTACK_HOLDER_CAPABILITY = ItemCapability.createVoid(Identifier.fromNamespaceAndPath(Titanium.MODID, "stackholder"), IStackHolder.class);
+    public static final ItemCapability<IStackHolder, Void> ITEMSTACK_HOLDER_CAPABILITY = ItemCapability.createVoid(ResourceLocation.fromNamespaceAndPath(Titanium.MODID, "stackholder"), IStackHolder.class);
 }

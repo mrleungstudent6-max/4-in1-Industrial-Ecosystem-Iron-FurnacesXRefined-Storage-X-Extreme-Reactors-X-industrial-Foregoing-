@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.api;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -13,7 +14,7 @@ import java.util.Set;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
@@ -67,17 +68,17 @@ public class RefinedStorageClientApiProxy implements RefinedStorageClientApi {
     }
 
     @Override
-    public void registerDiskModel(final Item item, final Identifier model) {
+    public void registerDiskModel(final Item item, final ResourceLocation model) {
         ensureLoaded().registerDiskModel(item, model);
     }
 
     @Override
-    public Set<Identifier> getDiskModels() {
+    public Set<ResourceLocation> getDiskModels() {
         return ensureLoaded().getDiskModels();
     }
 
     @Override
-    public Map<Item, Identifier> getDiskModelsByItem() {
+    public Map<Item, ResourceLocation> getDiskModelsByItem() {
         return ensureLoaded().getDiskModelsByItem();
     }
 

@@ -25,7 +25,7 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -110,7 +110,7 @@ class DiskDriveBlockStateModel implements BlockStateModel {
             if (disks[i].state() == StorageState.NONE) {
                 return null;
             }
-            final Identifier model = RefinedStorageClientApi.INSTANCE.getDiskModelsByItem().get(disks[i].item());
+            final ResourceLocation model = RefinedStorageClientApi.INSTANCE.getDiskModelsByItem().get(disks[i].item());
             if (model == null) {
                 return null;
             }

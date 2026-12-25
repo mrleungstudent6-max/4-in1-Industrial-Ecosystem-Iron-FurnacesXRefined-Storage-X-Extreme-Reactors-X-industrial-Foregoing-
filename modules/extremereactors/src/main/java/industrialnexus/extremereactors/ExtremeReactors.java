@@ -4,7 +4,7 @@ import industrialnexus.extremereactors.computer.ComputerCraft;
 import industrialnexus.extremereactors.machine.MachineManager;
 import industrialnexus.extremereactors.mekanism.Mekanism;
 import industrialnexus.extremereactors.net.Payloads;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.ModContainer;
@@ -38,8 +38,8 @@ public final class ExtremeReactors {
                 Content.FLUIDIZER_SOLID_RECIPE.get(), Content.FLUIDIZER_SOLID_MIX_RECIPE.get(), Content.FLUIDIZER_FLUID_MIX_RECIPE.get()));
     }
 
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(ID, path);
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(ID, path);
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {

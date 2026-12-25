@@ -858,7 +858,7 @@ public class ModInitializerImpl extends AbstractModInitializer implements ModIni
     private void registerRecipeSync() {
         for (final var entry : BuiltInRegistries.RECIPE_SERIALIZER.entrySet()) {
             final ResourceKey<RecipeSerializer<?>> resourceKey = entry.getKey();
-            if (resourceKey.identifier().getNamespace().equals("minecraft")) {
+            if (resourceKey.location().getNamespace().equals("minecraft")) {
                 final RecipeSerializer<?> serializer = entry.getValue();
                 try {
                     RecipeSynchronization.synchronizeRecipeSerializer(serializer);

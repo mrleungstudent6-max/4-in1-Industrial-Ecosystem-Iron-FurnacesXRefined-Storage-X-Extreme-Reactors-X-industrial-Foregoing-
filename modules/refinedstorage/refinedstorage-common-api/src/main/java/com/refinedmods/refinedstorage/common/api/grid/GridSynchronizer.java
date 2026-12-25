@@ -1,8 +1,9 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.api.grid;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.apiguardian.api.API;
 import org.jspecify.annotations.Nullable;
 
@@ -17,5 +18,5 @@ public interface GridSynchronizer {
     @Nullable
     String getTextToSynchronizeToGrid();
 
-    Identifier getSprite();
+    ResourceLocation getSprite();
 }

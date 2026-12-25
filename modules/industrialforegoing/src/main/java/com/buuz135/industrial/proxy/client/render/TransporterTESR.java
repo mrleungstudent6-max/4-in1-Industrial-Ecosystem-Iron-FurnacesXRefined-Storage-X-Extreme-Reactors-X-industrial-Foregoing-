@@ -35,12 +35,11 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -52,9 +51,9 @@ import java.util.List;
 
 public class TransporterTESR implements BlockEntityRenderer<TransporterTile, TransporterTESR.State> {
 
-    public static Identifier TEXTURE = Identifier.fromNamespaceAndPath("industrialforegoing", "textures/block/transporters/particle.png");
+    public static ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("industrialforegoing", "textures/block/transporters/particle.png");
 
-    private static final RenderType TYPE = RenderTypes.text(TEXTURE);
+    private static final RenderType TYPE = RenderType.text(TEXTURE);
 
     public TransporterTESR(BlockEntityRendererProvider.Context context) {
     }
@@ -130,7 +129,7 @@ public class TransporterTESR implements BlockEntityRenderer<TransporterTile, Tra
                         || target.getFactory() != source.getFactory()) continue;
                 for (int step = 0; step < TransporterItemType.QUEUE_SIZE; step++) {
                     var position = getPath(from, to, step - 1 + partialTick, partialTick);
-                    int color = ARGB.linearLerp(step / (float) TransporterItemType.QUEUE_SIZE, 0xFF00FFFF, 0xFF6800FF);
+                    int color = ARGB.lerp(step / (float) TransporterItemType.QUEUE_SIZE, 0xFF00FFFF, 0xFF6800FF);
                     if (target instanceof TransporterItemType items) {
                         var stack = items.getTransferredItem(from, step);
                         if (stack.isEmpty()) {

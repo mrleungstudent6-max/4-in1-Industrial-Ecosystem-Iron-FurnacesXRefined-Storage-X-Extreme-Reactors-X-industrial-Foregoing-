@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.hrznstudio.titanium.network;
 
 import com.hrznstudio.titanium.network.locator.LocatorFactory;
@@ -21,7 +22,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -74,11 +75,11 @@ public class CompoundSerializableDataHandler {
         map(ClientboundBlockEntityDataPacket.class, CompoundSerializableDataHandler::readUpdatePacket, CompoundSerializableDataHandler::writeUpdatePacket);
         map(LocatorInstance.class, LocatorFactory::readPacketBuffer, LocatorFactory::writePacketBuffer);
         map(Ingredient.class, Ingredient.CONTENTS_STREAM_CODEC);
-        map(Block.class, buf -> BuiltInRegistries.BLOCK.getValue(buf.readIdentifier()), (buf, block) -> buf.writeIdentifier(BuiltInRegistries.BLOCK.getKey(block)));
+        map(Block.class, buf -> BuiltInRegistries.BLOCK.getValue(buf.readResourceLocation()), (buf, block) -> buf.writeResourceLocation(BuiltInRegistries.BLOCK.getKey(block)));
         map(Ingredient[].class, CompoundSerializableDataHandler::readIngredientArray, CompoundSerializableDataHandler::writeIngredientArray);
         map(ResourceKey.class, CompoundSerializableDataHandler::readRegistryKey, CompoundSerializableDataHandler::writeRegistryKey);
         map(ResourceKey[].class, CompoundSerializableDataHandler::readRegistryArray, CompoundSerializableDataHandler::writeRegistryArray);
-        map(Identifier.class, FriendlyByteBuf::readIdentifier, FriendlyByteBuf::writeIdentifier);
+        map(ResourceLocation.class, FriendlyByteBuf::readResourceLocation, FriendlyByteBuf::writeResourceLocation);
 
     }
 
@@ -108,12 +109,12 @@ public class CompoundSerializableDataHandler {
     }
 
     public static ResourceKey<?> readRegistryKey(FriendlyByteBuf buffer) {
-        return ResourceKey.create(ResourceKey.createRegistryKey(buffer.readIdentifier()), buffer.readIdentifier());
+        return ResourceKey.create(ResourceKey.createRegistryKey(buffer.readResourceLocation()), buffer.readResourceLocation());
     }
 
     public static void writeRegistryKey(FriendlyByteBuf buffer, ResourceKey<?> biome) {
-        buffer.writeIdentifier(biome.registry());
-        buffer.writeIdentifier(biome.identifier());
+        buffer.writeResourceLocation(biome.registry());
+        buffer.writeResourceLocation(biome.location());
     }
 
     private static void writeUpdatePacket(RegistryFriendlyByteBuf buf, ClientboundBlockEntityDataPacket packet) {

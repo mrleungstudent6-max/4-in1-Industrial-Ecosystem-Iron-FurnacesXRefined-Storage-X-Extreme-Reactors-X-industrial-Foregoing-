@@ -21,7 +21,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPosition
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
@@ -33,7 +33,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTr
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridContainerMenu> {
-    private static final Identifier TEXTURE = createIdentifier("textures/gui/crafting_grid.png");
+    private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/crafting_grid.png");
 
     private static final WidgetSprites CLEAR_BUTTON_TO_PLAYER_INVENTORY_SPRITES = new WidgetSprites(
         createIdentifier("widget/move_down"),
@@ -47,7 +47,7 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
         createIdentifier("widget/move_up_focused"),
         createIdentifier("widget/move_up_disabled")
     );
-    private static final Identifier CRAFTING_MATRIX_FILTERING_SLOT_HIGHLIGHT = createIdentifier(
+    private static final ResourceLocation CRAFTING_MATRIX_FILTERING_SLOT_HIGHLIGHT = createIdentifier(
         "crafting_grid/crafting_matrix_filtering_slot_highlight"
     );
 
@@ -199,7 +199,7 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return TEXTURE;
     }
 

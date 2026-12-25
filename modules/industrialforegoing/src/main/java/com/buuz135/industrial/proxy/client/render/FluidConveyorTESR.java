@@ -33,7 +33,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.Direction;
@@ -70,7 +70,7 @@ public class FluidConveyorTESR implements BlockEntityRenderer<ConveyorTile, Flui
         pose.mulPose(Axis.YP.rotationDegrees(-state.facing.toYRot()));
         pose.translate(-0.5, 0, -0.5);
         int light = state.lightCoords;
-        collector.submitCustomGeometry(pose, RenderTypes.text(TextureAtlas.LOCATION_BLOCKS), (transform, buffer) -> {
+        collector.submitCustomGeometry(pose, RenderType.text(TextureAtlas.LOCATION_BLOCKS), (transform, buffer) -> {
             float y = 3 / 32F;
             float left = 1 / 16F;
             float right = 15 / 16F;

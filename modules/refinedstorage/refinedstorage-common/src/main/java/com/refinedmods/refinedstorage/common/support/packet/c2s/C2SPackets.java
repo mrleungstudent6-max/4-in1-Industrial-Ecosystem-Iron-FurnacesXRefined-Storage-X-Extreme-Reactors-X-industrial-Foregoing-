@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.support.packet.c2s;
 
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
@@ -17,7 +18,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.apiguardian.api.API;
 
@@ -104,7 +105,7 @@ public final class C2SPackets {
     }
 
     public static void sendPatternGridAllowedAlternativesChange(final int slotIndex,
-                                                                final Set<Identifier> ids) {
+                                                                final Set<ResourceLocation> ids) {
         Platform.INSTANCE.sendPacketToServer(new PatternGridAllowedAlternativesChangePacket(slotIndex, ids));
     }
 

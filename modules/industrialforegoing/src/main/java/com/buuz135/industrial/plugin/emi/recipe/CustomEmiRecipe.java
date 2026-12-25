@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.buuz135.industrial.plugin.emi.recipe;
 
 import com.buuz135.industrial.utils.FluidUtils;
@@ -6,7 +7,7 @@ import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -17,12 +18,12 @@ import java.util.*;
 
 public abstract class CustomEmiRecipe implements EmiRecipe {
 
-    private final Identifier id;
+    private final ResourceLocation id;
     private final List<EmiIngredient> ingredients;
     private final EmiRecipeCategory category;
     private final List<EmiStack> output;
 
-    protected CustomEmiRecipe(Identifier id, EmiRecipeCategory category, List<EmiIngredient> ingredients, List<EmiStack> output) {
+    protected CustomEmiRecipe(ResourceLocation id, EmiRecipeCategory category, List<EmiIngredient> ingredients, List<EmiStack> output) {
         this.id = id;
         this.ingredients = ingredients;
         this.category = category;
@@ -76,7 +77,7 @@ public abstract class CustomEmiRecipe implements EmiRecipe {
     }
 
     @Override
-    public @Nullable Identifier getId() {
+    public @Nullable ResourceLocation getId() {
         return id;
     }
 

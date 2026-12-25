@@ -33,22 +33,22 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 
 public class InfinityNukeRenderer extends EntityRenderer<InfinityNukeEntity, InfinityNukeRenderer.State> {
 
-    public static final Identifier NUKE = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/entity/infinity_nuke_entity.png");
+    public static final ResourceLocation NUKE = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/entity/infinity_nuke_entity.png");
     private final InfinityNukeModel nukeModel;
     private final InfinityNukeModelArmed nukeModelArmed;
     private final InfinityNukeModelArmed nukeModelArmedBig;
 
-    public static final ModelLayerLocation NUKE_LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "infinity_nuke_entity"), "main");
-    public static final ModelLayerLocation NUKE_ARMED_LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "infinity_nuke_entity"), "armed");
-    public static final ModelLayerLocation NUKE_ARMED_BIG_LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "infinity_nuke_entity"), "armed_big");
+    public static final ModelLayerLocation NUKE_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "infinity_nuke_entity"), "main");
+    public static final ModelLayerLocation NUKE_ARMED_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "infinity_nuke_entity"), "armed");
+    public static final ModelLayerLocation NUKE_ARMED_BIG_LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "infinity_nuke_entity"), "armed_big");
 
 
     public InfinityNukeRenderer(EntityRendererProvider.Context p_174008_) {
@@ -85,7 +85,7 @@ public class InfinityNukeRenderer extends EntityRenderer<InfinityNukeEntity, Inf
         collector.submitModel(state.armed ? nukeModelArmed : nukeModel, Unit.INSTANCE, pose, (state.armed ? nukeModelArmed : nukeModel).renderType(NUKE), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
         if (state.exploding) {
             float offset = (state.ageInTicks + 10) * state.ticksExploding / 50000.0F;
-            var swirl = RenderTypes.energySwirl(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial_clean.png"), offset, offset);
+            var swirl = RenderType.energySwirl(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial_clean.png"), offset, offset);
             collector.order(1).submitModel(nukeModelArmedBig, Unit.INSTANCE, pose, swirl, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
         }
         pose.popPose();

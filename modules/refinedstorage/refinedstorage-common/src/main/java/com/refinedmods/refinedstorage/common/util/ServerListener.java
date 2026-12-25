@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.util;
 
 import java.util.ArrayDeque;
@@ -51,7 +52,7 @@ public final class ServerListener {
             0L,
             TimeUnit.MILLISECONDS,
             new LinkedBlockingQueue<>(AUTOCRAFTING_MAX_QUEUED_REQUESTS),
-            BasicThreadFactory.builder().namingPattern("refinedstorage-autocrafting-%d").build(),
+            new BasicThreadFactory.Builder().namingPattern("refinedstorage-autocrafting-%d").build(),
             new ThreadPoolExecutor.AbortPolicy()
         );
     }

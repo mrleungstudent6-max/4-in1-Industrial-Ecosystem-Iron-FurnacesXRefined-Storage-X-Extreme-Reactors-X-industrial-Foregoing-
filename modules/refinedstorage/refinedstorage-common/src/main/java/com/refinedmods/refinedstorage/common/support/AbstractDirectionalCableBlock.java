@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.support;
 
 import com.refinedmods.refinedstorage.common.Platform;
@@ -11,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
@@ -36,7 +37,7 @@ public abstract class AbstractDirectionalCableBlock extends AbstractDirectionalB
     implements SimpleWaterloggedBlock {
     private final ConcurrentHashMap<DirectionalCacheShapeCacheKey, VoxelShape> shapeCache;
 
-    protected AbstractDirectionalCableBlock(final Identifier id,
+    protected AbstractDirectionalCableBlock(final ResourceLocation id,
                                             final ConcurrentHashMap<DirectionalCacheShapeCacheKey, VoxelShape>
                                                 shapeCache) {
         super(BlockProperties.cable(id));

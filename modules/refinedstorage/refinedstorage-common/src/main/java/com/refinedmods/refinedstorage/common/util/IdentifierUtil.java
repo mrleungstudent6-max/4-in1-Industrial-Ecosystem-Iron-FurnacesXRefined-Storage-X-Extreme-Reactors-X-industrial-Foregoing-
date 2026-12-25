@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.refinedmods.refinedstorage.common.util;
 
 import java.math.RoundingMode;
@@ -8,7 +9,7 @@ import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 
 public final class IdentifierUtil {
@@ -34,8 +35,8 @@ public final class IdentifierUtil {
     private IdentifierUtil() {
     }
 
-    public static Identifier createIdentifier(final String value) {
-        return Identifier.fromNamespaceAndPath(MOD_ID, value);
+    public static ResourceLocation createIdentifier(final String value) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, value);
     }
 
     public static String createTranslationKey(final String category, final String value) {
@@ -73,9 +74,9 @@ public final class IdentifierUtil {
 
     // https://github.com/emilyploszaj/emi/blob/ee35c78b0f5b0b1e91cc0ba1571df8dcd88cbef3/xplat/src/main/java/dev/emi/emi/registry/EmiTags.java#L174
     public static String getTagTranslationKey(final TagKey<?> key) {
-        final Identifier registry = key.registry().identifier();
+        final ResourceLocation registry = key.registry().location();
         final String fixedPath = registry.getPath().replace('/', '.');
-        if (registry.getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) {
+        if (registry.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE)) {
             return getTagTranslationKey("tag.%s.".formatted(fixedPath), key.location());
         }
         return getTagTranslationKey(
@@ -84,7 +85,7 @@ public final class IdentifierUtil {
         );
     }
 
-    private static String getTagTranslationKey(final String prefix, final Identifier id) {
+    private static String getTagTranslationKey(final String prefix, final ResourceLocation id) {
         final String fixedPath = id.getPath().replace('/', '.');
         return prefix + id.getNamespace() + "." + fixedPath;
     }

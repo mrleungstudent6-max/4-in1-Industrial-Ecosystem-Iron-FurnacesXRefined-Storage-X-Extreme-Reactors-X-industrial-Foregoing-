@@ -30,7 +30,7 @@ import com.hrznstudio.titanium.client.screen.addon.LockableOverlayAddon;
 import com.hrznstudio.titanium.client.screen.container.BasicAddonScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShapeRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -73,14 +73,13 @@ public class IFClientEvents {
 
         var camera = event.getCamera().position();
         var outline = event.getLevelRenderState().blockOutlineRenderState;
-        int color = outline != null && outline.highContrast() ? 0xFF580061 : ARGB.black(89);
-        float width = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
+        int color = outline != null && outline.highContrast() ? 0xFF580061 : ARGB.color(89, 0);
         event.addCustomRenderer((state, buffer, poses, translucent, levelState) -> {
-            var lines = buffer.getBuffer(RenderTypes.lines());
+            var lines = buffer.getBuffer(RenderType.lines());
             for (var entry : outlines) {
                 var pos = entry.pos();
                 ShapeRenderer.renderShape(poses, lines, entry.shape(), pos.getX() - camera.x, pos.getY() - camera.y,
-                        pos.getZ() - camera.z, color, width);
+                        pos.getZ() - camera.z, color);
             }
             return true;
         });

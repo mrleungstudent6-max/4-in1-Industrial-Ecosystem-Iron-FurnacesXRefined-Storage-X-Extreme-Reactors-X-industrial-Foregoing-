@@ -5,17 +5,18 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package com.hrznstudio.titanium.recipe.generator;
 
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
-import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -30,7 +31,7 @@ import java.util.List;
 public class TitaniumShapedRecipeBuilder {
     private final ShapedRecipeBuilder delegate;
     private final List<ICondition> conditions = new ArrayList<>();
-    private Identifier resourceLocation;
+    private ResourceLocation resourceLocation;
     private boolean criterion;
 
     public TitaniumShapedRecipeBuilder(HolderGetter<Item> items, RecipeCategory category, ItemLike result, int count) {
@@ -75,7 +76,7 @@ public class TitaniumShapedRecipeBuilder {
         return this;
     }
 
-    public TitaniumShapedRecipeBuilder setName(Identifier resourceLocation) {
+    public TitaniumShapedRecipeBuilder setName(ResourceLocation resourceLocation) {
         this.resourceLocation = resourceLocation;
         return this;
     }

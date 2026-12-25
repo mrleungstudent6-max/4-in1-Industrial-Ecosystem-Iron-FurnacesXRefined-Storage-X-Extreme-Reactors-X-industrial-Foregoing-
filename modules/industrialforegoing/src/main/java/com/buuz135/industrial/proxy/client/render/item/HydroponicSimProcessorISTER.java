@@ -52,7 +52,7 @@ public record HydroponicSimProcessorISTER(ItemModel base) implements ItemModel {
         }
 
         @Override
-        public void getExtents(java.util.function.Consumer<org.joml.Vector3fc> output) {
+        public void getExtents(java.util.Set<org.joml.Vector3f> output) {
         }
 
         @Override

@@ -8,7 +8,7 @@ import com.refinedmods.refinedstorage.common.support.widget.ProgressWidget;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import org.jspecify.annotations.Nullable;
 
@@ -19,12 +19,12 @@ public class PortableGridScreen extends AbstractGridScreen<AbstractPortableGridC
     private static final int DISK_SLOT_WIDTH = 30;
     private static final int DISK_SLOT_HEIGHT = 26;
 
-    private static final Identifier ENERGY_AND_DISK_SLOT_TEXTURE = createIdentifier("textures/gui/portable_grid.png");
-    private static final Identifier NO_ENERGY_TEXTURE = createIdentifier("textures/gui/grid.png");
+    private static final ResourceLocation ENERGY_AND_DISK_SLOT_TEXTURE = createIdentifier("textures/gui/portable_grid.png");
+    private static final ResourceLocation NO_ENERGY_TEXTURE = createIdentifier("textures/gui/grid.png");
 
     @Nullable
     private ProgressWidget progressWidget;
-    private final Identifier texture;
+    private final ResourceLocation texture;
 
     public PortableGridScreen(final AbstractPortableGridContainerMenu menu,
                               final Inventory inventory,
@@ -94,7 +94,7 @@ public class PortableGridScreen extends AbstractGridScreen<AbstractPortableGridC
     }
 
     @Override
-    protected Identifier getTexture() {
+    protected ResourceLocation getTexture() {
         return texture;
     }
 }

@@ -15,16 +15,16 @@ import java.util.UUID;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
-import com.mojang.math.OctahedralGroup;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -33,9 +33,9 @@ import org.lwjgl.glfw.GLFW;
 
 public final class ClientPlatformUtil {
     private static final SystemToast.SystemToastId MESSAGE_TOAST_ID = new SystemToast.SystemToastId();
-    private static final Identifier SLOT_HIGHLIGHT_BACK_SPRITE = Identifier.withDefaultNamespace(
+    private static final ResourceLocation SLOT_HIGHLIGHT_BACK_SPRITE = ResourceLocation.withDefaultNamespace(
         "container/slot_highlight_back");
-    private static final Identifier SLOT_HIGHLIGHT_FRONT_SPRITE = Identifier.withDefaultNamespace(
+    private static final ResourceLocation SLOT_HIGHLIGHT_FRONT_SPRITE = ResourceLocation.withDefaultNamespace(
         "container/slot_highlight_front");
 
     private ClientPlatformUtil() {
@@ -107,20 +107,27 @@ public final class ClientPlatformUtil {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, x - 4, y - 4, 24, 24);
     }
 
+    public static void renderButtonBackground(final GuiGraphics graphics, final AbstractWidget button) {
+        final String name = !button.active ? "widget/button_disabled"
+            : button.isHoveredOrFocused() ? "widget/button_highlighted" : "widget/button";
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ResourceLocation.withDefaultNamespace(name),
+            button.getX(), button.getY(), button.getWidth(), button.getHeight());
+    }
+
     public static BlockModelRotation getRotation(final OrientedDirection direction) {
         return switch (direction) {
-            case NORTH -> BlockModelRotation.get(OctahedralGroup.IDENTITY);
-            case EAST -> BlockModelRotation.get(OctahedralGroup.ROT_90_Y_NEG);
-            case SOUTH -> BlockModelRotation.get(OctahedralGroup.ROT_180_FACE_XZ);
-            case WEST -> BlockModelRotation.get(OctahedralGroup.ROT_90_Y_POS);
-            case UP_NORTH -> BlockModelRotation.get(OctahedralGroup.ROT_180_EDGE_YZ_NEG);
-            case UP_EAST -> BlockModelRotation.get(OctahedralGroup.ROT_120_PPN);
-            case UP_SOUTH -> BlockModelRotation.get(OctahedralGroup.ROT_90_X_POS);
-            case UP_WEST -> BlockModelRotation.get(OctahedralGroup.ROT_120_PNP);
-            case DOWN_NORTH -> BlockModelRotation.get(OctahedralGroup.ROT_90_X_NEG);
-            case DOWN_EAST -> BlockModelRotation.get(OctahedralGroup.ROT_120_NNN);
-            case DOWN_SOUTH -> BlockModelRotation.get(OctahedralGroup.ROT_180_EDGE_YZ_POS);
-            case DOWN_WEST -> BlockModelRotation.get(OctahedralGroup.ROT_120_NPP);
+            case NORTH -> BlockModelRotation.X0_Y0;
+            case EAST -> BlockModelRotation.X0_Y90;
+            case SOUTH -> BlockModelRotation.X0_Y180;
+            case WEST -> BlockModelRotation.X0_Y270;
+            case UP_NORTH -> BlockModelRotation.X270_Y180;
+            case UP_EAST -> BlockModelRotation.X270_Y270;
+            case UP_SOUTH -> BlockModelRotation.X270_Y0;
+            case UP_WEST -> BlockModelRotation.X270_Y90;
+            case DOWN_NORTH -> BlockModelRotation.X90_Y0;
+            case DOWN_EAST -> BlockModelRotation.X90_Y90;
+            case DOWN_SOUTH -> BlockModelRotation.X90_Y180;
+            case DOWN_WEST -> BlockModelRotation.X90_Y270;
         };
     }
 

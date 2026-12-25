@@ -8,15 +8,15 @@ import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 class ActiveInactiveCablePart implements CablePart {
-    private final Identifier activeModel;
-    private final Identifier inactiveModel;
+    private final ResourceLocation activeModel;
+    private final ResourceLocation inactiveModel;
 
-    ActiveInactiveCablePart(final Identifier activeModel, final Identifier inactiveModel) {
+    ActiveInactiveCablePart(final ResourceLocation activeModel, final ResourceLocation inactiveModel) {
         this.activeModel = activeModel;
         this.inactiveModel = inactiveModel;
     }
@@ -37,7 +37,7 @@ class ActiveInactiveCablePart implements CablePart {
         return false;
     }
 
-    private record OperationKey(Direction direction, Identifier model)
+    private record OperationKey(Direction direction, ResourceLocation model)
         implements ModelBaker.SharedOperationKey<BlockModelPart> {
         @Override
         public BlockModelPart compute(final ModelBaker modelBaker) {

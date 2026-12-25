@@ -7,19 +7,19 @@ modId="refinedstorage"
 version="${version}"
 displayName="Refined Storage"
 authors="Refined Mods"
-description='''Refined Storage is a mass storage mod for Minecraft that offers the player a network-based storage system, allowing them to store items and fluids on a massively expandable device network. Unofficial port to Minecraft 1.21.11 and Forge by Industrial Nexus.'''
+description='''Refined Storage is a mass storage mod for Minecraft that offers the player a network-based storage system, allowing them to store items and fluids on a massively expandable device network. Unofficial port to Minecraft 1.21.10 and Forge by Industrial Nexus.'''
 
 [[dependencies.refinedstorage]]
 modId="forge"
 mandatory=true
-versionRange="[61.0.0,)"
+versionRange="[60.1.0,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.refinedstorage]]
 modId="minecraft"
 mandatory=true
-versionRange="[${minecraft}]"
+versionRange="[1.21.10]"
 ordering="NONE"
 side="BOTH"
 

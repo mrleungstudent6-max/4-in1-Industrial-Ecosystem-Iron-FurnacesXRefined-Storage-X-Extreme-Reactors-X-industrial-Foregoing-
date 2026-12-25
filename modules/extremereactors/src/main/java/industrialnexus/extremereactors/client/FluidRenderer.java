@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -43,7 +43,7 @@ final class FluidRenderer implements BlockEntityRenderer<PartEntity, FluidRender
         state.box = entity.shown().getIntArray("box").filter(b -> b.length == 6).orElse(null);
         if (state.box != null) {
             state.level = entity.shown().getIntOr("level", 0) / 100f;
-            var fluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(entity.shown().getStringOr("fluid", "minecraft:water")));
+            var fluid = BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(entity.shown().getStringOr("fluid", "minecraft:water")));
             var stack = new FluidStack(fluid, 1);
             var extensions = IClientFluidTypeExtensions.of(fluid);
             state.sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(extensions.getStillTexture(stack));

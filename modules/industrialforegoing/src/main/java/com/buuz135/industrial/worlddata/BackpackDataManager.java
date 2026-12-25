@@ -28,7 +28,7 @@ import com.buuz135.industrial.utils.Reference;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -58,8 +58,8 @@ public class BackpackDataManager extends SavedData {
     public static final String NAME = "IFBackpack";
     private static final SavedDataType<BackpackDataManager> TYPE = new SavedDataType<>(
             NAME, level -> new BackpackDataManager(),
-            level -> CompoundTag.CODEC.xmap(tag -> load(level.registryAccess(), tag),
-                    data -> data.save(new CompoundTag(), level.registryAccess())));
+            level -> CompoundTag.CODEC.xmap(tag -> load(level.levelOrThrow().registryAccess(), tag),
+                    data -> data.save(new CompoundTag(), level.levelOrThrow().registryAccess())));
 
     public static final int SLOT_AMOUNT = 4 * 8;
     public HashMap<String, BackpackItemHandler> itemHandlers;

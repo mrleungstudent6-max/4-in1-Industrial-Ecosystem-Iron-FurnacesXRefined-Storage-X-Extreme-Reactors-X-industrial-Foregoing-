@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.TooltipFlag;
 import org.jspecify.annotations.Nullable;
 
@@ -62,7 +62,7 @@ final class ReactantType implements IIngredientType<Reactant>, IIngredientHelper
     }
 
     @Override
-    public Identifier getIdentifier(Reactant reactant) {
+    public ResourceLocation getResourceLocation(Reactant reactant) {
         return ExtremeReactors.id("reactant_" + reactant.id);
     }
 

@@ -8,7 +8,7 @@ import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -47,9 +47,9 @@ class PatternTypeButton extends CustomButton {
     }
 
     @Override
-    public void renderContents(final GuiGraphics graphics, final int x, final int y,
+    public void renderWidget(final GuiGraphics graphics, final int x, final int y,
                                 final float partialTicks) {
-        final Identifier location = sprites.get(isActive(), isHovered() || selected);
+        final ResourceLocation location = sprites.get(isActive(), isHovered() || selected);
         graphics.blitSprite(GUI_TEXTURED, location, getX(), getY(), width, height);
         graphics.renderItem(icon, getX(), getY());
     }

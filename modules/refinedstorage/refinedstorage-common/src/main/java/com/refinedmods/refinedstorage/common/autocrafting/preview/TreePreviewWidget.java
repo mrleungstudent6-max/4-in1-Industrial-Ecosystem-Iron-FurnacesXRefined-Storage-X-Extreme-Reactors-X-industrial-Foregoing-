@@ -24,7 +24,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
@@ -33,17 +33,17 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTr
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 class TreePreviewWidget extends AbstractWidget {
-    private static final Identifier BACKGROUND = createIdentifier("autocrafting_preview/tree_background");
-    private static final Identifier NODE_BACKGROUND = createIdentifier("autocrafting_preview/tree_node");
-    private static final Identifier NODE_BACKGROUND_HOVER =
+    private static final ResourceLocation BACKGROUND = createIdentifier("autocrafting_preview/tree_background");
+    private static final ResourceLocation NODE_BACKGROUND = createIdentifier("autocrafting_preview/tree_node");
+    private static final ResourceLocation NODE_BACKGROUND_HOVER =
         createIdentifier("autocrafting_preview/tree_node_hover");
-    private static final Identifier CRAFTING_NODE_BACKGROUND =
+    private static final ResourceLocation CRAFTING_NODE_BACKGROUND =
         createIdentifier("autocrafting_preview/tree_node_crafting");
-    private static final Identifier CRAFTING_NODE_BACKGROUND_HOVER =
+    private static final ResourceLocation CRAFTING_NODE_BACKGROUND_HOVER =
         createIdentifier("autocrafting_preview/tree_node_crafting_hover");
-    private static final Identifier MISSING_NODE_BACKGROUND =
+    private static final ResourceLocation MISSING_NODE_BACKGROUND =
         createIdentifier("autocrafting_preview/tree_node_missing");
-    private static final Identifier MISSING_NODE_BACKGROUND_HOVER =
+    private static final ResourceLocation MISSING_NODE_BACKGROUND_HOVER =
         createIdentifier("autocrafting_preview/tree_node_missing_hover");
 
     private static final double MIN_ZOOM = 0.5;
@@ -195,7 +195,7 @@ class TreePreviewWidget extends AbstractWidget {
             }
             graphics.setTooltipForNextFrame(getTooltip(node, rendering), (int) mouseX, (int) mouseY);
         }
-        final Identifier background = getNodeBackground(node, hovering);
+        final ResourceLocation background = getNodeBackground(node, hovering);
         graphics.blitSprite(GUI_TEXTURED, background, (int) bounds.x, (int) bounds.y,
             (int) bounds.width, (int) bounds.height);
         rendering.render(node.getResource(), graphics, (int) bounds.x + 5, (int) bounds.y + 5);
@@ -222,7 +222,7 @@ class TreePreviewWidget extends AbstractWidget {
         node.getChildren().forEach(this::calculateActiveNodes);
     }
 
-    private static Identifier getNodeBackground(final TreePreviewNode node, final boolean hovering) {
+    private static ResourceLocation getNodeBackground(final TreePreviewNode node, final boolean hovering) {
         if (node.getMissing() > 0) {
             return hovering ? MISSING_NODE_BACKGROUND_HOVER : MISSING_NODE_BACKGROUND;
         }

@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
 package ironfurnaces.network;
 
 import ironfurnaces.IronFurnaces;
@@ -22,7 +23,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -30,7 +31,7 @@ public record PacketShowConfig(int set) implements CustomPacketPayload {
 
 
 
-    public static final Identifier ID = Identifier.fromNamespaceAndPath(IronFurnaces.MOD_ID, "show_config_packet");
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(IronFurnaces.MOD_ID, "show_config_packet");
     public static final CustomPacketPayload.Type<PacketShowConfig> TYPE = new Type<>(ID);
 
 
