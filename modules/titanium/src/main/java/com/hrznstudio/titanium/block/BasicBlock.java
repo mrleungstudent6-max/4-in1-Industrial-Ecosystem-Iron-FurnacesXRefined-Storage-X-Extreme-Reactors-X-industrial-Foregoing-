@@ -5,6 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): what is in a block falls out when it is removed.
 package com.hrznstudio.titanium.block;
 
 import com.hrznstudio.titanium.api.IRecipeProvider;
@@ -19,7 +20,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -117,7 +117,6 @@ public abstract class BasicBlock extends Block implements IRecipeProvider, IBloc
     @Override
     @SuppressWarnings("deprecation")
     protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel worldIn, BlockPos pos, boolean isMoving) {
-        Containers.dropContents(worldIn, pos, getDynamicDrops(state, worldIn, pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), isMoving));
         worldIn.updateNeighbourForOutputSignal(pos, this);
         super.affectNeighborsAfterRemoval(state, worldIn, pos, isMoving);
     }
