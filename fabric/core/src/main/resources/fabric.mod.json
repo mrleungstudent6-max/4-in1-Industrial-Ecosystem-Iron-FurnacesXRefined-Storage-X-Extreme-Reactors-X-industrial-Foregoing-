@@ -11,5 +11,5 @@
   "languageAdapters": { "industrialnexus": "industrialnexus.core.fabric.ModuleAdapter" },
   "entrypoints": { "main": ["industrialnexus.core.fabric.IndustrialNexus"] },
   "mixins": ["industrialnexus.mixins.json"],
-  "depends": { "fabricloader": ">=0.20.0", "fabric-api": ">=0.76.1", "minecraft": "1.19.2", "java": ">=17" }
+  "depends": { "fabricloader": ">=0.20.0", "fabric": ">=0.58.0", "minecraft": ">=1.19 <=1.19.2", "java": ">=17" }
 }

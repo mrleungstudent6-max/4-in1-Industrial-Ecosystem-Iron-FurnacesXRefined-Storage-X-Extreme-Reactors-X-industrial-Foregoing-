@@ -1,3 +1,4 @@
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.19.2.
 package industrialnexus.port;
 
 import com.google.gson.Gson;
@@ -36,7 +37,7 @@ public final class Data192 {
             try {
                 if (name.equals("fabric.mod.json")) write(out, mod(read(file)));
                 else if (name.equals("pack.mcmeta")) write(out, pack(read(file), forge));
-                else if (forge && name.equals("META-INF/mods.toml")) Files.writeString(out, Files.readString(file).replace("[47.2.0,)", "[43.4.0,)").replace("[1.20.1]", "[1.19.2]"));
+                else if (forge && name.equals("META-INF/mods.toml")) Files.writeString(out, Files.readString(file).replace("[47.2.0,)", "[41.1.0,)").replace("[1.20.1]", "[1.19,1.19.2]"));
                 else if (name.matches("data/[^/]+/recipes/.*\\.json")) {
                     JsonObject recipe = recipe(conditions(read(file)));
                     if (recipe != null) write(out, recipe);
@@ -53,8 +54,10 @@ public final class Data192 {
 
     private static JsonObject mod(JsonObject mod) {
         JsonObject depends = mod.getAsJsonObject("depends");
-        depends.addProperty("minecraft", "1.19.2");
-        depends.addProperty("fabric-api", ">=0.76.1");
+        depends.addProperty("minecraft", ">=1.19 <=1.19.2");
+        depends.remove("fabric-api");
+        // The name that the Fabric API had at first; the later ones for this version answer to it too.
+        depends.addProperty("fabric", ">=0.58.0");
         depends.addProperty("industrialnexus_older", "*");
         return mod;
     }

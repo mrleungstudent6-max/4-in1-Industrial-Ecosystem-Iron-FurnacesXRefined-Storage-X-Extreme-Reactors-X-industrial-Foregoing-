@@ -1,5 +1,7 @@
+// Modified for Industrial Nexus (2026-12): looks items up in a way that 1.19 and 1.19.1 have as well.
 package com.refinedmods.refinedstorage.fabric;
 
+import com.refinedmods.refinedstorage.fabric.support.FixedItemSlot;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -50,7 +52,6 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.fabricmc.fabric.impl.transfer.context.ConstantContainerItemContext;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -364,10 +365,7 @@ public final class PlatformImpl extends AbstractPlatform {
 
     @Override
     public Optional<EnergyStorage> getEnergyStorage(final ItemStack stack) {
-        final ConstantContainerItemContext ctx = new ConstantContainerItemContext(
-            ItemVariant.of(stack),
-            stack.getCount()
-        );
+        final ContainerItemContext ctx = FixedItemSlot.context(stack);
         return Optional.ofNullable(team.reborn.energy.api.EnergyStorage.ITEM.find(stack, ctx))
             .filter(EnergyStorageAdapter.class::isInstance)
             .map(EnergyStorageAdapter.class::cast)

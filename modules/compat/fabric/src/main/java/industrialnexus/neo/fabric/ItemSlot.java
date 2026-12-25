@@ -1,11 +1,11 @@
 package industrialnexus.neo.fabric;
 
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.item.base.SingleItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantStorage;
 import net.minecraft.world.item.ItemStack;
 
 /** An item outside of any inventory, which its own mod may change. */
-final class ItemSlot extends SingleItemStorage {
+final class ItemSlot extends SingleVariantStorage<ItemVariant> {
     private final ItemStack origin;
 
     ItemSlot(ItemStack stack) {
@@ -13,6 +13,9 @@ final class ItemSlot extends SingleItemStorage {
         variant = ItemVariant.of(stack);
         amount = stack.getCount();
     }
+
+    @Override
+    protected ItemVariant getBlankVariant() { return ItemVariant.blank(); }
 
     @Override
     protected long getCapacity(ItemVariant variant) { return 64; }

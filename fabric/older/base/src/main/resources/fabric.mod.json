@@ -14,8 +14,8 @@
   "accessWidener": "industrialnexus-older.accesswidener",
   "depends": {
     "fabricloader": ">=0.16.0",
-    "minecraft": "1.19.2",
-    "fabric-api": "*",
+    "minecraft": ">=1.19 <=1.19.2",
+    "fabric": "*",
     "java": ">=17"
   },
   "custom": { "modmenu": { "badges": ["library"] } }

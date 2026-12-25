@@ -168,7 +168,15 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
-    public ItemStack remainder(ItemStack stack) { return stack.getRecipeRemainder(); }
+    public ItemStack remainder(ItemStack stack) {
+        try {
+            return stack.getRecipeRemainder();
+        } catch (NoSuchMethodError e) {
+            // The Fabric API for Minecraft 1.19 does not know remainders that depend on the stack.
+            var remainder = stack.getItem().getCraftingRemainingItem();
+            return remainder == null ? ItemStack.EMPTY : new ItemStack(remainder);
+        }
+    }
 
     @Override
     public int burnTime(ItemStack stack) { return AbstractFurnaceBlockEntity.getFuel().getOrDefault(stack.getItem(), 0); }

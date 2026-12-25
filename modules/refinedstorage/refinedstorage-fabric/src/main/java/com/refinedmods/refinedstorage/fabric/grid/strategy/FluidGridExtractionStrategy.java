@@ -1,5 +1,7 @@
+// Modified for Industrial Nexus (2026-12): looks items up in a way that 1.19 and 1.19.1 have as well.
 package com.refinedmods.refinedstorage.fabric.grid.strategy;
 
+import com.refinedmods.refinedstorage.fabric.support.FixedItemSlot;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.node.grid.GridExtractMode;
 import com.refinedmods.refinedstorage.api.network.node.grid.GridOperations;
@@ -190,7 +192,7 @@ public class FluidGridExtractionStrategy implements GridExtractionStrategy {
         final StorageView<ItemVariant> view = playerCursorStorage.iterator().next();
         final ItemVariant variant = view.getResource();
         final ItemStack stack = variant.toStack((int) view.getAmount());
-        final ContainerItemContext ctx = ContainerItemContext.withConstant(stack);
+        final ContainerItemContext ctx = FixedItemSlot.context(stack);
         return FluidStorage.ITEM.find(stack, ctx) != null;
     }
 
