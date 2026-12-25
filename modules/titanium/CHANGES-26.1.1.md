@@ -27,6 +27,7 @@ do not run there.
 
 ## Versions
 
+- 4.0.19-nexus.13: what is in the slots of a machine is no longer lost when the machine is removed.
 - 4.0.19-nexus.6: the first one for Minecraft 26.1.1. The numbers before it belong to other versions of Minecraft.
 
 ## What was changed
@@ -44,11 +45,15 @@ were changed.
   (`BasicAddonContainer`, `BasicAddonScreen`).
 - A tank or inventory whose content no longer exists, because the mod it came from was removed, keeps its size and has an empty slot there.
   In the original it gets smaller, and a machine that uses it can crash the world (`FluidTankComponent`, `InventoryComponent`).
+- What is in the slots of a machine falls out when the machine is removed. In the original it is lost: it looks for the block entity after the game removed it
+  (`BasicBlock`, `BasicTile`).
 
 `META-INF/neoforge.mods.toml` says that this is an unofficial version for 26.1.1.
 
 ### Changed files in `src/main`
 
+src/main/java/com/hrznstudio/titanium/block/BasicBlock.java
+src/main/java/com/hrznstudio/titanium/block/tile/BasicTile.java
 src/main/java/com/hrznstudio/titanium/block/tile/ActiveTile.java
 src/main/java/com/hrznstudio/titanium/client/screen/addon/BasicScreenAddon.java
 src/main/java/com/hrznstudio/titanium/client/screen/addon/ItemstackFilterScreenAddon.java
