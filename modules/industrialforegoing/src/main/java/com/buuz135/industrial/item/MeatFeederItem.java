@@ -32,7 +32,6 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -85,8 +84,11 @@ public class MeatFeederItem extends IFCustomItem {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel worldIn, Entity entityIn, EquipmentSlot slot) {
-        super.inventoryTick(stack, worldIn, entityIn, slot);
+    public void inventoryTick(ItemStack stack, Level nexusLevel, Entity entityIn, int slot, boolean selected) {
+        if (!(nexusLevel instanceof ServerLevel worldIn)) {
+            return;
+        }
+        super.inventoryTick(stack, worldIn, entityIn, slot, selected);
         if (!worldIn.isClientSide() && entityIn instanceof Player) {
             Player player = (Player) entityIn;
             if (player.getFoodData().needsFood() || player.getFoodData().getSaturationLevel() < 10) {

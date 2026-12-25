@@ -3,7 +3,7 @@ package industrialnexus.neo.platform;
 import industrialnexus.neo.neoforge.capabilities.BlockCapability;
 import industrialnexus.neo.neoforge.capabilities.ItemCapability;
 import industrialnexus.neo.neoforge.network.handling.IPayloadHandler;
-import industrialnexus.neo.neoforge.model.data.ModelData;
+import industrialnexus.neo.neoforge.client.model.data.ModelData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.Registry;

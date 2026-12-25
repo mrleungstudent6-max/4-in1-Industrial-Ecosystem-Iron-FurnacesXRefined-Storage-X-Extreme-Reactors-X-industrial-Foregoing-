@@ -15,13 +15,13 @@ Unofficial bundle of Refined Storage 2, Iron Furnaces and Industrial Foregoing, 
 [[dependencies.industrialnexus]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.5.95,21.6)"
+versionRange = "[21.4.150,21.5)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.industrialnexus]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.5]"
+versionRange = "[1.21.4]"
 ordering = "NONE"
 side = "BOTH"

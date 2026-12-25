@@ -21,6 +21,7 @@
  */
 package com.buuz135.industrial.api.transporter;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.api.IBlockContainer;
 import com.buuz135.industrial.api.conveyor.gui.IGuiComponent;
@@ -205,7 +206,7 @@ public class TransporterType {
     }
 
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-        action = nbt.getBooleanOr("Insert", false) ? TransporterTypeFactory.TransporterAction.INSERT : TransporterTypeFactory.TransporterAction.EXTRACT;
+        action = Nbt.getBooleanOr(nbt, "Insert", false) ? TransporterTypeFactory.TransporterAction.INSERT : TransporterTypeFactory.TransporterAction.EXTRACT;
     }
 
     public float getSpeed() {

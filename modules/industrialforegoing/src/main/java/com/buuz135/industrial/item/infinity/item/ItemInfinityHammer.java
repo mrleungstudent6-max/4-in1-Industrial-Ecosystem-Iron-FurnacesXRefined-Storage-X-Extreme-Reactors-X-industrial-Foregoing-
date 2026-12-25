@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.buuz135.industrial.item.infinity.item;
 
 import com.buuz135.industrial.item.infinity.InfinityTier;
@@ -125,8 +125,8 @@ public class ItemInfinityHammer extends ItemInfinity {
     }
 
     @Override
-    public boolean canDestroyBlock(ItemStack stack, BlockState state, Level worldIn, BlockPos pos, LivingEntity user) {
-        return !(user instanceof Player player && player.isCreative());
+    public boolean canAttackBlock(BlockState state, Level worldIn, BlockPos pos, Player player) {
+        return !player.isCreative();
     }
 
     @Override
@@ -144,7 +144,7 @@ public class ItemInfinityHammer extends ItemInfinity {
     }
 
     @Override
-    public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         InfinityTier infinityTier = getSelectedTier(stack);
         if (infinityTier.getRadius() > 1 && attacker instanceof Player) {
             AABB area = new AABB(target.getX(), target.getY(), target.getZ(), target.getX(), target.getY(), target.getZ()).inflate(infinityTier.getRadius());
@@ -168,6 +168,7 @@ public class ItemInfinityHammer extends ItemInfinity {
         if (target.getHealth() <= 0 && target instanceof Player) {
             Block.popResource(attacker.level(), attacker.blockPosition(), createHead(((Player) target).getGameProfile()));
         }
+        return true;
     }
 
     @Override

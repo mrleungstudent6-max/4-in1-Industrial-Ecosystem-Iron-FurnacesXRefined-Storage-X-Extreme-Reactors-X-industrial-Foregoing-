@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
 /*
  * This file is part of Titanium
  * Copyright (C) 2026, Horizon Studio <contact@hrznstudio.com>.

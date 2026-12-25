@@ -17,8 +17,10 @@ import java.util.stream.Collectors;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
+import industrialnexus.storage.SavedDataType;
 
 
 public class StorageRepositoryImpl extends SavedData implements StorageRepository {
@@ -26,8 +28,7 @@ public class StorageRepositoryImpl extends SavedData implements StorageRepositor
     public static final SavedDataType<StorageRepositoryImpl> TYPE = new SavedDataType<>(
         "refinedstorage_storages",
         StorageRepositoryImpl::new,
-        createCodec(),
-        null
+        createCodec()
     );
 
     private final Map<UUID, SerializableStorage> entries;
@@ -97,5 +98,10 @@ public class StorageRepositoryImpl extends SavedData implements StorageRepositor
     @Override
     public void markAsChanged() {
         setDirty();
+    }
+
+    @Override
+    public CompoundTag save(final CompoundTag tag, final HolderLookup.Provider registries) {
+        return SavedDataType.save(createCodec(), this, tag, registries);
     }
 }

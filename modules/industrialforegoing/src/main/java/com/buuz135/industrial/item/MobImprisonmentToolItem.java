@@ -19,9 +19,10 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.buuz135.industrial.item;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.config.item.core.MobImprisonmentToolConfig;
 import com.buuz135.industrial.recipe.data.EntityData;
 import com.buuz135.industrial.utils.IFAttachments;
@@ -95,7 +96,7 @@ public class MobImprisonmentToolItem extends IFCustomItem {
         Entity entity = getEntityFromStack(stack, worldIn, true, false);
         if (entity == null) return false;
         BlockPos blockPos = pos.relative(facing);
-        entity.absSnapTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0, 0);
+        entity.absMoveTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0, 0);
         stack.remove(IFAttachments.MOB_IMPRISONMENT_TOOL);
         worldIn.addFreshEntity(entity);
         return true;
@@ -122,7 +123,7 @@ public class MobImprisonmentToolItem extends IFCustomItem {
         switch (entity) {
             case AbstractHorse horse -> {
                 if (!MobImprisonmentToolConfig.onlyOwnerCanCapture || ((horse.isTamed()
-                        && horse.getOwnerReference() != null && horse.getOwnerReference().matches(player)) || !horse.isTamed())) {
+                        && player.getUUID().equals(horse.getOwnerUUID())) || !horse.isTamed())) {
                     ret = true;
                 }
             }
@@ -154,7 +155,7 @@ public class MobImprisonmentToolItem extends IFCustomItem {
         if (containsEntity(stack)) {
             var nbt = stack.get(IFAttachments.MOB_IMPRISONMENT_TOOL);
             tooltip.add(Component.literal(Component.translatable("text.industrialforegoing.display.mob").getString() + getID(stack)).withStyle(ChatFormatting.GRAY));//new TranslationTextComponent(EntityList.getTranslationName(ResourceLocation.fromNamespaceAndPath(getID(stack)))).getUnformattedComponentText());
-            tooltip.add(Component.literal(Component.translatable("text.industrialforegoing.display.health").getString() + nbt.getDoubleOr("Health", 0)).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.literal(Component.translatable("text.industrialforegoing.display.health").getString() + Nbt.getDoubleOr(nbt, "Health", 0)).withStyle(ChatFormatting.GRAY));
             //if (BlockRegistry.mobDuplicatorBlock.blacklistedEntities.contains(stack.getTag().getString("entity")))
             //    tooltip.add(Component.literalString(TextFormatting.RED + "Entity blacklisted in the Mob Duplicator"));
         }
@@ -164,7 +165,7 @@ public class MobImprisonmentToolItem extends IFCustomItem {
     public Entity getEntityFromStack(ItemStack stack, Level world, boolean withInfo, boolean applyDuplicatorFilter) {
         if (stack.has(IFAttachments.MOB_IMPRISONMENT_TOOL)) {
             var nbt = stack.get(IFAttachments.MOB_IMPRISONMENT_TOOL);
-            EntityType type = EntityType.byString(nbt.getStringOr("entity", "")).orElse(null);
+            EntityType type = EntityType.byString(Nbt.getStringOr(nbt, "entity", "")).orElse(null);
             if (type != null && !(applyDuplicatorFilter && TagUtil.hasTag(BuiltInRegistries.ENTITY_TYPE, type, IndustrialTags.EntityTypes.MOB_DUPLICATOR_BLACKLIST))) {
                 Entity entity = type.create(world, EntitySpawnReason.MOB_SUMMONED);
                 if (withInfo) {
@@ -180,7 +181,7 @@ public class MobImprisonmentToolItem extends IFCustomItem {
 
     public String getID(ItemStack stack) {
         var nbt = stack.get(IFAttachments.MOB_IMPRISONMENT_TOOL);
-        return nbt.getStringOr("entity", "");
+        return Nbt.getStringOr(nbt, "entity", "");
     }
 
     @Override

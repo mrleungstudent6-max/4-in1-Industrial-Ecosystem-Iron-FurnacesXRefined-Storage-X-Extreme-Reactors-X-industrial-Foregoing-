@@ -41,7 +41,7 @@ public class MeatFeedCurios implements ICurioItem {
     public void curioTick(SlotContext context, ItemStack stack) {
         var entity = context.entity();
         if (entity.level() instanceof ServerLevel level) {
-            ModuleTool.MEAT_FEEDER.get().inventoryTick(stack, level, entity, null);
+            ModuleTool.MEAT_FEEDER.get().inventoryTick(stack, level, entity, -1, false);
         }
     }
 }

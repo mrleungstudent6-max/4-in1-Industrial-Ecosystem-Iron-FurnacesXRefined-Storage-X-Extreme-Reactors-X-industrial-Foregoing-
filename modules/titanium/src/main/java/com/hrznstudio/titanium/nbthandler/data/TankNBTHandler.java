@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.nbthandler.data;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.INBTHandler;
 import com.hrznstudio.titanium.util.ValueIOSerialization;
 import net.minecraft.core.HolderLookup;
@@ -32,7 +33,7 @@ public class TankNBTHandler implements INBTHandler<FluidStacksResourceHandler> {
     @Override
     public FluidStacksResourceHandler readFromNBT(HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable FluidStacksResourceHandler currentValue) {
         if (compound.contains(name)) {
-            ValueIOSerialization.load(provider, compound.getCompoundOrEmpty(name), currentValue);
+            ValueIOSerialization.load(provider, Nbt.getCompoundOrEmpty(compound, name), currentValue);
             return currentValue;
         }
         return currentValue;

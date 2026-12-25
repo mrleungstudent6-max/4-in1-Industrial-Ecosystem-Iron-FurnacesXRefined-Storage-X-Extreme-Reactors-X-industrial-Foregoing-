@@ -45,7 +45,7 @@ public final class InventoryPlayerSlotReference implements PlayerSlotReference {
 
     public static PlayerSlotReference of(final Player player, final InteractionHand hand) {
         return new InventoryPlayerSlotReference(hand == InteractionHand.MAIN_HAND
-            ? player.getInventory().getSelectedSlot()
+            ? player.getInventory().selected
             : Inventory.SLOT_OFFHAND);
     }
 }

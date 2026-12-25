@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.nbthandler.data;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.INBTHandler;
 import com.hrznstudio.titanium.util.Unboxing;
 import net.minecraft.core.HolderLookup;
@@ -51,6 +52,6 @@ public class ShortNBTHandler implements INBTHandler<Short> {
      */
     @Override
     public Short readFromNBT(HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable Short current) {
-        return compound.getShortOr(name, Unboxing.safelyUnbox(current));
+        return Nbt.getShortOr(compound, name, Unboxing.safelyUnbox(current));
     }
 }

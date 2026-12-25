@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.nbt.CompoundTag;
+import industrialnexus.storage.RemovalAware;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -68,7 +69,7 @@ public class BlockColorMap<T extends Block & BlockItemProvider<I>, I extends Blo
         // This Minecraft always makes a new block entity for a new block, so what is in the old one has to be carried over.
         final BlockEntity old = level.getBlockEntity(pos);
         final CompoundTag tag = old == null ? null : old.saveCustomOnly(level.registryAccess());
-        level.setBlock(pos, getNewState(newBlock, state), Block.UPDATE_ALL | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS);
+        RemovalAware.quietly(() -> level.setBlock(pos, getNewState(newBlock, state), Block.UPDATE_ALL));
         final BlockEntity changed = level.getBlockEntity(pos);
         if (tag != null && changed != null && changed != old) {
             changed.loadCustomOnly(tag, level.registryAccess());

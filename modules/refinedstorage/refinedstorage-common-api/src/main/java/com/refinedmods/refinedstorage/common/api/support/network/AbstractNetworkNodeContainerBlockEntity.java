@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.apiguardian.api.API;
 
 @API(status = API.Status.STABLE, since = "2.0.0-milestone.1.2")
-public abstract class AbstractNetworkNodeContainerBlockEntity<T extends NetworkNode> extends BlockEntity {
+public abstract class AbstractNetworkNodeContainerBlockEntity<T extends NetworkNode> extends BlockEntity implements industrialnexus.storage.RemovalAware {
     protected final T mainNetworkNode;
     protected final NetworkNodeContainerProvider containers;
 

@@ -25,13 +25,13 @@ package com.buuz135.industrial.proxy.client.render;
 
 import com.buuz135.industrial.block.generator.tile.MycelialReactorTile;
 import com.buuz135.industrial.utils.Reference;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.CoreShaders;
 import com.hrznstudio.titanium.past.SubmitNodeCollector;
 import com.hrznstudio.titanium.past.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -43,26 +43,20 @@ import com.hrznstudio.titanium.past.CameraRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 public class MycelialReactorTESR implements BlockEntityRenderer<MycelialReactorTile, MycelialReactorTESR.State> {
 
-    private static final RenderPipeline GLOW_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_COLOR_SNIPPET)
-            .withLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "pipeline/mycelial_reactor_glow"))
-            .withVertexShader("core/position_tex_color")
-            .withFragmentShader("core/position_tex_color")
-            .withSampler("Sampler0")
-            .withBlend(BlendFunction.LIGHTNING)
-            .withDepthWrite(false)
-            .withCull(false)
-            .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-            .build();
-    private static final RenderType TYPE = RenderType.create("mycelial_reactor_glow", 1536, false, true, GLOW_PIPELINE,
-            RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial.png"), net.minecraft.util.TriState.FALSE, false)).createCompositeState(false));
-
-    public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(GLOW_PIPELINE);
-    }
+    private static final RenderType TYPE = RenderType.create("mycelial_reactor_glow", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1536, false, true,
+            RenderType.CompositeState.builder().setShaderState(new RenderStateShard.ShaderStateShard(CoreShaders.POSITION_TEX_COLOR)).setCullState(new RenderStateShard.CullStateShard(false))
+                    .setTransparencyState(new RenderStateShard.TransparencyStateShard("mycelial_reactor_glow", () -> {
+                        RenderSystem.enableBlend();
+                        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+                        RenderSystem.depthMask(false);
+                    }, () -> {
+                        RenderSystem.disableBlend();
+                        RenderSystem.defaultBlendFunc();
+                        RenderSystem.depthMask(true);
+                    })).setTextureState(new RenderStateShard.TextureStateShard(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial.png"), net.minecraft.util.TriState.FALSE, false)).createCompositeState(false));
 
     public MycelialReactorTESR(BlockEntityRendererProvider.Context p_173540_) {
 

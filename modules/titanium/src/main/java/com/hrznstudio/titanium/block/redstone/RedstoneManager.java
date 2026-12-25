@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.block.redstone;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.IEnumValues;
 import com.hrznstudio.titanium.api.redstone.IRedstoneAction;
 import com.hrznstudio.titanium.nbthandler.INBTSerializable;
@@ -63,9 +64,9 @@ public class RedstoneManager<T extends IEnumValues<T> & IRedstoneAction> impleme
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-        this.action = this.action.getValue(nbt.getStringOr("Name", ""));
-        this.lastRedstoneState = nbt.getBooleanOr("LastState", false);
-        this.shouldWork = nbt.getBooleanOr("ShouldWork", false);
+        this.action = this.action.getValue(Nbt.getStringOr(nbt, "Name", ""));
+        this.lastRedstoneState = Nbt.getBooleanOr(nbt, "LastState", false);
+        this.shouldWork = Nbt.getBooleanOr(nbt, "ShouldWork", false);
     }
 
 }

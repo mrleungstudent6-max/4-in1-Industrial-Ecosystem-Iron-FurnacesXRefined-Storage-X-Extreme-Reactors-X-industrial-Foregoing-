@@ -33,7 +33,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.entity.state.PlayerRenderState;
@@ -81,13 +81,13 @@ public class ContributorsCatEarsRender extends RenderLayer<PlayerRenderState, Pl
             pose.translate(-2.24F, 0, 0);
             submitModel(model, pose, buffers, light);
         } else {
-            var model = manager.getStandaloneModel(ClientProxy.CAT_EARS_MODEL);
+            var model = manager.getStandaloneModel(ClientProxy.CAT_EARS_MODEL_ID);
             if (model != null) submitModel(model, pose, buffers, light);
         }
         pose.popPose();
     }
 
-    private void submitModel(BlockStateModel model, PoseStack pose, MultiBufferSource buffers, int light) {
-        ModelBlockRenderer.renderModel(pose.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), model, 1F, 1F, 1F, light, OverlayTexture.NO_OVERLAY);
+    private void submitModel(BakedModel model, PoseStack pose, MultiBufferSource buffers, int light) {
+        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), null, model, 1F, 1F, 1F, light, OverlayTexture.NO_OVERLAY);
     }
 }

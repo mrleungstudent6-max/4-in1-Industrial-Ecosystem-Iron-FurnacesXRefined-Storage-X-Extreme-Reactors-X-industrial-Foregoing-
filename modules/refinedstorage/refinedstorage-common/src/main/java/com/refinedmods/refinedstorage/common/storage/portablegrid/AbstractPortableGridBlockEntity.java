@@ -1,5 +1,6 @@
 package com.refinedmods.refinedstorage.common.storage.portablegrid;
 
+import industrialnexus.storage.Nbt;
 import industrialnexus.storage.TagValueOutput;
 import industrialnexus.storage.TagValueInput;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
@@ -32,7 +33,6 @@ import java.util.Optional;
 import com.google.common.util.concurrent.RateLimiter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -100,7 +100,7 @@ public abstract class AbstractPortableGridBlockEntity extends BlockEntity
     }
 
     static ItemStack getDisk(final CompoundTag tag) {
-        return tag.read(TAG_DISK_INVENTORY, ItemContainerContents.CODEC)
+        return Nbt.read(tag, TAG_DISK_INVENTORY, ItemContainerContents.CODEC)
             .map(ItemContainerContents::copyOne)
             .orElse(ItemStack.EMPTY);
     }
@@ -181,7 +181,7 @@ public abstract class AbstractPortableGridBlockEntity extends BlockEntity
 
     @Override
     public void readConfiguration(final ValueInput input) {
-        this.customName = parseCustomNameSafe(input.tag().get(TAG_CUSTOM_NAME), input.lookup());
+        this.customName = input.read(TAG_CUSTOM_NAME, ComponentSerialization.CODEC).orElse(null);
         this.redstoneMode = input.getInt(TAG_REDSTONE_MODE)
             .map(RedstoneModeSettings::getRedstoneMode)
             .orElse(RedstoneMode.IGNORE);
@@ -224,7 +224,7 @@ public abstract class AbstractPortableGridBlockEntity extends BlockEntity
     }
 
     @Override
-    protected void applyImplicitComponents(final DataComponentGetter components) {
+    protected void applyImplicitComponents(final DataComponentInput components) {
         super.applyImplicitComponents(components);
         this.customName = components.get(DataComponents.CUSTOM_NAME);
     }
@@ -247,7 +247,7 @@ public abstract class AbstractPortableGridBlockEntity extends BlockEntity
         final List<Disk> diskState = new ArrayList<>();
         final ItemStack diskItem = diskInventory.getItem(0);
         diskState.add(new Disk(diskItem.isEmpty() ? null : diskItem.getItem(), grid.getStorageState()));
-        tag.store(TAG_DISKS, Disk.LIST_CODEC, diskState);
+        Nbt.store(tag, TAG_DISKS, Disk.LIST_CODEC, diskState);
         return tag;
     }
 

@@ -6,7 +6,7 @@ import industrialnexus.neo.neoforge.capabilities.BlockCapability;
 import industrialnexus.neo.neoforge.capabilities.Capabilities;
 import industrialnexus.neo.neoforge.capabilities.CapabilityHooks;
 import industrialnexus.neo.neoforge.capabilities.ItemCapability;
-import industrialnexus.neo.neoforge.model.data.ModelData;
+import industrialnexus.neo.neoforge.client.model.data.ModelData;
 import industrialnexus.neo.neoforge.network.handling.IPayloadHandler;
 import industrialnexus.neo.neoforge.transfer.access.ItemAccess;
 import industrialnexus.neo.platform.Platform;

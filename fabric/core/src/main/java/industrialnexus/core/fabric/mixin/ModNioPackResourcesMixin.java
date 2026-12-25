@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
 package industrialnexus.core.fabric.mixin;
 
 import industrialnexus.core.fabric.Modules;

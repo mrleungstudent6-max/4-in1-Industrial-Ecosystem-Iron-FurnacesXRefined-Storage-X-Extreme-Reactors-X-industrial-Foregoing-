@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.nbthandler.data;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.INBTHandler;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -28,6 +29,6 @@ public class StringNBTHandler implements INBTHandler<String> {
 
     @Override
     public String readFromNBT(HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable String current) {
-        return compound.contains(name) ? compound.getStringOr(name, "") : current;
+        return compound.contains(name) ? Nbt.getStringOr(compound, name, "") : current;
     }
 }

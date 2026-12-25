@@ -9,7 +9,6 @@ package industrialnexus.neo.neoforge.common;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
@@ -32,17 +31,17 @@ public interface MutableDataComponentHolder extends DataComponentHolder {
     }
 
     /**
-     * Copies a data component from a component getter.
+     * Copies a data component from another holder.
      */
-    default <T> void copyFrom(DataComponentType<T> type, DataComponentGetter getter) {
-        this.set(type, getter.get(type));
+    default <T> void copyFrom(DataComponentType<T> type, DataComponentHolder holder) {
+        this.set(type, holder.get(type));
     }
 
     /**
-     * Copies a data component from a component getter.
+     * Copies a data component from another holder.
      */
-    default <T> void copyFrom(Supplier<? extends DataComponentType<T>> type, DataComponentGetter getter) {
-        this.copyFrom(type.get(), getter);
+    default <T> void copyFrom(Supplier<? extends DataComponentType<T>> type, DataComponentHolder holder) {
+        this.copyFrom(type.get(), holder);
     }
 
     /**
@@ -122,8 +121,4 @@ public interface MutableDataComponentHolder extends DataComponentHolder {
      * Applies a set of component changes to this stack.
      */
     void applyComponents(DataComponentMap components);
-
-    private <T> void copyFrom(DataComponentType<T> componentType, DataComponentHolder src) {
-        set(componentType, src.get(componentType));
-    }
 }

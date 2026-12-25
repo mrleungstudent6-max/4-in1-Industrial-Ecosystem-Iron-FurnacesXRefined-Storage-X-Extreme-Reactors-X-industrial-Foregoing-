@@ -21,6 +21,7 @@
  */
 package com.buuz135.industrial.proxy.block.filter;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.utils.ItemStackUtils;
 
 import net.minecraft.core.HolderLookup;
@@ -167,13 +168,13 @@ public abstract class RegulatorFilter<TYPE, CAP> {
     }
 
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-        whitelisted = nbt.getBooleanOr("Whitelist", false);
-        isRegulated = nbt.getBooleanOr("Regulated", false);
+        whitelisted = Nbt.getBooleanOr(nbt, "Whitelist", false);
+        isRegulated = Nbt.getBooleanOr(nbt, "Regulated", false);
         for (int i = 0; i < this.getFilterSlots().length; i++) {
             if (nbt.contains(String.valueOf(i))) {
-                CompoundTag slot = nbt.getCompoundOrEmpty(String.valueOf(i));
-                this.getFilterSlots()[i].setStack(ItemStackUtils.readStack(provider, slot.getCompoundOrEmpty("Stack")));
-                this.getFilterSlots()[i].setAmount(slot.getIntOr("Amount", 0));
+                CompoundTag slot = Nbt.getCompoundOrEmpty(nbt, String.valueOf(i));
+                this.getFilterSlots()[i].setStack(ItemStackUtils.readStack(provider, Nbt.getCompoundOrEmpty(slot, "Stack")));
+                this.getFilterSlots()[i].setAmount(Nbt.getIntOr(slot, "Amount", 0));
             } else {
                 this.getFilterSlots()[i].setStack(ItemStack.EMPTY);
             }

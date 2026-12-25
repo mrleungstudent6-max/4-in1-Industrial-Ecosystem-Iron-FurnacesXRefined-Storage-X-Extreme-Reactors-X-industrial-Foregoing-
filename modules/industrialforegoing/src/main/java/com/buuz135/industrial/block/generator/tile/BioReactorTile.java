@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.generator.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.block.tile.IndustrialWorkingTile;
 import com.buuz135.industrial.config.machine.generator.BioReactorConfig;
 import com.buuz135.industrial.module.ModuleCore;
@@ -194,11 +195,11 @@ public class BioReactorTile extends IndustrialWorkingTile<BioReactorTile> {
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("BR_locked")) {
-            input.setLocked(tag.getBooleanOr("BR_locked", false));
+            input.setLocked(Nbt.getBooleanOr(tag, "BR_locked", false));
         }
         if (tag.contains("BR_filter")) {
-            for (String psFilter : tag.getCompoundOrEmpty("BR_filter").keySet()) {
-                input.getFilter()[Integer.parseInt(psFilter)] = ItemStackUtils.readStack(this.level.registryAccess(), tag.getCompoundOrEmpty("BR_filter").getCompoundOrEmpty(psFilter));
+            for (String psFilter : Nbt.keySet(Nbt.getCompoundOrEmpty(tag, "BR_filter"))) {
+                input.getFilter()[Integer.parseInt(psFilter)] = ItemStackUtils.readStack(this.level.registryAccess(), Nbt.getCompoundOrEmpty(Nbt.getCompoundOrEmpty(tag, "BR_filter"), psFilter));
             }
         }
         super.loadSettings(player, tag);

@@ -1,5 +1,6 @@
 package com.refinedmods.refinedstorage.common.api.support.energy;
 
+import java.util.List;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.support.network.item.NetworkItemContext;
 import com.refinedmods.refinedstorage.common.api.support.network.item.NetworkItemHelper;
@@ -18,7 +19,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.apiguardian.api.API;
@@ -49,10 +49,11 @@ public abstract class AbstractNetworkEnergyItem extends AbstractEnergyItem imple
     @SuppressWarnings("deprecation")
     public void appendHoverText(final ItemStack stack,
                                 final TooltipContext context,
-                                final TooltipDisplay display,
-                                final Consumer<Component> builder,
+                                final List<Component> nexusLines,
+                                
                                 final TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, builder, flag);
+        final Consumer<Component> builder = nexusLines::add;
+        super.appendHoverText(stack, context, nexusLines, flag);
         helper.addTooltip(stack, builder);
     }
 

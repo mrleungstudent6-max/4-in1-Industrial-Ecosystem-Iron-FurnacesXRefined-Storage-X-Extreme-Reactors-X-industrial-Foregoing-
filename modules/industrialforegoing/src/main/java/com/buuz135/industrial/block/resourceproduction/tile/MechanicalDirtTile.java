@@ -75,7 +75,7 @@ public class MechanicalDirtTile extends IndustrialWorkingTile<MechanicalDirtTile
     public WorkAction work() {
         if (level.getRandom().nextDouble() > 0.1
                 || level.getDifficulty() == Difficulty.PEACEFUL
-                || (level.isBrightOutside() && level.getBrightness(LightLayer.SKY, worldPosition.above()) > 0.5f && level.canSeeSkyFromBelowWater(worldPosition.above()))
+                || (level.isDay() && level.getBrightness(LightLayer.SKY, worldPosition.above()) > 0.5f && level.canSeeSkyFromBelowWater(worldPosition.above()))
                 || level.getEntitiesOfClass(Mob.class, new AABB(0, 0, 0, 1, 1, 1).move(worldPosition).inflate(3)).size() > 10
                 || level.getMaxLocalRawBrightness(worldPosition.above()) > 7) {
             if (hasEnergy(getPowerPerOperation / 10)) return new WorkAction(0.5f, getPowerPerOperation / 10);
@@ -96,9 +96,9 @@ public class MechanicalDirtTile extends IndustrialWorkingTile<MechanicalDirtTile
         var spawnListEntries = ((ServerLevel) this.level).getChunkSource().getGenerator().getMobsAt(this.level.getBiome(this.worldPosition.above()), ((ServerLevel) this.level).structureManager(), MobCategory.MONSTER, this.worldPosition.above());
         var spawnListEntry = spawnListEntries.getRandom(level.getRandom()).orElse(null);
         if (spawnListEntry == null) return null;
-        if (!SpawnPlacements.checkSpawnRules(spawnListEntry.type(), (ServerLevelAccessor) this.level, EntitySpawnReason.NATURAL, worldPosition.above(), level.getRandom()))
+        if (!SpawnPlacements.checkSpawnRules(spawnListEntry.type, (ServerLevelAccessor) this.level, EntitySpawnReason.NATURAL, worldPosition.above(), level.getRandom()))
             return null;
-        Entity entity = spawnListEntry.type().create(level, EntitySpawnReason.NATURAL);
+        Entity entity = spawnListEntry.type.create(level, EntitySpawnReason.NATURAL);
         if (entity instanceof Mob) {
             EventHooks.finalizeMobSpawn((Mob) entity, (ServerLevelAccessor) level, ((ServerLevel) level).getCurrentDifficultyAt(worldPosition), EntitySpawnReason.NATURAL, null);
             entity.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 1.001, worldPosition.getZ() + 0.5);

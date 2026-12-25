@@ -5,7 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.hrznstudio.titanium.recipe.serializer;
 
 import com.google.gson.JsonArray;
@@ -123,7 +123,7 @@ public class JSONSerializableDataHandler {
         });
         map(CompoundTag.class, type -> new JsonPrimitive(type.toString()), element -> {
             try {
-                return TagParser.parseCompoundFully(element.getAsString());
+                return TagParser.parseTag(element.getAsString());
             } catch (CommandSyntaxException e) {
                 Titanium.LOGGER.catching(e);
             }

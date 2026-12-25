@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.FormattedCharSequence;
@@ -36,8 +36,8 @@ public record SubmitNodeCollector(MultiBufferSource buffers) {
         model.renderToBuffer(pose, buffers.getBuffer(type), light, overlay);
     }
 
-    public void submitBlockModel(PoseStack pose, RenderType type, BlockStateModel model, float red, float green, float blue, int light, int overlay, int outline) {
-        ModelBlockRenderer.renderModel(pose.last(), buffers.getBuffer(type), model, red, green, blue, light, overlay);
+    public void submitBlockModel(PoseStack pose, RenderType type, BakedModel model, float red, float green, float blue, int light, int overlay, int outline) {
+        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(type), null, model, red, green, blue, light, overlay);
     }
 
     public void submitMovingBlock(PoseStack pose, MovingBlockRenderState block) {

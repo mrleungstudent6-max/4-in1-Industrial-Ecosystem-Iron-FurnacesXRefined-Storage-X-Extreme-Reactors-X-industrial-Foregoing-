@@ -17,6 +17,7 @@
 // Modified for Industrial Nexus: removed the @OnlyIn annotations, which NeoForge no longer acts on and warns about.
 package ironfurnaces.items;
 
+import net.minecraft.world.level.Level;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -36,8 +37,8 @@ public class ItemAllthemodiumFurnace extends ItemFurnace {
 
 
     @Override
-    public void onCraftedBy(ItemStack pStack, Player pPlayer) {
-        super.onCraftedBy(pStack, pPlayer);
+    public void onCraftedBy(ItemStack pStack, Level level, Player pPlayer) {
+        super.onCraftedBy(pStack, level, pPlayer);
         String name = pStack.getDisplayName().copy().getString().replaceAll("]", "").replaceAll("\\[", "");
         Component component = Component.literal(name);
         pStack.set(DataComponents.CUSTOM_NAME, component.copy().withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.GOLD));

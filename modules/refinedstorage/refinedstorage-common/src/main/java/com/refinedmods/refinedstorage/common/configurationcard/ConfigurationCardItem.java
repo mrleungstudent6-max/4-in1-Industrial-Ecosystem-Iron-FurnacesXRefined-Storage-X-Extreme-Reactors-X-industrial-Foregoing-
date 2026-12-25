@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.refinedmods.refinedstorage.common.configurationcard;
 
 import com.refinedmods.refinedstorage.common.api.configurationcard.ConfigurationCardTarget;
@@ -27,7 +27,6 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -147,9 +146,10 @@ public class ConfigurationCardItem extends Item {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void appendHoverText(final ItemStack stack, final TooltipContext context, final TooltipDisplay display,
-                                final Consumer<Component> builder, final TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, display, builder, tooltipFlag);
+    public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> nexusLines,
+                                final TooltipFlag tooltipFlag) {
+        final Consumer<Component> builder = nexusLines::add;
+        super.appendHoverText(stack, context, nexusLines, tooltipFlag);
         final ConfigurationCardState state = stack.get(DataComponents.INSTANCE.getConfigurationCardState());
         if (state == null) {
             builder.accept(EMPTY);

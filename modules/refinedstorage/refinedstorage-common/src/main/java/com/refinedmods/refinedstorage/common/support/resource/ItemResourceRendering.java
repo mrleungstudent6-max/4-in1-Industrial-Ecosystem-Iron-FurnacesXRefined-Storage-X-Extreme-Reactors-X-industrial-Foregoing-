@@ -112,6 +112,7 @@ public enum ItemResourceRendering implements ResourceRendering {
             renderState,
             stack,
             ItemDisplayContext.GUI,
+            false,
             level,
             null,
             (int) seed

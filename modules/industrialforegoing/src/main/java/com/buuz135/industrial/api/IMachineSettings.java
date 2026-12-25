@@ -1,5 +1,6 @@
 package com.buuz135.industrial.api;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.utils.ItemStackUtils;
 import com.hrznstudio.titanium.component.inventory.InventoryComponent;
 
@@ -26,8 +27,8 @@ public interface IMachineSettings {
 
     public static List<ItemStack> readInventory(RegistryAccess registryAccess, CompoundTag tag) {
         List<ItemStack> stacks = new ArrayList<>();
-        for (String allKey : tag.keySet()) {
-            stacks.add(ItemStackUtils.readStack(registryAccess, tag.getCompoundOrEmpty(allKey)));
+        for (String allKey : Nbt.keySet(tag)) {
+            stacks.add(ItemStackUtils.readStack(registryAccess, Nbt.getCompoundOrEmpty(tag, allKey)));
         }
         return stacks;
     }

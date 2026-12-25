@@ -1,5 +1,6 @@
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.RangeManager;
 import com.buuz135.industrial.capability.tile.BigEnergyHandler;
@@ -99,7 +100,7 @@ public class MobDuplicatorTile extends IndustrialAreaWorkingTile<MobDuplicatorTi
                 int tries = 20;
                 Vec3 random = blockPosToVec3d(blocks.get(this.level.getRandom().nextInt(blocks.size())));
                 random = random.add(0.5, 0, 0.5);
-                entity.snapTo(random.x, random.y, random.z, level.getRandom().nextFloat() * 360F, 0);
+                entity.moveTo(random.x, random.y, random.z, level.getRandom().nextFloat() * 360F, 0);
                 entity.setUUID(UUID.randomUUID());
                 if (entity instanceof Mob) {
                     ((Mob) entity).finalizeSpawn((ServerLevelAccessor) this.level, ((ServerLevelAccessor) this.level).getCurrentDifficultyAt(this.worldPosition), EntitySpawnReason.MOB_SUMMONED, null);
@@ -107,7 +108,7 @@ public class MobDuplicatorTile extends IndustrialAreaWorkingTile<MobDuplicatorTi
                 while (tries > 0 && !canEntitySpawn(entity)) {
                     random = blockPosToVec3d(blocks.get(this.level.getRandom().nextInt(blocks.size())));
                     random = random.add(0.5, 0, 0.5);
-                    entity.snapTo(random.x, random.y, random.z, level.getRandom().nextFloat() * 360F, 0);
+                    entity.moveTo(random.x, random.y, random.z, level.getRandom().nextFloat() * 360F, 0);
                     --tries;
                 }
                 if (tries <= 0) {
@@ -177,7 +178,7 @@ public class MobDuplicatorTile extends IndustrialAreaWorkingTile<MobDuplicatorTi
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("MC_exactCopy")) {
-            exactCopy = tag.getBooleanOr("MC_exactCopy", false);
+            exactCopy = Nbt.getBooleanOr(tag, "MC_exactCopy", false);
         }
         super.loadSettings(player, tag);
     }

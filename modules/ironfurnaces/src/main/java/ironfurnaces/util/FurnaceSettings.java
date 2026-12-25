@@ -16,6 +16,7 @@
 
 package ironfurnaces.util;
 
+import industrialnexus.storage.Nbt;
 import ironfurnaces.Config;
 import ironfurnaces.IronFurnaces;
 import net.minecraft.core.Direction;
@@ -305,11 +306,11 @@ public class FurnaceSettings {
     }
 
     public FurnaceSettings readFromTag(CompoundTag tag) {
-        tag.getIntArray("Settings").ifPresent(a -> this.settings = a);
-        tag.getIntArray("AutoIO").ifPresent(a -> this.autoIO = a);
-        tag.getInt("Redstone").ifPresent(a -> this.redstoneSetting = a);
-        tag.getInt("AugmentGUI").ifPresent(v -> this.augmentGUI = v);
-        tag.getInt("AutoSplit").ifPresent(v -> this.autoSplit = v);
+        industrialnexus.storage.Nbt.getIntArray(tag, "Settings").ifPresent(a -> this.settings = a);
+        industrialnexus.storage.Nbt.getIntArray(tag, "AutoIO").ifPresent(a -> this.autoIO = a);
+        industrialnexus.storage.Nbt.getInt(tag, "Redstone").ifPresent(a -> this.redstoneSetting = a);
+        industrialnexus.storage.Nbt.getInt(tag, "AugmentGUI").ifPresent(v -> this.augmentGUI = v);
+        industrialnexus.storage.Nbt.getInt(tag, "AutoSplit").ifPresent(v -> this.autoSplit = v);
         return this;
     }
 

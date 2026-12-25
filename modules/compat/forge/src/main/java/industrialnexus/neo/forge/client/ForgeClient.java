@@ -63,7 +63,6 @@ public final class ForgeClient {
         ClientHooks.registerContent();
         ClientHooks.registerScreens();
         ModLoader.post(new EntityRenderersEvent.RegisterRenderers());
-        ModLoader.post(new industrialnexus.neo.neoforge.client.event.RegisterBlockStateModels());
         ClientHooks.registerFluids();
     }
 

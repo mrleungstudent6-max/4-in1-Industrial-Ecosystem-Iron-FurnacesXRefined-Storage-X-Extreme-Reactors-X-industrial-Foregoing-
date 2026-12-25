@@ -16,6 +16,7 @@
 
 package ironfurnaces.items.augments;
 
+import java.util.List;
 import ironfurnaces.IronFurnaces;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -23,7 +24,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import java.util.function.Consumer;
 
@@ -37,8 +37,9 @@ public class ItemAugmentSpeed extends ItemAugmentGreen {
 
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext pContext, TooltipDisplay tooltipDisplay, Consumer<Component> components, TooltipFlag pTooltipFlag) {
-        super.appendHoverText(stack, pContext, tooltipDisplay, components, pTooltipFlag);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext pContext, List<Component> nexusLines, TooltipFlag pTooltipFlag) {
+        Consumer<Component> components = nexusLines::add;
+        super.appendHoverText(stack, pContext, nexusLines, pTooltipFlag);
         components.accept(Component.translatable("tooltip." + IronFurnaces.MOD_ID + ".augment_speed_pro").setStyle(Style.EMPTY.applyFormat((ChatFormatting.GREEN))));
         components.accept(Component.translatable("tooltip." + IronFurnaces.MOD_ID + ".augment_speed_con").setStyle(Style.EMPTY.applyFormat(ChatFormatting.DARK_RED)));
     }

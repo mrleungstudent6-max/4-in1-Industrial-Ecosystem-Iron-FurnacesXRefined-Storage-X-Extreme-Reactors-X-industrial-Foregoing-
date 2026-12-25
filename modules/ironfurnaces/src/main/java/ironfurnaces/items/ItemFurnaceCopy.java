@@ -17,6 +17,8 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package ironfurnaces.items;
 
+import industrialnexus.storage.Nbt;
+import java.util.List;
 import ironfurnaces.init.Registration;
 import ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase;
 import ironfurnaces.util.DirectionUtil;
@@ -32,7 +34,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -47,12 +48,13 @@ public class ItemFurnaceCopy extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext pContext, TooltipDisplay tooltipDisplay, Consumer<Component> components, TooltipFlag pTooltipFlag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext pContext, List<Component> nexusLines, TooltipFlag pTooltipFlag) {
+        Consumer<Component> components = nexusLines::add;
         CustomData customData = stack.get(ironfurnaces.init.Registration.FURNACE_SETTINGS.get());
         if (customData != null) {
             CompoundTag tag = customData.copyTag();
             if (!tag.isEmpty()) {
-                tag.getIntArray("settings").ifPresent(settings -> {
+                industrialnexus.storage.Nbt.getIntArray(tag, "settings").ifPresent(settings -> {
                     if (settings.length >= 10) {
                         components.accept(Component.literal("Down: " + settings[0]).setStyle(Style.EMPTY.applyFormat((ChatFormatting.GRAY))));
                         components.accept(Component.literal("Up: " + settings[1]).setStyle(Style.EMPTY.applyFormat((ChatFormatting.GRAY))));
@@ -64,7 +66,7 @@ public class ItemFurnaceCopy extends Item {
                         components.accept(Component.literal("Auto Output: " + settings[7]).setStyle(Style.EMPTY.applyFormat((ChatFormatting.GRAY))));
                         components.accept(Component.literal("Redstone Mode: " + settings[8]).setStyle(Style.EMPTY.applyFormat((ChatFormatting.GRAY))));
                         components.accept(Component.literal("Redstone Value: " + settings[9]).setStyle(Style.EMPTY.applyFormat((ChatFormatting.GRAY))));
-                        tag.getInt("direction").ifPresent(dir -> components.accept(Component.literal("Direction: " + DirectionUtil.fromId(dir)).setStyle(Style.EMPTY.applyFormat((ChatFormatting.GRAY)))));
+                        industrialnexus.storage.Nbt.getInt(tag, "direction").ifPresent(dir -> components.accept(Component.literal("Direction: " + DirectionUtil.fromId(dir)).setStyle(Style.EMPTY.applyFormat((ChatFormatting.GRAY)))));
                     }
                 });
             }
@@ -98,7 +100,7 @@ public class ItemFurnaceCopy extends Item {
                 if (!tag.isEmpty()) {
                     FurnaceSettings newSettings = new FurnaceSettings().readFromTag(tag);
                     ((BlockIronFurnaceTileBase) te).furnaceSettings = newSettings;
-                    Direction dir = DirectionUtil.fromId(tag.getInt("direction").orElse(0));
+                    Direction dir = DirectionUtil.fromId(tag.getInt("direction"));
                     if (dir != Direction.UP && dir != Direction.DOWN)
                     {
                         if (te.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING) != dir) {

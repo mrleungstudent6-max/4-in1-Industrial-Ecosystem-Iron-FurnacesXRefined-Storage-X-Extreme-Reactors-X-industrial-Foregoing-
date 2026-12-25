@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ModelManager.class)
 public abstract class ModelManagerMixin {
-    @Inject(method = "discoverModelDependencies", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/ModelDiscovery;missingModel()Lnet/minecraft/client/resources/model/ResolvedModel;"))
+    @Inject(method = "discoverModelDependencies", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/ModelDiscovery;discoverDependencies()V"))
     private static void nexus$roots(CallbackInfoReturnable<?> info, @Local ModelDiscovery result) { ExtraModels.discover(result::addRoot); }
 }

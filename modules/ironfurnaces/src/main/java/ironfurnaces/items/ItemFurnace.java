@@ -16,6 +16,7 @@
 
 package ironfurnaces.items;
 
+import java.util.List;
 import ironfurnaces.Config;
 import ironfurnaces.IronFurnaces;
 import ironfurnaces.init.Registration;
@@ -25,7 +26,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 import java.util.function.Consumer;
 
@@ -37,7 +37,8 @@ public class ItemFurnace extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext pContext, TooltipDisplay tooltipDisplay, Consumer<Component> components, TooltipFlag pTooltipFlag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext pContext, List<Component> nexusLines, TooltipFlag pTooltipFlag) {
+        Consumer<Component> components = nexusLines::add;
         components.accept(Component.translatable("tooltip." + IronFurnaces.MOD_ID + ".cooktime").withStyle(ChatFormatting.BLUE).append(Component.literal(" (" + getCooktime(stack) + ")").withStyle(ChatFormatting.BLUE)));
     }
 

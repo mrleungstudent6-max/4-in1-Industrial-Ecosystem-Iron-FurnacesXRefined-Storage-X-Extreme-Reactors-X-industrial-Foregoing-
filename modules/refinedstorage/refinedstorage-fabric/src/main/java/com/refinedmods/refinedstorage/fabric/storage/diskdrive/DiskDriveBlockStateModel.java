@@ -18,11 +18,11 @@ import com.mojang.math.Transformation;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
+import industrialnexus.models.BlockStateModel;
+import industrialnexus.models.BlockModelPart;
 import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import industrialnexus.models.ModelBaker;
+import industrialnexus.models.SimpleModelWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -59,22 +59,6 @@ class DiskDriveBlockStateModel implements BlockStateModel {
         }
         modelBaker.compute(new DiskDriveOperationKey(direction, disks))
             .forEach(part -> part.emitQuads(emitter, cullTest));
-    }
-
-    @Override
-    @Nullable
-    public Object createGeometryKey(final BlockAndTintGetter level, final BlockPos pos,
-                                    final BlockState state, final RandomSource random) {
-        final EnumProperty<OrientedDirection> property = OrientedDirectionType.INSTANCE.getProperty();
-        if (!state.hasProperty(property)) {
-            return null;
-        }
-        final OrientedDirection direction = state.getValue(property);
-        final Object renderData = level.getBlockEntityRenderData(pos);
-        if (!(renderData instanceof Disk[] disks)) {
-            return new DiskDriveOperationKey(direction, NO_DISKS);
-        }
-        return new DiskDriveOperationKey(direction, disks);
     }
 
     @Override

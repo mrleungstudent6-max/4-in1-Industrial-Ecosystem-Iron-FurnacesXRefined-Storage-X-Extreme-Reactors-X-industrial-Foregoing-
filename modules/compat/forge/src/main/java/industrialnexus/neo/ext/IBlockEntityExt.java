@@ -1,7 +1,7 @@
 package industrialnexus.neo.ext;
 
 import industrialnexus.neo.neoforge.capabilities.CapabilityHooks;
-import industrialnexus.neo.neoforge.model.data.ModelData;
+import industrialnexus.neo.neoforge.client.model.data.ModelData;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** Methods that NeoForge adds to block entities. */

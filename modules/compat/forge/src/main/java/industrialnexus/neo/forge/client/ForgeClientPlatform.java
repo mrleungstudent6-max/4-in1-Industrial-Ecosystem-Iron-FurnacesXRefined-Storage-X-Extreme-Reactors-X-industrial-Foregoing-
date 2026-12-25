@@ -1,7 +1,8 @@
 package industrialnexus.neo.forge.client;
 
 import industrialnexus.neo.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import industrialnexus.neo.neoforge.client.model.standalone.StandaloneModelKey;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.resources.ResourceLocation;
 import industrialnexus.neo.platform.ClientPlatform;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
@@ -11,8 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 public final class ForgeClientPlatform implements ClientPlatform {
     @Override
-    @SuppressWarnings("unchecked")
-    public <T> @Nullable T standaloneModel(StandaloneModelKey<T> key) { return (T) ExtraModels.baked.get(key); }
+    public BakedModel standaloneModel(ResourceLocation id) { return ExtraModels.get(id); }
 
     @Override
     public IClientFluidTypeExtensions fluid(Fluid fluid) { return new Looks.Foreign(fluid); }

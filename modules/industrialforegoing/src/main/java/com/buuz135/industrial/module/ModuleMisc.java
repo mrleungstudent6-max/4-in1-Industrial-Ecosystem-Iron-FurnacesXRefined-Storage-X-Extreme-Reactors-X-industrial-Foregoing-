@@ -20,9 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.buuz135.industrial.module;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.block.IndustrialBlockItem;
 import com.buuz135.industrial.block.misc.*;
@@ -51,7 +52,7 @@ public class ModuleMisc implements IModule {
     @Override
     public void generateFeatures(DeferredRegistryHelper helper) {
         EventManager.forge(EntityTickEvent.Pre.class).filter(livingUpdateEvent -> livingUpdateEvent.getEntity() instanceof Mob && livingUpdateEvent.getEntity().getPersistentData().contains("StasisChamberTime")).process(livingUpdateEvent -> {
-            long time = livingUpdateEvent.getEntity().getPersistentData().getLongOr("StasisChamberTime", 0L);
+            long time = Nbt.getLongOr(livingUpdateEvent.getEntity().getPersistentData(), "StasisChamberTime", 0L);
             if (time + 50 <= livingUpdateEvent.getEntity().level().getGameTime()) {
                 ((Mob) livingUpdateEvent.getEntity()).setNoAi(false);
             }

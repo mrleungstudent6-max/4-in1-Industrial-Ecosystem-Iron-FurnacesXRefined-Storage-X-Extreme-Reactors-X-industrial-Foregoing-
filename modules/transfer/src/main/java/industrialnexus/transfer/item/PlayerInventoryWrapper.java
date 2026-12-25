@@ -47,6 +47,9 @@ public final class PlayerInventoryWrapper extends VanillaContainerWrapper {
     private final DroppedItems droppedItems = new DroppedItems();
     private final Inventory inventory;
 
+    // The slots after the main ones, from the feet up.
+    private static final net.minecraft.world.entity.EquipmentSlot[] ARMOR = {net.minecraft.world.entity.EquipmentSlot.FEET, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.HEAD};
+
     PlayerInventoryWrapper(Inventory inventory) {
         super(inventory);
         this.inventory = inventory;
@@ -59,7 +62,7 @@ public final class PlayerInventoryWrapper extends VanillaContainerWrapper {
         while (slotWrappers.size() < size) {
             int index = slotWrappers.size();
             if (Inventory.INVENTORY_SIZE <= index && index < Inventory.SLOT_OFFHAND) {
-                var equipmentSlot = Inventory.EQUIPMENT_SLOT_MAPPING.get(index);
+                var equipmentSlot = ARMOR[index - Inventory.INVENTORY_SIZE];
                 slotWrappers.add(new ArmorSlotWrapper(index, equipmentSlot));
             } else {
                 slotWrappers.add(new SlotWrapper(index));
@@ -88,10 +91,10 @@ public final class PlayerInventoryWrapper extends VanillaContainerWrapper {
      * Retrieves a wrapper for the slot corresponding to the current main hand.
      */
     public ResourceHandler<ItemResource> getMainHandSlot() {
-        if (Inventory.isHotbarSlot(inventory.getSelectedSlot())) {
-            return getSlot(inventory.getSelectedSlot());
+        if (Inventory.isHotbarSlot(inventory.selected)) {
+            return getSlot(inventory.selected);
         } else {
-            throw new RuntimeException("Unexpected player selected slot: " + inventory.getSelectedSlot());
+            throw new RuntimeException("Unexpected player selected slot: " + inventory.selected);
         }
     }
 

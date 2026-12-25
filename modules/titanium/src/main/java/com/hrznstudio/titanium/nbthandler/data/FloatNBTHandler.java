@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.nbthandler.data;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.INBTHandler;
 import com.hrznstudio.titanium.util.Unboxing;
 import net.minecraft.core.HolderLookup;
@@ -29,6 +30,6 @@ public class FloatNBTHandler implements INBTHandler<Float> {
 
     @Override
     public Float readFromNBT(HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable Float currentValue) {
-        return compound.contains(name) ? compound.getFloatOr(name, 0.0F) : Unboxing.safelyUnbox(currentValue);
+        return compound.contains(name) ? Nbt.getFloatOr(compound, name, 0.0F) : Unboxing.safelyUnbox(currentValue);
     }
 }

@@ -23,7 +23,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -228,7 +227,7 @@ public abstract class AbstractBaseNetworkNodeContainerBlockEntity<T extends Abst
 
     @Override
     public void readConfiguration(final ValueInput input) {
-        this.customName = parseCustomNameSafe(input.tag().get(TAG_CUSTOM_NAME), input.lookup());
+        this.customName = input.read(TAG_CUSTOM_NAME, ComponentSerialization.CODEC).orElse(null);
         if (hasRedstoneMode()) {
             this.redstoneMode = input.getInt(TAG_REDSTONE_MODE)
                 .map(RedstoneModeSettings::getRedstoneMode)
@@ -268,7 +267,7 @@ public abstract class AbstractBaseNetworkNodeContainerBlockEntity<T extends Abst
     }
 
     @Override
-    protected void applyImplicitComponents(final DataComponentGetter components) {
+    protected void applyImplicitComponents(final DataComponentInput components) {
         super.applyImplicitComponents(components);
         this.customName = components.get(DataComponents.CUSTOM_NAME);
     }

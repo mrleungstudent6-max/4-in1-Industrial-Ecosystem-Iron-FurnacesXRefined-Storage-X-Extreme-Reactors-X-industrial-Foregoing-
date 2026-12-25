@@ -134,7 +134,7 @@ public class FrostyGeneratorType implements IMycelialGeneratorType {
     public void onTick(Level world, BlockPos pos) {
         AABB area = new AABB(pos.getX() - 3, pos.getY() - 3, pos.getZ() - 3, pos.getX() + 3, pos.getY() + 3, pos.getZ() + 3);
         for (LivingEntity livingEntity : world.getEntitiesOfClass(LivingEntity.class, area)) {
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 4));
+            livingEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 4));
         }
     }
 

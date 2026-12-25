@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.block.tile.IndustrialMachineTile;
 import com.buuz135.industrial.config.machine.resourceproduction.FluidLaserBaseConfig;
 import com.buuz135.industrial.module.ModuleCore;
@@ -137,7 +138,7 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
     public void handleButtonMessage(int id, Player playerEntity, CompoundTag compound) {
         super.handleButtonMessage(id, playerEntity, compound);
         if (id == 5487) {
-            this.miningDepth = compound.getIntOr("MiningLevel", 0);
+            this.miningDepth = Nbt.getIntOr(compound, "MiningLevel", 0);
             syncObject(this.miningDepth);
         }
     }
@@ -227,7 +228,7 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("FL_miningDepth")) {
-            this.miningDepth = tag.getIntOr("FL_miningDepth", 0);
+            this.miningDepth = Nbt.getIntOr(tag, "FL_miningDepth", 0);
         }
         super.loadSettings(player, tag);
     }

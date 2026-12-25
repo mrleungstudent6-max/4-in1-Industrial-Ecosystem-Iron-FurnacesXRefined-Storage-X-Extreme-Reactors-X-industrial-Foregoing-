@@ -248,7 +248,6 @@ public class ModInitializer extends AbstractModInitializer {
             AbstractClientModInitializer.initializeClientPlatformApi();
             eventBus.addListener(ClientModInitializer::onClientSetup);
             eventBus.addListener(ClientModInitializer::onRegisterItemModels);
-            eventBus.addListener(ClientModInitializer::onRegisterBlockStateModels);
             eventBus.addListener(ClientModInitializer::onRegisterMenuScreens);
             eventBus.addListener(ClientModInitializer::onRegisterKeyMappings);
             eventBus.addListener(ClientModInitializer::onRegisterTooltipFactories);

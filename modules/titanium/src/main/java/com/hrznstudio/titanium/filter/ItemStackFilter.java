@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.filter;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.filter.FilterAction;
 import com.hrznstudio.titanium.api.filter.FilterSlot;
@@ -115,15 +116,15 @@ public class ItemStackFilter implements IFilter<ItemStack> {
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-        pointer = nbt.getIntOr("Pointer", 0);
-        CompoundTag filter = nbt.getCompoundOrEmpty("Filter");
+        pointer = Nbt.getIntOr(nbt, "Pointer", 0);
+        CompoundTag filter = Nbt.getCompoundOrEmpty(nbt, "Filter");
         for (FilterSlot<ItemStack> filterSlot : this.filter) {
             filterSlot.setFilter(ItemStack.EMPTY);
         }
-        for (String key : filter.keySet()) {
-            this.filter[Integer.parseInt(key)].setFilter(ItemStackSerialization.load(provider, filter.getCompoundOrEmpty(key)));
+        for (String key : Nbt.keySet(filter)) {
+            this.filter[Integer.parseInt(key)].setFilter(ItemStackSerialization.load(provider, Nbt.getCompoundOrEmpty(filter, key)));
         }
-        this.type = Type.valueOf(nbt.getStringOr("Type", ""));
+        this.type = Type.valueOf(Nbt.getStringOr(nbt, "Type", ""));
     }
 
     @Override

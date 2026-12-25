@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.nbthandler.data;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.INBTHandler;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
@@ -30,6 +31,6 @@ public class UUIDNBTHandler implements INBTHandler<UUID> {
 
     @Override
     public UUID readFromNBT(HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable UUID current) {
-        return compound.getIntArray(name).map(UUIDUtil::uuidFromIntArray).orElse(current);
+        return industrialnexus.storage.Nbt.getIntArray(compound, name).map(UUIDUtil::uuidFromIntArray).orElse(current);
     }
 }

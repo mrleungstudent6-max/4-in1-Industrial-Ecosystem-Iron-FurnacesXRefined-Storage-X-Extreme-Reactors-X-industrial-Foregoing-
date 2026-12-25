@@ -26,7 +26,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
@@ -38,9 +37,10 @@ abstract class AbstractSecurityCardItem<T> extends Item implements SecurityPolic
 
     @Override
     @SuppressWarnings("deprecation")
-    public void appendHoverText(final ItemStack stack, final TooltipContext context, final TooltipDisplay display,
-                                final Consumer<Component> builder, final TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, display, builder, tooltipFlag);
+    public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> nexusLines,
+                                final TooltipFlag tooltipFlag) {
+        final Consumer<Component> builder = nexusLines::add;
+        super.appendHoverText(stack, context, nexusLines, tooltipFlag);
         getPolicy(stack).ifPresent(policy -> appendHoverText(builder, policy, getDirtyPermissions(stack)));
     }
 

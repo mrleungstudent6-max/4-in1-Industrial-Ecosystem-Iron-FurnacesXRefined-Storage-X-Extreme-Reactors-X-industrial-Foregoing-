@@ -8,6 +8,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.block_network;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.block_network.element.NetworkElement;
 import com.hrznstudio.titanium.block_network.element.NetworkElementFactory;
 import com.hrznstudio.titanium.block_network.element.NetworkElementRegistry;
@@ -22,7 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
+import industrialnexus.storage.SavedDataType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -54,7 +55,7 @@ public class NetworkManager extends SavedData {
                 return manager;
             }, manager -> manager.save(new CompoundTag(), level.registryAccess()))
         );
-        return level.getDataStorage().computeIfAbsent(type);
+        return type.computeIfAbsent(level);
     }
 
     public void addNetwork(Network network) {
@@ -260,12 +261,12 @@ public class NetworkManager extends SavedData {
     }
 
     public void load(CompoundTag tag) {
-        ListTag elements = tag.getListOrEmpty("elements");
+        ListTag elements = Nbt.getListOrEmpty(tag, "elements");
         for (Tag elementTag : elements) {
             CompoundTag elementTagCompound = (CompoundTag) elementTag;
 
 
-            ResourceLocation factoryId = ResourceLocation.parse(elementTagCompound.getStringOr("id", ""));
+            ResourceLocation factoryId = ResourceLocation.parse(Nbt.getStringOr(elementTagCompound, "id", ""));
 
             NetworkElementFactory factory = NetworkElementRegistry.INSTANCE.getFactory(factoryId);
             if (factory == null) {
@@ -278,7 +279,7 @@ public class NetworkManager extends SavedData {
             this.elements.put(element.getPos(), element);
         }
 
-        ListTag nets = tag.getListOrEmpty("networks");
+        ListTag nets = Nbt.getListOrEmpty(tag, "networks");
         for (Tag netTag : nets) {
             CompoundTag netTagCompound = (CompoundTag) netTag;
             if (!netTagCompound.contains("type")) {
@@ -286,7 +287,7 @@ public class NetworkManager extends SavedData {
                 continue;
             }
 
-            ResourceLocation type = ResourceLocation.parse(netTagCompound.getStringOr("type", ""));
+            ResourceLocation type = ResourceLocation.parse(Nbt.getStringOr(netTagCompound, "type", ""));
 
             NetworkFactory factory = NetworkRegistry.INSTANCE.getFactory(type);
             if (factory == null) {

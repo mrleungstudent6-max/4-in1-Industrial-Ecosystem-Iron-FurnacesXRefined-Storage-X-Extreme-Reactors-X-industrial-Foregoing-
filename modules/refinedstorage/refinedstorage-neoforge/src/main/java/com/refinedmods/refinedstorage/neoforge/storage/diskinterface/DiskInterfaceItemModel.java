@@ -17,9 +17,10 @@ import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.item.ModelRenderProperties;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ResolvedModel;
+import industrialnexus.models.ModelRenderProperties;
+import industrialnexus.models.ItemLayer;
+import industrialnexus.models.ModelBaker;
+import industrialnexus.models.ResolvedModel;
 import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.component.DataComponents;
@@ -70,10 +71,11 @@ public class DiskInterfaceItemModel implements ItemModel {
     public void update(final ItemStackRenderState renderState, final ItemStack stack,
                        final ItemModelResolver resolver, final ItemDisplayContext itemDisplayContext,
                        @Nullable final ClientLevel clientLevel, @Nullable final LivingEntity itemOwner, final int i) {
-        final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
+        final ItemLayer layer = new ItemLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
         layer.setRenderType(Sheets.translucentItemSheet());
         layer.prepareQuadList().addAll(baseQuads);
+        layer.finish(renderState);
         final CustomData customData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (customData == null) {
             return;
@@ -96,27 +98,28 @@ public class DiskInterfaceItemModel implements ItemModel {
         if (diskQuads == null) {
             return;
         }
-        final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
+        final ItemLayer layer = new ItemLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
         layer.setRenderType(Sheets.translucentItemSheet());
         layer.setTransform(diskTransforms.get(itemDisplayContext).get(idx));
         layer.prepareQuadList().addAll(diskQuads);
         layer.prepareQuadList().addAll(ledQuads);
+        layer.finish(renderState);
     }
 
     private static Matrix4f getOffsetTransform(final ItemTransform baseTransform) {
         final float toRad = (float) Math.PI / 180F;
         return new Matrix4f()
             .rotateXYZ(
-                baseTransform.rotation().x() * toRad,
-                baseTransform.rotation().y() * toRad,
-                baseTransform.rotation().z() * toRad
+                baseTransform.rotation.x() * toRad,
+                baseTransform.rotation.y() * toRad,
+                baseTransform.rotation.z() * toRad
             )
-            .scale(baseTransform.scale().x(), baseTransform.scale().y(), baseTransform.scale().z())
+            .scale(baseTransform.scale.x(), baseTransform.scale.y(), baseTransform.scale.z())
             .rotateXYZ(
-                baseTransform.rightRotation().x() * toRad,
-                baseTransform.rightRotation().y() * toRad,
-                baseTransform.rightRotation().z() * toRad
+                baseTransform.rightRotation.x() * toRad,
+                baseTransform.rightRotation.y() * toRad,
+                baseTransform.rightRotation.z() * toRad
             );
     }
 
@@ -125,9 +128,9 @@ public class DiskInterfaceItemModel implements ItemModel {
                                                   final int idx) {
         final Vector3f translation = offsetTransform
             .transformDirection(new Vector3f(DiskInterfaceRenderingProperties.TRANSLATIONS[idx]), new Vector3f())
-            .add(baseTransform.translation());
-        return new ItemTransform(baseTransform.rotation(), translation, baseTransform.scale(),
-            baseTransform.rightRotation());
+            .add(baseTransform.translation);
+        return new ItemTransform(baseTransform.rotation, translation, baseTransform.scale,
+            baseTransform.rightRotation);
     }
 
     public static class Unbaked implements ItemModel.Unbaked {
@@ -148,12 +151,12 @@ public class DiskInterfaceItemModel implements ItemModel {
 
         @Override
         public ItemModel bake(final BakingContext bakingContext) {
-            final ModelBaker baker = bakingContext.blockModelBaker();
+            final ModelBaker baker = ModelBaker.of(bakingContext.blockModelBaker());
             final ResolvedModel baseModel = baker.getModel(DiskInterfaceRenderingProperties.getActiveBaseModel(color));
             final List<BakedQuad> baseQuads = baseModel
-                .bakeTopGeometry(baseModel.getTopTextureSlots(), baker, BlockModelRotation.X0_Y0).getAll();
+                .bakeTopGeometry(baker, BlockModelRotation.X0_Y0).getAll();
             final List<BakedQuad> ledQuads = baker.getModel(DiskInterfaceRenderingProperties.INACTIVE_LED_MODEL)
-                .bakeTopGeometry(baseModel.getTopTextureSlots(), baker, BlockModelRotation.X0_Y0).getAll();
+                .bakeTopGeometry(baker, BlockModelRotation.X0_Y0).getAll();
             final Map<Item, List<BakedQuad>> diskQuads = RefinedStorageClientApi.INSTANCE.getDiskModelsByItem()
                 .entrySet()
                 .stream()
@@ -161,18 +164,18 @@ public class DiskInterfaceItemModel implements ItemModel {
                     Map.Entry::getKey,
                     entry -> {
                         final ResolvedModel diskModel = baker.getModel(entry.getValue());
-                        return diskModel.bakeTopGeometry(diskModel.getTopTextureSlots(), baker,
+                        return diskModel.bakeTopGeometry(baker,
                             BlockModelRotation.X0_Y0).getAll();
                     }));
             return new DiskInterfaceItemModel(baseQuads, diskQuads, ledQuads,
-                ModelRenderProperties.fromResolvedModel(baker, baseModel, baseModel.getTopTextureSlots()));
+                ModelRenderProperties.fromResolvedModel(baker, baseModel));
         }
 
         @Override
         public void resolveDependencies(final Resolver resolver) {
-            resolver.markDependency(DiskInterfaceRenderingProperties.getActiveBaseModel(color));
-            resolver.markDependency(DiskInterfaceRenderingProperties.INACTIVE_LED_MODEL);
-            RefinedStorageClientApi.INSTANCE.getDiskModels().forEach(resolver::markDependency);
+            resolver.resolve(DiskInterfaceRenderingProperties.getActiveBaseModel(color));
+            resolver.resolve(DiskInterfaceRenderingProperties.INACTIVE_LED_MODEL);
+            RefinedStorageClientApi.INSTANCE.getDiskModels().forEach(resolver::resolve);
         }
     }
 }

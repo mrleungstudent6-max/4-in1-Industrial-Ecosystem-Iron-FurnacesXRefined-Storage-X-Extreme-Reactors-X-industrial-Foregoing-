@@ -1,6 +1,7 @@
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.refinedmods.refinedstorage.common.controller;
 
+import java.util.List;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
 import com.refinedmods.refinedstorage.api.network.impl.energy.EnergyStorageImpl;
 import com.refinedmods.refinedstorage.common.Platform;
@@ -24,7 +25,6 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -54,9 +54,10 @@ public class ControllerBlockItem extends AbstractEnergyBlockItem {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void appendHoverText(final ItemStack stack, final TooltipContext context, final TooltipDisplay display,
-                                final Consumer<Component> builder, final TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, builder, flag);
+    public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> nexusLines,
+                                final TooltipFlag flag) {
+        final Consumer<Component> builder = nexusLines::add;
+        super.appendHoverText(stack, context, nexusLines, flag);
         if (!RefinedStorageApi.INSTANCE.isEnergyRequired()) {
             builder.accept(NOT_NEEDED);
         }

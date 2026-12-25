@@ -136,7 +136,7 @@ public class TransporterTESR implements BlockEntityRenderer<TransporterTile, Tra
                             state.transfers.add(new Transfer(position, null, color, 0.02F));
                         } else {
                             var item = new ItemStackRenderState();
-                            Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, stack, ItemDisplayContext.NONE, tile.getLevel(), null, 0);
+                            Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, stack, ItemDisplayContext.NONE, false, tile.getLevel(), null, 0);
                             state.transfers.add(new Transfer(position, item, -1, 0.1F));
                         }
                     } else if (target instanceof TransporterFluidType fluids) {

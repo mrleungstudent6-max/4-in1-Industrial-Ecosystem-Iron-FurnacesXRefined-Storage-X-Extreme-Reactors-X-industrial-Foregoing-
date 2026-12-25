@@ -8,13 +8,14 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.reward.storage;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.reward.RewardManager;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
+import industrialnexus.storage.SavedDataType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,8 +28,8 @@ public class RewardWorldStorage extends SavedData {
         NAME,
         level -> new RewardWorldStorage(),
         level -> CompoundTag.CODEC.xmap(
-            tag -> new RewardWorldStorage().load(tag, level.levelOrThrow().registryAccess()),
-            data -> data.save(new CompoundTag(), level.levelOrThrow().registryAccess())));
+            tag -> new RewardWorldStorage().load(tag, level.registryAccess()),
+            data -> data.save(new CompoundTag(), level.registryAccess())));
     private HashMap<UUID, EnabledRewards> rewards;
     private List<ResourceLocation> freeRewards;
     private List<UUID> configuredPlayers;
@@ -40,7 +41,7 @@ public class RewardWorldStorage extends SavedData {
     }
 
     public static RewardWorldStorage get(ServerLevel world) {
-        return world.getDataStorage().computeIfAbsent(TYPE);
+        return TYPE.computeIfAbsent(world);
     }
 
     public void remove(UUID uuid, ResourceLocation resourceLocation) {
@@ -65,19 +66,19 @@ public class RewardWorldStorage extends SavedData {
 
 
     public RewardWorldStorage load(CompoundTag nbt, HolderLookup.Provider provider) {
-        CompoundTag compoundNBT = nbt.getCompoundOrEmpty(NAME);
+        CompoundTag compoundNBT = Nbt.getCompoundOrEmpty(nbt, NAME);
         rewards.clear();
-        compoundNBT.keySet().forEach(s -> {
+        Nbt.keySet(compoundNBT).forEach(s -> {
             EnabledRewards rewards = new EnabledRewards();
-            rewards.deserializeNBT(provider, compoundNBT.getCompoundOrEmpty(s));
+            rewards.deserializeNBT(provider, Nbt.getCompoundOrEmpty(compoundNBT, s));
             this.rewards.put(UUID.fromString(s), rewards);
         });
         freeRewards.clear();
-        CompoundTag free = nbt.getCompoundOrEmpty("FreeRewards");
-        free.keySet().forEach(s -> freeRewards.add(ResourceLocation.parse(s)));
+        CompoundTag free = Nbt.getCompoundOrEmpty(nbt, "FreeRewards");
+        Nbt.keySet(free).forEach(s -> freeRewards.add(ResourceLocation.parse(s)));
         configuredPlayers.clear();
-        CompoundTag configured = nbt.getCompoundOrEmpty("ConfiguredPlayers");
-        configured.keySet().forEach(s -> configuredPlayers.add(UUID.fromString(s)));
+        CompoundTag configured = Nbt.getCompoundOrEmpty(nbt, "ConfiguredPlayers");
+        Nbt.keySet(configured).forEach(s -> configuredPlayers.add(UUID.fromString(s)));
         //CLEAN
         HashMap<UUID, ResourceLocation> toRemove = new HashMap<>();
         RewardManager.get().getRewards().forEach((uuid, rewardGiver) -> {

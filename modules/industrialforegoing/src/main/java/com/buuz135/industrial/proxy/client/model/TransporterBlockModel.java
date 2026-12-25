@@ -26,18 +26,18 @@ package com.buuz135.industrial.proxy.client.model;
 import com.buuz135.industrial.proxy.client.ClientProxy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.resources.model.BakedModel;
+import industrialnexus.models.BlockModelPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.DelegateBlockStateModel;
+import industrialnexus.models.DelegateBlockStateModel;
 
 import java.util.List;
 
 public class TransporterBlockModel extends DelegateBlockStateModel {
 
-    public TransporterBlockModel(BlockStateModel model) {
+    public TransporterBlockModel(BakedModel model) {
         super(model);
     }
 
@@ -48,8 +48,8 @@ public class TransporterBlockModel extends DelegateBlockStateModel {
         if (data == null) return;
         for (var upgrade : data.getUpgrades().values()) {
             if (upgrade == null) continue;
-            var key = ClientProxy.TRANSPORTER_CACHE.get(upgrade.getFactory().getModel(upgrade.getSide(), upgrade.getAction()));
-            if (key != null) parts.add(Minecraft.getInstance().getModelManager().getStandaloneModel(key));
+            var key = upgrade.getFactory().getModel(upgrade.getSide(), upgrade.getAction());
+            if (ClientProxy.TRANSPORTER_CACHE.contains(key)) parts.add(new BlockModelPart(Minecraft.getInstance().getModelManager().getStandaloneModel(key)));
         }
     }
 }

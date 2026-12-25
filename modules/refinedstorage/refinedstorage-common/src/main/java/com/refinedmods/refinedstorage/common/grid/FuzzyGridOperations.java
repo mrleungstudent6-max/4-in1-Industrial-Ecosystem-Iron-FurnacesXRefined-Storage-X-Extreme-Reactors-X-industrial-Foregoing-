@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.refinedmods.refinedstorage.common.grid;
 
 import com.refinedmods.refinedstorage.api.network.node.grid.GridExtractMode;
@@ -11,8 +11,6 @@ import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.storage.root.FuzzyRootStorage;
 import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
-
-import java.net.URI;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
@@ -35,8 +33,8 @@ public class FuzzyGridOperations implements GridOperations {
         createTranslation("gui", "grid.inaccurate_extraction.check_chat_for_more_details");
     private static final Component READ_MORE = createTranslation("gui", "grid.inaccurate_extraction.read_more")
         .setStyle(Style.EMPTY
-            .withClickEvent(new ClickEvent.OpenUrl(
-                URI.create("https://refinedmods.com/refined-storage/troubleshooting/inaccurate-extraction.html")))
+            .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL,
+                "https://refinedmods.com/refined-storage/troubleshooting/inaccurate-extraction.html"))
             .withColor(ChatFormatting.BLUE)
             .withUnderlined(true));
 

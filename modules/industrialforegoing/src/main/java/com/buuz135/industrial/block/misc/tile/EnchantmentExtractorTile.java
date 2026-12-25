@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.misc.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.misc.EnchantmentExtractorConfig;
 import com.buuz135.industrial.module.ModuleCore;
@@ -254,7 +255,7 @@ public class EnchantmentExtractorTile extends IndustrialProcessingTile<Enchantme
 
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
-        if (tag.contains("EE_extractEnchants")) extractEnchants = tag.getBooleanOr("EE_extractEnchants", false);
+        if (tag.contains("EE_extractEnchants")) extractEnchants = Nbt.getBooleanOr(tag, "EE_extractEnchants", false);
         super.loadSettings(player, tag);
     }
 

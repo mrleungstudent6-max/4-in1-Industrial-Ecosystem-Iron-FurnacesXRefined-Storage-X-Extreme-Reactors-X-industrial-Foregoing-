@@ -39,7 +39,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import industrialnexus.neo.neoforge.common.MutableDataComponentHolder;
@@ -369,7 +368,7 @@ public final class FluidStack implements MutableDataComponentHolder {
      * </ul>
      * </p>
      *
-     * <p>If tooltips are hidden via {@link TooltipDisplay} and the tooltip is not
+     * <p>If tooltips are hidden via {@link DataComponents#HIDE_TOOLTIP} and the tooltip is not
      * being rendered in creative mode, an empty list is returned.</p>
      *
      * @param context the tooltip context
@@ -378,8 +377,7 @@ public final class FluidStack implements MutableDataComponentHolder {
      * @return a list of tooltip components, possibly empty
      */
     public List<Component> getTooltipLines(Item.TooltipContext context, @Nullable Player player, TooltipFlag flag) {
-        TooltipDisplay tooltipDisplay = this.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
-        if (!flag.isCreative() && tooltipDisplay.hideTooltip()) {
+        if (!flag.isCreative() && this.has(DataComponents.HIDE_TOOLTIP)) {
             return List.of();
         } else {
             Fluid fluid = getFluid();

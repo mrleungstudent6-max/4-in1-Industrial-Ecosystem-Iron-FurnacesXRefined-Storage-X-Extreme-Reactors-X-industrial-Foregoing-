@@ -23,6 +23,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.worlddata;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.block.generator.mycelial.IMycelialGeneratorType;
 import com.buuz135.industrial.utils.Reference;
 
@@ -46,7 +47,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
+import industrialnexus.storage.SavedDataType;
 import net.minecraft.world.level.storage.LevelResource;
 
 public class MycelialDataManager extends SavedData {
@@ -54,8 +55,8 @@ public class MycelialDataManager extends SavedData {
     public static final String NAME = "IFMycelial";
     private static final SavedDataType<MycelialDataManager> TYPE = new SavedDataType<>(
             NAME, level -> new MycelialDataManager(),
-            level -> CompoundTag.CODEC.xmap(tag -> load(level.levelOrThrow().registryAccess(), tag),
-                    data -> data.save(new CompoundTag(), level.levelOrThrow().registryAccess())));
+            level -> CompoundTag.CODEC.xmap(tag -> load(level.registryAccess(), tag),
+                    data -> data.save(new CompoundTag(), level.registryAccess())));
 
     public HashMap<String, HashMap<String, List<GeneratorInfo>>> infos = new HashMap();
 
@@ -114,14 +115,14 @@ public class MycelialDataManager extends SavedData {
 
     public static MycelialDataManager load(HolderLookup.Provider provider, CompoundTag nbt) {
         MycelialDataManager mycelialDataManager = new MycelialDataManager();
-        for (String uuid : nbt.getCompoundOrEmpty("values").keySet()) {
-            CompoundTag uuidNbt = nbt.getCompoundOrEmpty("values").getCompoundOrEmpty(uuid);
+        for (String uuid : Nbt.keySet(Nbt.getCompoundOrEmpty(nbt, "values"))) {
+            CompoundTag uuidNbt = Nbt.getCompoundOrEmpty(Nbt.getCompoundOrEmpty(nbt, "values"), uuid);
             HashMap<String, List<GeneratorInfo>> generators = new HashMap<>();
-            for (String genName : uuidNbt.keySet()) {
-                CompoundTag genNbt = uuidNbt.getCompoundOrEmpty(genName);
-                for (String s : genNbt.keySet()) {
+            for (String genName : Nbt.keySet(uuidNbt)) {
+                CompoundTag genNbt = Nbt.getCompoundOrEmpty(uuidNbt, genName);
+                for (String s : Nbt.keySet(genNbt)) {
                     GeneratorInfo generatorInfo = new GeneratorInfo();
-                    generatorInfo.deserializeNBT(provider, genNbt.getCompoundOrEmpty(s));
+                    generatorInfo.deserializeNBT(provider, Nbt.getCompoundOrEmpty(genNbt, s));
                     generators.computeIfAbsent(genName, s1 -> new ArrayList<>()).add(generatorInfo);
                 }
             }
@@ -134,10 +135,9 @@ public class MycelialDataManager extends SavedData {
     public static MycelialDataManager getData(LevelAccessor world) {
         if (world instanceof ServerLevel) {
             ServerLevel serverWorld = ((ServerLevel) world).getServer().getLevel(Level.OVERWORLD);
-            var storage = serverWorld.getDataStorage();
-            MycelialDataManager data = storage.get(TYPE);
+            MycelialDataManager data = TYPE.get(serverWorld);
             if (data != null) return data;
-            return storage.computeIfAbsent(TYPE);
+            return TYPE.computeIfAbsent(serverWorld);
         }
         return null;
     }
@@ -188,10 +188,10 @@ public class MycelialDataManager extends SavedData {
         }
 
         public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-            lastRun = nbt.getLongOr("Run", 0L);
-            lastTracked = nbt.getLongOr("Track", 0L);
-            pos = BlockPos.of(nbt.getLongOr("Pos", 0L));
-            this.world = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(nbt.getStringOr("RKValue", "")));
+            lastRun = Nbt.getLongOr(nbt, "Run", 0L);
+            lastTracked = Nbt.getLongOr(nbt, "Track", 0L);
+            pos = BlockPos.of(Nbt.getLongOr(nbt, "Pos", 0L));
+            this.world = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(Nbt.getStringOr(nbt, "RKValue", "")));
         }
     }
 }

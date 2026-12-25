@@ -16,6 +16,7 @@
 
 package ironfurnaces.items;
 
+import java.util.List;
 import ironfurnaces.IronFurnaces;
 import ironfurnaces.gui.furnaces.BlockIronFurnaceScreenBase;
 import ironfurnaces.util.StringHelper;
@@ -28,7 +29,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 
 public class ItemHeater extends Item {
@@ -40,14 +40,15 @@ public class ItemHeater extends Item {
 
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext pContext, TooltipDisplay tooltipDisplay, Consumer<Component> components, TooltipFlag pTooltipFlag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext pContext, List<Component> nexusLines, TooltipFlag pTooltipFlag) {
+        Consumer<Component> components = nexusLines::add;
         if (BlockIronFurnaceScreenBase.isShiftKeyDown()) {
             CustomData data = stack.get(DataComponents.CUSTOM_DATA);
             if (data != null) {
                 CompoundTag tag = data.copyTag();
-                int x = tag.getInt("HeaterPosX").orElse(0);
-                int y = tag.getInt("HeaterPosY").orElse(0);
-                int z = tag.getInt("HeaterPosZ").orElse(0);
+                int x = tag.getInt("HeaterPosX");
+                int y = tag.getInt("HeaterPosY");
+                int z = tag.getInt("HeaterPosZ");
 
                 components.accept(Component.translatable("tooltip." + IronFurnaces.MOD_ID + ".heater").setStyle(Style.EMPTY.applyFormat((ChatFormatting.GRAY))));
                 components.accept(Component.translatable("tooltip." + IronFurnaces.MOD_ID + ".heaterX").setStyle(Style.EMPTY.applyFormat((ChatFormatting.GRAY))).append(Component.literal("" + x).setStyle(Style.EMPTY.applyFormat((ChatFormatting.GRAY)))));

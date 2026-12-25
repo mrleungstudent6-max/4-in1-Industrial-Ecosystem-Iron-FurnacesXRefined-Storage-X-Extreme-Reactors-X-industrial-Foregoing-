@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.buuz135.industrial.entity;
 
 import industrialnexus.storage.TagValueOutput;
@@ -173,7 +173,7 @@ public class InfinityTridentEntity extends AbstractArrow {
             BlockPos blockpos = target.blockPosition();
             if (this.level().canSeeSky(blockpos)) {
                 LightningBolt lightningboltentity = EntityType.LIGHTNING_BOLT.create(this.level(), EntitySpawnReason.TRIGGERED);
-                lightningboltentity.snapTo(Vec3.atBottomCenterOf(blockpos));
+                lightningboltentity.moveTo(Vec3.atBottomCenterOf(blockpos));
                 lightningboltentity.setCause(owner instanceof ServerPlayer ? (ServerPlayer) owner : null);
                 this.level().addFreshEntity(lightningboltentity);
                 soundevent = SoundEvents.TRIDENT_THUNDER.value();
@@ -181,7 +181,7 @@ public class InfinityTridentEntity extends AbstractArrow {
                 mobs.forEach(mobEntity -> {
                     if (this.level().canSeeSky(mobEntity.blockPosition())) {
                         LightningBolt lightningboltentity1 = EntityType.LIGHTNING_BOLT.create(this.level(), EntitySpawnReason.TRIGGERED);
-                        lightningboltentity1.snapTo(Vec3.atBottomCenterOf(mobEntity.blockPosition()));
+                        lightningboltentity1.moveTo(Vec3.atBottomCenterOf(mobEntity.blockPosition()));
                         lightningboltentity1.setCause(owner instanceof ServerPlayer ? (ServerPlayer) owner : null);
                         this.level().addFreshEntity(lightningboltentity1);
                     }

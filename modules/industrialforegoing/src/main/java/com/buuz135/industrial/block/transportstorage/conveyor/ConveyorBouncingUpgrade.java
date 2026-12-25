@@ -20,9 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.buuz135.industrial.block.transportstorage.conveyor;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.api.IBlockContainer;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgrade;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
@@ -119,10 +120,10 @@ public class ConveyorBouncingUpgrade extends ConveyorUpgrade {
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         super.deserializeNBT(provider, nbt);
-        if (nbt.contains("Filter")) filter.deserializeNBT(provider, nbt.getCompoundOrEmpty("Filter"));
-        whitelist = nbt.getBooleanOr("Whitelist", false);
-        velocityHorizontal = nbt.getDoubleOr("VelocityHorizontal", 0.0);
-        velocityVertical = nbt.getDoubleOr("VelocityVertical", 0.0);
+        if (nbt.contains("Filter")) filter.deserializeNBT(provider, Nbt.getCompoundOrEmpty(nbt, "Filter"));
+        whitelist = Nbt.getBooleanOr(nbt, "Whitelist", false);
+        velocityHorizontal = Nbt.getDoubleOr(nbt, "VelocityHorizontal", 0.0);
+        velocityVertical = Nbt.getDoubleOr(nbt, "VelocityVertical", 0.0);
     }
 
     @Override

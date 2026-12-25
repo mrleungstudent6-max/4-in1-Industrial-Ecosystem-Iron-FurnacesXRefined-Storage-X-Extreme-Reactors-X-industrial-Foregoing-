@@ -8,6 +8,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.component.progress;
 
+import industrialnexus.storage.Nbt;
 import com.google.common.collect.Lists;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
@@ -365,8 +366,8 @@ public class ProgressBarComponent<T extends IComponentHarness> implements INBTSe
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-        progress = nbt.getIntOr("Tick", 0);
-        maxProgress = nbt.getIntOr("MaxProgress", 0);
+        progress = Nbt.getIntOr(nbt, "Tick", 0);
+        maxProgress = Nbt.getIntOr(nbt, "MaxProgress", 0);
     }
 
     public void onStart() {

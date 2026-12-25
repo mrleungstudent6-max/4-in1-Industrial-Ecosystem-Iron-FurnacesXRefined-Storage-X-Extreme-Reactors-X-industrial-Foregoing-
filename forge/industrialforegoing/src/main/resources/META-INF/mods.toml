@@ -7,19 +7,19 @@ modId="industrialforegoing"
 version="${version}"
 displayName="Industrial Foregoing"
 authors="Buuz135"
-description='''Machines that automate farming and more. Unofficial port to Minecraft 1.21.5 and Forge by Industrial Nexus.'''
+description='''Machines that automate farming and more. Unofficial port to Minecraft 1.21.4 and Forge by Industrial Nexus.'''
 
 [[dependencies.industrialforegoing]]
 modId="forge"
 mandatory=true
-versionRange="[55.1.0,56)"
+versionRange="[54.1.0,55)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.industrialforegoing]]
 modId="minecraft"
 mandatory=true
-versionRange="[1.21.5]"
+versionRange="[1.21.4]"
 ordering="NONE"
 side="BOTH"
 

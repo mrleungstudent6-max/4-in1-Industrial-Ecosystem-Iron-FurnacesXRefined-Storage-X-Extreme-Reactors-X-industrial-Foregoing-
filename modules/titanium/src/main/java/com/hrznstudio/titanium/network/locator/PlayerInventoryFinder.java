@@ -23,7 +23,7 @@ public class PlayerInventoryFinder {
 
     static {
         FINDERS.put(MAIN, new PlayerInventoryFinder(
-                player -> player.getInventory().getNonEquipmentItems().size(),
+                player -> player.getInventory().items.size(),
                 (player, slot) -> {
                     SlotAccess access = player.getSlot(slot);
                     return access == null ? ItemStack.EMPTY : access.get();

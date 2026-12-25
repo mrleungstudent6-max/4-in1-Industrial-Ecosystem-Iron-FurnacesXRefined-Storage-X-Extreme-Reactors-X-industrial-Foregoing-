@@ -9,6 +9,7 @@ import industrialnexus.extremereactors.block.DeviceBlock;
 import industrialnexus.extremereactors.block.PartBlock;
 import industrialnexus.extremereactors.machine.Machine;
 import industrialnexus.extremereactors.machine.MachineManager;
+import industrialnexus.storage.RemovalAware;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -37,7 +38,7 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.jspecify.annotations.Nullable;
 
 /** The block entity of a device in the hull. Subclasses add what the different devices do. */
-public class PartEntity extends BlockEntity implements MenuProvider {
+public class PartEntity extends BlockEntity implements MenuProvider, RemovalAware {
     public final Part part;
     private @Nullable Machine machine;
     /** The contents of a machine that is not complete at the moment; also saved while it is, see {@link #saveAdditional}. */
@@ -165,7 +166,7 @@ public class PartEntity extends BlockEntity implements MenuProvider {
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        super.preRemoveSideEffects(pos, state);
+        RemovalAware.super.preRemoveSideEffects(pos, state);
         if (level instanceof ServerLevel server) {
             MachineManager.get(server).removed(this);
             ItemStacksResourceHandler items = items();

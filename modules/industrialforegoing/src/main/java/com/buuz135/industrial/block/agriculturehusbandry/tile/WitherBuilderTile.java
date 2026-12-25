@@ -107,7 +107,7 @@ public class WitherBuilderTile extends IndustrialAreaWorkingTile<WitherBuilderTi
         }
         var wither = (WitherBoss) EntityType.WITHER.create(level, EntitySpawnReason.MOB_SUMMONED);
         BlockPos pos = this.worldPosition.offset(0, 2, 0);
-        wither.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5f);
+        wither.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5f);
         wither.yBodyRot = this.getFacingDirection().getAxis() != Direction.Axis.X ? 0.0F : 90.0F;
         wither.makeInvulnerable();
         level.addFreshEntity(wither);

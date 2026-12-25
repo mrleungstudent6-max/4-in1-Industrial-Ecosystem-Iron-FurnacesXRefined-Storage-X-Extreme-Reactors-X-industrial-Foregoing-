@@ -19,9 +19,10 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.FermentationStationConfig;
 import com.buuz135.industrial.fluid.OreTitaniumFluidType;
@@ -241,10 +242,10 @@ public class FermentationStationTile extends IndustrialProcessingTile<Fermentati
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("FS_production")) {
-            this.production = tag.getIntOr("FS_production", 0);
+            this.production = Nbt.getIntOr(tag, "FS_production", 0);
         }
         if (tag.contains("FS_seal")) {
-            this.seal = tag.getIntOr("FS_seal", 0);
+            this.seal = Nbt.getIntOr(tag, "FS_seal", 0);
         }
         super.loadSettings(player, tag);
     }

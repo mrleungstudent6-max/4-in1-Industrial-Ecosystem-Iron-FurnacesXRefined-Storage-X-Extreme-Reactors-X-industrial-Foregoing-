@@ -5,9 +5,10 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.hrznstudio.titanium.reward.storage;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.nbthandler.INBTSerializable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -37,6 +38,6 @@ public class EnabledRewards implements INBTSerializable<CompoundTag> {
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         enabled.clear();
-        nbt.keySet().forEach(s -> enabled.put(ResourceLocation.parse(s), nbt.getStringOr(s, "")));
+        Nbt.keySet(nbt).forEach(s -> enabled.put(ResourceLocation.parse(s), Nbt.getStringOr(nbt, s, "")));
     }
 }

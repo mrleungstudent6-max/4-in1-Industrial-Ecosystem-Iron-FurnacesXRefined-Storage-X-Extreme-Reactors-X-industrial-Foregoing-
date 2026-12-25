@@ -9,10 +9,10 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 }
 
-jar { from('LICENSE.md', 'COPYING.GPL-3.0.txt', 'CHANGES-1.21.5.md') }
+jar { from('LICENSE.md', 'COPYING.GPL-3.0.txt', 'CHANGES-1.21.4.md') }
 
 processResources {
-    def props = [version: version, neo_version: '21.5.101', minecraft_version: minecraft_version]
+    def props = [version: version, neo_version: '21.4.161', minecraft_version: minecraft_version]
     inputs.properties props
     filesMatching('META-INF/neoforge.mods.toml') { expand props }
 }

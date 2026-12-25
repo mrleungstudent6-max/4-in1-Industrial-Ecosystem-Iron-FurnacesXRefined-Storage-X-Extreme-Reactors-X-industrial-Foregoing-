@@ -20,9 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.buuz135.industrial.block.transportstorage.conveyor;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.api.IBlockContainer;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgrade;
@@ -172,9 +173,9 @@ public class ConveyorSplittingUpgrade extends ConveyorUpgrade {
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         super.deserializeNBT(provider, nbt);
-        nextFacing = Direction.byName(nbt.getStringOr("NextFacing", ""));
-        ratio = nbt.getIntOr("Ratio", 0);
-        currentRatio = nbt.getIntOr("CurrentRatio", 0);
+        nextFacing = Direction.byName(Nbt.getStringOr(nbt, "NextFacing", ""));
+        ratio = Nbt.getIntOr(nbt, "Ratio", 0);
+        currentRatio = Nbt.getIntOr(nbt, "CurrentRatio", 0);
     }
 
     public Direction getNextFacing() {

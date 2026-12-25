@@ -19,9 +19,9 @@ public interface BlockEntityRenderer<T extends BlockEntity, S extends BlockEntit
     void submit(S state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera);
 
     @Override
-    default void render(T entity, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay, Vec3 camera) {
+    default void render(T entity, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         S state = createRenderState();
-        extractRenderState(entity, state, partial, camera, null);
+        extractRenderState(entity, state, partial, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(), null);
         submit(state, pose, new SubmitNodeCollector(buffers), new CameraRenderState(Minecraft.getInstance().gameRenderer.getMainCamera()));
     }
 }

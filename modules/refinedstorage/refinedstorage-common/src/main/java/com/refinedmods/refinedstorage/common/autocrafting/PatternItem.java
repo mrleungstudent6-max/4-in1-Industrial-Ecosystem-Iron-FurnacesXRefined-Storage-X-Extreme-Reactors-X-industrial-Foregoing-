@@ -1,5 +1,6 @@
 package com.refinedmods.refinedstorage.common.autocrafting;
 
+import java.util.List;
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.common.api.autocrafting.PatternProviderItem;
@@ -28,7 +29,6 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
@@ -64,9 +64,10 @@ public class PatternItem extends Item implements PatternProviderItem {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void appendHoverText(final ItemStack stack, final TooltipContext context, final TooltipDisplay display,
-                                final Consumer<Component> builder, final TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, display, builder, tooltipFlag);
+    public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> nexusLines,
+                                final TooltipFlag tooltipFlag) {
+        final Consumer<Component> builder = nexusLines::add;
+        super.appendHoverText(stack, context, nexusLines, tooltipFlag);
         final PatternState state = stack.get(DataComponents.INSTANCE.getPatternState());
         if (state == null) {
             return;

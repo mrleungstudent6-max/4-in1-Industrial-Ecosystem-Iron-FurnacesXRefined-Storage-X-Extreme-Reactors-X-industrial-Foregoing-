@@ -25,7 +25,7 @@ subprojects {
     // Clients and servers count versions in another way and refuse the older form of this file for each other, so the numbers are those of data, like in the file of Forge itself.
     processResources {
         inputs.file "$rootDir/build.gradle"
-        def pack = groovy.json.JsonOutput.toJson([pack: [description: "$name resources".toString(), pack_format: 71, supported_formats: [min_inclusive: 55, max_inclusive: 71]]])
+        def pack = groovy.json.JsonOutput.toJson([pack: [description: "$name resources".toString(), pack_format: 61, supported_formats: [min_inclusive: 46, max_inclusive: 61]]])
         doLast { new File(destinationDir, 'pack.mcmeta').text = pack }
     }
 }

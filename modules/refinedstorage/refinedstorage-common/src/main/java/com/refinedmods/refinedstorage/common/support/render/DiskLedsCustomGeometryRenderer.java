@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
 package com.refinedmods.refinedstorage.common.support.render;
 
 import com.refinedmods.refinedstorage.api.storage.StorageState;
@@ -81,9 +81,10 @@ public class DiskLedsCustomGeometryRenderer implements SubmitNodeCollector.Custo
     }
 
     protected static void rotate(final PoseStack.Pose pose, final OrientedDirection direction) {
-        pose.translate(0.5F, 0.5F, 0.5F);
-        pose.rotate(direction.getQuaternion());
-        pose.translate(-0.5F, -0.5F, -0.5F);
+        pose.pose().translate(0.5F, 0.5F, 0.5F);
+        pose.pose().rotate(direction.getQuaternion());
+        pose.normal().rotate(direction.getQuaternion());
+        pose.pose().translate(-0.5F, -0.5F, -0.5F);
     }
 
     public enum Type {

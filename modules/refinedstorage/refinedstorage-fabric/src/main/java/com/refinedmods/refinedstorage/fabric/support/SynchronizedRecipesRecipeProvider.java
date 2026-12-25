@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
 package com.refinedmods.refinedstorage.fabric.support;
 
 import com.refinedmods.refinedstorage.common.support.RecipeProvider;

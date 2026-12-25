@@ -17,6 +17,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package ironfurnaces.tileentity.furnaces;
 
+import industrialnexus.storage.Nbt;
 import com.google.common.collect.Maps;
 import ironfurnaces.Config;
 import ironfurnaces.blocks.furnaces.BlockIronFurnaceBase;
@@ -1110,9 +1111,9 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
                             if (data != null)
                             {
                                 CompoundTag tag = data.copyTag();
-                                int x = tag.getInt("HeaterPosX").orElse(0);
-                                int y = tag.getInt("HeaterPosY").orElse(0);
-                                int z = tag.getInt("HeaterPosZ").orElse(0);
+                                int x = tag.getInt("HeaterPosX");
+                                int y = tag.getInt("HeaterPosY");
+                                int z = tag.getInt("HeaterPosZ");
 
                                 BlockEntity te = level.getBlockEntity(new BlockPos(x, y, z));
                                 if (te != null)
@@ -1930,8 +1931,8 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         jovial = input.getIntOr("Jovial", jovial);
         recipesUsed = this.getBurnTime(this.getItem(1), recipeType);
         input.read("RecipesUsed", CompoundTag.CODEC).ifPresent(compoundtag -> {
-            for (String s : compoundtag.keySet()) {
-                compoundtag.getInt(s).ifPresent(v -> this.recipes.put(ResourceKey.create(Registries.RECIPE, ResourceLocation.parse(s)), v));
+            for (String s : Nbt.keySet(compoundtag)) {
+                industrialnexus.storage.Nbt.getInt(compoundtag, s).ifPresent(v -> this.recipes.put(ResourceKey.create(Registries.RECIPE, ResourceLocation.parse(s)), v));
             }
         });
         furnaceSettings.read(input);

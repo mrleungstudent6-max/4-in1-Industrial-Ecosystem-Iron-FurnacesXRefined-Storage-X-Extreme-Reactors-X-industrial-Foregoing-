@@ -1,6 +1,6 @@
 package industrialnexus.extremereactors.client;
 
-import net.minecraft.client.resources.model.AtlasIds;
+import industrialnexus.storage.Nbt;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import com.mojang.blaze3d.vertex.PoseStack;
 import industrialnexus.extremereactors.entity.PartEntity;
@@ -40,10 +40,10 @@ final class FluidRenderer implements BlockEntityRenderer<PartEntity, FluidRender
     @Override
     public void extractRenderState(PartEntity entity, State state, float partial, Vec3 camera, @Nullable CrumblingOverlay crumbling) {
         BlockEntityRenderer.super.extractRenderState(entity, state, partial, camera, crumbling);
-        state.box = entity.shown().getIntArray("box").filter(b -> b.length == 6).orElse(null);
+        state.box = industrialnexus.storage.Nbt.getIntArray(entity.shown(), "box").filter(b -> b.length == 6).orElse(null);
         if (state.box != null) {
-            state.level = entity.shown().getIntOr("level", 0) / 100f;
-            var fluid = BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(entity.shown().getStringOr("fluid", "minecraft:water")));
+            state.level = Nbt.getIntOr(entity.shown(), "level", 0) / 100f;
+            var fluid = BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(Nbt.getStringOr(entity.shown(), "fluid", "minecraft:water")));
             var stack = new FluidStack(fluid, 1);
             var extensions = IClientFluidTypeExtensions.of(fluid);
             state.sprite = Minecraft.getInstance().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(extensions.getStillTexture(stack));
@@ -66,7 +66,7 @@ final class FluidRenderer implements BlockEntityRenderer<PartEntity, FluidRender
 
     @Override
     public AABB getRenderBoundingBox(PartEntity entity) {
-        return entity.shown().getIntArray("box").filter(b -> b.length == 6)
+        return industrialnexus.storage.Nbt.getIntArray(entity.shown(), "box").filter(b -> b.length == 6)
                 .map(b -> new AABB(b[0], b[1], b[2], b[3], b[4], b[5]).minmax(new AABB(entity.getBlockPos()))).orElse(new AABB(entity.getBlockPos()));
     }
 

@@ -1,5 +1,6 @@
 package com.buuz135.industrial.item.infinity;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.gui.component.ItemStackTankScreenAddon;
 import com.buuz135.industrial.utils.IFAttachments;
 import com.hrznstudio.titanium.api.IFactory;
@@ -31,7 +32,7 @@ public class InfinityTankStorage extends ItemAccessResourceHandler<FluidResource
         var tag = item.get(IFAttachments.INFINITY_TANKS.get());
         if (tag == null || !tag.contains(tanks.get(index).name())) return FluidStack.EMPTY;
         var ops = IFAttachments.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        return tag.read(tanks.get(index).name(), FluidStack.OPTIONAL_CODEC, ops).orElse(FluidStack.EMPTY);
+        return Nbt.read(tag, tanks.get(index).name(), FluidStack.OPTIONAL_CODEC, ops).orElse(FluidStack.EMPTY);
     }
 
     @Override
@@ -48,7 +49,7 @@ public class InfinityTankStorage extends ItemAccessResourceHandler<FluidResource
     protected ItemResource update(ItemResource item, int index, FluidResource resource, int amount) {
         var saved = item.get(IFAttachments.INFINITY_TANKS.get());
         var tag = saved == null ? new CompoundTag() : saved.copy();
-        tag.store(tanks.get(index).name(), FluidStack.OPTIONAL_CODEC,
+        Nbt.store(tag, tanks.get(index).name(), FluidStack.OPTIONAL_CODEC,
                 IFAttachments.registryAccess().createSerializationContext(NbtOps.INSTANCE), resource.toStack(amount));
         return item.with(IFAttachments.INFINITY_TANKS.get(), tag);
     }

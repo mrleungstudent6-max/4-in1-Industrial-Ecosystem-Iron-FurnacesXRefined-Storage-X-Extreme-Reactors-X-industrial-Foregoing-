@@ -4,12 +4,12 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.client.renderer.RenderType;
 import industrialnexus.neo.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import industrialnexus.neo.neoforge.client.model.standalone.StandaloneModelKey;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.resources.ResourceLocation;
 
 /** The part of {@link Platform} that only exists on clients. */
 public interface ClientPlatform {
-    <T> @Nullable T standaloneModel(StandaloneModelKey<T> key);
+    BakedModel standaloneModel(ResourceLocation id);
 
     /** How a fluid of any mod looks. */
     IClientFluidTypeExtensions fluid(Fluid fluid);

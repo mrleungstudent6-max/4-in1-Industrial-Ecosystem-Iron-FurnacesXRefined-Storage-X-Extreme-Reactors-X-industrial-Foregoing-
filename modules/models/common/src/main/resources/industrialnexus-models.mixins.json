@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "industrialnexus.models.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BlockStateBaseMixin"
+  ],
+  "client": [
+    "MultiVariantDeserializerMixin",
+    "MultiVariantMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

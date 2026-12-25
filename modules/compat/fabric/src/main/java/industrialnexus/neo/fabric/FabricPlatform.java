@@ -4,7 +4,7 @@ import industrialnexus.neo.neoforge.capabilities.BlockCapability;
 import industrialnexus.neo.neoforge.capabilities.Capabilities;
 import industrialnexus.neo.neoforge.capabilities.ItemCapability;
 import industrialnexus.neo.neoforge.common.NeoForgeMod;
-import industrialnexus.neo.neoforge.model.data.ModelData;
+import industrialnexus.neo.neoforge.client.model.data.ModelData;
 import industrialnexus.neo.neoforge.network.handling.IPayloadContext;
 import industrialnexus.neo.neoforge.network.handling.IPayloadHandler;
 import industrialnexus.neo.neoforge.transfer.ResourceHandler;

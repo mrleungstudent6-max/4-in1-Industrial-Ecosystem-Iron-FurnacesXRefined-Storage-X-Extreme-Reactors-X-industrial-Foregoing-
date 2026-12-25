@@ -83,7 +83,7 @@ public class SlotIronFurnaceOutputFactory extends Slot {
 
     @Override
     protected void onQuickCraft(ItemStack stack, int p_75210_2_) {
-        stack.onCraftedBy(this.player, this.removeCount);
+        stack.onCraftedBy(this.player.level(), this.player, this.removeCount);
         if (!this.player.level().isClientSide() && this.te instanceof BlockIronFurnaceTileBase) {
             ((BlockIronFurnaceTileBase)this.te).unlockRecipes((ServerPlayer) this.player);
         }
@@ -92,7 +92,7 @@ public class SlotIronFurnaceOutputFactory extends Slot {
     }
 
     protected void checkTakeAchievements(ItemStack stack) {
-        stack.onCraftedBy(this.player, this.removeCount);
+        stack.onCraftedBy(this.player.level(), this.player, this.removeCount);
         if (this.player instanceof ServerPlayer && this.container instanceof BlockIronFurnaceTileBase) {
             ((BlockIronFurnaceTileBase)this.container).unlockRecipes((ServerPlayer)this.player);
         }

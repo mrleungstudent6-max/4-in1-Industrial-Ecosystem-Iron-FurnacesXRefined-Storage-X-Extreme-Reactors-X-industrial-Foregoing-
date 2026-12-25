@@ -54,7 +54,7 @@ public class DebugStickItem extends Item {
     public InteractionResult use(final Level level, final Player player, final InteractionHand usedHand) {
         if (player instanceof ServerPlayer serverPlayer) {
             final ItemStack storageDisk = new ItemStack(Items.INSTANCE.getItemStorageDisk(ItemStorageVariant.CREATIVE));
-            storageDisk.inventoryTick(level, player, null);
+            storageDisk.inventoryTick(level, player, -1, false);
             ((StorageContainerItem) storageDisk.getItem()).resolve(
                 RefinedStorageApi.INSTANCE.getStorageRepository(level),
                 storageDisk

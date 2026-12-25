@@ -148,8 +148,9 @@ public class DeviceBlock extends PartBlock implements EntityBlock {
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
-        if (part.type() == PartType.REDSTONE_PORT) {
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        super.onRemove(state, level, pos, next, moved);
+        if (!state.is(next.getBlock()) && part.type() == PartType.REDSTONE_PORT) {
             level.updateNeighborsAt(pos, this);
         }
     }

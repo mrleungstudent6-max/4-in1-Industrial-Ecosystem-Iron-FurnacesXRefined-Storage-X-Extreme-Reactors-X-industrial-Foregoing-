@@ -23,6 +23,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.MaterialStoneWorkFactoryConfig;
 import com.buuz135.industrial.module.ModuleCore;
@@ -173,7 +174,7 @@ public class MaterialStoneWorkFactoryTile extends IndustrialProcessingTile<Mater
         }.setPredicate((playerEntity, compoundNBT) -> {
             int button = 0;
             if (compoundNBT.contains("Button")) {
-                button = compoundNBT.getIntOr("Button", 0);
+                button = Nbt.getIntOr(compoundNBT, "Button", 0);
             }
             getNextRecipe(button == 0);
             markForUpdate();
@@ -437,19 +438,19 @@ public class MaterialStoneWorkFactoryTile extends IndustrialProcessingTile<Mater
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("MSWF_generatorRecipe")) {
-            this.generatorRecipe = tag.getStringOr("MSWF_generatorRecipe", "");
+            this.generatorRecipe = Nbt.getStringOr(tag, "MSWF_generatorRecipe", "");
         }
         if (tag.contains("MSWF_firstRecipeId")) {
-            this.firstRecipeId = tag.getIntOr("MSWF_firstRecipeId", 0);
+            this.firstRecipeId = Nbt.getIntOr(tag, "MSWF_firstRecipeId", 0);
         }
         if (tag.contains("MSWF_secondRecipeId")) {
-            this.secondRecipeId = tag.getIntOr("MSWF_secondRecipeId", 0);
+            this.secondRecipeId = Nbt.getIntOr(tag, "MSWF_secondRecipeId", 0);
         }
         if (tag.contains("MSWF_thirdRecipeId")) {
-            this.thirdRecipeId = tag.getIntOr("MSWF_thirdRecipeId", 0);
+            this.thirdRecipeId = Nbt.getIntOr(tag, "MSWF_thirdRecipeId", 0);
         }
         if (tag.contains("MSWF_fourthRecipeId")) {
-            this.fourthRecipeId = tag.getIntOr("MSWF_fourthRecipeId", 0);
+            this.fourthRecipeId = Nbt.getIntOr(tag, "MSWF_fourthRecipeId", 0);
         }
         super.loadSettings(player, tag);
     }

@@ -1,6 +1,7 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
 package com.refinedmods.refinedstorage.common.support.energy;
 
+import industrialnexus.storage.Nbt;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
 import com.refinedmods.refinedstorage.api.network.impl.energy.AbstractListeningEnergyStorage;
@@ -35,7 +36,7 @@ public class ItemBlockEnergyStorage extends AbstractListeningEnergyStorage {
     private static void updateStored(final ItemStack stack, final EnergyStorage delegate) {
         final CustomData blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (blockEntityData != null) {
-            blockEntityData.copyTag().getLong(TAG_STORED)
+            industrialnexus.storage.Nbt.getLong(blockEntityData.copyTag(), TAG_STORED)
                 .ifPresent(stored -> delegate.receive(stored, Action.EXECUTE));
         }
     }

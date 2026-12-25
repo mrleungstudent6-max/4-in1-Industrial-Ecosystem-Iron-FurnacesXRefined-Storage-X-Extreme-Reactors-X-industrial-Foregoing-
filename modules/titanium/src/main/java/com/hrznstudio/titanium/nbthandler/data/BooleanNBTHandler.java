@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.nbthandler.data;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.INBTHandler;
 import com.hrznstudio.titanium.util.Unboxing;
 import net.minecraft.core.HolderLookup;
@@ -30,6 +31,6 @@ public class BooleanNBTHandler implements INBTHandler<Boolean> {
 
     @Override
     public Boolean readFromNBT(HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable Boolean currentValue) {
-        return compound.contains(name) ? compound.getBooleanOr(name, false) : Unboxing.safelyUnbox(currentValue);
+        return compound.contains(name) ? Nbt.getBooleanOr(compound, name, false) : Unboxing.safelyUnbox(currentValue);
     }
 }

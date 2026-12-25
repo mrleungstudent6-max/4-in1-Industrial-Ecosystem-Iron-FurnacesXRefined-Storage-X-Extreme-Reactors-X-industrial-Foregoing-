@@ -5,21 +5,21 @@ license="LGPL-3.0-only"
 [[mods]]
 modId="titanium"
 version="${version}"
-displayName="Titanium (unofficial 1.21.5 port)"
+displayName="Titanium (unofficial 1.21.4 port)"
 authors="TheCodedOne, Buuz135"
-description='''UNOFFICIAL: changed by Industrial Nexus to run on Minecraft 1.21.5 and Forge; its authors do not support this version. LGPL-3.0.'''
+description='''UNOFFICIAL: changed by Industrial Nexus to run on Minecraft 1.21.4 and Forge; its authors do not support this version. LGPL-3.0.'''
 
 [[dependencies.titanium]]
 modId="forge"
 mandatory=true
-versionRange="[55.1.0,56)"
+versionRange="[54.1.0,55)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.titanium]]
 modId="minecraft"
 mandatory=true
-versionRange="[1.21.5]"
+versionRange="[1.21.4]"
 ordering="NONE"
 side="BOTH"
 

@@ -41,7 +41,7 @@ import industrialnexus.storage.ValueOutput;
 
 import javax.annotation.Nullable;
 
-public abstract class TileEntityInventory extends BlockEntity implements ITileInventory, WorldlyContainer, MenuProvider, Nameable {
+public abstract class TileEntityInventory extends BlockEntity implements industrialnexus.storage.RemovalAware, ITileInventory, WorldlyContainer, MenuProvider, Nameable {
 
     public NonNullList<ItemStack> inventory;
     protected Component name;

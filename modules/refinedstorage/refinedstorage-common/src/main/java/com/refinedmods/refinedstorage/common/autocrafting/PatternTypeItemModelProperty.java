@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.refinedmods.refinedstorage.common.autocrafting;
 
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternType;
@@ -34,11 +34,6 @@ public class PatternTypeItemModelProperty implements SelectItemModelProperty<Pat
             return null;
         }
         return state.type();
-    }
-
-    @Override
-    public Codec<PatternType> valueCodec() {
-        return CODEC;
     }
 
     @Override

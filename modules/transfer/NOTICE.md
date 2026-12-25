@@ -6,5 +6,5 @@ Copyright (c) NeoForged and contributors, licensed under the GNU Lesser General 
 
 Changed by Industrial Nexus in December 2026: the packages were renamed from `net.neoforged.neoforge.transfer` to
 `industrialnexus.transfer`, and the capabilities have names of their own. The package `industrialnexus.transfer.old`,
-which connects them with the interfaces of the NeoForge for Minecraft 1.21.5, was written for Industrial Nexus. The
+which connects them with the interfaces of the NeoForge for Minecraft 1.21.4, was written for Industrial Nexus. The
 complete source is in the repository of Industrial Nexus. This is not NeoForge and is not supported by its authors.

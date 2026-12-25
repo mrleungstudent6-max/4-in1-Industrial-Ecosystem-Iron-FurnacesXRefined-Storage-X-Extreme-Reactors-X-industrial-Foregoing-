@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.RangeManager;
 import com.buuz135.industrial.config.machine.agriculturehusbandry.PlantSowerConfig;
@@ -43,7 +44,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.VegetationBlock;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.SpecialPlantable;
 
@@ -81,7 +82,7 @@ public class PlantSowerTile extends IndustrialAreaWorkingTile<PlantSowerTile> {
         }
         addBundle(this.input = new LockableInventoryBundle<>(this, new SidedInventoryComponent<PlantSowerTile>("input", 54 + 18 * 3, 22, 9, 0).
                 setColor(DyeColor.CYAN).
-                setInputFilter((itemStack, integer) -> itemStack.getItem() instanceof SpecialPlantable || (itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof VegetationBlock)).
+                setInputFilter((itemStack, integer) -> itemStack.getItem() instanceof SpecialPlantable || (itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof BushBlock)).
                 setRange(3, 3).
                 setComponentHarness(this), 100, 84, false));
         this.maxProgress = PlantSowerConfig.maxProgress;
@@ -107,7 +108,7 @@ public class PlantSowerTile extends IndustrialAreaWorkingTile<PlantSowerTile> {
             if (
                 !stack.isEmpty() &&
                 stack.getItem() instanceof BlockItem blockItem &&
-                        blockItem.getBlock() instanceof VegetationBlock plant &&
+                        blockItem.getBlock() instanceof BushBlock plant &&
                         plant.defaultBlockState().canSurvive(level, pos)
             ) {
                 level.setBlockAndUpdate(pos, plant.defaultBlockState());
@@ -161,11 +162,11 @@ public class PlantSowerTile extends IndustrialAreaWorkingTile<PlantSowerTile> {
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("PS_locked")) {
-            input.setLocked(tag.getBooleanOr("PS_locked", false));
+            input.setLocked(Nbt.getBooleanOr(tag, "PS_locked", false));
         }
         if (tag.contains("PS_filter")) {
-            for (String psFilter : tag.getCompoundOrEmpty("PS_filter").keySet()) {
-                input.getFilter()[Integer.parseInt(psFilter)] = ItemStackUtils.readStack(this.level.registryAccess(), tag.getCompoundOrEmpty("PS_filter").getCompoundOrEmpty(psFilter));
+            for (String psFilter : Nbt.keySet(Nbt.getCompoundOrEmpty(tag, "PS_filter"))) {
+                input.getFilter()[Integer.parseInt(psFilter)] = ItemStackUtils.readStack(this.level.registryAccess(), Nbt.getCompoundOrEmpty(Nbt.getCompoundOrEmpty(tag, "PS_filter"), psFilter));
             }
         }
         super.loadSettings(player, tag);

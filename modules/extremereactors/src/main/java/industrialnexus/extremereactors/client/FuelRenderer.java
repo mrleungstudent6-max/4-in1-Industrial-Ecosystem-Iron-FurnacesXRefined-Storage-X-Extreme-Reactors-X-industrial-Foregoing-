@@ -1,5 +1,6 @@
 package industrialnexus.extremereactors.client;
 
+import industrialnexus.storage.Nbt;
 import com.mojang.blaze3d.vertex.PoseStack;
 import industrialnexus.extremereactors.ExtremeReactors;
 import industrialnexus.extremereactors.entity.ControlRodEntity;
@@ -42,14 +43,14 @@ final class FuelRenderer implements BlockEntityRenderer<PartEntity, FuelRenderer
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-        int length = state.shown.getIntOr("length", 0);
-        float waste = state.shown.getIntOr("waste", 0) / 10f, fuel = state.shown.getIntOr("fuel", 0) / 10f;
+        int length = Nbt.getIntOr(state.shown, "length", 0);
+        float waste = Nbt.getIntOr(state.shown, "waste", 0) / 10f, fuel = Nbt.getIntOr(state.shown, "fuel", 0) / 10f;
         // Waste is at the bottom, or at the far end of a lying rod.
         float total = Math.min(length, waste + fuel);
         waste = Math.min(waste, total);
         boolean fromBottom = state.inward != Direction.UP;
-        segment(state, pose, collector, length, fromBottom, 0, waste, state.shown.getIntOr("waste_color", 0));
-        segment(state, pose, collector, length, fromBottom, waste, total, state.shown.getIntOr("fuel_color", 0));
+        segment(state, pose, collector, length, fromBottom, 0, waste, Nbt.getIntOr(state.shown, "waste_color", 0));
+        segment(state, pose, collector, length, fromBottom, waste, total, Nbt.getIntOr(state.shown, "fuel_color", 0));
     }
 
     /** @param from distance from the lower end of the rods */

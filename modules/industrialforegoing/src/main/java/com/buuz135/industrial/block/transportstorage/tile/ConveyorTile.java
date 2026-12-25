@@ -20,9 +20,10 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.buuz135.industrial.block.transportstorage.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.api.IBlockContainer;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgrade;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
@@ -53,7 +54,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import industrialnexus.storage.ValueInput;
 import industrialnexus.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
@@ -241,8 +242,8 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
                     upgradeMap.remove(facing);
                     continue;
                 }
-                CompoundTag upgradeTag = upgradesTag.getCompoundOrEmpty(facing.getSerializedName());
-                ResourceLocation factoryId = ResourceLocation.tryParse(upgradeTag.getStringOr("factory", ""));
+                CompoundTag upgradeTag = Nbt.getCompoundOrEmpty(upgradesTag, facing.getSerializedName());
+                ResourceLocation factoryId = ResourceLocation.tryParse(Nbt.getStringOr(upgradeTag, "factory", ""));
                 ConveyorUpgradeFactory factory = null;
                 for (ConveyorUpgradeFactory conveyorUpgradeFactory : ConveyorUpgradeFactory.FACTORIES) {
                     if (BuiltInRegistries.ITEM.getKey(conveyorUpgradeFactory.getUpgradeItem()).equals(factoryId)) {
@@ -256,7 +257,7 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
                         upgrade = factory.create(this, facing);
                     }
                     if (upgradeTag.contains("customNBT")) {
-                        upgrade.deserializeNBT(provider, upgradeTag.getCompoundOrEmpty("customNBT"));
+                        upgrade.deserializeNBT(provider, Nbt.getCompoundOrEmpty(upgradeTag, "customNBT"));
                         //upgradeMap.get(facing).deserializeNBT(upgradeTag.getCompound("customNBT"));
                     }
                     upgradeMap.put(facing, upgrade);

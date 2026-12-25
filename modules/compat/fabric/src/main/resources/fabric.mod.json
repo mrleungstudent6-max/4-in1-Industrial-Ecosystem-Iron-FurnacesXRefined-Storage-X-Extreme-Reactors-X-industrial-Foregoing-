@@ -16,12 +16,13 @@
   },
   "mixins": [
     "industrialnexus-compat.mixins.json",
-    "industrialnexus-compat.fabric.mixins.json"
+    "industrialnexus-compat.fabric.mixins.json",
+    "industrialnexus-models.mixins.json"
   ],
   "accessWidener": "industrialnexus-compat.classtweaker",
   "depends": {
     "fabricloader": ">=0.20.0",
-    "minecraft": "1.21.5",
+    "minecraft": "1.21.4",
     "fabric-api": "*",
     "java": ">=21"
   },

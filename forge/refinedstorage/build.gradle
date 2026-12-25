@@ -17,11 +17,10 @@ ext.nexusReplace = [
         // Shows networks while the mod is developed.
         'NeoForge.EVENT_BUS.addListener(NetworkDebugRenderer::renderDebugOverlay);': '',
         'import com.refinedmods.refinedstorage.neoforge.debug.NetworkDebugRenderer;': '',
-        'BlockStateModel implements BlockStateModel {': 'BlockStateModel implements industrialnexus.neo.neoforge.client.model.PlacedBlockStateModel {',
         'itemStack.getItem().getCreatorModId(registries, itemStack)': 'itemStack.getItem().getCreatorModId(itemStack)',
         'new KeyMapping('                           : 'industrialnexus.neo.ext.client.Keys.key(',
 ] + [onKeyInput: 'client.event.InputEvent.Key', onMouseInput: 'client.event.InputEvent.MouseButton.Pre', onRegisterItemModels: 'client.event.RegisterItemModelsEvent',
-     onRegisterBlockStateModels: 'client.event.RegisterBlockStateModels', onRegisterMenuScreens: 'client.event.RegisterMenuScreensEvent', registerRangeItemProperties: 'client.event.RegisterRangeSelectItemModelPropertyEvent',
+     onRegisterMenuScreens: 'client.event.RegisterMenuScreensEvent', registerRangeItemProperties: 'client.event.RegisterRangeSelectItemModelPropertyEvent',
      registerConditionalItemProperties: 'client.event.RegisterConditionalItemModelPropertyEvent', registerSelectItemProperties: 'client.event.RegisterSelectItemModelPropertyEvent', onClientSetup: 'fml.event.lifecycle.FMLClientSetupEvent',
      onRegister: 'registries.RegisterEvent', onRegisterKeyMappings: 'client.event.RegisterKeyMappingsEvent', onRegisterTooltipFactories: 'client.event.RegisterClientTooltipComponentFactoriesEvent',
      onRecipesReceived: 'client.event.RecipesReceivedEvent', onCommonSetup: 'fml.event.lifecycle.FMLCommonSetupEvent', registerPackets: 'network.event.RegisterPayloadHandlersEvent',

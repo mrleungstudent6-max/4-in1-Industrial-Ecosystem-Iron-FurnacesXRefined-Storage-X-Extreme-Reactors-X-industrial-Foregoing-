@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.nbthandler.data;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.INBTHandler;
 import com.hrznstudio.titanium.util.Unboxing;
 import net.minecraft.core.HolderLookup;
@@ -51,6 +52,6 @@ public class LongNBTHandler implements INBTHandler<Long> {
      */
     @Override
     public Long readFromNBT(HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable Long current) {
-        return compound.contains(name) ? compound.getLongOr(name, 0L) : Unboxing.safelyUnbox(current);
+        return compound.contains(name) ? Nbt.getLongOr(compound, name, 0L) : Unboxing.safelyUnbox(current);
     }
 }

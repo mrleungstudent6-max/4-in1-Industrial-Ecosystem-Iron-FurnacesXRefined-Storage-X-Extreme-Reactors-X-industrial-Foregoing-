@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.component.inventory;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
 import com.hrznstudio.titanium.api.client.IAsset;
@@ -172,9 +173,9 @@ public class SidedInventoryComponent<T extends IComponentHarness> extends Invent
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         ValueIOSerialization.load(provider, nbt, this);
         if (nbt.contains("FacingModes")) {
-            CompoundTag compound = nbt.getCompoundOrEmpty("FacingModes");
-            for (String face : compound.keySet()) {
-                facingModes.put(FacingUtil.Sideness.valueOf(face), FaceMode.valueOf(compound.getStringOr(face, "")));
+            CompoundTag compound = Nbt.getCompoundOrEmpty(nbt, "FacingModes");
+            for (String face : Nbt.keySet(compound)) {
+                facingModes.put(FacingUtil.Sideness.valueOf(face), FaceMode.valueOf(Nbt.getStringOr(compound, face, "")));
             }
         }
     }

@@ -19,8 +19,6 @@ import industrialnexus.neo.neoforge.client.event.RecipesReceivedEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterColorHandlersEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterKeyMappingsEvent;
 import industrialnexus.neo.neoforge.client.event.ScreenEvent;
-import industrialnexus.neo.neoforge.client.model.standalone.StandaloneModelKey;
-import industrialnexus.neo.neoforge.client.model.standalone.UnbakedStandaloneModel;
 import industrialnexus.neo.neoforge.common.NeoForge;
 import industrialnexus.neo.neoforge.event.entity.player.ItemTooltipEvent;
 import industrialnexus.neo.neoforge.server.ServerLifecycleHooks;
@@ -36,7 +34,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
-import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedExtraModel;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
@@ -70,24 +67,12 @@ public final class FabricClient implements ClientModInitializer {
         ModLoader.post(new RegisterColorHandlersEvent.Block(ColorProviderRegistry.BLOCK::register));
         ModLoader.post(new EntityRenderersEvent.RegisterLayerDefinitions((layer, definition) -> EntityModelLayerRegistry.registerModelLayer(layer, definition::get)));
         ModelLoadingPlugin.register(context -> {
-            Map<StandaloneModelKey<?>, UnbakedStandaloneModel<?>> models = new HashMap<>();
-            ModLoader.post(new ModelEvent.RegisterStandalone(models));
-            models.forEach((key, model) -> add(context, key, model));
+            java.util.Set<net.minecraft.resources.ResourceLocation> models = new java.util.HashSet<>();
+            ModLoader.post(new ModelEvent.RegisterAdditional(models::add));
+            context.addModels(models);
         });
         events();
         ModLoader.post(new FMLClientSetupEvent());
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T> void add(ModelLoadingPlugin.Context context, StandaloneModelKey<T> key, UnbakedStandaloneModel<?> model) {
-        UnbakedStandaloneModel<T> unbaked = (UnbakedStandaloneModel<T>) model;
-        context.addModel(FabricClientPlatform.key(key), new UnbakedExtraModel<T>() {
-            @Override
-            public T bake(ModelBaker baker) { return unbaked.bake(baker); }
-
-            @Override
-            public void resolveDependencies(ResolvableModel.Resolver resolver) { unbaked.resolveDependencies(resolver); }
-        });
     }
 
     @SuppressWarnings("unchecked")

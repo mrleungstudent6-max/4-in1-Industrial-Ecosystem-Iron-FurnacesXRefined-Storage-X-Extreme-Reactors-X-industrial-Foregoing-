@@ -4,12 +4,12 @@ package com.refinedmods.refinedstorage.fabric.storage.portablegrid;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 
 import com.mojang.serialization.MapCodec;
-import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
+import industrialnexus.models.CustomUnbakedBlockStateModel;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.resources.model.ModelBaker;
+import industrialnexus.models.BlockStateModel;
+import industrialnexus.models.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;

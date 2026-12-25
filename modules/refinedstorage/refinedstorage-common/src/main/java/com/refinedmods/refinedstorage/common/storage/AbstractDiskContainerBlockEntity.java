@@ -1,5 +1,6 @@
 package com.refinedmods.refinedstorage.common.storage;
 
+import industrialnexus.storage.Nbt;
 import com.refinedmods.refinedstorage.api.network.impl.node.AbstractStorageContainerNetworkNode;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.Platform;
@@ -170,7 +171,7 @@ public abstract class AbstractDiskContainerBlockEntity<T extends AbstractStorage
             final ItemStack diskItem = diskInventory.getItem(i);
             diskState.add(new Disk(diskItem.isEmpty() ? null : diskItem.getItem(), mainNetworkNode.getState(i)));
         }
-        tag.store(TAG_DISKS, Disk.LIST_CODEC, diskState);
+        Nbt.store(tag, TAG_DISKS, Disk.LIST_CODEC, diskState);
         return tag;
     }
 
@@ -200,7 +201,7 @@ public abstract class AbstractDiskContainerBlockEntity<T extends AbstractStorage
 
     public static List<@Nullable Item> getDisks(final CompoundTag tag, final int size) {
         final List<@Nullable Item> disks = new ArrayList<>(size);
-        tag.read(TAG_DISK_INVENTORY, ItemContainerContents.CODEC).ifPresent(contents -> {
+        Nbt.read(tag, TAG_DISK_INVENTORY, ItemContainerContents.CODEC).ifPresent(contents -> {
             final NonNullList<ItemStack> inventoryContents = NonNullList.withSize(size, ItemStack.EMPTY);
             contents.copyInto(inventoryContents);
             for (int i = 0; i < size; ++i) {

@@ -16,6 +16,7 @@
 
 package ironfurnaces.items;
 
+import java.util.List;
 import ironfurnaces.IronFurnaces;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -23,7 +24,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 
 public class ItemXmas extends Item {
@@ -34,7 +34,8 @@ public class ItemXmas extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack pStack, Item.TooltipContext pContext, TooltipDisplay tooltipDisplay, Consumer<Component> components, TooltipFlag pTooltipFlag) {
+    public void appendHoverText(ItemStack pStack, Item.TooltipContext pContext, List<Component> nexusLines, TooltipFlag pTooltipFlag) {
+        Consumer<Component> components = nexusLines::add;
         components.accept(Component.translatable("tooltip." + IronFurnaces.MOD_ID + ".xmas_right_click").setStyle(Style.EMPTY.applyFormat((ChatFormatting.GRAY))));
         components.accept(Component.translatable("tooltip." + IronFurnaces.MOD_ID + ".xmas1").withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.ITALIC));
         components.accept(Component.translatable("tooltip." + IronFurnaces.MOD_ID + ".xmas2").setStyle(Style.EMPTY.applyFormat((ChatFormatting.GRAY))));

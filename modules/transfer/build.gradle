@@ -7,11 +7,14 @@ neoForge { version = neo_version }
 
 // How the bundled mods save data, which is the same for all loaders.
 sourceSets.main.java.srcDir '../storage/src/main/java'
+// Block models made of parts, for the models of this version.
+sourceSets.main.java.srcDirs '../models/common/src/main/java', '../models/neoforge/src/main/java'
+sourceSets.main.resources.srcDir '../models/common/src/main/resources'
 
 jar { from(['LICENSE-LGPL-2.1.txt', 'NOTICE.md']) { into 'META-INF' } }
 
 processResources {
-    def props = [version: version, neo_version: '21.5.101', minecraft_version: minecraft_version]
+    def props = [version: version, neo_version: '21.4.161', minecraft_version: minecraft_version]
     inputs.properties props
     filesMatching('META-INF/neoforge.mods.toml') { expand props }
 }

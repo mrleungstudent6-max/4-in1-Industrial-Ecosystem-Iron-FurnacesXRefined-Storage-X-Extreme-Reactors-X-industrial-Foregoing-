@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.ResourcefulFurnaceConfig;
 import com.buuz135.industrial.module.ModuleResourceProduction;
@@ -249,14 +250,14 @@ public class PotionBrewerTile extends IndustrialProcessingTile<PotionBrewerTile>
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("BR_filter")) {
-            for (String psFilter : tag.getCompoundOrEmpty("BR_filter").keySet()) {
-                brewingItems.getFilter()[Integer.parseInt(psFilter)] = ItemStackUtils.readStack(this.level.registryAccess(), tag.getCompoundOrEmpty("BR_filter").getCompoundOrEmpty(psFilter));
+            for (String psFilter : Nbt.keySet(Nbt.getCompoundOrEmpty(tag, "BR_filter"))) {
+                brewingItems.getFilter()[Integer.parseInt(psFilter)] = ItemStackUtils.readStack(this.level.registryAccess(), Nbt.getCompoundOrEmpty(Nbt.getCompoundOrEmpty(tag, "BR_filter"), psFilter));
             }
         }
         if (tag.contains("BR_locked")) {
-            brewingItems.setLocked(tag.getBooleanOr("BR_locked", false));
+            brewingItems.setLocked(Nbt.getBooleanOr(tag, "BR_locked", false));
         }
-        this.filter.deserializeNBT(this.level.registryAccess(), tag.getCompoundOrEmpty("PB_OutputFilter"));
+        this.filter.deserializeNBT(this.level.registryAccess(), Nbt.getCompoundOrEmpty(tag, "PB_OutputFilter"));
         super.loadSettings(player, tag);
     }
 

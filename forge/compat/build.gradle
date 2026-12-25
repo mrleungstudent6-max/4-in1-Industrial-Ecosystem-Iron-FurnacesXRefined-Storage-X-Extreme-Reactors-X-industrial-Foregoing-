@@ -7,7 +7,7 @@ def root = file('../../modules/compat')
 version = nexus_version
 
 // What Forge does by itself or in another way has its own version of a file.
-def layers = ['forge', 'common', 'neoforge', '../storage'].collect { file("$root/$it/src/main/java") }
+def layers = ['forge', 'common', 'neoforge', '../storage', '../models/common', '../models/forge'].collect { file("$root/$it/src/main/java") }
 def sources = tasks.register('layerSources', Sync) {
     layers.each { from it }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
@@ -60,7 +60,7 @@ def ownExtras = tasks.register('relocateMixinExtras') {
 dependencies { compileOnly files(ownExtras) }
 sourceSets.main {
     java.srcDirs = [sources]
-    resources.srcDirs = ['forge', 'common', 'neoforge'].collect { "$root/$it/src/main/resources" }
+    resources.srcDirs = ['forge', 'common', 'neoforge', '../models/common'].collect { "$root/$it/src/main/resources" }
 }
 
 processResources {
@@ -77,5 +77,5 @@ processResources {
 jar {
     from ownExtras
     from("$root/neoforge") { include 'LICENSE*', 'NOTICE*' }
-    manifest.attributes 'MixinConfigs': 'industrialnexus-compat.mixins.json,industrialnexus-compat-forge.mixins.json'
+    manifest.attributes 'MixinConfigs': 'industrialnexus-compat.mixins.json,industrialnexus-compat-forge.mixins.json,industrialnexus-models.mixins.json'
 }

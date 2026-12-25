@@ -16,6 +16,7 @@
 
 package ironfurnaces.blocks.furnaces;
 
+import java.util.List;
 import ironfurnaces.IronFurnaces;
 import ironfurnaces.gui.furnaces.BlockIronFurnaceScreenBase;
 import ironfurnaces.init.Registration;
@@ -27,7 +28,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 import java.util.function.Consumer;
 
@@ -40,7 +40,8 @@ public class BlockItemHeater extends BlockItem {
 
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> components, TooltipFlag tooltipFlag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> nexusLines, TooltipFlag tooltipFlag) {
+        Consumer<Component> components = nexusLines::add;
 
         Integer energy = stack.get(ironfurnaces.init.Registration.ENERGY);
         if (energy != null) {

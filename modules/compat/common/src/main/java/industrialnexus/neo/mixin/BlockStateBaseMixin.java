@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.BambooStalkBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CactusBlock;
 import net.minecraft.world.level.block.SugarCaneBlock;
-import net.minecraft.world.level.block.VegetationBlock;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,7 +33,7 @@ public abstract class BlockStateBaseMixin {
     private void nexus$sustain(LevelReader level, BlockPos pos, CallbackInfoReturnable<Boolean> info) {
         BlockState self = (BlockState) (Object) this;
         Block block = self.getBlock();
-        if (!(block instanceof VegetationBlock || block instanceof CactusBlock || block instanceof SugarCaneBlock || block instanceof BambooStalkBlock || block instanceof BambooSaplingBlock)) return;
+        if (!(block instanceof BushBlock || block instanceof CactusBlock || block instanceof SugarCaneBlock || block instanceof BambooStalkBlock || block instanceof BambooSaplingBlock)) return;
         BlockPos below = pos.below();
         BlockState soil = level.getBlockState(below);
         if (!BlockHooks.SOIL.in(soil.getBlock())) return;

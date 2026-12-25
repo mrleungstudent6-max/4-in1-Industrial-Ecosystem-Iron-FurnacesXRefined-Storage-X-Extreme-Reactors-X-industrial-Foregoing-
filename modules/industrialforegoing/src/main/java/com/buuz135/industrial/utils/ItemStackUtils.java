@@ -155,7 +155,7 @@ public class ItemStackUtils {
         private static int getColor(ItemStack stack) {
             var minecraft = Minecraft.getInstance();
             var renderState = new ItemStackRenderState();
-            minecraft.getItemModelResolver().updateForTopItem(renderState, stack, ItemDisplayContext.GUI, minecraft.level, minecraft.player, 0);
+            minecraft.getItemModelResolver().updateForTopItem(renderState, stack, ItemDisplayContext.GUI, false, minecraft.level, minecraft.player, 0);
             var sprite = renderState.pickParticleIcon(RandomSource.create());
             return sprite == null ? -1 : ColorUtils.getColorFrom(sprite);
         }

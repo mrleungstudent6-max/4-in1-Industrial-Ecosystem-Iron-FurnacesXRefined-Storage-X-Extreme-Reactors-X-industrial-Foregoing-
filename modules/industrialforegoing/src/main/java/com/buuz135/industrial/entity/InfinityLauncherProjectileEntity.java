@@ -19,7 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.buuz135.industrial.entity;
 
 import com.buuz135.industrial.IndustrialForegoing;
@@ -80,7 +80,7 @@ public class InfinityLauncherProjectileEntity extends AbstractArrow {
         Entity player = this.getOwner();
         ItemInfinityLauncher.PlungerAction action = ItemInfinityLauncher.PlungerAction.getFromId(this.entityData.get(PLUNGER_ACTION));
         if (player instanceof Player && action == ItemInfinityLauncher.PlungerAction.RELEASE) {
-            for (ItemStack itemStack : ((Player) player).getInventory().getNonEquipmentItems()) {
+            for (ItemStack itemStack : ((Player) player).getInventory().items) {
                 if (itemStack.getItem() instanceof MobImprisonmentToolItem && itemStack.has(IFAttachments.MOB_IMPRISONMENT_TOOL)) {
                     ItemStack copy = itemStack.copy();
                     if (((MobImprisonmentToolItem) itemStack.getItem()).release((Player) player, result.getBlockPos(), result.getDirection(), this.level(), copy)) {
@@ -181,7 +181,7 @@ public class InfinityLauncherProjectileEntity extends AbstractArrow {
                     }
                     this.doPostHurtEffects(livingentity);
                     if (entity1 != null && livingentity != entity1 && livingentity instanceof Player && entity1 instanceof ServerPlayer && !this.isSilent()) {
-                        ((ServerPlayer) entity1).connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.PLAY_ARROW_HIT_SOUND, 0.0F));
+                        ((ServerPlayer) entity1).connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.ARROW_HIT_PLAYER, 0.0F));
                     }
                 }
                 this.playSound(SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1.0F, 1.2F / (this.getRandom().nextFloat() * 0.2F + 0.9F));
@@ -205,7 +205,7 @@ public class InfinityLauncherProjectileEntity extends AbstractArrow {
         }
         Entity player = this.getOwner();
         if (player instanceof Player && entity instanceof LivingEntity && action == ItemInfinityLauncher.PlungerAction.CAPTURE) {
-            for (ItemStack itemStack : ((Player) player).getInventory().getNonEquipmentItems()) {
+            for (ItemStack itemStack : ((Player) player).getInventory().items) {
                 if (itemStack.getItem() instanceof MobImprisonmentToolItem && !itemStack.has(IFAttachments.MOB_IMPRISONMENT_TOOL)) {
                     ItemStack copy = itemStack.copy();
                     if (((MobImprisonmentToolItem) itemStack.getItem()).capture(copy, (LivingEntity) entity,((Player) player))) {

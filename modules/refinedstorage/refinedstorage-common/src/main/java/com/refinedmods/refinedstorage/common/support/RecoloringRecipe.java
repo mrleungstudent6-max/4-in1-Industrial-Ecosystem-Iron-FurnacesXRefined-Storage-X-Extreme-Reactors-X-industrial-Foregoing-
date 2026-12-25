@@ -94,7 +94,7 @@ public class RecoloringRecipe extends ShapelessRecipe {
             final ItemStack stack = input.getItem(i);
             if (ingredient.test(stack)) {
                 final ItemStack copied = result.value().getDefaultInstance();
-                copied.copyFrom(DataComponents.BLOCK_ENTITY_DATA, stack);
+                copied.set(DataComponents.BLOCK_ENTITY_DATA, stack.get(DataComponents.BLOCK_ENTITY_DATA));
                 return copied;
             }
         }

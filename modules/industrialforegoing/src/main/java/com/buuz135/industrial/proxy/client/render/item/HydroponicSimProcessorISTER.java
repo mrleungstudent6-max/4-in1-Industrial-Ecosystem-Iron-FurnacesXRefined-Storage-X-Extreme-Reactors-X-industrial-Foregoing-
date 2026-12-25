@@ -31,8 +31,8 @@ public record HydroponicSimProcessorISTER(ItemModel base) implements ItemModel {
                 resolver.appendItemLayers(output, crop, context, level, owner, seed);
             } else {
                 var preview = new ItemStackRenderState();
-                resolver.updateForTopItem(preview, crop, context, level, owner, seed);
-                output.newLayer().setupSpecialModel(new CropPreview(), preview);
+                resolver.updateForTopItem(preview, crop, context, false, level, owner, seed);
+                output.newLayer().setupSpecialModel(new CropPreview(), preview, industrialnexus.models.FixedModel.EMPTY);
             }
         }
     }

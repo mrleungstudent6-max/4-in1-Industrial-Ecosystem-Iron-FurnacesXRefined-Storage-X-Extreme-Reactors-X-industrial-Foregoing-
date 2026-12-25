@@ -1,5 +1,6 @@
 package industrialnexus.extremereactors.client;
 
+import industrialnexus.storage.Nbt;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import industrialnexus.extremereactors.Content;
@@ -74,31 +75,31 @@ final class InsideRenderer implements BlockEntityRenderer<PartEntity, InsideRend
             return;
         }
         double time = level.getGameTime() + partial;
-        if (entity.type() == PartType.BEARING && entity.shown().getBooleanOr("visible", false)) {
+        if (entity.type() == PartType.BEARING && Nbt.getBooleanOr(entity.shown(), "visible", false)) {
             Spin spin = spins.computeIfAbsent(entity, e -> new Spin());
             if (level.getGameTime() - spin.scanned > 20 || level.getGameTime() < spin.scanned) {
                 spin.scanned = level.getGameTime();
                 spin.rotor = scan(entity, level);
             }
-            float speed = Math.min(FASTEST, entity.shown().getIntOr("rpm", 0) * 0.3f);
+            float speed = Math.min(FASTEST, Nbt.getIntOr(entity.shown(), "rpm", 0) * 0.3f);
             spin.angle = (float) ((spin.angle + speed * Math.clamp(time - spin.lastTime, 0, 5)) % 360);
             spin.lastTime = time;
             state.rotor = spin.rotor;
             state.angle = spin.angle;
             state.axis = entity.facing().getOpposite();
         } else if (entity.type() == PartType.COLLECTOR) {
-            entity.shown().getString("item").ifPresent(id -> {
+            industrialnexus.storage.Nbt.getString(entity.shown(), "item").ifPresent(id -> {
                 ItemStack stack = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id)));
-                items.updateForTopItem(state.item, stack, ItemDisplayContext.FIXED, level, null, 0);
+                items.updateForTopItem(state.item, stack, ItemDisplayContext.FIXED, false, level, null, 0);
                 state.angle = (float) (time * 4 % 360);
-                state.size = 0.4f + entity.shown().getIntOr("progress", 0) * 0.06f;
+                state.size = 0.4f + Nbt.getIntOr(entity.shown(), "progress", 0) * 0.06f;
             });
         }
     }
 
     private static List<MovingBlockRenderState> scan(PartEntity bearing, ClientLevel level) {
         Direction direction = bearing.facing().getOpposite();
-        int length = bearing.shown().getIntOr("length", 0), reach = bearing.shown().getIntOr("reach", 0);
+        int length = Nbt.getIntOr(bearing.shown(), "length", 0), reach = Nbt.getIntOr(bearing.shown(), "reach", 0);
         List<MovingBlockRenderState> found = new ArrayList<>();
         for (int distance = 1; distance <= length; distance++) {
             BlockPos shaft = bearing.getBlockPos().relative(direction, distance);
@@ -163,7 +164,7 @@ final class InsideRenderer implements BlockEntityRenderer<PartEntity, InsideRend
 
     @Override
     public AABB getRenderBoundingBox(PartEntity entity) {
-        int length = entity.shown().getIntOr("length", 0), reach = entity.shown().getIntOr("reach", 0);
+        int length = Nbt.getIntOr(entity.shown(), "length", 0), reach = Nbt.getIntOr(entity.shown(), "reach", 0);
         AABB box = new AABB(entity.getBlockPos());
         if (entity.type() == PartType.BEARING) {
             return box.minmax(box.move(new Vec3(entity.facing().getOpposite().getUnitVec3i()).scale(length))).inflate(reach);

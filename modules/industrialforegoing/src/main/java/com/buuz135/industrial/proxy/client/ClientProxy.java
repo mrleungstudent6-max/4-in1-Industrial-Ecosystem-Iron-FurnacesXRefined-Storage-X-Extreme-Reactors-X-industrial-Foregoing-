@@ -24,7 +24,6 @@
 package com.buuz135.industrial.proxy.client;
 
 import net.minecraft.client.resources.model.BlockModelRotation;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
@@ -74,8 +73,6 @@ import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -98,8 +95,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.client.model.standalone.StandaloneModelBaker;
-import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.Lazy;
@@ -113,9 +108,9 @@ import java.util.*;
 public class ClientProxy extends CommonProxy {
 
     public static final ResourceLocation CAT_EARS_MODEL_ID = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/catears");
-    public static final StandaloneModelKey<BlockStateModel> CAT_EARS_MODEL = new StandaloneModelKey<>(CAT_EARS_MODEL_ID);
-    public static final Map<ResourceLocation, StandaloneModelKey<BlockModelPart>> CONVEYOR_UPGRADES_CACHE = new HashMap<>();
-    public static final Map<ResourceLocation, StandaloneModelKey<BlockModelPart>> TRANSPORTER_CACHE = new HashMap<>();
+    /** The models that stand for no block. */
+    public static final Set<ResourceLocation> CONVEYOR_UPGRADES_CACHE = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    public static final Set<ResourceLocation> TRANSPORTER_CACHE = java.util.concurrent.ConcurrentHashMap.newKeySet();
     public static final ContextKey<UUID> PLAYER_ID = new ContextKey<>(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "player_id"));
     public static ResourceLocation GUI = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
 
@@ -155,8 +150,8 @@ public class ClientProxy extends CommonProxy {
     }
 
     @SubscribeEvent
-    public static void registerStandaloneModels(ModelEvent.RegisterStandalone event) {
-        event.register(CAT_EARS_MODEL, StandaloneModelBaker.blockStateModel());
+    public static void registerStandaloneModels(ModelEvent.RegisterAdditional event) {
+        event.register(CAT_EARS_MODEL_ID);
         CONVEYOR_UPGRADES_CACHE.clear();
         TRANSPORTER_CACHE.clear();
         for (var factory : TransporterTypeFactory.FACTORIES) {
@@ -175,21 +170,18 @@ public class ClientProxy extends CommonProxy {
         }
     }
 
-    private static void registerTransportModel(ModelEvent.RegisterStandalone event,
-                                               Map<ResourceLocation, StandaloneModelKey<BlockModelPart>> models, ResourceLocation id) {
-        var key = new StandaloneModelKey<BlockModelPart>(id);
-        if (models.putIfAbsent(id, key) == null) {
-            event.register(key, (StandaloneModelBaker<BlockModelPart>) (model, baker) -> SimpleModelWrapper.bake(baker, id, BlockModelRotation.X0_Y0));
-        }
+    private static void registerTransportModel(ModelEvent.RegisterAdditional event, Set<ResourceLocation> models, ResourceLocation id) {
+        if (models.add(id)) event.register(id);
+    }
+
+    private static void wrap(ModelEvent.ModifyBakingResult event, net.minecraft.world.level.block.Block block, java.util.function.UnaryOperator<net.minecraft.client.resources.model.BakedModel> wrapper) {
+        for (var state : block.getStateDefinition().getPossibleStates()) event.getBakingResult().blockStateModels().computeIfPresent(net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state), (id, model) -> wrapper.apply(model));
     }
 
     @SubscribeEvent
     public static void modifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        event.getBakingResult().blockStateModels().replaceAll((state, model) -> {
-            if (state.is(ModuleTransportStorage.CONVEYOR.getBlock())) return new ConveyorBlockModel(model);
-            if (state.is(ModuleTransportStorage.TRANSPORTER.getBlock())) return new TransporterBlockModel(model);
-            return model;
-        });
+        wrap(event, ModuleTransportStorage.CONVEYOR.getBlock(), ConveyorBlockModel::new);
+        wrap(event, ModuleTransportStorage.TRANSPORTER.getBlock(), TransporterBlockModel::new);
     }
 
     @SubscribeEvent
@@ -200,11 +192,6 @@ public class ClientProxy extends CommonProxy {
 
     private static void rememberPlayer(AbstractClientPlayer avatar, PlayerRenderState state) {
         state.setRenderData(PLAYER_ID, avatar.getUUID());
-    }
-
-    @SubscribeEvent
-    public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
-        MycelialReactorTESR.registerRenderPipelines(event);
     }
 
     @SubscribeEvent

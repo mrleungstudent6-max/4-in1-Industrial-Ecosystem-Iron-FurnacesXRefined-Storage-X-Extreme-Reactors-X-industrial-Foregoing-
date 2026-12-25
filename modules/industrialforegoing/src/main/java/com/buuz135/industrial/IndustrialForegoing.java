@@ -138,7 +138,7 @@ public class IndustrialForegoing extends ModuleController {
 
     public static FakePlayer getFakePlayer(Level world, BlockPos pos, String uuid) {
         FakePlayer player = getFakePlayer(world, uuid);
-        if (player != null) player.absSnapTo(pos.getX(), pos.getY(), pos.getZ(), 90, 90);
+        if (player != null) player.absMoveTo(pos.getX(), pos.getY(), pos.getZ(), 90, 90);
         return player;
     }
 

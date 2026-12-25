@@ -4,5 +4,5 @@ apply from: '../neo-module.gradle'
 dependencies {
     modCompileOnly "maven.modrinth:cc-tweaked:${cctweaked_version}"
     modCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    modCompileOnly "mezz.jei:jei-1.21.5-fabric-api:21.4.0.27"
 }

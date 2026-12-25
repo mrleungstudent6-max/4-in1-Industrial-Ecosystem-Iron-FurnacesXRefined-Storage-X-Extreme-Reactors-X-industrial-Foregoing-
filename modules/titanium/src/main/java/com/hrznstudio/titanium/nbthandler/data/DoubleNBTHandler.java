@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.nbthandler.data;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.INBTHandler;
 import com.hrznstudio.titanium.util.Unboxing;
 import net.minecraft.core.HolderLookup;
@@ -30,6 +31,6 @@ public class DoubleNBTHandler implements INBTHandler<Double> {
 
     @Override
     public Double readFromNBT(HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable Double currentValue) {
-        return compound.contains(name) ? compound.getDoubleOr(name, 0.0D) : Unboxing.safelyUnbox(currentValue);
+        return compound.contains(name) ? Nbt.getDoubleOr(compound, name, 0.0D) : Unboxing.safelyUnbox(currentValue);
     }
 }

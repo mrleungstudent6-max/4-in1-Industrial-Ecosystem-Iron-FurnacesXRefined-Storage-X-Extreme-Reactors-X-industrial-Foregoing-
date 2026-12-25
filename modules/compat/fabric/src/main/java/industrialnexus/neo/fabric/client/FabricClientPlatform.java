@@ -15,22 +15,14 @@ import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry
 import industrialnexus.neo.neoforge.fluids.FluidStack;
 import industrialnexus.neo.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import industrialnexus.neo.ext.client.ClientHooks;
-import industrialnexus.neo.neoforge.client.model.standalone.StandaloneModelKey;
 import industrialnexus.neo.platform.ClientPlatform;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.model.BakedModel;
 import org.jspecify.annotations.Nullable;
 
 public final class FabricClientPlatform implements ClientPlatform {
-    private static final Map<StandaloneModelKey<?>, ExtraModelKey<?>> KEYS = new ConcurrentHashMap<>();
-
-    @SuppressWarnings("unchecked")
-    static <T> ExtraModelKey<T> key(StandaloneModelKey<T> key) { return (ExtraModelKey<T>) KEYS.computeIfAbsent(key, k -> ExtraModelKey.create(k::toString)); }
-
     @Override
-    public <T> @Nullable T standaloneModel(StandaloneModelKey<T> key) { return Minecraft.getInstance().getModelManager().getModel(key(key)); }
+    public BakedModel standaloneModel(ResourceLocation id) { return Minecraft.getInstance().getModelManager().getModel(id); }
 
     @Override
     public IClientFluidTypeExtensions fluid(Fluid fluid) { return new Look(fluid); }

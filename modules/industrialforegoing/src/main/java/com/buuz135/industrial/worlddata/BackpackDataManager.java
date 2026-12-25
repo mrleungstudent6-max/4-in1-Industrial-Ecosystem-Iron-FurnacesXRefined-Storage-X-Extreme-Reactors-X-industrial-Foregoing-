@@ -23,6 +23,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.worlddata;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.utils.ItemStackUtils;
 import com.buuz135.industrial.utils.Reference;
 import net.minecraft.SharedConstants;
@@ -34,7 +35,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
+import industrialnexus.storage.SavedDataType;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -58,8 +59,8 @@ public class BackpackDataManager extends SavedData {
     public static final String NAME = "IFBackpack";
     private static final SavedDataType<BackpackDataManager> TYPE = new SavedDataType<>(
             NAME, level -> new BackpackDataManager(),
-            level -> CompoundTag.CODEC.xmap(tag -> load(level.levelOrThrow().registryAccess(), tag),
-                    data -> data.save(new CompoundTag(), level.levelOrThrow().registryAccess())));
+            level -> CompoundTag.CODEC.xmap(tag -> load(level.registryAccess(), tag),
+                    data -> data.save(new CompoundTag(), level.registryAccess())));
 
     public static final int SLOT_AMOUNT = 4 * 8;
     public HashMap<String, BackpackItemHandler> itemHandlers;
@@ -90,10 +91,10 @@ public class BackpackDataManager extends SavedData {
     public static BackpackDataManager load(HolderLookup.Provider provider, CompoundTag nbt) {
         BackpackDataManager manager = new BackpackDataManager();
         manager.itemHandlers = new HashMap<>();
-        CompoundTag backpacks = nbt.getCompoundOrEmpty("Backpacks");
-        for (String s : backpacks.keySet()) {
+        CompoundTag backpacks = Nbt.getCompoundOrEmpty(nbt, "Backpacks");
+        for (String s : Nbt.keySet(backpacks)) {
             BackpackItemHandler hander = new BackpackItemHandler(manager);
-            hander.deserializeNBT(provider, backpacks.getCompoundOrEmpty(s));
+            hander.deserializeNBT(provider, Nbt.getCompoundOrEmpty(backpacks, s));
             manager.itemHandlers.put(s, hander);
         }
 
@@ -104,10 +105,9 @@ public class BackpackDataManager extends SavedData {
     public static BackpackDataManager getData(LevelAccessor world) {
         if (world instanceof ServerLevel) {
             ServerLevel serverWorld = ((ServerLevel) world).getServer().getLevel(Level.OVERWORLD);
-            var storage = serverWorld.getDataStorage();
-            BackpackDataManager data = storage.get(TYPE);
+            BackpackDataManager data = TYPE.get(serverWorld);
             if (data != null) return data;
-            return storage.computeIfAbsent(TYPE);
+            return TYPE.computeIfAbsent(serverWorld);
         }
         return null;
     }
@@ -146,11 +146,11 @@ public class BackpackDataManager extends SavedData {
         }
 
         public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-            CompoundTag slots = nbt.getCompoundOrEmpty("Slots");
-            for (String s : slots.keySet()) {
-                definitionList.get(Integer.parseInt(s)).deserializeNBT(provider, slots.getCompoundOrEmpty(s));
+            CompoundTag slots = Nbt.getCompoundOrEmpty(nbt, "Slots");
+            for (String s : Nbt.keySet(slots)) {
+                definitionList.get(Integer.parseInt(s)).deserializeNBT(provider, Nbt.getCompoundOrEmpty(slots, s));
             }
-            this.maxAmount = nbt.getIntOr("MaxAmount", 0);
+            this.maxAmount = Nbt.getIntOr(nbt, "MaxAmount", 0);
         }
 
         public int getSlots() {
@@ -313,10 +313,10 @@ public class BackpackDataManager extends SavedData {
         }
 
         public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-            this.stack = ItemStackUtils.readStack(provider, nbt.getCompoundOrEmpty("Stack"));
-            this.amount = nbt.getIntOr("Amount", 0);
-            this.voidItems = nbt.getBooleanOr("Void", false);
-            this.refillItems = nbt.getBooleanOr("Refill", false);
+            this.stack = ItemStackUtils.readStack(provider, Nbt.getCompoundOrEmpty(nbt, "Stack"));
+            this.amount = Nbt.getIntOr(nbt, "Amount", 0);
+            this.voidItems = Nbt.getBooleanOr(nbt, "Void", false);
+            this.refillItems = Nbt.getBooleanOr(nbt, "Refill", false);
         }
 
         protected record Snapshot(ItemStack stack, int amount) {

@@ -1,5 +1,6 @@
 package industrialnexus.extremereactors.computer;
 
+import industrialnexus.storage.Nbt;
 import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.LuaException;
 import industrialnexus.extremereactors.entity.ControlRodEntity;
@@ -26,12 +27,12 @@ final class ReactorMethods {
         all.get("getCasingTemperature", Reactor::reactorHeat);
         all.get("getFuelAmount", Reactor::fuel);
         all.get("getWasteAmount", Reactor::waste);
-        all.shown("getFuelAmountMax", t -> t.getIntOr("fuel_capacity", 0));
-        all.shown("getFuelReactivity", t -> t.getFloatOr("fertility", 1) * 100);
-        all.shown("getFuelConsumedLastTick", t -> t.getFloatOr("fuel_used", 0));
+        all.shown("getFuelAmountMax", t -> Nbt.getIntOr(t, "fuel_capacity", 0));
+        all.shown("getFuelReactivity", t -> Nbt.getFloatOr(t, "fertility", 1) * 100);
+        all.shown("getFuelConsumedLastTick", t -> Nbt.getFloatOr(t, "fuel_used", 0));
         all.shown("isActivelyCooled", ReactorMethods::cooled);
-        all.shown("getEnergyProducedLastTick", t -> cooled(t) ? 0.0 : t.getDoubleOr("generated", 0));
-        all.shown("getHotFluidProducedLastTick", t -> cooled(t) ? t.getDoubleOr("generated", 0) : 0.0);
+        all.shown("getEnergyProducedLastTick", t -> cooled(t) ? 0.0 : Nbt.getDoubleOr(t, "generated", 0));
+        all.shown("getHotFluidProducedLastTick", t -> cooled(t) ? Nbt.getDoubleOr(t, "generated", 0) : 0.0);
         fluid(all, "Coolant", "coolant");
         fluid(all, "HotFluid", "vapor");
 
@@ -63,14 +64,14 @@ final class ReactorMethods {
         all.get("getEnergyStats", m -> {
             CompoundTag shown = MachinePeripheral.shownBy(m);
             return Map.of("energyStored", (double) m.energy().amount(), "energyCapacity", (double) m.energy().capacity(),
-                    "energyProducedLastTick", shown.getDoubleOr("generated", 0), "energySystem", "FE");
+                    "energyProducedLastTick", Nbt.getDoubleOr(shown, "generated", 0), "energySystem", "FE");
         });
-        all.shown("getFuelStats", t -> Map.of("fuelAmount", t.getIntOr("fuel", 0), "fuelCapacity", t.getIntOr("fuel_capacity", 0),
-                "fuelTemperature", t.getDoubleOr("fuel_heat", 0), "fuelConsumedLastTick", t.getFloatOr("fuel_used", 0),
-                "fuelReactivity", t.getFloatOr("fertility", 1) * 100, "wasteAmount", t.getIntOr("waste", 0)));
+        all.shown("getFuelStats", t -> Map.of("fuelAmount", Nbt.getIntOr(t, "fuel", 0), "fuelCapacity", Nbt.getIntOr(t, "fuel_capacity", 0),
+                "fuelTemperature", Nbt.getDoubleOr(t, "fuel_heat", 0), "fuelConsumedLastTick", Nbt.getFloatOr(t, "fuel_used", 0),
+                "fuelReactivity", Nbt.getFloatOr(t, "fertility", 1) * 100, "wasteAmount", Nbt.getIntOr(t, "waste", 0)));
         all.shown("getHotFluidStats", t -> {
             Map<String, Object> stats = tank(t, "vapor");
-            stats.put("fluidProducedLastTick", cooled(t) ? t.getDoubleOr("generated", 0) : 0.0);
+            stats.put("fluidProducedLastTick", cooled(t) ? Nbt.getDoubleOr(t, "generated", 0) : 0.0);
             return stats;
         });
         all.shown("getCoolantFluidStats", t -> tank(t, "coolant"));
@@ -112,7 +113,7 @@ final class ReactorMethods {
     }
 
     private static boolean cooled(CompoundTag shown) {
-        return shown.getBooleanOr("cooled", false);
+        return Nbt.getBooleanOr(shown, "cooled", false);
     }
 
     private static int level(int percent) throws LuaException {
@@ -129,17 +130,17 @@ final class ReactorMethods {
     }
 
     private static void fluid(MachinePeripheral.Methods<Reactor> all, String name, String key) {
-        all.shown("get" + name + "Amount", t -> t.getCompoundOrEmpty(key).getIntOr("amount", 0));
-        all.shown("get" + name + "AmountMax", t -> t.getCompoundOrEmpty(key).getIntOr("capacity", 0));
-        all.shown("get" + name + "Type", t -> t.getCompoundOrEmpty(key).getString("fluid").orElse(null));
+        all.shown("get" + name + "Amount", t -> Nbt.getIntOr(Nbt.getCompoundOrEmpty(t, key), "amount", 0));
+        all.shown("get" + name + "AmountMax", t -> Nbt.getIntOr(Nbt.getCompoundOrEmpty(t, key), "capacity", 0));
+        all.shown("get" + name + "Type", t -> industrialnexus.storage.Nbt.getString(Nbt.getCompoundOrEmpty(t, key), "fluid").orElse(null));
     }
 
     private static Map<String, Object> tank(CompoundTag shown, String key) {
-        CompoundTag tank = shown.getCompoundOrEmpty(key);
+        CompoundTag tank = Nbt.getCompoundOrEmpty(shown, key);
         Map<String, Object> stats = new HashMap<>();
-        tank.getString("fluid").ifPresent(fluid -> stats.put("fluidType", fluid));
-        stats.put("fluidAmount", tank.getIntOr("amount", 0));
-        stats.put("fluidCapacity", tank.getIntOr("capacity", 0));
+        industrialnexus.storage.Nbt.getString(tank, "fluid").ifPresent(fluid -> stats.put("fluidType", fluid));
+        stats.put("fluidAmount", Nbt.getIntOr(tank, "amount", 0));
+        stats.put("fluidCapacity", Nbt.getIntOr(tank, "capacity", 0));
         return stats;
     }
 }

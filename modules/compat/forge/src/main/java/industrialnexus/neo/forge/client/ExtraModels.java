@@ -1,39 +1,42 @@
 package industrialnexus.neo.forge.client;
 
-import com.mojang.logging.LogUtils;
 import industrialnexus.neo.fml.ModLoader;
 import industrialnexus.neo.neoforge.client.event.ModelEvent;
-import industrialnexus.neo.neoforge.client.model.standalone.StandaloneModelKey;
-import industrialnexus.neo.neoforge.client.model.standalone.UnbakedStandaloneModel;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.resources.ResourceLocation;
 
-/** Models that belong to no block and no item. */
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+
+/** Models that belong to no block or item. */
 public final class ExtraModels {
-    private static volatile Map<StandaloneModelKey<?>, UnbakedStandaloneModel<?>> unbaked = Map.of();
-    static volatile Map<StandaloneModelKey<?>, Object> baked = Map.of();
+    private static volatile Set<ResourceLocation> ids = Set.of();
+    private static volatile Map<ResourceLocation, BakedModel> baked = Map.of();
 
     private ExtraModels() {}
 
     public static void discover(Consumer<ResolvableModel> roots) {
-        Map<StandaloneModelKey<?>, UnbakedStandaloneModel<?>> models = new HashMap<>();
-        ModLoader.post(new ModelEvent.RegisterStandalone(models));
-        models.values().forEach(roots);
-        unbaked = models;
+        Set<ResourceLocation> models = new HashSet<>();
+        ModLoader.post(new ModelEvent.RegisterAdditional(models::add));
+        roots.accept(resolver -> models.forEach(resolver::resolve));
+        ids = models;
     }
 
     public static void bake(ModelBaker baker) {
-        Map<StandaloneModelKey<?>, Object> result = new HashMap<>();
-        unbaked.forEach((key, model) -> {
-            try {
-                result.put(key, model.bake(baker));
-            } catch (RuntimeException e) {
-                LogUtils.getLogger().warn("Unable to bake {}", key, e);
-            }
-        });
+        Map<ResourceLocation, BakedModel> result = new HashMap<>();
+        for (ResourceLocation id : ids) result.put(id, baker.bake(id, BlockModelRotation.X0_Y0));
         baked = result;
+    }
+
+    static BakedModel get(ResourceLocation id) {
+        BakedModel model = baked.get(id);
+        return model == null ? Minecraft.getInstance().getModelManager().getMissingModel() : model;
     }
 }

@@ -8,6 +8,7 @@
 package com.hrznstudio.titanium.nbthandler.data;
 
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.INBTHandler;
 import com.hrznstudio.titanium.util.ValueIOSerialization;
 import net.minecraft.core.HolderLookup;
@@ -33,7 +34,7 @@ public class ItemStackHandlerNBTHandler implements INBTHandler<ItemStacksResourc
     public ItemStacksResourceHandler readFromNBT(HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable ItemStacksResourceHandler current) {
         if (compound.contains(name)) {
             if (current == null) current = new ItemStacksResourceHandler(1);
-            ValueIOSerialization.load(provider, compound.getCompoundOrEmpty(name), current);
+            ValueIOSerialization.load(provider, Nbt.getCompoundOrEmpty(compound, name), current);
             return current;
         }
         return current;

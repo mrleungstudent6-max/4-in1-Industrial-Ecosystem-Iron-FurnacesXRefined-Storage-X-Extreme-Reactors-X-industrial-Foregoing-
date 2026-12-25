@@ -27,18 +27,18 @@ import com.buuz135.industrial.block.transportstorage.ConveyorBlock;
 import com.buuz135.industrial.proxy.client.ClientProxy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.resources.model.BakedModel;
+import industrialnexus.models.BlockModelPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.DelegateBlockStateModel;
+import industrialnexus.models.DelegateBlockStateModel;
 
 import java.util.List;
 
 public class ConveyorBlockModel extends DelegateBlockStateModel {
 
-    public ConveyorBlockModel(BlockStateModel model) {
+    public ConveyorBlockModel(BakedModel model) {
         super(model);
     }
 
@@ -49,8 +49,8 @@ public class ConveyorBlockModel extends DelegateBlockStateModel {
         if (data == null) return;
         for (var upgrade : data.getUpgrades().values()) {
             if (upgrade == null) continue;
-            var key = ClientProxy.CONVEYOR_UPGRADES_CACHE.get(upgrade.getFactory().getModel(upgrade.getSide(), state.getValue(ConveyorBlock.FACING)));
-            if (key != null) parts.add(Minecraft.getInstance().getModelManager().getStandaloneModel(key));
+            var key = upgrade.getFactory().getModel(upgrade.getSide(), state.getValue(ConveyorBlock.FACING));
+            if (ClientProxy.CONVEYOR_UPGRADES_CACHE.contains(key)) parts.add(new BlockModelPart(Minecraft.getInstance().getModelManager().getStandaloneModel(key)));
         }
     }
 }

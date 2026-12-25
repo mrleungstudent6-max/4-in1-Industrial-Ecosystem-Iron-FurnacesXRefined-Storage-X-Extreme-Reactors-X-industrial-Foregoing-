@@ -5,12 +5,12 @@ import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
+import industrialnexus.models.CustomUnbakedBlockStateModel;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.resources.model.ModelBaker;
+import industrialnexus.models.BlockStateModel;
+import industrialnexus.models.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.world.item.DyeColor;
 

@@ -2,6 +2,9 @@ modLoader = "javafml"
 loaderVersion = "[4,)"
 license = "LGPL-2.1-only"
 
+[[mixins]]
+config = "industrialnexus-models.mixins.json"
+
 [[mods]]
 modId = "industrialnexus_transfer"
 version = "${version}"
@@ -15,13 +18,13 @@ The storages for items, fluids and energy that the bundled mods use, connected w
 [[dependencies.industrialnexus_transfer]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.5.95,21.6)"
+versionRange = "[21.4.150,21.5)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.industrialnexus_transfer]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.5]"
+versionRange = "[1.21.4]"
 ordering = "NONE"
 side = "BOTH"

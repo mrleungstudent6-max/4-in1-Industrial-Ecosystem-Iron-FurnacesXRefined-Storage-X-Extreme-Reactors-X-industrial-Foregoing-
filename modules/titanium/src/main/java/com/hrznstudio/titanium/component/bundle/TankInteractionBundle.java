@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.component.bundle;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
 import com.hrznstudio.titanium.block.tile.BasicTile;
@@ -129,8 +130,8 @@ public class TankInteractionBundle<T extends BasicTile & IComponentHarness> impl
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-        this.input.deserializeNBT(provider, nbt.getCompoundOrEmpty("Input"));
-        this.output.deserializeNBT(provider, nbt.getCompoundOrEmpty("Output"));
-        this.bar.deserializeNBT(provider, nbt.getCompoundOrEmpty("Bar"));
+        this.input.deserializeNBT(provider, Nbt.getCompoundOrEmpty(nbt, "Input"));
+        this.output.deserializeNBT(provider, Nbt.getCompoundOrEmpty(nbt, "Output"));
+        this.bar.deserializeNBT(provider, Nbt.getCompoundOrEmpty(nbt, "Bar"));
     }
 }

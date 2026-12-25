@@ -1,9 +1,11 @@
 package industrialnexus.neo.ext;
 
-import industrialnexus.neo.neoforge.client.model.standalone.StandaloneModelKey;
 import industrialnexus.neo.platform.ClientPlatform;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.resources.ResourceLocation;
 
+/** What NeoForge adds to the keeper of the models. */
 public interface IModelManagerExt {
-    default <T> @Nullable T getStandaloneModel(StandaloneModelKey<T> key) { return ClientPlatform.get().standaloneModel(key); }
+    /** A model that belongs to no block or item. */
+    default BakedModel getStandaloneModel(ResourceLocation id) { return ClientPlatform.get().standaloneModel(id); }
 }

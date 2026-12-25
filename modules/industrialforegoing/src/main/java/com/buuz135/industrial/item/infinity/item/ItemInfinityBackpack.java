@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
 /*
  * This file is part of Industrial Foregoing.
  *
@@ -23,6 +23,7 @@
 
 package com.buuz135.industrial.item.infinity.item;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.block.tool.tile.InfinityBackpackTile;
 import com.buuz135.industrial.container.BackpackContainer;
@@ -67,11 +68,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.TriState;
+import net.neoforged.neoforge.common.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -248,7 +248,7 @@ public class ItemInfinityBackpack extends ItemInfinity {
                 stack.set(IFAttachments.INFINITY_BACKPACK_ID, id.toString());
             }
             String id = stack.get(IFAttachments.INFINITY_BACKPACK_ID);
-            IndustrialForegoing.NETWORK.sendTo(new BackpackOpenedMessage(player.getInventory().getSelectedSlot(), PlayerInventoryFinder.MAIN), serverPlayer);
+            IndustrialForegoing.NETWORK.sendTo(new BackpackOpenedMessage(player.getInventory().selected, PlayerInventoryFinder.MAIN), serverPlayer);
             sync(worldIn, id, serverPlayer);
             serverPlayer.openMenu(this, buffer ->
                     LocatorFactory.writePacketBuffer(buffer, new HeldStackLocatorInstance(handIn == InteractionHand.MAIN_HAND)));
@@ -261,7 +261,10 @@ public class ItemInfinityBackpack extends ItemInfinity {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel worldIn, Entity entityIn, EquipmentSlot slot) {
+    public void inventoryTick(ItemStack stack, Level nexusLevel, Entity entityIn, int slot, boolean selected) {
+        if (!(nexusLevel instanceof ServerLevel worldIn)) {
+            return;
+        }
         if (isMagnetEnabled(stack)) {
             for (ItemEntity itemEntity : entityIn.level().getEntitiesOfClass(ItemEntity.class, new AABB(entityIn.getX(), entityIn.getY(), entityIn.getY(), entityIn.getX(), entityIn.getY(), entityIn.getZ()).inflate(5))) {
                 if (entityIn.level().isClientSide() && enoughFuel(stack)) {
@@ -320,7 +323,7 @@ public class ItemInfinityBackpack extends ItemInfinity {
                 }
             }
         }
-        super.inventoryTick(stack, worldIn, entityIn, slot);
+        super.inventoryTick(stack, worldIn, entityIn, slot, selected);
     }
 
     @Override
@@ -340,12 +343,12 @@ public class ItemInfinityBackpack extends ItemInfinity {
 
     public void handleButtonMessage(int id, Player playerEntity, CompoundTag compound, ItemStack stack) {
         if (id == 4 && playerEntity instanceof ServerPlayer) {
-            String backpackId = compound.getStringOr("Id", "");
+            String backpackId = Nbt.getStringOr(compound, "Id", "");
             ItemStack cursor = playerEntity.containerMenu.getCarried();
-            boolean shift = compound.getBooleanOr("Shift", false);
-            boolean ctrl = compound.getBooleanOr("Ctrl", false);
-            int button = compound.getIntOr("Button", 0);
-            int slot = compound.getIntOr("Slot", 0);
+            boolean shift = Nbt.getBooleanOr(compound, "Shift", false);
+            boolean ctrl = Nbt.getBooleanOr(compound, "Ctrl", false);
+            int button = Nbt.getIntOr(compound, "Button", 0);
+            int slot = Nbt.getIntOr(compound, "Slot", 0);
             BackpackDataManager dataManager = BackpackDataManager.getData(playerEntity.level());
             BackpackDataManager.BackpackItemHandler handler = dataManager.getBackpack(backpackId);
             ItemStack result = ItemStack.EMPTY;

@@ -26,7 +26,7 @@ def relocate = tasks.register('relocateSources', Sync) {
                 .replace('CreativeModeTab.builder()', 'industrialnexus.neo.Shims.creativeTab()')
                 .replace('new BlockEntityType<>(', 'industrialnexus.neo.Shims.blockEntityType(')
                 .replace('RecipeType.simple(', 'industrialnexus.neo.Shims.recipeType(')
-                .replace('new SavedDataType<>(', 'industrialnexus.neo.Shims.savedData(')
+                .replace('industrialnexus.neo.neoforge.common.util.TriState', 'net.minecraft.util.TriState')
                 .replace('ItemTags.create(', 'industrialnexus.neo.Shims.itemTag(')
                 .replace('net.minecraft.tags.industrialnexus', 'industrialnexus')
                 .replace('level.getModelData(pos)', 'industrialnexus.neo.platform.Services.PLATFORM.modelData(level, pos)')

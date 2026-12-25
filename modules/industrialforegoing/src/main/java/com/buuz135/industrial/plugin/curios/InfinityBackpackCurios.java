@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
 /*
  * This file is part of Industrial Foregoing.
  *
@@ -54,7 +54,7 @@ public class InfinityBackpackCurios implements ICurioItem {
     public void curioTick(SlotContext context, ItemStack stack) {
         var entity = context.entity();
         if (entity.level() instanceof ServerLevel level) {
-            ModuleTool.INFINITY_BACKPACK.get().inventoryTick(stack, level, entity, null);
+            ModuleTool.INFINITY_BACKPACK.get().inventoryTick(stack, level, entity, -1, false);
         }
     }
 
@@ -69,7 +69,7 @@ public class InfinityBackpackCurios implements ICurioItem {
                 S state, RenderLayerParent<S, M> parent, EntityRendererProvider.Context rendererContext, float yaw, float pitch) {
             var entity = context.entity();
             var item = new ItemStackRenderState();
-            Minecraft.getInstance().getItemModelResolver().updateForLiving(item, stack, ItemDisplayContext.FIXED, entity);
+            Minecraft.getInstance().getItemModelResolver().updateForLiving(item, stack, ItemDisplayContext.FIXED, false, entity);
             pose.pushPose();
             if (entity.isCrouching()) {
                 pose.translate(0, 0.2, 0);

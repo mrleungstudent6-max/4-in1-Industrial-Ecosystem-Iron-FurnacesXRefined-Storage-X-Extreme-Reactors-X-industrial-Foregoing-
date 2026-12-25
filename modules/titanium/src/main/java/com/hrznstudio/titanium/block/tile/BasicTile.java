@@ -5,12 +5,8 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
-// Modified for Industrial Nexus (2026-12): what is in a block falls out when it is removed.
 package com.hrznstudio.titanium.block.tile;
 
-import net.minecraft.world.level.block.Blocks;
-import com.hrznstudio.titanium.block.BasicBlock;
-import net.minecraft.world.Containers;
 import industrialnexus.storage.TagValueOutput;
 import industrialnexus.storage.TagValueInput;
 import com.hrznstudio.titanium.Titanium;
@@ -39,7 +35,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
-public class BasicTile<T extends BasicTile<T>> extends BlockEntity implements IScreenInfoProvider {
+public class BasicTile<T extends BasicTile<T>> extends BlockEntity implements IScreenInfoProvider, industrialnexus.storage.RemovalAware {
     private static final Map<Class<?>, Consumer<BasicTile<?>>> CLIENT_INITIALIZERS = new ConcurrentHashMap<>();
 
     private final BasicTileBlock<T> basicTileBlock;
@@ -149,14 +145,5 @@ public class BasicTile<T extends BasicTile<T>> extends BlockEntity implements IS
 
     public BasicTileBlock<T> getBasicTileBlock() {
         return basicTileBlock;
-    }
-
-    /** What is in the block falls out here: when the neighbors are told, the block entity is gone already. */
-    @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        super.preRemoveSideEffects(pos, state);
-        if (this.level != null && state.getBlock() instanceof BasicBlock block) {
-            Containers.dropContents(this.level, pos, block.getDynamicDrops(state, this.level, pos, Blocks.AIR.defaultBlockState(), false));
-        }
     }
 }

@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.item.addon.RangeAddonItem;
 import com.buuz135.industrial.proxy.client.IndustrialAssetProvider;
 import com.buuz135.industrial.utils.BlockUtils;
@@ -155,8 +156,8 @@ public abstract class IndustrialAreaWorkingTile<T extends IndustrialAreaWorkingT
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         super.loadSettings(player, tag);
-        this.spawnParticles = tag.getBooleanOr("WA_spawnParticles", false);
-        this.showingArea = tag.getBooleanOr("WA_showingArea", false);
+        this.spawnParticles = Nbt.getBooleanOr(tag, "WA_spawnParticles", false);
+        this.showingArea = Nbt.getBooleanOr(tag, "WA_showingArea", false);
     }
 
     @Override

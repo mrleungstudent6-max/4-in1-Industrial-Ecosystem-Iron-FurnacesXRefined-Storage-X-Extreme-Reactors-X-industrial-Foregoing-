@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.proxy.block.filter;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.item.MobImprisonmentToolItem;
 import com.buuz135.industrial.module.ModuleTool;
 import com.buuz135.industrial.utils.ItemStackUtils;
@@ -111,7 +112,7 @@ public class ItemStackFilter extends AbstractFilter<Entity> {
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         for (int i = 0; i < this.getFilter().length; i++) {
             if (nbt.contains(String.valueOf(i))) {
-                this.getFilter()[i].setStack(ItemStackUtils.readStack(provider, nbt.getCompoundOrEmpty(String.valueOf(i))));
+                this.getFilter()[i].setStack(ItemStackUtils.readStack(provider, Nbt.getCompoundOrEmpty(nbt, String.valueOf(i))));
             } else this.getFilter()[i].setStack(ItemStack.EMPTY);
         }
     }

@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.item.addon;
 
+import net.minecraft.world.level.Level;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.recipe.DissolutionChamberRecipe;
 import com.hrznstudio.titanium.api.ISpecialCreativeTabItem;
@@ -57,8 +58,8 @@ public class RangeAddonItem extends AddonItem implements ISpecialCreativeTabItem
     }
 
     @Override
-    public void onCraftedBy(ItemStack stack, Player playerIn) {
-        super.onCraftedBy(stack, playerIn);
+    public void onCraftedBy(ItemStack stack, Level level, Player playerIn) {
+        super.onCraftedBy(stack, level, playerIn);
     }
 
     @Override

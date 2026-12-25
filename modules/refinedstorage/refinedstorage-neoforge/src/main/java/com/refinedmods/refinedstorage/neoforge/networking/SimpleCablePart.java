@@ -3,9 +3,9 @@ package com.refinedmods.refinedstorage.neoforge.networking;
 
 import com.refinedmods.refinedstorage.common.support.AbstractDirectionalBlock;
 
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import industrialnexus.models.BlockModelPart;
+import industrialnexus.models.ModelBaker;
+import industrialnexus.models.SimpleModelWrapper;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;

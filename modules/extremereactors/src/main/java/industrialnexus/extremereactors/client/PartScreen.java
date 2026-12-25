@@ -1,8 +1,8 @@
 package industrialnexus.extremereactors.client;
 
+import industrialnexus.storage.Nbt;
 import net.minecraft.client.renderer.RenderType;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraft.client.resources.model.AtlasIds;
 import industrialnexus.extremereactors.ExtremeReactors;
 import industrialnexus.extremereactors.Kind;
 import industrialnexus.extremereactors.PartType;
@@ -134,15 +134,15 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     private void reactor() {
-        gauge(10, () -> fraction(state().getIntOr("fuel", 0) + state().getIntOr("waste", 0), state().getIntOr("fuel_capacity", 0)), (graphics, x, y) -> {
-            int capacity = Math.max(1, state().getIntOr("fuel_capacity", 1));
-            int waste = 64 * state().getIntOr("waste", 0) / capacity, all = (int) (64L * (state().getIntOr("fuel", 0) + state().getIntOr("waste", 0)) / capacity);
-            graphics.fill(x + 1, y + 65 - all, x + 17, y + 65 - waste, 0xff000000 | state().getIntOr("fuel_color", 0));
-            graphics.fill(x + 1, y + 65 - waste, x + 17, y + 65, 0xff000000 | state().getIntOr("waste_color", 0));
+        gauge(10, () -> fraction(Nbt.getIntOr(state(), "fuel", 0) + Nbt.getIntOr(state(), "waste", 0), Nbt.getIntOr(state(), "fuel_capacity", 0)), (graphics, x, y) -> {
+            int capacity = Math.max(1, Nbt.getIntOr(state(), "fuel_capacity", 1));
+            int waste = 64 * Nbt.getIntOr(state(), "waste", 0) / capacity, all = (int) (64L * (Nbt.getIntOr(state(), "fuel", 0) + Nbt.getIntOr(state(), "waste", 0)) / capacity);
+            graphics.fill(x + 1, y + 65 - all, x + 17, y + 65 - waste, 0xff000000 | Nbt.getIntOr(state(), "fuel_color", 0));
+            graphics.fill(x + 1, y + 65 - waste, x + 17, y + 65, 0xff000000 | Nbt.getIntOr(state(), "waste_color", 0));
         }, () -> lines(G + "reactor.controller.fuelbar.tooltip.title",
-                value("fuel", mb(state().getIntOr("fuel", 0))), value("waste", mb(state().getIntOr("waste", 0))),
-                value("capacity", mb(state().getIntOr("fuel_capacity", 0))), value("rods", "" + state().getIntOr("rods", 0)),
-                value("richness", percent(fraction(state().getIntOr("fuel", 0), state().getIntOr("fuel", 0) + state().getIntOr("waste", 0))))));
+                value("fuel", mb(Nbt.getIntOr(state(), "fuel", 0))), value("waste", mb(Nbt.getIntOr(state(), "waste", 0))),
+                value("capacity", mb(Nbt.getIntOr(state(), "fuel_capacity", 0))), value("rods", "" + Nbt.getIntOr(state(), "rods", 0)),
+                value("richness", percent(fraction(Nbt.getIntOr(state(), "fuel", 0), Nbt.getIntOr(state(), "fuel", 0) + Nbt.getIntOr(state(), "waste", 0))))));
         heat(34, "fuel_heat", G + "reactor.controller.coreheatbar.tooltip");
         heat(58, "reactor_heat", G + "reactor.controller.casingheatbar.tooltip");
         energy(82, G + "reactor_turbine.controller.energybar.tooltip.body");
@@ -156,10 +156,10 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         button(154, 82, 62, Component.translatable(R + "void"), G + "reactor.controller.voidreactants.tooltip.body", () -> send("void", 1));
         button(154, 102, 62, Component.literal("SCRAM").withStyle(ChatFormatting.RED), G + "reactor.controller.scram.tooltip.body", () -> send("scram", 1));
 
-        text(10, 96, () -> state().getBooleanOr("cooled", false)
-                ? value("output_steam", mb(state().getDoubleOr("generated", 0)) + "/t") : value("output", fe(state().getDoubleOr("generated", 0)) + "/t"));
-        text(10, 108, () -> value("fuel_used", String.format(Locale.ROOT, "%.3f mB/t", state().getFloatOr("fuel_used", 0))));
-        text(10, 120, () -> value("fertility", percent(state().getFloatOr("fertility", 1))));
+        text(10, 96, () -> Nbt.getBooleanOr(state(), "cooled", false)
+                ? value("output_steam", mb(Nbt.getDoubleOr(state(), "generated", 0)) + "/t") : value("output", fe(Nbt.getDoubleOr(state(), "generated", 0)) + "/t"));
+        text(10, 108, () -> value("fuel_used", String.format(Locale.ROOT, "%.3f mB/t", Nbt.getFloatOr(state(), "fuel_used", 0))));
+        text(10, 120, () -> value("fertility", percent(Nbt.getFloatOr(state(), "fertility", 1))));
         text(10, 132, () -> value("core_heat", degrees("fuel_heat")));
         text(10, 144, () -> value("casing_heat", degrees("reactor_heat")));
     }
@@ -168,15 +168,15 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         String c = G + "turbine.controller.";
         tank(10, "vapor", c + "vaporbar.title", c + "vaporbar.footer");
         tank(34, "coolant", c + "coolantbar.title", c + "coolantbar.footer");
-        gauge(58, () -> fraction(state().getFloatOr("rpm", 0), state().getIntOr("max_rpm", 0)), bar(48, () -> fraction(state().getFloatOr("rpm", 0), state().getIntOr("max_rpm", 0))),
+        gauge(58, () -> fraction(Nbt.getFloatOr(state(), "rpm", 0), Nbt.getIntOr(state(), "max_rpm", 0)), bar(48, () -> fraction(Nbt.getFloatOr(state(), "rpm", 0), Nbt.getIntOr(state(), "max_rpm", 0))),
                 () -> lines(c + "rpmbar.tooltip.title", Component.literal(rpm()), body(c + "rpmbar.tooltip.body")));
         energy(82, G + "reactor_turbine.controller.energybar.tooltip.body");
 
         power(110, 22, 106, "turbine");
         toggle(110, 42, 106, "coils", R + "coils", c + "inductor.tooltip.body");
-        Button vent = button(110, 62, 106, Component.empty(), null, () -> send("vent", (state().getIntOr("vent", 0) + 1) % 3));
+        Button vent = button(110, 62, 106, Component.empty(), null, () -> send("vent", (Nbt.getIntOr(state(), "vent", 0) + 1) % 3));
         updates.add(() -> {
-            String mode = new String[]{"overflow", "all", "donotvent"}[state().getIntOr("vent", 0)];
+            String mode = new String[]{"overflow", "all", "donotvent"}[Nbt.getIntOr(state(), "vent", 0)];
             vent.setMessage(Component.translatable(R + "vent." + mode));
             vent.setTooltip(Tooltip.create(body(c + "vent." + mode + ".tooltip.body")));
         });
@@ -184,10 +184,10 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         number(110, 95, 60, "flow", 0);
 
         text(10, 96, () -> value("rotor", rpm()));
-        text(10, 114, () -> value("output", fe(state().getDoubleOr("generated", 0)) + "/t"));
-        text(10, 126, () -> value("vapor_used", mb(state().getIntOr("vapor_used", 0)) + "/t"));
-        text(10, 138, () -> value("rotor_efficiency", percent(state().getFloatOr("efficiency", 0))));
-        text(10, 150, () -> value("blades", state().getIntOr("blades", 0) + " (" + mb(state().getIntOr("blade_capacity", 0)) + ")"));
+        text(10, 114, () -> value("output", fe(Nbt.getDoubleOr(state(), "generated", 0)) + "/t"));
+        text(10, 126, () -> value("vapor_used", mb(Nbt.getIntOr(state(), "vapor_used", 0)) + "/t"));
+        text(10, 138, () -> value("rotor_efficiency", percent(Nbt.getFloatOr(state(), "efficiency", 0))));
+        text(10, 150, () -> value("blades", Nbt.getIntOr(state(), "blades", 0) + " (" + mb(Nbt.getIntOr(state(), "blade_capacity", 0)) + ")"));
     }
 
     private void reprocessor() {
@@ -198,7 +198,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         item(120, 46, "output");
         power(154, 22, 62, "reprocessor");
         button(154, 42, 62, Component.translatable(R + "void"), G + "reprocessor.controller.voidfluid.body", () -> send("void", 1));
-        text(10, 96, () -> value("progress", percent(fraction(state().getIntOr("progress", 0), state().getIntOr("ticks", 1)))));
+        text(10, 96, () -> value("progress", percent(fraction(Nbt.getIntOr(state(), "progress", 0), Nbt.getIntOr(state(), "ticks", 1)))));
     }
 
     private void fluidizer() {
@@ -210,27 +210,27 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         progress(88, 46);
         tank(120, "tank", G + "fluidizer.controller.fluidbar.title", null);
         power(154, 22, 62, "fluidizer");
-        text(10, 96, () -> value("progress", percent(fraction(state().getIntOr("progress", 0), state().getIntOr("ticks", 1)))));
+        text(10, 96, () -> value("progress", percent(fraction(Nbt.getIntOr(state(), "progress", 0), Nbt.getIntOr(state(), "ticks", 1)))));
     }
 
     private void energizer() {
         energy(10, G + "energizer.controller.energybar.tooltip.body");
         power(154, 22, 62, "energizer");
-        text(36, 26, () -> value("stored", fe(state().getLongOr("energy", 0))));
-        text(36, 38, () -> value("capacity", fe(state().getLongOr("energy_capacity", 0))));
-        text(36, 50, () -> value("in", fe(state().getDoubleOr("in", 0)) + "/t"));
-        text(36, 62, () -> value("out", fe(state().getDoubleOr("out", 0)) + "/t"));
-        text(36, 74, () -> value("cells", "" + state().getIntOr("cells", 0)));
+        text(36, 26, () -> value("stored", fe(Nbt.getLongOr(state(), "energy", 0))));
+        text(36, 38, () -> value("capacity", fe(Nbt.getLongOr(state(), "energy_capacity", 0))));
+        text(36, 50, () -> value("in", fe(Nbt.getDoubleOr(state(), "in", 0)) + "/t"));
+        text(36, 62, () -> value("out", fe(Nbt.getDoubleOr(state(), "out", 0)) + "/t"));
+        text(36, 74, () -> value("cells", "" + Nbt.getIntOr(state(), "cells", 0)));
     }
 
     private void controlRod() {
         text(12, 28, () -> Component.translatable(G + "reactor.controlrod.name.label"));
         EditBox name = box(12, 40, 130, 32);
-        updates.add(() -> fill(name, state().getStringOr("name", "")));
+        updates.add(() -> fill(name, Nbt.getStringOr(state(), "name", "")));
         button(148, 39, 66, Component.translatable(G + "reactor.controlrod.name.set"), null, () -> send("name", 0, name.getValue()));
         text(12, 66, () -> Component.translatable(G + "reactor.controlrod.insertion.label"));
         EditBox insertion = box(12, 78, 50, 3);
-        updates.add(() -> fill(insertion, "" + state().getIntOr("insertion", 0)));
+        updates.add(() -> fill(insertion, "" + Nbt.getIntOr(state(), "insertion", 0)));
         for (int i = 0; i < 4; i++) {
             int change = new int[]{-10, -1, 1, 10}[i];
             button(66 + i * 26, 77, 25, Component.literal((change > 0 ? "+" : "") + change), null, () -> {
@@ -241,7 +241,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         }
         button(12, 102, 98, Component.translatable(G + "reactor.controlrod.insertion.set"), null, () -> send("insertion", parse(insertion)));
         button(116, 102, 98, Component.translatable(G + "reactor.controlrod.insertion.setall"), null, () -> send("insertion_all", parse(insertion)));
-        text(12, 128, () -> value("insertion", state().getIntOr("insertion", 0) + "%"));
+        text(12, 128, () -> value("insertion", Nbt.getIntOr(state(), "insertion", 0) + "%"));
     }
 
     private void accessPort(String name) {
@@ -264,7 +264,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
 
     private void redstone() {
         List<Sensor> sensors = Sensor.of(kind);
-        int at = state().getIntOr("sensor", -1), mode = state().getIntOr("behavior", -1);
+        int at = Nbt.getIntOr(state(), "sensor", -1), mode = Nbt.getIntOr(state(), "behavior", -1);
         builtSensor = at;
         builtBehavior = mode;
         Sensor sensor = at < 0 ? null : Sensor.values()[at];
@@ -314,26 +314,26 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     private void directionAt(int x, int y, int width, String key) {
-        Button button = button(x, y, width, Component.empty(), null, () -> send("output", state().getBooleanOr("output", false) ? 0 : 1));
+        Button button = button(x, y, width, Component.empty(), null, () -> send("output", Nbt.getBooleanOr(state(), "output", false) ? 0 : 1));
         updates.add(() -> {
-            String mode = state().getBooleanOr("output", false) ? "output" : "input";
+            String mode = Nbt.getBooleanOr(state(), "output", false) ? "output" : "input";
             button.setMessage(Component.translatable(key + mode + ".tooltip.title"));
             button.setTooltip(Tooltip.create(body(key + mode + ".tooltip.body")));
         });
     }
 
     private void power(int x, int y, int width, String machine) {
-        Button button = button(x, y, width, Component.empty(), null, () -> send("active", state().getBooleanOr("active", false) ? 0 : 1));
+        Button button = button(x, y, width, Component.empty(), null, () -> send("active", Nbt.getBooleanOr(state(), "active", false) ? 0 : 1));
         updates.add(() -> {
-            boolean on = state().getBooleanOr("active", false);
+            boolean on = Nbt.getBooleanOr(state(), "active", false);
             button.setMessage(Component.translatable(R + (on ? "on" : "off")).withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY));
             button.setTooltip(Tooltip.create(Component.translatable(G + machine + ".controller." + (on ? "off" : "on") + ".title")));
         });
     }
 
     private void toggle(int x, int y, int width, String key, String label, String tooltip) {
-        Button button = button(x, y, width, Component.empty(), tooltip, () -> send(key, state().getBooleanOr(key, false) ? 0 : 1));
-        updates.add(() -> button.setMessage(Component.translatable(label + (state().getBooleanOr(key, false) ? ".on" : ".off"))));
+        Button button = button(x, y, width, Component.empty(), tooltip, () -> send(key, Nbt.getBooleanOr(state(), key, false) ? 0 : 1));
+        updates.add(() -> button.setMessage(Component.translatable(label + (Nbt.getBooleanOr(state(), key, false) ? ".on" : ".off"))));
     }
 
     private Button button(int x, int y, int width, Component label, String tooltip, Runnable press) {
@@ -355,7 +355,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     private void number(int x, int y, int width, String key, int min) {
         EditBox box = box(x, y + 1, width, 9);
         box.setFilter(text -> text.chars().allMatch(Character::isDigit));
-        updates.add(() -> fill(box, "" + state().getIntOr(key, min)));
+        updates.add(() -> fill(box, "" + Nbt.getIntOr(state(), key, min)));
         button(x + width + 4, y, 40, Component.translatable(R + "set"), null, () -> send(key, parse(box)));
     }
 
@@ -386,8 +386,8 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     private void item(int x, int y, String key) {
-        Supplier<ItemStack> stack = () -> state().getString(key).map(id -> new ItemStack(BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id)),
-                state().getIntOr(key + "_count", 1))).orElse(ItemStack.EMPTY);
+        Supplier<ItemStack> stack = () -> industrialnexus.storage.Nbt.getString(state(), key).map(id -> new ItemStack(BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id)),
+                Nbt.getIntOr(state(), key + "_count", 1))).orElse(ItemStack.EMPTY);
         widgets.add(new Widget(x, y, 16, 16, (graphics, px, py) -> {
             if (state().contains(key)) {
                 slot(graphics, px, py);
@@ -399,10 +399,10 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
 
     private void progress(int x, int y) {
         widgets.add(new Widget(x, y, 24, 16, (graphics, px, py) -> {
-            int done = (int) (24 * fraction(state().getIntOr("progress", 0), state().getIntOr("ticks", 1)));
+            int done = (int) (24 * fraction(Nbt.getIntOr(state(), "progress", 0), Nbt.getIntOr(state(), "ticks", 1)));
             graphics.fill(px, py + 6, px + 24, py + 10, 0xff555555);
             graphics.fill(px, py + 6, px + done, py + 10, 0xff40c040);
-        }, () -> List.of(value("progress", percent(fraction(state().getIntOr("progress", 0), state().getIntOr("ticks", 1)))))));
+        }, () -> List.of(value("progress", percent(fraction(Nbt.getIntOr(state(), "progress", 0), Nbt.getIntOr(state(), "ticks", 1)))))));
     }
 
     private void gauge(int x, java.util.function.DoubleSupplier fill, Painter painter, Supplier<List<Component>> tooltip) {
@@ -421,14 +421,14 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     private void heat(int x, String key, String tooltip) {
-        java.util.function.DoubleSupplier fill = () -> state().getDoubleOr(key, 0) / 2000;
+        java.util.function.DoubleSupplier fill = () -> Nbt.getDoubleOr(state(), key, 0) / 2000;
         gauge(x, fill, bar(16, fill), () -> lines(tooltip + ".title", Component.literal(degrees(key)), body(tooltip + ".body")));
     }
 
     private void energy(int x, String tooltip) {
-        java.util.function.DoubleSupplier fill = () -> fraction(state().getLongOr("energy", 0), state().getLongOr("energy_capacity", 0));
+        java.util.function.DoubleSupplier fill = () -> fraction(Nbt.getLongOr(state(), "energy", 0), Nbt.getLongOr(state(), "energy_capacity", 0));
         gauge(x, fill, bar(0, fill), () -> {
-            List<Component> lines = lines(R + "energy", Component.literal(fe(state().getLongOr("energy", 0)) + " / " + fe(state().getLongOr("energy_capacity", 0))),
+            List<Component> lines = lines(R + "energy", Component.literal(fe(Nbt.getLongOr(state(), "energy", 0)) + " / " + fe(Nbt.getLongOr(state(), "energy_capacity", 0))),
                     Component.literal(percent(fill.getAsDouble())));
             if (tooltip != null) {
                 lines.add(body(tooltip));
@@ -442,21 +442,21 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     private void tank(int x, String key, String title, String tooltip, BooleanSupplier visible) {
-        Supplier<CompoundTag> tank = () -> state().getCompound(key).orElseGet(CompoundTag::new);
+        Supplier<CompoundTag> tank = () -> industrialnexus.storage.Nbt.getCompound(state(), key).orElseGet(CompoundTag::new);
         widgets.add(new Widget(x, GAUGE_TOP, 18, 66, (graphics, px, py) -> {
             if (!visible.getAsBoolean()) {
                 return;
             }
             graphics.blit(RenderType::guiTextured, ICONS, px, py, 174, 126, 18, 66, 192, 192);
-            int height = (int) Math.ceil(64 * fraction(tank.get().getIntOr("amount", 0), tank.get().getIntOr("capacity", 0)));
-            tank.get().getString("fluid").ifPresent(id -> fluid(graphics, px + 1, py + 65 - height, height, BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(id))));
+            int height = (int) Math.ceil(64 * fraction(Nbt.getIntOr(tank.get(), "amount", 0), Nbt.getIntOr(tank.get(), "capacity", 0)));
+            industrialnexus.storage.Nbt.getString(tank.get(), "fluid").ifPresent(id -> fluid(graphics, px + 1, py + 65 - height, height, BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(id))));
         }, () -> {
             if (!visible.getAsBoolean()) {
                 return List.of();
             }
             List<Component> lines = lines(title);
-            tank.get().getString("fluid").ifPresent(id -> lines.add(new FluidStack(BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(id)), 1).getHoverName()));
-            lines.add(Component.literal(mb(tank.get().getIntOr("amount", 0)) + " / " + mb(tank.get().getIntOr("capacity", 0))));
+            industrialnexus.storage.Nbt.getString(tank.get(), "fluid").ifPresent(id -> lines.add(new FluidStack(BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(id)), 1).getHoverName()));
+            lines.add(Component.literal(mb(Nbt.getIntOr(tank.get(), "amount", 0)) + " / " + mb(Nbt.getIntOr(tank.get(), "capacity", 0))));
             if (tooltip != null) {
                 lines.add(body(tooltip));
             }
@@ -502,11 +502,11 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     }
 
     private String degrees(String key) {
-        return String.format(Locale.ROOT, "%.0f °C", state().getDoubleOr(key, 0));
+        return String.format(Locale.ROOT, "%.0f °C", Nbt.getDoubleOr(state(), key, 0));
     }
 
     private String rpm() {
-        return String.format(Locale.ROOT, "%.0f RPM", state().getFloatOr("rpm", 0));
+        return String.format(Locale.ROOT, "%.0f RPM", Nbt.getFloatOr(state(), "rpm", 0));
     }
 
     static String fe(double amount) {
@@ -537,7 +537,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
             return;
         }
         if (menu.state != lastState) {
-            if (type == PartType.REDSTONE_PORT && (builtSensor != state().getIntOr("sensor", -1) || builtBehavior != state().getIntOr("behavior", -1))) {
+            if (type == PartType.REDSTONE_PORT && (builtSensor != Nbt.getIntOr(state(), "sensor", -1) || builtBehavior != Nbt.getIntOr(state(), "behavior", -1))) {
                 rebuildWidgets();
             }
             lastState = menu.state;

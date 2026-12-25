@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.utils.apihandlers.straw;
 
+import industrialnexus.storage.Nbt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -47,7 +48,7 @@ public class WaterStrawHandler extends StrawHandlerBase {
     public void onDrink(Level world, BlockPos pos, Fluid stack, Player player, boolean fromFluidContainer) {
         player.clearFire();
         CompoundTag tag = player.getPersistentData();
-        if (tag.contains("lavaDrink") && world.getGameTime() - tag.getLongOr("lavaDrink", 0L) < 120) { //6 Seconds to drink water after drinking lava to create obsidian
+        if (tag.contains("lavaDrink") && world.getGameTime() - Nbt.getLongOr(tag, "lavaDrink", 0L) < 120) { //6 Seconds to drink water after drinking lava to create obsidian
             if (world instanceof ServerLevel serverLevel)
                 player.spawnAtLocation(serverLevel, new ItemStack(Blocks.OBSIDIAN), player.getEyeHeight());
             tag.putLong("lavaDrink", 0);

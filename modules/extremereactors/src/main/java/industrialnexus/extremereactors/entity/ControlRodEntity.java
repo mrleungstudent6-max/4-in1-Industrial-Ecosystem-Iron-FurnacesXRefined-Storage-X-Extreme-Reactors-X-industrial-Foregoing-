@@ -1,5 +1,6 @@
 package industrialnexus.extremereactors.entity;
 
+import industrialnexus.storage.Nbt;
 import industrialnexus.extremereactors.machine.Reactor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -65,7 +66,7 @@ public class ControlRodEntity extends PartEntity {
 
     /** The space the fuel rods take up, for drawing. */
     public AABB column() {
-        int length = shown.getIntOr("length", 0);
+        int length = Nbt.getIntOr(shown, "length", 0);
         return new AABB(worldPosition).minmax(new AABB(worldPosition.relative(facing().getOpposite(), length)));
     }
 

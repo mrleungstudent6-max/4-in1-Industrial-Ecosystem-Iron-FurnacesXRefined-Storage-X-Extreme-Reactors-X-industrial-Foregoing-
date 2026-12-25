@@ -13,6 +13,6 @@ public abstract class BlockEntityMixin implements IForgeBlockEntity {
     @Override
     public ModelData getModelData() {
         var data = ((IBlockEntityExt) this).nexusModelData();
-        return data == industrialnexus.neo.neoforge.model.data.ModelData.EMPTY ? ModelData.EMPTY : ModelData.builder().with(ForgePlatform.MODEL_DATA, data).build();
+        return data == industrialnexus.neo.neoforge.client.model.data.ModelData.EMPTY ? ModelData.EMPTY : ModelData.builder().with(ForgePlatform.MODEL_DATA, data).build();
     }
 }

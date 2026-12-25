@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.refinedmods.refinedstorage.common;
 
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
@@ -204,7 +204,7 @@ public class RefinedStorageApiImpl implements RefinedStorageApi {
     @Override
     public StorageRepository getStorageRepository(final Level level) {
         final ServerLevel serverLevel = requireNonNull(level.getServer().getLevel(Level.OVERWORLD));
-        return serverLevel.getDataStorage().computeIfAbsent(StorageRepositoryImpl.TYPE);
+        return StorageRepositoryImpl.TYPE.computeIfAbsent(serverLevel);
     }
 
     @Override

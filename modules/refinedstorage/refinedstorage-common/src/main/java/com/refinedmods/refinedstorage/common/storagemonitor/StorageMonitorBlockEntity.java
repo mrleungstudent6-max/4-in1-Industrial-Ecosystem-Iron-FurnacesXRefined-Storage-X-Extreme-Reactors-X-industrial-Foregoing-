@@ -1,5 +1,6 @@
 package com.refinedmods.refinedstorage.common.storagemonitor;
 
+import industrialnexus.storage.Nbt;
 import com.refinedmods.refinedstorage.api.autocrafting.calculation.CancellationToken;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.Preview;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.PreviewProvider;
@@ -351,7 +352,7 @@ public class StorageMonitorBlockEntity extends AbstractBaseNetworkNodeContainerB
     @Override
     public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
         final CompoundTag tag = new CompoundTag();
-        tag.store(TAG_CLIENT_FILTER, ResourceCodecs.CONTAINER_CONTENTS_CODEC,
+        Nbt.store(tag, TAG_CLIENT_FILTER, ResourceCodecs.CONTAINER_CONTENTS_CODEC,
             ResourceContainerContents.of(filter.getFilterContainer()));
         tag.putLong(TAG_CLIENT_AMOUNT, currentAmount);
         tag.putBoolean(TAG_CLIENT_ACTIVE, currentlyActive);

@@ -1,12 +1,12 @@
 package com.refinedmods.refinedstorage.common.api.support.energy;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 import org.apiguardian.api.API;
 
@@ -23,10 +23,11 @@ public abstract class AbstractEnergyBlockItem extends BlockItem {
     @SuppressWarnings("deprecation")
     public void appendHoverText(final ItemStack stack,
                                 final TooltipContext context,
-                                final TooltipDisplay display,
-                                final Consumer<Component> builder,
+                                final List<Component> nexusLines,
+                                
                                 final TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, builder, flag);
+        final Consumer<Component> builder = nexusLines::add;
+        super.appendHoverText(stack, context, nexusLines, flag);
         helper.addTooltip(stack, builder);
     }
 

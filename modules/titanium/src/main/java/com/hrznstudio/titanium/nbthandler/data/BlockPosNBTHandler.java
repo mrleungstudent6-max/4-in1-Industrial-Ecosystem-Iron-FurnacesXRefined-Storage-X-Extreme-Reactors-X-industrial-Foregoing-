@@ -8,6 +8,7 @@
 package com.hrznstudio.titanium.nbthandler.data;
 
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.INBTHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -31,6 +32,6 @@ public class BlockPosNBTHandler implements INBTHandler<BlockPos> {
 
     @Override
     public BlockPos readFromNBT(HolderLookup.Provider provider, @Nonnull CompoundTag compound, @Nonnull String name, @Nullable BlockPos current) {
-        return compound.contains(name) ? BlockPos.of(compound.getLongOr(name, 0L)) : current;
+        return compound.contains(name) ? BlockPos.of(Nbt.getLongOr(compound, name, 0L)) : current;
     }
 }

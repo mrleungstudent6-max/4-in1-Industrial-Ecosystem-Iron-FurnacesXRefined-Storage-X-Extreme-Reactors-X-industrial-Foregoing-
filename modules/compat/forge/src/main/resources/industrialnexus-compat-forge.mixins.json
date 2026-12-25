@@ -13,7 +13,7 @@
     "ServerGamePacketListenerImplMixin"
   ],
   "client": [
-    "BlockStateModelCodecMixin",
+    "ModelBakerImplInvoker",
     "ModelBakeryMixin",
     "ModelManagerMixin"
   ],

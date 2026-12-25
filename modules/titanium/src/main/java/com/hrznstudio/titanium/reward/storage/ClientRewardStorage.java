@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.reward.storage;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.nbthandler.INBTSerializable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -32,9 +33,9 @@ public class ClientRewardStorage implements INBTSerializable<CompoundTag> {
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         rewards.clear();
-        nbt.keySet().forEach(s -> {
+        Nbt.keySet(nbt).forEach(s -> {
             EnabledRewards rewards = new EnabledRewards();
-            rewards.deserializeNBT(provider, nbt.getCompoundOrEmpty(s));
+            rewards.deserializeNBT(provider, Nbt.getCompoundOrEmpty(nbt, s));
             this.rewards.put(UUID.fromString(s), rewards);
         });
     }

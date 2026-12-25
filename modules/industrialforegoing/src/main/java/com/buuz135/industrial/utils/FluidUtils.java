@@ -24,7 +24,6 @@
 package com.buuz135.industrial.utils;
 
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.AtlasIds;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
 import net.minecraft.client.Minecraft;

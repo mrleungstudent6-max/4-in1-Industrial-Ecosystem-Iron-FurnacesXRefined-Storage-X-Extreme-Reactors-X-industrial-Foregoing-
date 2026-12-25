@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
 package com.refinedmods.refinedstorage.common.storage.portablegrid;
 
 import com.refinedmods.refinedstorage.api.storage.StorageState;
@@ -55,8 +55,9 @@ class DiskLedCustomGeometryRenderer implements SubmitNodeCollector.CustomGeometr
     }
 
     private static void rotate(final PoseStack.Pose pose, final OrientedDirection direction) {
-        pose.translate(0.5F, 0.5F, 0.5F);
-        pose.rotate(direction.getQuaternion());
-        pose.translate(-0.5F, -0.5F, -0.5F);
+        pose.pose().translate(0.5F, 0.5F, 0.5F);
+        pose.pose().rotate(direction.getQuaternion());
+        pose.normal().rotate(direction.getQuaternion());
+        pose.pose().translate(-0.5F, -0.5F, -0.5F);
     }
 }

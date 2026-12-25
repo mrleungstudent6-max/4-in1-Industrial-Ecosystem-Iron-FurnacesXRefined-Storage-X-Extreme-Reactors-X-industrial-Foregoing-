@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
 /*
  * This file is part of Titanium
  * Copyright (C) 2026, Horizon Studio <contact@hrznstudio.com>.
@@ -17,7 +17,6 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import org.apache.commons.lang3.StringUtils;
 import org.lwjgl.glfw.GLFW;
 
@@ -42,8 +41,9 @@ public class BasicItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
-        super.appendHoverText(stack, worldIn, display, tooltip, flagIn);
+    public void appendHoverText(ItemStack stack, TooltipContext worldIn, List<Component> nexusLines, TooltipFlag flagIn) {
+        Consumer<Component> tooltip = nexusLines::add;
+        super.appendHoverText(stack, worldIn, nexusLines, flagIn);
         List<Component> lines = new ArrayList<>();
         if (hasTooltipDetails(null)) {
             addTooltipDetails(null, stack, lines, flagIn.isAdvanced());

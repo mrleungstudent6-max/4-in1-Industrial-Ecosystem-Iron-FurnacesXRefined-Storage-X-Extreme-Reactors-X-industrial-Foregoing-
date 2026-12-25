@@ -5,7 +5,7 @@
  * license. This one was written from scratch for Industrial Nexus and replaces it. Licensed under the
  * MIT License, see the LICENSE file of Industrial Nexus.
  */
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
 package com.buuz135.industrial.utils.explosion;
 
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -37,7 +37,7 @@ public class ProcessExplosion {
     private static final double CENTER_POWER = 2400;
     private static final double CENTER_DAMAGE = 1000;
     /** Neighbors are told in {@link #settle}, once the whole crater is open. */
-    private static final int REMOVE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
+    private static final int REMOVE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
     /** Read by the nuke entity, which removes itself when the blast is over. */
     public boolean isDead = false;
@@ -126,6 +126,7 @@ public class ProcessExplosion {
             if (atWall && level.getRandom().nextInt(3) == 0) continue;
             BlockState state = level.getBlockState(pos);
             if (state.isAir() || !breaks(state, pos, distance)) continue;
+            level.removeBlockEntity(pos); // else a container would throw out what is in it
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
             if (atWall) craterWall.add(pos.asLong());
         }

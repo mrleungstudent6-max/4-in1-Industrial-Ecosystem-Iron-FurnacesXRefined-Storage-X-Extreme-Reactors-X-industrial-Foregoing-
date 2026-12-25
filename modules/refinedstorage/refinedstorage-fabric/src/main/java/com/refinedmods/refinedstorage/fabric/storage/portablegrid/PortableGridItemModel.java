@@ -21,9 +21,10 @@ import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.item.ModelRenderProperties;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ResolvedModel;
+import industrialnexus.models.ModelRenderProperties;
+import industrialnexus.models.ItemLayer;
+import industrialnexus.models.ModelBaker;
+import industrialnexus.models.ResolvedModel;
 import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.resources.ResourceLocation;
@@ -69,11 +70,12 @@ public class PortableGridItemModel implements ItemModel {
     public void update(final ItemStackRenderState renderState, final ItemStack stack,
                        final ItemModelResolver resolver, final ItemDisplayContext itemDisplayContext,
                        @Nullable final ClientLevel clientLevel, @Nullable final LivingEntity itemOwner, final int i) {
-        final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
+        final ItemLayer layer = new ItemLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
         layer.setRenderType(Sheets.translucentItemSheet());
         final PortableGridBlockItemRenderInfo renderInfo = PortableGridBlockItem.getRenderInfo(stack);
         layer.prepareQuadList().addAll(renderInfo.active() ? activeBaseQuads : inactiveBaseQuads);
+        layer.finish(renderState);
         addDisk(renderState, itemDisplayContext, renderInfo.disk());
     }
 
@@ -86,31 +88,32 @@ public class PortableGridItemModel implements ItemModel {
         if (diskQuads == null) {
             return;
         }
-        final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
+        final ItemLayer layer = new ItemLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
         layer.setRenderType(Sheets.translucentItemSheet());
         layer.setTransform(diskTransforms.get(itemDisplayContext));
         layer.prepareQuadList().addAll(diskQuads);
         layer.prepareQuadList().addAll(ledQuadsByState.get(disk.state()));
+        layer.finish(renderState);
     }
 
     private static Matrix4f getOffsetTransform(final ItemTransform baseTransform) {
         final float toRad = (float) Math.PI / 180F;
         return new Matrix4f()
             .rotateXYZ(
-                baseTransform.rotation().x() * toRad,
-                baseTransform.rotation().y() * toRad,
-                baseTransform.rotation().z() * toRad
+                baseTransform.rotation.x() * toRad,
+                baseTransform.rotation.y() * toRad,
+                baseTransform.rotation.z() * toRad
             )
-            .scale(baseTransform.scale().x(), baseTransform.scale().y(), baseTransform.scale().z());
+            .scale(baseTransform.scale.x(), baseTransform.scale.y(), baseTransform.scale.z());
     }
 
     private static ItemTransform getDiskTransform(final ItemTransform baseTransform,
                                                   final Matrix4f offsetTransform) {
         final Vector3f translation = offsetTransform
             .transformDirection(MOVE_TO_DISK_LOCATION, new Vector3f())
-            .add(baseTransform.translation());
-        return new ItemTransform(baseTransform.rotation(), translation, baseTransform.scale());
+            .add(baseTransform.translation);
+        return new ItemTransform(baseTransform.rotation, translation, baseTransform.scale);
     }
 
     public static class Unbaked implements ItemModel.Unbaked {
@@ -123,13 +126,13 @@ public class PortableGridItemModel implements ItemModel {
 
         @Override
         public ItemModel bake(final BakingContext bakingContext) {
-            final ModelBaker baker = bakingContext.blockModelBaker();
+            final ModelBaker baker = ModelBaker.of(bakingContext.blockModelBaker());
             final ResolvedModel activeBaseModel = baker.getModel(PortableGridRenderingProperties.ACTIVE_MODEL);
             final List<BakedQuad> activeBaseQuads = activeBaseModel
-                .bakeTopGeometry(activeBaseModel.getTopTextureSlots(), baker, BlockModelRotation.X0_Y0).getAll();
+                .bakeTopGeometry(baker, BlockModelRotation.X0_Y0).getAll();
             final ResolvedModel inactiveBaseModel = baker.getModel(PortableGridRenderingProperties.INACTIVE_MODEL);
             final List<BakedQuad> inactiveBaseQuads = inactiveBaseModel
-                .bakeTopGeometry(inactiveBaseModel.getTopTextureSlots(), baker, BlockModelRotation.X0_Y0).getAll();
+                .bakeTopGeometry(baker, BlockModelRotation.X0_Y0).getAll();
             final Map<Item, List<BakedQuad>> diskQuads = RefinedStorageClientApi.INSTANCE.getDiskModelsByItem()
                 .entrySet()
                 .stream()
@@ -137,7 +140,7 @@ public class PortableGridItemModel implements ItemModel {
                     Map.Entry::getKey,
                     entry -> {
                         final ResolvedModel diskModel = baker.getModel(entry.getValue());
-                        return diskModel.bakeTopGeometry(diskModel.getTopTextureSlots(), baker,
+                        return diskModel.bakeTopGeometry(baker,
                             ClientPlatformUtil.getRotation(OrientedDirection.WEST)).getAll();
                     }));
             final Map<StorageState, List<BakedQuad>> ledQuads = Arrays.stream(StorageState.values())
@@ -146,11 +149,11 @@ public class PortableGridItemModel implements ItemModel {
                     state -> state,
                     state -> {
                         final ResolvedModel ledModel = baker.getModel(getLedModel(state));
-                        return ledModel.bakeTopGeometry(ledModel.getTopTextureSlots(), baker,
+                        return ledModel.bakeTopGeometry(baker,
                             ClientPlatformUtil.getRotation(OrientedDirection.WEST)).getAll();
                     }));
             return new PortableGridItemModel(activeBaseQuads, inactiveBaseQuads, diskQuads, ledQuads,
-                ModelRenderProperties.fromResolvedModel(baker, activeBaseModel, activeBaseModel.getTopTextureSlots()));
+                ModelRenderProperties.fromResolvedModel(baker, activeBaseModel));
         }
 
         private static ResourceLocation getLedModel(final StorageState state) {
@@ -165,13 +168,13 @@ public class PortableGridItemModel implements ItemModel {
 
         @Override
         public void resolveDependencies(final Resolver resolver) {
-            resolver.markDependency(PortableGridRenderingProperties.ACTIVE_MODEL);
-            resolver.markDependency(PortableGridRenderingProperties.INACTIVE_MODEL);
-            resolver.markDependency(PortableGridRenderingProperties.INACTIVE_LED_MODEL);
-            resolver.markDependency(PortableGridRenderingProperties.NORMAL_LED_MODEL);
-            resolver.markDependency(PortableGridRenderingProperties.NEAR_CAPACITY_LED_MODEL);
-            resolver.markDependency(PortableGridRenderingProperties.FULL_LED_MODEL);
-            RefinedStorageClientApi.INSTANCE.getDiskModels().forEach(resolver::markDependency);
+            resolver.resolve(PortableGridRenderingProperties.ACTIVE_MODEL);
+            resolver.resolve(PortableGridRenderingProperties.INACTIVE_MODEL);
+            resolver.resolve(PortableGridRenderingProperties.INACTIVE_LED_MODEL);
+            resolver.resolve(PortableGridRenderingProperties.NORMAL_LED_MODEL);
+            resolver.resolve(PortableGridRenderingProperties.NEAR_CAPACITY_LED_MODEL);
+            resolver.resolve(PortableGridRenderingProperties.FULL_LED_MODEL);
+            RefinedStorageClientApi.INSTANCE.getDiskModels().forEach(resolver::resolve);
         }
     }
 }

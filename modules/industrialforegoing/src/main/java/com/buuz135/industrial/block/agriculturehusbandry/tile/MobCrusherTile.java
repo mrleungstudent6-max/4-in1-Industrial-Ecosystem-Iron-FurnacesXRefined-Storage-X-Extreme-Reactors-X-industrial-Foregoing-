@@ -21,6 +21,7 @@
  */
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.RangeManager;
@@ -236,7 +237,7 @@ public class MobCrusherTile extends IndustrialAreaWorkingTile<MobCrusherTile> {
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("MC_drops")) {
-            this.dropXP = tag.getBooleanOr("MC_drops", false);
+            this.dropXP = Nbt.getBooleanOr(tag, "MC_drops", false);
         }
         super.loadSettings(player, tag);
     }

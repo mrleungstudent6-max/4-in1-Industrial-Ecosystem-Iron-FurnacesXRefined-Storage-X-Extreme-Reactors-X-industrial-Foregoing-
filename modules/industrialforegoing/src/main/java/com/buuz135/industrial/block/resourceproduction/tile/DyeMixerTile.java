@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.DyeMixerConfig;
 import com.buuz135.industrial.gui.component.ItemGuiAddon;
@@ -237,7 +238,7 @@ public class DyeMixerTile extends IndustrialProcessingTile<DyeMixerTile> {
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("DM_dye")) {
-            dye = tag.getIntOr("DM_dye", 0);
+            dye = Nbt.getIntOr(tag, "DM_dye", 0);
         }
         super.loadSettings(player, tag);
     }

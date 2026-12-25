@@ -19,11 +19,11 @@ import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.client.resources.model.BlockModelRotation;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
+import industrialnexus.models.BlockStateModel;
+import industrialnexus.models.BlockModelPart;
 import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import industrialnexus.models.ModelBaker;
+import industrialnexus.models.SimpleModelWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -112,7 +112,7 @@ class PortableGridBlockStateModel implements BlockStateModel {
         private static ModelState rotateToDiskSide(final ModelState baseState) {
             return new ComposedModelState(
                 baseState,
-                BlockModelRotation.X0_Y270.transformation()
+                BlockModelRotation.X0_Y270.getRotation()
             );
         }
     }

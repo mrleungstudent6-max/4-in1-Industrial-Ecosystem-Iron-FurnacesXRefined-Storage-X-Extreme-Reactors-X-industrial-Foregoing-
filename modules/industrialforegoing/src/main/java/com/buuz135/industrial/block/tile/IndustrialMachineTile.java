@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.api.IMachineSettings;
 import com.buuz135.industrial.config.ClientConfig;
 import com.buuz135.industrial.gui.component.DonationGuiAddon;
@@ -171,7 +172,7 @@ public abstract class IndustrialMachineTile<T extends IndustrialMachineTile<T>> 
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains(settingsAddons)) {
-            var stacks = IMachineSettings.readInventory(this.level.registryAccess(), tag.getCompoundOrEmpty(settingsAddons));
+            var stacks = IMachineSettings.readInventory(this.level.registryAccess(), Nbt.getCompoundOrEmpty(tag, settingsAddons));
             for (var stack : stacks) {
                 if (this.canAcceptAugment(stack)) {
                     for (ItemStack stackPlayer : player.inventoryMenu.getItems()) {
@@ -187,15 +188,15 @@ public abstract class IndustrialMachineTile<T extends IndustrialMachineTile<T>> 
             }
         }
         if (tag.contains(redstoneMode)) {
-            NBTManager.getInstance().readTileEntity(this, this.level.registryAccess(), tag.getCompoundOrEmpty(redstoneMode));
+            NBTManager.getInstance().readTileEntity(this, this.level.registryAccess(), Nbt.getCompoundOrEmpty(tag, redstoneMode));
         }
         if (tag.contains(sidenessInventory)) {
             for (InventoryComponent<T> inventoryHandler : this.getMultiInventoryComponent().getInventoryHandlers()) {
                 if (inventoryHandler instanceof SidedInventoryComponent<T> sided) {
-                    if (tag.getCompoundOrEmpty(sidenessInventory).contains(sided.getName())) {
-                        CompoundTag intermediateTag = tag.getCompoundOrEmpty(sidenessInventory).getCompoundOrEmpty(sided.getName());
-                        for (String allKey : intermediateTag.keySet()) {
-                            sided.getFacingModes().put(FacingUtil.Sideness.valueOf(allKey), IFacingComponent.FaceMode.valueOf(intermediateTag.getStringOr(allKey, "")));
+                    if (Nbt.getCompoundOrEmpty(tag, sidenessInventory).contains(sided.getName())) {
+                        CompoundTag intermediateTag = Nbt.getCompoundOrEmpty(Nbt.getCompoundOrEmpty(tag, sidenessInventory), sided.getName());
+                        for (String allKey : Nbt.keySet(intermediateTag)) {
+                            sided.getFacingModes().put(FacingUtil.Sideness.valueOf(allKey), IFacingComponent.FaceMode.valueOf(Nbt.getStringOr(intermediateTag, allKey, "")));
                         }
                     }
                 }
@@ -205,10 +206,10 @@ public abstract class IndustrialMachineTile<T extends IndustrialMachineTile<T>> 
         if (tag.contains(sidenessTank)) {
             for (FluidTankComponent<T> fluidTankComponent : this.getMultiTankComponent().getTanks()) {
                 if (fluidTankComponent instanceof SidedFluidTankComponent<T> sided) {
-                    if (tag.getCompoundOrEmpty(sidenessTank).contains(sided.getName())) {
-                        CompoundTag intermediateTag = tag.getCompoundOrEmpty(sidenessTank).getCompoundOrEmpty(sided.getName());
-                        for (String allKey : intermediateTag.keySet()) {
-                            sided.getFacingModes().put(FacingUtil.Sideness.valueOf(allKey), IFacingComponent.FaceMode.valueOf(intermediateTag.getStringOr(allKey, "")));
+                    if (Nbt.getCompoundOrEmpty(tag, sidenessTank).contains(sided.getName())) {
+                        CompoundTag intermediateTag = Nbt.getCompoundOrEmpty(Nbt.getCompoundOrEmpty(tag, sidenessTank), sided.getName());
+                        for (String allKey : Nbt.keySet(intermediateTag)) {
+                            sided.getFacingModes().put(FacingUtil.Sideness.valueOf(allKey), IFacingComponent.FaceMode.valueOf(Nbt.getStringOr(intermediateTag, allKey, "")));
                         }
                     }
                 }
@@ -217,8 +218,8 @@ public abstract class IndustrialMachineTile<T extends IndustrialMachineTile<T>> 
         }
         if (tag.contains(filter)) {
             for (IFilter iFilter : this.getMultiFilterComponent().getFilters()) {
-                if (tag.getCompoundOrEmpty(filter).contains(iFilter.getName())) {
-                    iFilter.deserializeNBT(this.level.registryAccess(), tag.getCompoundOrEmpty(filter).getCompoundOrEmpty(iFilter.getName()));
+                if (Nbt.getCompoundOrEmpty(tag, filter).contains(iFilter.getName())) {
+                    iFilter.deserializeNBT(this.level.registryAccess(), Nbt.getCompoundOrEmpty(Nbt.getCompoundOrEmpty(tag, filter), iFilter.getName()));
                 }
             }
         }

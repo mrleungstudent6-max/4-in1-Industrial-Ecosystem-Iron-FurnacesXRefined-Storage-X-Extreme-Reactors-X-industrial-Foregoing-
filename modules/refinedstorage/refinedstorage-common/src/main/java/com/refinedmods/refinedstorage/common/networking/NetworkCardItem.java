@@ -1,5 +1,6 @@
 package com.refinedmods.refinedstorage.common.networking;
 
+import java.util.List;
 import com.refinedmods.refinedstorage.common.api.support.HelpTooltipComponent;
 import com.refinedmods.refinedstorage.common.content.ContentIds;
 import com.refinedmods.refinedstorage.common.content.DataComponents;
@@ -22,7 +23,6 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -76,9 +76,10 @@ public class NetworkCardItem extends Item {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void appendHoverText(final ItemStack stack, final TooltipContext context, final TooltipDisplay display,
-                                final Consumer<Component> builder, final TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, display, builder, tooltipFlag);
+    public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> nexusLines,
+                                final TooltipFlag tooltipFlag) {
+        final Consumer<Component> builder = nexusLines::add;
+        super.appendHoverText(stack, context, nexusLines, tooltipFlag);
         getLocation(stack).ifPresentOrElse(location -> builder.accept(createTranslation(
             "item",
             "network_card.bound",

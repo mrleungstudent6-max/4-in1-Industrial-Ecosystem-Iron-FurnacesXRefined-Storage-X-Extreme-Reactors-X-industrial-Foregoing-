@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.component.fluid;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
 import com.hrznstudio.titanium.api.client.IAsset;
@@ -151,9 +152,9 @@ public class SidedFluidTankComponent<T extends IComponentHarness> extends FluidT
 
     public FluidTankComponent<T> readFromNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         if (nbt.contains("FacingModes")) {
-            CompoundTag compound = nbt.getCompoundOrEmpty("FacingModes");
-            for (String face : compound.keySet()) {
-                facingModes.put(FacingUtil.Sideness.valueOf(face), FaceMode.valueOf(compound.getStringOr(face, "")));
+            CompoundTag compound = Nbt.getCompoundOrEmpty(nbt, "FacingModes");
+            for (String face : Nbt.keySet(compound)) {
+                facingModes.put(FacingUtil.Sideness.valueOf(face), FaceMode.valueOf(Nbt.getStringOr(compound, face, "")));
             }
         }
         ValueIOSerialization.load(provider, nbt, this);

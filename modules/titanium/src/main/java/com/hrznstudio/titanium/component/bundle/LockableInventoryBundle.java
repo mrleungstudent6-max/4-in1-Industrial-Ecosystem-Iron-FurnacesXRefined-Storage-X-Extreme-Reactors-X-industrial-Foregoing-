@@ -7,6 +7,7 @@
 
 package com.hrznstudio.titanium.component.bundle;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
 import com.hrznstudio.titanium.block.tile.BasicTile;
@@ -111,13 +112,13 @@ public class LockableInventoryBundle<T extends BasicTile & IComponentHarness> im
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-        this.inventory.deserializeNBT(provider, nbt.getCompoundOrEmpty("Inventory"));
-        this.isLocked = nbt.getBooleanOr("Locked", false);
+        this.inventory.deserializeNBT(provider, Nbt.getCompoundOrEmpty(nbt, "Inventory"));
+        this.isLocked = Nbt.getBooleanOr(nbt, "Locked", false);
         ListTag list = (ListTag) nbt.get("Filter");
         this.filter = new ItemStack[list.size()];
         Arrays.fill(this.filter, ItemStack.EMPTY);
         for (int i = 0; i < list.size(); i++) {
-            this.filter[i] = ItemStackSerialization.load(provider, list.getCompoundOrEmpty(i));
+            this.filter[i] = ItemStackSerialization.load(provider, list.getCompound(i));
         }
         updateFilter();
     }

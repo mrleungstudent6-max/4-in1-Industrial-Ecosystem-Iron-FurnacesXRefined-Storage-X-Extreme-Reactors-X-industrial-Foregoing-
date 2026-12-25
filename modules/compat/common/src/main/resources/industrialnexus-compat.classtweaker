@@ -2,7 +2,7 @@ classTweaker v1 named
 inject-interface net/minecraft/world/level/Level industrialnexus/neo/ext/ILevelExt
 inject-interface net/minecraft/world/item/ItemStack industrialnexus/neo/ext/IItemStackExt
 inject-interface net/minecraft/core/Holder industrialnexus/neo/ext/IHolderExt<TT;>
-inject-interface net/minecraft/core/component/DataComponentGetter industrialnexus/neo/ext/IDataComponentGetterExt
+inject-interface net/minecraft/core/component/DataComponentHolder industrialnexus/neo/ext/IDataComponentHolderExt
 inject-interface net/minecraft/world/item/Item$Properties industrialnexus/neo/ext/IItemPropertiesExt
 inject-interface net/minecraft/world/level/block/entity/BlockEntity industrialnexus/neo/ext/IBlockEntityExt
 inject-interface net/minecraft/world/entity/Entity industrialnexus/neo/ext/IEntityExt

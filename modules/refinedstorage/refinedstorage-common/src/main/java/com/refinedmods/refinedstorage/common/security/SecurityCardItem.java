@@ -1,5 +1,6 @@
 package com.refinedmods.refinedstorage.common.security;
 
+import java.util.List;
 import com.refinedmods.refinedstorage.api.network.security.SecurityActor;
 import com.refinedmods.refinedstorage.api.network.security.SecurityPolicy;
 import com.refinedmods.refinedstorage.common.Platform;
@@ -26,7 +27,6 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
@@ -42,8 +42,9 @@ public class SecurityCardItem extends AbstractSecurityCardItem<PlayerBoundSecuri
 
     @Override
     @SuppressWarnings("deprecation")
-    public void appendHoverText(final ItemStack stack, final TooltipContext context, final TooltipDisplay display,
-                                final Consumer<Component> builder, final TooltipFlag tooltipFlag) {
+    public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> nexusLines,
+                                final TooltipFlag tooltipFlag) {
+        final Consumer<Component> builder = nexusLines::add;
         final SecurityCardBoundPlayer boundPlayer = stack.get(DataComponents.INSTANCE.getSecurityCardBoundPlayer());
         if (boundPlayer == null) {
             builder.accept(createTranslation("item", "security_card.unbound").withStyle(ChatFormatting.GRAY));
@@ -54,7 +55,7 @@ public class SecurityCardItem extends AbstractSecurityCardItem<PlayerBoundSecuri
                 Component.literal(boundPlayer.playerName()).withStyle(ChatFormatting.YELLOW)
             ).withStyle(ChatFormatting.GRAY));
         }
-        super.appendHoverText(stack, context, display, builder, tooltipFlag);
+        super.appendHoverText(stack, context, nexusLines, tooltipFlag);
     }
 
     @Override

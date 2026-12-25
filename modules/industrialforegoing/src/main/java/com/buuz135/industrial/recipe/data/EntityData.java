@@ -1,5 +1,6 @@
 package com.buuz135.industrial.recipe.data;
 
+import industrialnexus.storage.Nbt;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.nbt.CompoundTag;
@@ -104,7 +105,7 @@ public class EntityData {
         }
 
         public TagBuilder putUUID(String key, UUID value) {
-            tag.store(key, net.minecraft.core.UUIDUtil.CODEC, value);
+            Nbt.store(tag, key, net.minecraft.core.UUIDUtil.CODEC, value);
             return this;
         }
 

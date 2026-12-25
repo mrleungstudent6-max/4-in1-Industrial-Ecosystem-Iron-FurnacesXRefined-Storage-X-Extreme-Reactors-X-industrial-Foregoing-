@@ -8,6 +8,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.block.tile;
 
+import industrialnexus.storage.Nbt;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.IScreenAddonProvider;
 import com.hrznstudio.titanium.api.filter.IFilter;
@@ -276,8 +277,8 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
     public void handleButtonMessage(int id, Player playerEntity, CompoundTag compound) {
         if (id == -3) {
             if (!compound.contains("Invalid") && compound.contains("Fill") && !playerEntity.containerMenu.getCarried().isEmpty()) {
-                boolean fill = compound.getBooleanOr("Fill", false);
-                String name = compound.getStringOr("Name", "");
+                boolean fill = Nbt.getBooleanOr(compound, "Fill", false);
+                String name = Nbt.getStringOr(compound, "Name", "");
                 if (multiTankComponent != null) {
                     for (FluidTankComponent<T> fluidTankComponent : multiTankComponent.getTanks()) {
                         if (fluidTankComponent.getName().equalsIgnoreCase(name)) {
@@ -300,12 +301,12 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
             }
         }
         if (id == -2) {
-            String name = compound.getStringOr("Name", "");
+            String name = Nbt.getStringOr(compound, "Name", "");
             if (multiFilterComponent != null) {
                 for (IFilter<?> filter : multiFilterComponent.getFilters()) {
                     if (filter.getName().equals(name)) {
-                        int slot = compound.getIntOr("Slot", 0);
-                        ItemStack stack = ItemStackSerialization.load(level.registryAccess(), compound.getCompoundOrEmpty("Filter"));
+                        int slot = Nbt.getIntOr(compound, "Slot", 0);
+                        ItemStack stack = ItemStackSerialization.load(level.registryAccess(), Nbt.getCompoundOrEmpty(compound, "Filter"));
                         if(stack == ItemStack.EMPTY || filter.acceptsAsFilter(stack)) {
                             filter.setFilter(slot, stack);
                         }
@@ -316,9 +317,9 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
             }
         }
         if (id == -1) {
-            String name = compound.getStringOr("Name", "");
-            FacingUtil.Sideness facing = FacingUtil.Sideness.valueOf(compound.getStringOr("Facing", ""));
-            int faceMode = compound.getIntOr("Next", 0);
+            String name = Nbt.getStringOr(compound, "Name", "");
+            FacingUtil.Sideness facing = FacingUtil.Sideness.valueOf(Nbt.getStringOr(compound, "Facing", ""));
+            int faceMode = Nbt.getIntOr(compound, "Next", 0);
             if (multiInventoryComponent != null && multiInventoryComponent.handleFacingChange(name, facing, faceMode)) {
                 invalidateCapabilities();
                 markForUpdate();

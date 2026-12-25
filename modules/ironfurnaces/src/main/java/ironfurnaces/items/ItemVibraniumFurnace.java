@@ -33,8 +33,8 @@ public class ItemVibraniumFurnace extends ItemFurnace {
 
 
     @Override
-    public void onCraftedBy(ItemStack pStack, Player pPlayer) {
-        super.onCraftedBy(pStack, pPlayer);
+    public void onCraftedBy(ItemStack pStack, Level level, Player pPlayer) {
+        super.onCraftedBy(pStack, level, pPlayer);
         String name = pStack.getDisplayName().copy().getString().replaceAll("]", "").replaceAll("\\[", "");
         Component component = Component.literal(name);
         pStack.set(DataComponents.CUSTOM_NAME, component.copy().withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.GREEN));

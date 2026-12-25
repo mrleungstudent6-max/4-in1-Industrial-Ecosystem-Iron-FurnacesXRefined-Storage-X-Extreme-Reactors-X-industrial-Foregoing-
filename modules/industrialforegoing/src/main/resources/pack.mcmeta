@@ -1,10 +1,10 @@
 {
   "pack": {
     "description": "Industrial Foregoing resources",
-    "pack_format": 71,
+    "pack_format": 61,
     "supported_formats": {
-      "min_inclusive": 55,
-      "max_inclusive": 71
+      "min_inclusive": 46,
+      "max_inclusive": 61
     }
   }
 }

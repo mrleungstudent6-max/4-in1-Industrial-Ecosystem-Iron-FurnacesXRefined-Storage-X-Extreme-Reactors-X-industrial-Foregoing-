@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.block.tile.IndustrialMachineTile;
 import com.buuz135.industrial.config.machine.resourceproduction.OreLaserBaseConfig;
 import com.buuz135.industrial.module.ModuleCore;
@@ -55,8 +56,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.random.Weighted;
-import net.minecraft.util.random.WeightedList;
+import net.minecraft.util.random.WeightedEntry;
+import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -142,7 +143,7 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
     public void handleButtonMessage(int id, Player playerEntity, CompoundTag compound) {
         super.handleButtonMessage(id, playerEntity, compound);
         if (id == 5487) {
-            this.miningDepth = compound.getIntOr("MiningLevel", 0);
+            this.miningDepth = Nbt.getIntOr(compound, "MiningLevel", 0);
             syncObject(this.miningDepth);
         }
     }
@@ -156,19 +157,19 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
     private void onWork() {
         if (!ItemStackUtils.isInventoryFull(this.output)) {
             VoxelShape box = Shapes.box(-1, 0, -1, 2, 3, 2).move(this.worldPosition.getX(), this.worldPosition.getY() - 1, this.worldPosition.getZ());
-            List<Weighted<ItemStack>> items = RecipeUtil.getRecipes(this.level, (RecipeType<LaserDrillOreRecipe>) ModuleCore.LASER_DRILL_TYPE.get()).stream()
+            List<WeightedEntry.Wrapper<ItemStack>> items = RecipeUtil.getRecipes(this.level, (RecipeType<LaserDrillOreRecipe>) ModuleCore.LASER_DRILL_TYPE.get()).stream()
                 .filter(laserDrillOreRecipe -> LaserDrillRarity.getValidRarity(this.level, laserDrillOreRecipe.rarity, this.level.dimensionType(), this.level.getBiome(this.worldPosition), this.miningDepth) != null)
                 .map(recipe -> processRecipe(recipe, box))
                 .filter(Objects::nonNull)
                 .toList();
             if (!items.isEmpty()) {
-                ItemStack stack = WeightedList.of(items).getRandomOrThrow(this.level.getRandom());
+                ItemStack stack = WeightedRandom.getRandomItem(this.level.getRandom(), items).orElseThrow().data();
                 ItemStackUtils.insertForced(output, stack, false);
             }
         }
     }
 
-    private Weighted<ItemStack> processRecipe(LaserDrillOreRecipe recipe, VoxelShape box) {
+    private WeightedEntry.Wrapper<ItemStack> processRecipe(LaserDrillOreRecipe recipe, VoxelShape box) {
         if (recipe.entityData.isPresent()) {
             List<LivingEntity> entities = this.level.getEntitiesOfClass(LivingEntity.class, box.bounds(),
             entity -> recipe.entityData.get().getEntity().test(entity.getType()));
@@ -192,7 +193,7 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
         return executeRecipe(recipe);
     }
 
-    private Weighted<ItemStack> executeRecipe(LaserDrillOreRecipe recipe) {
+    private WeightedEntry.Wrapper<ItemStack> executeRecipe(LaserDrillOreRecipe recipe) {
         var rarity = LaserDrillRarity.getValidRarity(this.level, recipe.rarity, this.level.dimensionType(), this.level.getBiome(this.worldPosition), this.miningDepth);
         int weight = rarity.weight();
         for (int i = 0; i < lens.getSlots(); i++) {
@@ -210,7 +211,7 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
             if (!stack.isEmpty()) break;
         }
         if (stack.isEmpty()) stack = CraftingUtils.ingredientStacks(recipe.output)[0];
-        return new Weighted<>(stack.copy(), weight);
+        return WeightedEntry.wrap(stack.copy(), weight);
     }
 
     @Override
@@ -245,7 +246,7 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("OL_miningDepth")) {
-            this.miningDepth = tag.getIntOr("OL_miningDepth", 0);
+            this.miningDepth = Nbt.getIntOr(tag, "OL_miningDepth", 0);
         }
         super.loadSettings(player, tag);
     }

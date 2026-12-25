@@ -1,5 +1,6 @@
 package com.buuz135.industrial.item;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.buuz135.industrial.utils.ItemStackUtils;
@@ -102,13 +103,13 @@ public class HydroponicSimulationProcessorItem extends IFCustomItem {
         }
 
         public Simulation(CompoundTag nbt) {
-            this.crop = ItemStackUtils.readStack(IFAttachments.registryAccess(), nbt.getCompoundOrEmpty("Crop"));
-            this.executions = nbt.getLongOr("Executions", 0L);
+            this.crop = ItemStackUtils.readStack(IFAttachments.registryAccess(), Nbt.getCompoundOrEmpty(nbt, "Crop"));
+            this.executions = Nbt.getLongOr(nbt, "Executions", 0L);
             this.stats = new ArrayList<>();
-            var statsCompound = nbt.getCompoundOrEmpty("Stats");
-            for (String allKey : statsCompound.keySet()) {
-                var stat = statsCompound.getCompoundOrEmpty(allKey);
-                this.stats.add(new CountedStack(ItemStackUtils.readStack(IFAttachments.registryAccess(), stat.getCompoundOrEmpty("Stack")), stat.getLongOr("Count", 0L)));
+            var statsCompound = Nbt.getCompoundOrEmpty(nbt, "Stats");
+            for (String allKey : Nbt.keySet(statsCompound)) {
+                var stat = Nbt.getCompoundOrEmpty(statsCompound, allKey);
+                this.stats.add(new CountedStack(ItemStackUtils.readStack(IFAttachments.registryAccess(), Nbt.getCompoundOrEmpty(stat, "Stack")), Nbt.getLongOr(stat, "Count", 0L)));
             }
         }
 

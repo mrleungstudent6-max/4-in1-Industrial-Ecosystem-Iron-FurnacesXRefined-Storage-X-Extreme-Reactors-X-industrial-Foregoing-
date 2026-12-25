@@ -22,7 +22,7 @@
     "ext.BlockExt",
     "ext.BlockStateExt",
     "ext.ContainerExt",
-    "ext.DataComponentGetterExt",
+    "ext.DataComponentHolderExt",
     "ext.DyeColorExt",
     "ext.FluidExt",
     "ext.HolderExt",

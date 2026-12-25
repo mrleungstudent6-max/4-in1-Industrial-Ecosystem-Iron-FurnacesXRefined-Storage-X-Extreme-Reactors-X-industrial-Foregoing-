@@ -1,5 +1,6 @@
 package com.buuz135.industrial.block;
 
+import java.util.List;
 import com.buuz135.industrial.block.core.FluidExtractorBlock;
 import com.buuz135.industrial.block.resourceproduction.WaterCondensatorBlock;
 import com.hrznstudio.titanium.module.DeferredRegistryHelper;
@@ -10,7 +11,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 
 import javax.annotation.Nullable;
@@ -26,8 +26,9 @@ public class IndustrialBlockItem extends BlockItem{
 
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, tooltip, flag);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> nexusLines, TooltipFlag flag) {
+        Consumer<Component> tooltip = nexusLines::add;
+        super.appendHoverText(stack, context, nexusLines, flag);
         if (getBlock() instanceof FluidExtractorBlock || getBlock() instanceof WaterCondensatorBlock) {
             tooltip.accept(Component.translatable("text.industrialforegoing.tooltip.power_optional").withStyle(ChatFormatting.GOLD));
         }

@@ -23,6 +23,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.block.misc.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.misc.EnchantmentFactoryConfig;
 import com.buuz135.industrial.gui.component.TextureScreenAddon;
@@ -135,7 +136,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
     public void handleButtonMessage(int id, Player playerEntity, CompoundTag compound) {
         super.handleButtonMessage(id, playerEntity, compound);
         if (id == 5487) {
-            this.selectedLevel = compound.getIntOr("EnchantmentLevel", 0);
+            this.selectedLevel = Nbt.getIntOr(compound, "EnchantmentLevel", 0);
             markForUpdate();
         }
     }
@@ -193,7 +194,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         super.loadSettings(player, tag);
-        this.selectedLevel = tag.getIntOr("SelectedLevel", 0);
+        this.selectedLevel = Nbt.getIntOr(tag, "SelectedLevel", 0);
     }
 
     @Override

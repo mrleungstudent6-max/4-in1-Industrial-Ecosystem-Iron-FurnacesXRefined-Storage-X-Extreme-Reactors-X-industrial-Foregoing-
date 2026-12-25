@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
 package com.refinedmods.refinedstorage.neoforge;
 
 import com.refinedmods.refinedstorage.common.util.IdentifierUtil;
@@ -53,9 +53,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
-import net.neoforged.neoforge.client.event.RegisterBlockStateModels;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
+import industrialnexus.models.CustomUnbakedBlockStateModel;
 import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -113,17 +113,13 @@ public final class ClientModInitializer extends AbstractClientModInitializer {
         e.register(DISK_DRIVE, DiskDriveItemModel.Unbaked.CODEC);
         e.register(DISK_INTERFACE, DiskInterfaceItemModel.Unbaked.CODEC);
         e.register(PORTABLE_GRID, PortableGridItemModel.Unbaked.CODEC);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterBlockStateModels(final RegisterBlockStateModels e) {
-        e.registerModel(CABLE, CableUnbakedBlockStateModel.MODEL_CODEC);
-        e.registerModel(createIdentifier("active_inactive_cable_part"),
+        CustomUnbakedBlockStateModel.register(CABLE, CableUnbakedBlockStateModel.MODEL_CODEC);
+        CustomUnbakedBlockStateModel.register(createIdentifier("active_inactive_cable_part"),
             ActiveInactiveCablePartUnbakedBlockStateModel.MODEL_CODEC);
-        e.registerModel(createIdentifier("cable_part"), CablePartUnbakedBlockStateModel.MODEL_CODEC);
-        e.registerModel(DISK_DRIVE, DiskDriveUnbakedBlockStateModel.MODEL_CODEC);
-        e.registerModel(DISK_INTERFACE, DiskInterfaceUnbakedBlockStateModel.MODEL_CODEC);
-        e.registerModel(PORTABLE_GRID, PortableGridUnbakedBlockStateModel.MODEL_CODEC);
+        CustomUnbakedBlockStateModel.register(createIdentifier("cable_part"), CablePartUnbakedBlockStateModel.MODEL_CODEC);
+        CustomUnbakedBlockStateModel.register(DISK_DRIVE, DiskDriveUnbakedBlockStateModel.MODEL_CODEC);
+        CustomUnbakedBlockStateModel.register(DISK_INTERFACE, DiskInterfaceUnbakedBlockStateModel.MODEL_CODEC);
+        CustomUnbakedBlockStateModel.register(PORTABLE_GRID, PortableGridUnbakedBlockStateModel.MODEL_CODEC);
     }
 
     @SubscribeEvent

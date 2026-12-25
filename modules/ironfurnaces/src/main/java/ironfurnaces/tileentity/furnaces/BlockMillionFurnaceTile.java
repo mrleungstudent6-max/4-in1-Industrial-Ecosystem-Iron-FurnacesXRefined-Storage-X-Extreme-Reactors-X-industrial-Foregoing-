@@ -16,6 +16,7 @@
 
 package ironfurnaces.tileentity.furnaces;
 
+import industrialnexus.storage.Nbt;
 import ironfurnaces.Config;
 import ironfurnaces.container.furnaces.BlockMillionFurnaceContainer;
 import ironfurnaces.init.Registration;
@@ -61,14 +62,14 @@ public class BlockMillionFurnaceTile extends BlockIronFurnaceTileBase {
         input.read("Furnaces", CompoundTag.CODEC).ifPresent(furnaces -> {
             for (int i = 0; ; i++) {
                 String key = "Furnace" + i;
-                var furnaceOpt = furnaces.getCompound(key);
+                var furnaceOpt = industrialnexus.storage.Nbt.getCompound(furnaces, key);
                 if (furnaceOpt.isEmpty()) {
                     break;
                 }
                 furnaceOpt.ifPresent(furnace -> furnaces_to_load.add(new BlockPos(
-                        furnace.getInt("X").orElse(0),
-                        furnace.getInt("Y").orElse(0),
-                        furnace.getInt("Z").orElse(0))));
+                        furnace.getInt("X"),
+                        furnace.getInt("Y"),
+                        furnace.getInt("Z"))));
             }
         });
     }

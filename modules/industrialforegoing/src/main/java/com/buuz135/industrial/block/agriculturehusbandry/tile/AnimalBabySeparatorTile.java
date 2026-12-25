@@ -23,6 +23,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
+import industrialnexus.storage.Nbt;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.RangeManager;
 import com.buuz135.industrial.config.machine.agriculturehusbandry.AnimalBabySeparatorConfig;
@@ -126,7 +127,7 @@ public class AnimalBabySeparatorTile extends IndustrialAreaWorkingTile<AnimalBab
 
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
-        if (tag.contains("ABS_movingAdults")) this.movingAdults = tag.getBooleanOr("ABS_movingAdults", false);
+        if (tag.contains("ABS_movingAdults")) this.movingAdults = Nbt.getBooleanOr(tag, "ABS_movingAdults", false);
         super.loadSettings(player, tag);
     }
 }
