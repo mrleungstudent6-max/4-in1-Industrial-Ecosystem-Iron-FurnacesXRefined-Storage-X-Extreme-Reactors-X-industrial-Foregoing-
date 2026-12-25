@@ -7,10 +7,8 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.storage.TagValueOutput;
 
 import java.util.List;
 import java.util.UUID;
@@ -20,9 +18,7 @@ import java.util.function.Function;
 public class EntityData {
 
     public static CompoundTag save(Entity entity) {
-        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, entity.registryAccess());
-        entity.saveWithoutId(output);
-        return output.buildResult();
+        return entity.saveWithoutId(new CompoundTag());
     }
 
 

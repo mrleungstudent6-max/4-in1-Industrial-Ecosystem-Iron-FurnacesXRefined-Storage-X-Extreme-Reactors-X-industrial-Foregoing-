@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.networking;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
 import com.refinedmods.refinedstorage.common.support.containermenu.PropertyTypes;
 import com.refinedmods.refinedstorage.common.support.widget.RedstoneModeSideButtonWidget;
@@ -13,7 +14,6 @@ import net.minecraft.world.entity.player.Inventory;
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING;
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING_SIZE;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class NetworkTransmitterScreen extends AbstractBaseScreen<NetworkTransmitterContainerMenu> {
     private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/network_transmitter.png");
@@ -57,7 +57,7 @@ public class NetworkTransmitterScreen extends AbstractBaseScreen<NetworkTransmit
         final NetworkTransmitterData status = getMenu().getStatus();
         final int x = 25 + 4 + icon.getWidth() + 4;
         if (status.error()) {
-            graphics.blitSprite(GUI_TEXTURED, WARNING, x, 23, WARNING_SIZE, WARNING_SIZE);
+            graphics.blitSprite(RenderType::guiTextured, WARNING, x, 23, WARNING_SIZE, WARNING_SIZE);
         }
         graphics.drawString(font, status.message(), x + (status.error() ? (10 + 4) : 0), 25, -12566464, false);
     }

@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.monitor;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
@@ -28,7 +29,6 @@ import static com.refinedmods.refinedstorage.common.support.Sprites.ERROR;
 import static com.refinedmods.refinedstorage.common.support.Sprites.ICON_SIZE;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocraftingMonitorContainerMenu>
     implements AutocraftingMonitorListener {
@@ -164,9 +164,9 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     }
 
     @Override
-    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        super.renderContents(graphics, mouseX, mouseY, partialTicks);
+        super.render(graphics, mouseX, mouseY, partialTicks);
         if (taskItemsScrollbar != null) {
             taskItemsScrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
@@ -179,7 +179,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
     public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                   final float partialTicks) {
         super.renderBackground(graphics, mouseX, mouseY, partialTicks);
-        graphics.blitSprite(GUI_TEXTURED, TASKS, leftPos - TASKS_WIDTH + 4, topPos, TASKS_WIDTH, TASKS_HEIGHT);
+        graphics.blitSprite(RenderType::guiTextured, TASKS, leftPos - TASKS_WIDTH + 4, topPos, TASKS_WIDTH, TASKS_HEIGHT);
         final List<TaskStatus.Item> items = getMenu().getCurrentItems();
         if (items.isEmpty() || taskItemsScrollbar == null || !getMenu().isActive()) {
             return;
@@ -221,7 +221,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
         if (y <= topPos + 20 - ROW_HEIGHT || y > topPos + 20 + ITEMS_AREA_HEIGHT) {
             return;
         }
-        graphics.blitSprite(GUI_TEXTURED, ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
+        graphics.blitSprite(RenderType::guiTextured, ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
         for (int column = i * COLUMNS; column < Math.min(i * COLUMNS + COLUMNS, items.size()); ++column) {
             final TaskStatus.Item item = items.get(column);
             final int xx = x + (column % COLUMNS) * 74;
@@ -287,7 +287,7 @@ public class AutocraftingMonitorScreen extends AbstractBaseScreen<AbstractAutocr
 
     private static void renderItemErrorIcon(final GuiGraphics graphics, final int x, final int y) {
         graphics.blitSprite(
-            GUI_TEXTURED,
+            RenderType::guiTextured,
             ERROR,
             x + 73 - ICON_SIZE - 3,
             y + 29 - ICON_SIZE - 3,

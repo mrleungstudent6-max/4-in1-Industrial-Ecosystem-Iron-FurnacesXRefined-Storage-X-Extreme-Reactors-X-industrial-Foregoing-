@@ -79,7 +79,7 @@ final class FuelRenderer implements BlockEntityRenderer<PartEntity, FuelRenderer
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(PartEntity entity) {
         return true;
     }
 

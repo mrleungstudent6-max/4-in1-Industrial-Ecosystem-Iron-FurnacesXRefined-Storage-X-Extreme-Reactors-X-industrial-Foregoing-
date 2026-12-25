@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
 package com.refinedmods.refinedstorage.common.security;
 
 import com.refinedmods.refinedstorage.api.network.impl.node.security.SecurityDecisionProviderProxyNetworkNode;
@@ -29,8 +29,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 public class SecurityManagerBlockEntity

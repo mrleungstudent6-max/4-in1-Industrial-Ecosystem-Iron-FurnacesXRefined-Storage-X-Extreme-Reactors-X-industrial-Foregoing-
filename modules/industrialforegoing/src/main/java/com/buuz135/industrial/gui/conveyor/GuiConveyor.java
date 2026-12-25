@@ -23,6 +23,7 @@
 // Modified for Industrial Nexus (2026-12): works, or closes, when the client does not have the block. It used to fail and lose the connection.
 package com.buuz135.industrial.gui.conveyor;
 
+import net.minecraft.client.renderer.RenderType;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgrade;
 import com.buuz135.industrial.api.conveyor.gui.IGuiComponent;
@@ -34,7 +35,6 @@ import com.buuz135.industrial.utils.Reference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -86,7 +86,7 @@ public class GuiConveyor extends AbstractContainerScreen<ContainerConveyor> impl
 
         x = (width - imageWidth) / 2;
         y = (height - imageHeight) / 2;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
+        guiGraphics.blit(RenderType::guiTextured, BG_TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
         if (upgrade != null) {
             String localized = Component.translatable(String.format("conveyor.upgrade.%s.%s", BuiltInRegistries.ITEM.getKey(upgrade.getFactory().getUpgradeItem()).getNamespace(), BuiltInRegistries.ITEM.getKey(upgrade.getFactory().getUpgradeItem()).getPath())).getString();
             guiGraphics.drawString(Minecraft.getInstance().font, localized, x + imageWidth / 2 - getMinecraft().font.width(localized) / 2, y + 6, 0x404040, false);
@@ -108,7 +108,7 @@ public class GuiConveyor extends AbstractContainerScreen<ContainerConveyor> impl
             if (iGuiComponent.isInside(mouseX - x, mouseY - y)) {
                 List<Component> tooltips = iGuiComponent.getTooltip(x, y, mouseX, mouseY);
                 if (tooltips != null)
-                    guiGraphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, tooltips, mouseX - x, mouseY - y);
+                    guiGraphics.renderComponentTooltip(Minecraft.getInstance().font, tooltips, mouseX - x, mouseY - y);
             }
         }
     }

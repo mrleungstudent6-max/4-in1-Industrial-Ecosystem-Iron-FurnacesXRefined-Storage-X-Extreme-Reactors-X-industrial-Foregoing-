@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.storage.portablegrid;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.grid.screen.AbstractGridScreen;
 import com.refinedmods.refinedstorage.common.support.widget.ProgressWidget;
@@ -13,7 +14,6 @@ import net.minecraft.world.entity.player.Inventory;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class PortableGridScreen extends AbstractGridScreen<AbstractPortableGridContainerMenu> {
     private static final int DISK_SLOT_WIDTH = 30;
@@ -90,7 +90,7 @@ public class PortableGridScreen extends AbstractGridScreen<AbstractPortableGridC
         super.renderBackground(graphics, mouseX, mouseY, partialTicks);
         final int x = (width - imageWidth) / 2;
         final int y = (height - imageHeight) / 2;
-        graphics.blit(GUI_TEXTURED, ENERGY_AND_DISK_SLOT_TEXTURE, x - DISK_SLOT_WIDTH + 3, y + 3, 226, 0,
+        graphics.blit(RenderType::guiTextured, ENERGY_AND_DISK_SLOT_TEXTURE, x - DISK_SLOT_WIDTH + 3, y + 3, 226, 0,
             DISK_SLOT_WIDTH, DISK_SLOT_HEIGHT, 256, 256);
     }
 

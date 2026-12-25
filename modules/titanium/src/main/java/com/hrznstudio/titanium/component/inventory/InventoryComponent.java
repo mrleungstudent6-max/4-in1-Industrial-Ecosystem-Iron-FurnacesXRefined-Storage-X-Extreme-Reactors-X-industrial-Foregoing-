@@ -8,7 +8,7 @@
 
 package com.hrznstudio.titanium.component.inventory;
 
-import net.minecraft.world.level.storage.ValueInput;
+import industrialnexus.storage.ValueInput;
 import com.google.common.collect.Lists;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.IScreenAddonProvider;

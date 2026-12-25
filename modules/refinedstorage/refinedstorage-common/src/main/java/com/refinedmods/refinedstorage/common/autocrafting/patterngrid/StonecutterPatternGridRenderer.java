@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import com.refinedmods.refinedstorage.common.support.ResourceSlotRendering;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
@@ -28,7 +29,6 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_PADDING;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 class StonecutterPatternGridRenderer implements PatternGridRenderer {
     private static final ResourceLocation STONECUTTER_RECIPE_SELECTED_SPRITE = ResourceLocation.withDefaultNamespace(
@@ -126,7 +126,7 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
         if (level == null) {
             return;
         }
-        graphics.blitSprite(GUI_TEXTURED, SPRITE, x + INSET_PADDING, y + INSET_PADDING + 4, 116, 56);
+        graphics.blitSprite(RenderType::guiTextured, SPRITE, x + INSET_PADDING, y + INSET_PADDING + 4, 116, 56);
         graphics.enableScissor(x + 40, y + 9, x + 40 + 64, y + 9 + 54);
         final boolean isOverArea = isOverStonecutterArea(mouseX, mouseY);
         final ContextMap context = SlotDisplayContext.fromLevel(level);
@@ -155,7 +155,7 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
         } else {
             buttonSprite = STONECUTTER_RECIPE_SPRITE;
         }
-        graphics.blitSprite(GUI_TEXTURED, buttonSprite, xx, yy, 16, 18);
+        graphics.blitSprite(RenderType::guiTextured, buttonSprite, xx, yy, 16, 18);
         final ItemStack output = recipe.recipe().optionDisplay().resolveForFirstStack(context);
         graphics.renderItem(output, xx, yy + 1);
         ResourceSlotRendering.renderAmount(graphics, xx - 1, yy + 1, output.getCount(),
@@ -184,7 +184,7 @@ class StonecutterPatternGridRenderer implements PatternGridRenderer {
                 continue;
             }
             if (mouseX >= xx && mouseY >= yy && mouseX < xx + 16 && mouseY < yy + 18) {
-                graphics.setTooltipForNextFrame(font, Screen.getTooltipFromItem(Minecraft.getInstance(),
+                graphics.renderTooltip(font, Screen.getTooltipFromItem(Minecraft.getInstance(),
                     result), result.getTooltipImage(), mouseX, mouseY, result.get(DataComponents.TOOLTIP_STYLE));
             }
         }

@@ -45,6 +45,7 @@ configure(['refinedstorage', 'titanium', 'industrialforegoing', 'extremereactors
                     .replace('net.neoforged.neoforge.client.network.ClientPacketDistributor', 'industrialnexus.transfer.ToServer')
                     .replace('ClientPacketDistributor.', 'ToServer.')
                     .replace('FMLEnvironment.getDist()', 'FMLEnvironment.dist')
+                    .replace('AttachmentType.serializable(', 'industrialnexus.transfer.Attachments.serializable(')
                     .replace('Player player, ItemStack toolStack, boolean willHarvest', 'Player player, boolean willHarvest').replace('player, toolStack, willHarvest', 'player, willHarvest')
                     .replaceAll(/(?<=\bregister(Block|Item)\(.{1,200}), \(\) -> (?=(Block|new Item)\.)/, ', ') }
         }

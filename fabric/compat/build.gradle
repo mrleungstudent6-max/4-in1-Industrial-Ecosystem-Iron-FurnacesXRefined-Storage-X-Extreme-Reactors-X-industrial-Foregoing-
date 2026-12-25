@@ -2,7 +2,7 @@ def root = file('../../modules/compat')
 version = nexus_version
 
 sourceSets.main {
-    java.srcDirs = ['neoforge', 'common', 'fabric'].collect { "$root/$it/src/main/java" }
+    java.srcDirs = ['neoforge', 'common', 'fabric', '../storage'].collect { "$root/$it/src/main/java" }
     resources.srcDirs = ['neoforge', 'common', 'fabric'].collect { "$root/$it/src/main/resources" }
 }
 

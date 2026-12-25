@@ -1,29 +1,25 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
-import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
-import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.item.equipment.Equippable;
@@ -36,7 +32,6 @@ import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.Pat
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_PADDING;
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_WIDTH;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 class SmithingTablePatternGridRenderer implements PatternGridRenderer {
     private static final ResourceLocation EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM =
@@ -60,7 +55,8 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
     private final CyclingSlotBackground templateIcon;
     private final CyclingSlotBackground baseIcon;
     private final CyclingSlotBackground additionalIcon;
-    private final ArmorStandRenderState armorStandPreview = new ArmorStandRenderState();
+    @Nullable
+    private ArmorStand preview;
 
     private ItemStack result = ItemStack.EMPTY;
 
@@ -86,11 +82,13 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
         if (level == null) {
             return;
         }
-        this.armorStandPreview.entityType = EntityType.ARMOR_STAND;
-        this.armorStandPreview.showBasePlate = false;
-        this.armorStandPreview.showArms = true;
-        this.armorStandPreview.xRot = 25.0F;
-        this.armorStandPreview.bodyRot = 210.0F;
+        preview = new ArmorStand(level, 0.0, 0.0, 0.0);
+        preview.setNoBasePlate(true);
+        preview.setShowArms(true);
+        preview.yBodyRot = 210.0F;
+        preview.setXRot(25.0F);
+        preview.yHeadRot = preview.getYRot();
+        preview.yHeadRotO = preview.getYRot();
         result = menu.getSmithingTableResult().copy();
         updatePreview();
     }
@@ -124,14 +122,12 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
                                  final int mouseX,
                                  final int mouseY) {
         graphics.enableScissor(x, y, x + INSET_WIDTH, y + INSET_HEIGHT);
-        graphics.blitSprite(GUI_TEXTURED, SPRITE, x + INSET_PADDING, y + 26, 98, 18);
+        graphics.blitSprite(RenderType::guiTextured, SPRITE, x + INSET_PADDING, y + 26, 98, 18);
         renderIcons(graphics, partialTicks);
-        final int x0 = x + 106;
-        final int y0 = y + 15;
-        final int x1 = x + 106 + 40;
-        final int y1 = y + 40 + 60;
-        graphics.submitEntityRenderState(this.armorStandPreview, 20.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ANGLE,
-            null, x0, y0, x1, y1);
+        if (preview != null) {
+            InventoryScreen.renderEntityInInventory(graphics, x + 128F, y + 52F, 25.0F, ARMOR_STAND_TRANSLATION,
+                ARMOR_STAND_ANGLE, null, preview);
+        }
         graphics.disableScissor();
     }
 
@@ -153,61 +149,32 @@ class SmithingTablePatternGridRenderer implements PatternGridRenderer {
         final int firstSlotIndex = menu.getFirstSmithingTableSlotIndex();
         menu.getSmithingTableTemplateItem().ifPresentOrElse(template -> {
             if (hoveredSlot.index == firstSlotIndex + 1) {
-                graphics.renderTooltip(font, split(font, template.getBaseSlotDescription()), mouseX, mouseY,
-                    DefaultTooltipPositioner.INSTANCE, null);
+                graphics.renderTooltip(font, split(font, template.getBaseSlotDescription()), mouseX, mouseY);
             } else if (hoveredSlot.index == firstSlotIndex + 2) {
-                graphics.renderTooltip(font, split(font, template.getAdditionSlotDescription()), mouseX, mouseY,
-                    DefaultTooltipPositioner.INSTANCE, null);
+                graphics.renderTooltip(font, split(font, template.getAdditionSlotDescription()), mouseX, mouseY);
             }
         }, () -> {
             if (hoveredSlot.index == firstSlotIndex) {
-                graphics.renderTooltip(font, split(font, MISSING_SMITHING_TEMPLATE_TOOLTIP), mouseX, mouseY,
-                    DefaultTooltipPositioner.INSTANCE, null);
+                graphics.renderTooltip(font, split(font, MISSING_SMITHING_TEMPLATE_TOOLTIP), mouseX, mouseY);
             }
         });
     }
 
-    private static List<ClientTooltipComponent> split(final Font font, final Component template) {
-        return font.split(template, 115)
-            .stream()
-            .map(ClientTooltipComponent::create)
-            .toList();
+    private static List<FormattedCharSequence> split(final Font font, final Component template) {
+        return font.split(template, 115);
     }
 
     private void updatePreview() {
-        this.armorStandPreview.leftHandItem.clear();
-        this.armorStandPreview.headEquipment = ItemStack.EMPTY;
-        this.armorStandPreview.headItem.clear();
-        this.armorStandPreview.chestEquipment = ItemStack.EMPTY;
-        this.armorStandPreview.legsEquipment = ItemStack.EMPTY;
-        this.armorStandPreview.feetEquipment = ItemStack.EMPTY;
+        if (preview == null) {
+            return;
+        }
+        for (final EquipmentSlot slot : EquipmentSlot.values()) {
+            preview.setItemSlot(slot, ItemStack.EMPTY);
+        }
         if (result.isEmpty()) {
             return;
         }
         final Equippable equippable = result.get(DataComponents.EQUIPPABLE);
-        final ItemModelResolver itemModelResolver = Minecraft.getInstance().getItemModelResolver();
-        switch (equippable != null ? equippable.slot() : null) {
-            case HEAD:
-                if (HumanoidArmorLayer.shouldRender(result, EquipmentSlot.HEAD)) {
-                    this.armorStandPreview.headEquipment = result.copy();
-                } else {
-                    itemModelResolver.updateForTopItem(this.armorStandPreview.headItem, result, ItemDisplayContext.HEAD,
-                        null, null, 0);
-                }
-                break;
-            case CHEST:
-                this.armorStandPreview.chestEquipment = result.copy();
-                break;
-            case LEGS:
-                this.armorStandPreview.legsEquipment = result.copy();
-                break;
-            case FEET:
-                this.armorStandPreview.feetEquipment = result.copy();
-                break;
-            case null:
-            default:
-                itemModelResolver.updateForTopItem(this.armorStandPreview.leftHandItem, result,
-                    ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
-        }
+        preview.setItemSlot(equippable != null ? equippable.slot() : EquipmentSlot.OFFHAND, result.copy());
     }
 }

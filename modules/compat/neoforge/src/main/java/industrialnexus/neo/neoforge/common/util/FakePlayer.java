@@ -7,7 +7,7 @@
 package industrialnexus.neo.neoforge.common.util;
 
 import com.mojang.authlib.GameProfile;
-import io.netty.channel.ChannelFutureListener;
+import net.minecraft.network.PacketSendListener;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -233,7 +233,7 @@ public class FakePlayer extends ServerPlayer {
         public void send(Packet<?> packet) {}
 
         @Override
-        public void send(Packet<?> packet, @Nullable ChannelFutureListener sendListener) {}
+        public void send(Packet<?> packet, @Nullable PacketSendListener sendListener) {}
 
         @Override
         public void handleSetCarriedItem(ServerboundSetCarriedItemPacket packet) {}

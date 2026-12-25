@@ -2,7 +2,7 @@ package industrialnexus.neo.ext;
 
 import industrialnexus.neo.neoforge.attachment.AttachmentType;
 import industrialnexus.neo.neoforge.capabilities.EntityCapability;
-import industrialnexus.neo.neoforge.common.util.ValueIOSerializable;
+import industrialnexus.storage.ValueIOSerializable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import org.jspecify.annotations.Nullable;

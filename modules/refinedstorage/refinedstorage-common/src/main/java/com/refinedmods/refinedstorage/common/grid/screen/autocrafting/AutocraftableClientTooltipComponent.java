@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.grid.screen.autocrafting;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.grid.AutocraftableResourceHint;
 import com.refinedmods.refinedstorage.common.support.tooltip.SmallText;
 import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
@@ -13,7 +14,6 @@ import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class AutocraftableClientTooltipComponent implements ClientTooltipComponent {
     private static final ResourceLocation ICON = createIdentifier("grid/craftable");
@@ -57,16 +57,17 @@ public class AutocraftableClientTooltipComponent implements ClientTooltipCompone
     }
 
     @Override
-    public void renderText(final GuiGraphics graphics, final Font font, final int x, final int y) {
+    public void renderText(final Font font, final int x, final int y, final org.joml.Matrix4f pose,
+                           final net.minecraft.client.renderer.MultiBufferSource.BufferSource buffer) {
         final int yOffset = SmallText.isSmall() ? 2 : 0;
         SmallText.render(
-            graphics,
             font,
             text.getVisualOrderText(),
             x + ICON_SIZE + ICON_MARGIN,
             y + yOffset,
             0xFF9F7F50,
-            true,
+            pose,
+            buffer,
             SmallText.TOOLTIP_SCALE
         );
     }
@@ -74,6 +75,6 @@ public class AutocraftableClientTooltipComponent implements ClientTooltipCompone
     @Override
     public void renderImage(final Font font, final int x, final int y, final int w, final int h,
                              final GuiGraphics graphics) {
-        graphics.blitSprite(GUI_TEXTURED, ICON, x, y, ICON_SIZE, ICON_SIZE);
+        graphics.blitSprite(RenderType::guiTextured, ICON, x, y, ICON_SIZE, ICON_SIZE);
     }
 }

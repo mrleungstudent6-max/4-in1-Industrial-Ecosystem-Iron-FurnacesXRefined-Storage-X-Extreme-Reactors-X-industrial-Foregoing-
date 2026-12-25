@@ -65,12 +65,12 @@ public abstract class SlotDefinitionGuiAddon extends BasicButtonAddon {
                 BackpackDataManager.SlotDefinition display = handler.getSlotDefinition(slotId);
                 if (!display.getStack().isEmpty()) {
                     guiGraphics.renderItem(display.getStack(), guiX + getPosX(), guiY + getPosY());
-                    guiGraphics.pose().pushMatrix();
-                    guiGraphics.nextStratum();
-                    guiGraphics.pose().scale(0.5f, 0.5f);
+                    guiGraphics.pose().pushPose();
+                    guiGraphics.pose().translate(0, 0, 200);
+                    guiGraphics.pose().scale(0.5f, 0.5f, 1);
                     String amount = NumberUtils.getFormatedBigNumber(display.getAmount());
                     guiGraphics.drawString(Minecraft.getInstance().font, amount, (int) ((guiX + getPosX() + 17 - Minecraft.getInstance().font.width(amount) / 2f) * 2), (guiY + getPosY() + 13) * 2, 0xFFFFFFFF, true);
-                    guiGraphics.pose().popMatrix();
+                    guiGraphics.pose().popPose();
                 }
             }
         }
@@ -79,10 +79,10 @@ public abstract class SlotDefinitionGuiAddon extends BasicButtonAddon {
     @Override
     public void drawForegroundLayer(GuiGraphics guiGraphics, Screen screen, IAssetProvider provider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
         if (isMouseOver(mouseX, mouseY)) {
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.nextStratum();
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(0, 0, 200);
             AssetUtil.drawSelectingOverlay(guiGraphics, getPosX(), getPosY(), getPosX() + getXSize() - 1, getPosY() + getYSize() - 1);
-            guiGraphics.pose().popMatrix();
+            guiGraphics.pose().popPose();
         }
     }
 

@@ -7,7 +7,7 @@ def root = file('../../modules/compat')
 version = nexus_version
 
 // What Forge does by itself or in another way has its own version of a file.
-def layers = ['forge', 'common', 'neoforge'].collect { file("$root/$it/src/main/java") }
+def layers = ['forge', 'common', 'neoforge', '../storage'].collect { file("$root/$it/src/main/java") }
 def sources = tasks.register('layerSources', Sync) {
     layers.each { from it }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE

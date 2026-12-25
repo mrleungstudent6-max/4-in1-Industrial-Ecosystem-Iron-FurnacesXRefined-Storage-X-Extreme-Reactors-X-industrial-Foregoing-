@@ -35,10 +35,11 @@ public class CompositeClientTooltipComponent implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderText(final GuiGraphics graphics, final Font font, final int x, final int y) {
+    public void renderText(final Font font, final int x, final int y, final org.joml.Matrix4f pose,
+                           final net.minecraft.client.renderer.MultiBufferSource.BufferSource buffer) {
         int yy = y;
         for (final ClientTooltipComponent child : children) {
-            child.renderText(graphics, font, x, yy);
+            child.renderText(font, x, yy, pose, buffer);
             yy += child.getHeight(font);
         }
     }

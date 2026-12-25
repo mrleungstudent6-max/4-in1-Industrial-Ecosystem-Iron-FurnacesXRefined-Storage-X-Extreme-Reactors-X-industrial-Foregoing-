@@ -71,7 +71,7 @@ final class FluidRenderer implements BlockEntityRenderer<PartEntity, FluidRender
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(PartEntity entity) {
         return true;
     }
 }

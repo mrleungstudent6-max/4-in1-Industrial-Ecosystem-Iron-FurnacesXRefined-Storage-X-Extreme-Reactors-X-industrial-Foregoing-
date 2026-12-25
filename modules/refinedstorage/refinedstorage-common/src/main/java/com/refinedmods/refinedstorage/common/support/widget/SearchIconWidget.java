@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.widget;
 
+import net.minecraft.client.renderer.RenderType;
 import java.util.function.Supplier;
 
 import net.minecraft.client.gui.GuiGraphics;
@@ -12,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class SearchIconWidget extends AbstractWidget {
     public static final ResourceLocation SEARCH = createIdentifier("search");
@@ -44,7 +44,7 @@ public class SearchIconWidget extends AbstractWidget {
                                             final int mouseX,
                                             final int mouseY,
                                             final float partialTicks) {
-        graphics.blitSprite(GUI_TEXTURED, SEARCH, getX(), getY(), SEARCH_SIZE, SEARCH_SIZE);
+        graphics.blitSprite(RenderType::guiTextured, SEARCH, getX(), getY(), SEARCH_SIZE, SEARCH_SIZE);
         if (isHovered) {
             setTooltip(Tooltip.create(messageSupplier.get()));
         } else {

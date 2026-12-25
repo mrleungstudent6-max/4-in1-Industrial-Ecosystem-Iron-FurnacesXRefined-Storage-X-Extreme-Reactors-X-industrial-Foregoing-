@@ -11,12 +11,12 @@ Please report problems with this bundle here, not to them.
 | Iron Furnaces | 4.4.2 (`73d9a3fb`) | https://github.com/Qelifern/IronFurnacesNeoForge | © 2025 pizzaatime, XenoMustache, Astryxion | [Apache 2.0](modules/ironfurnaces/LICENSE.txt), [NOTICE](modules/ironfurnaces/NOTICE.txt) |
 | Industrial Foregoing | 3.7.5 (`2545fddb`) | https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing | © 2017 - 2021 Buuz135 | [MIT](modules/industrialforegoing/LICENSE) |
 | Extreme Reactors 2, **assets, data and game values only** | 2.4.27 (branch `1.21`) | https://github.com/ZeroNoRyouki/ExtremeReactors2 | © ZeroNoRyouki; based on Big Reactors © Erogenous Beef | MIT, as declared in its mod metadata; [license](modules/extremereactors/LICENSE.txt), [notice](modules/extremereactors/NOTICE.txt) |
-| Titanium, **modified** | 4.0.19 (`fd03829b`), changed for Minecraft 1.21.8, Fabric and Forge | https://github.com/InnovativeOnlineIndustries/Titanium | © Horizon Studio (TheCodedOne, Buuz135) | [LGPL 3.0](modules/titanium/LICENSE.md), which adds to the [GPL 3.0](modules/titanium/COPYING.GPL-3.0.txt) |
+| Titanium, **modified** | 4.0.19 (`fd03829b`), changed for Minecraft 1.21.5, Fabric and Forge | https://github.com/InnovativeOnlineIndustries/Titanium | © Horizon Studio (TheCodedOne, Buuz135) | [LGPL 3.0](modules/titanium/LICENSE.md), which adds to the [GPL 3.0](modules/titanium/COPYING.GPL-3.0.txt) |
 | NeoForge, **parts of it**, in the Fabric and Forge versions | 21.11.48 (two files: 26.1.2.126) | https://github.com/neoforged/NeoForge | © Forge Development LLC, NeoForged and contributors | [LGPL 2.1 only](modules/compat/neoforge/LICENSE-LGPL-2.1.txt), [notice](modules/compat/neoforge/NOTICE.md) |
 | NeoForge, **parts of it**, in the NeoForge version (`modules/transfer`) | 21.11.48 | https://github.com/neoforged/NeoForge | © NeoForged and contributors | [LGPL 2.1 only](modules/transfer/LICENSE-LGPL-2.1.txt), [notice](modules/transfer/NOTICE.md) |
 | MixinExtras, only in the Forge version | 0.5.5 | https://github.com/LlamaLad7/MixinExtras | © LlamaLad7 | MIT; its license is in `META-INF` of the compatibility layer |
 | Night Config, unmodified, only in the Fabric version | 3.9.0 | https://github.com/TheElectronWill/night-config | © TheElectronWill | LGPL 3.0 (same text as for Titanium) |
-| Cloth Config, unmodified, only in the Fabric version | 19.0.167 | https://github.com/shedaniel/cloth-config | © shedaniel | LGPL 3.0; its jar holds its own license, and Basic Math, which it needs |
+| Cloth Config, unmodified, only in the Fabric version | 18.0.145 | https://github.com/shedaniel/cloth-config | © shedaniel | LGPL 3.0; its jar holds its own license, and Basic Math, which it needs |
 | Team Reborn Energy, unmodified, only in the Fabric version | 4.2.0 | https://github.com/TechReborn/Energy | © Team Reborn | MIT; its jar holds the license |
 | abego TreeLayout (inside Refined Storage 2) | | https://github.com/abego/treelayout | © 2011 abego Software GmbH | BSD 3-Clause, full text below |
 
@@ -25,9 +25,9 @@ Each bundled mod jar contains its own license files as well.
 ## What was changed
 
 - **Titanium:** the library is a separate, replaceable jar inside this one. What was changed, which files, and how to replace it is
-  written in [CHANGES-1.21.8.md](modules/titanium/CHANGES-1.21.8.md). Its complete source is in `modules/titanium/`.
+  written in [CHANGES-1.21.5.md](modules/titanium/CHANGES-1.21.5.md). Its complete source is in `modules/titanium/`.
 
-- **Minecraft 1.21.6, 1.21.7 and 1.21.8 (December 2026):** none of the four mods and not Titanium has a version for it from its authors that we know of. The sources for
+- **Minecraft 1.21.5 (December 2026):** none of the four mods and not Titanium has a version for it from its authors that we know of. The sources for
   26.1.2 were changed to what this older game has: how screens, fluids and models are drawn, how recipes and saved data are written, and names of classes. Every
   file changed for this says so.
 
@@ -44,10 +44,13 @@ Each bundled mod jar contains its own license files as well.
   and the one of its capabilities are renamed to `industrialnexus.transfer`, the mod in `modules/transfer/`, which holds these classes of a later NeoForge
   and connects them with the item, fluid and energy handlers of the older one. It is a separate, replaceable jar inside the combined one.
 
+- **`modules/storage` and `modules/models`** were written for this project. They stand for classes of the later game that the sources of the four mods use
+  (how blocks save their data, and how block and item models are made), and are part of `transfer.jar` (NeoForge) or the layer (Fabric and Forge).
+
 - **MixinExtras:** it was only given another package name (`industrialnexus.mixinextras`), as its authors ask of those who include it.
 
 - **Refined Storage 2:** the `silk_touch_upgrade` recipe asked for a book with Silk Touch level 0, so a real Silk Touch
-  book was refused. It now asks for level 1. When a block is dyed, its contents are carried over by this mod, because the older game removes them (`BlockColorMap`). Apart from Minecraft 1.21.8, nothing else was changed. The Forge version leaves out the debug overlay for networks (`NetworkDebugRenderer`), which has
+  book was refused. It now asks for level 1. When a block is dyed, its contents are carried over by this mod, because the older game removes them (`BlockColorMap`). Apart from Minecraft 1.21.5, nothing else was changed. The Forge version leaves out the debug overlay for networks (`NetworkDebugRenderer`), which has
   no counterpart there. Its tests and build scripts are not included.
 - **Iron Furnaces:** removed the `@OnlyIn` annotations, which only caused a warning at startup. The menus also work when the client does not have the block (`ClientTile`, new), which used to end the connection. `IronFurnaces` names the classes of its events. Every changed file says so.
 - **Industrial Foregoing:**
@@ -55,6 +58,7 @@ Each bundled mod jar contains its own license files as well.
     Draconic Evolution and BrandonsCore, which are not under an open source license. `ProcessExplosion` was written
     from scratch to replace them, and `ExplosionTickHandler` was adjusted to it. The Infinity Nuke therefore digs a
     differently shaped crater than the original.
+  - `MycelialDataManager`: a generator that no player placed has no owner. Its entry without an owner made saving the world fail, so there is none now.
   - `InfinityBackpackTile`: does nothing while it holds no backpack. A backpack block placed without its item, for
     example with `/setblock`, used to crash the server and then the world on every load.
   - The screens of the conveyor and the transporter close when the client does not have the block or the upgrade, instead of ending the connection.
@@ -64,7 +68,7 @@ Each bundled mod jar contains its own license files as well.
   - `assets/cat.jpg` is not included. Nothing uses it and its origin is unknown.
 - **Extreme Reactors 2:** this is an **unofficial rewrite**, not a port of the original jar. ZeroNoRyouki did not write,
   approve or support it. Textures, models, translations, recipes, loot tables, tags, world generation data and formulas
-  come from the original and were converted to 1.21.8. All Java code is new. Everything the original takes from ZeroCore 2
+  come from the original and were converted to 1.21.5. All Java code is new. Everything the original takes from ZeroCore 2
   was written from scratch.
 
 ## Not bundled

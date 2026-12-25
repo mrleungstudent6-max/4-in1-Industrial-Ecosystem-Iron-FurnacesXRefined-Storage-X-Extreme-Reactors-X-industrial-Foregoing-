@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
 package com.refinedmods.refinedstorage.common.storage.portablegrid;
 
 import com.refinedmods.refinedstorage.api.core.Action;
@@ -34,7 +34,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -46,9 +45,9 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
+import industrialnexus.storage.TagValueInput;
+import industrialnexus.storage.TagValueOutput;
+import industrialnexus.storage.ValueInput;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
@@ -118,12 +117,12 @@ public class PortableGridBlockItem extends AbstractEnergyBlockItem implements Us
     static void setDiskInventory(final ItemStack stack,
                                  final DiskInventory diskInventory,
                                  final HolderLookup.Provider registries) {
-        final TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        final TagValueOutput output = TagValueOutput.create(registries);
         AbstractPortableGridBlockEntity.storeDiskInventory(output, diskInventory);
         ItemBlockEnergyStorage.store(output, getStored(stack));
         setBlockEntityData(stack, isCreative(stack)
             ? BlockEntities.INSTANCE.getCreativePortableGrid()
-            : BlockEntities.INSTANCE.getPortableGrid(), output);
+            : BlockEntities.INSTANCE.getPortableGrid(), output.buildResult());
     }
 
     public static EnergyStorage createEnergyStorage(final ItemStack stack, final EnergyItemContext context) {
@@ -204,7 +203,7 @@ public class PortableGridBlockItem extends AbstractEnergyBlockItem implements Us
         final DiskInventory diskInventory = new DiskInventory(listener, 1);
         final CustomData blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (blockEntityData != null) {
-            final ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, registries,
+            final ValueInput input = TagValueInput.create(registries,
                 blockEntityData.copyTag());
             AbstractPortableGridBlockEntity.readDiskInventory(input, diskInventory);
         }

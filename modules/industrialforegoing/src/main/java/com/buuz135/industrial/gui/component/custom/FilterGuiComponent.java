@@ -23,6 +23,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.gui.component.custom;
 
+import net.minecraft.client.renderer.RenderType;
 import com.buuz135.industrial.api.conveyor.gui.PositionedGuiComponent;
 import com.buuz135.industrial.proxy.block.filter.IFilter;
 import com.buuz135.industrial.utils.IFAttachments;
@@ -32,7 +33,6 @@ import com.hrznstudio.titanium.util.AssetUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -73,7 +73,7 @@ public abstract class FilterGuiComponent extends PositionedGuiComponent {
             for (int x = 0; x < getXSize(); x++) {
                 int posX = guiX + getXPos() + x * 18;
                 int posY = guiY + getXPos() + i * 18;
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_TEXTURE, posX, posY, 176, 0, 18, 18, 256, 256); //blit
+                guiGraphics.blit(RenderType::guiTextured, BG_TEXTURE, posX, posY, 176, 0, 18, 18, 256, 256); //blit
                 if (!getFilter().getFilter()[pos].getStack().isEmpty()) {
                     //RenderSystem.setupGui3DDiffuseLighting();
                     guiGraphics.renderItem(getFilter().getFilter()[pos].getStack(), posX + 1, posY + 1);

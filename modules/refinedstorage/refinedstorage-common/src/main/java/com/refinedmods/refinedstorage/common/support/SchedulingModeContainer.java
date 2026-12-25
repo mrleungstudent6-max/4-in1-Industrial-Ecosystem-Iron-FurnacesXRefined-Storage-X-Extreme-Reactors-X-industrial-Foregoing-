@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
 
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 public class SchedulingModeContainer {

@@ -11,8 +11,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 public final class FilterWithFuzzyMode {

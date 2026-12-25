@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
@@ -39,7 +40,6 @@ import org.apiguardian.api.API;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslationAsHeading;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
     protected static final int TITLE_MAX_WIDTH = 162;
@@ -127,7 +127,7 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
     protected void extractDefaultBackground(final GuiGraphics graphics) {
         final int x = (width - imageWidth) / 2;
         final int y = (height - imageHeight) / 2;
-        graphics.blit(GUI_TEXTURED, getTexture(), x, y, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(RenderType::guiTextured, getTexture(), x, y, 0, 0, imageWidth, imageHeight, 256, 256);
     }
 
     @Override
@@ -182,19 +182,19 @@ public abstract class AbstractBaseScreen<T extends AbstractContainerMenu> extend
         if (hoveredSlot instanceof UpgradeSlot upgradeSlot) {
             final List<ClientTooltipComponent> tooltip = getUpgradeTooltip(menu.getCarried(), upgradeSlot);
             if (!tooltip.isEmpty()) {
-                graphics.renderTooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
+                graphics.renderTooltipInternal(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
                 return;
             }
         }
         if (hoveredSlot instanceof ResourceSlot resourceSlot && canInteractWithResourceSlot(resourceSlot, x, y)) {
             final List<ClientTooltipComponent> tooltip = getResourceSlotTooltip(menu.getCarried(), resourceSlot);
             if (!tooltip.isEmpty()) {
-                graphics.renderTooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
+                graphics.renderTooltipInternal(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
                 return;
             }
         }
         if (deferredTooltip != null) {
-            graphics.renderTooltip(font, deferredTooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
+            graphics.renderTooltipInternal(font, deferredTooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
             deferredTooltip = null;
         }
         super.renderTooltip(graphics, x, y);

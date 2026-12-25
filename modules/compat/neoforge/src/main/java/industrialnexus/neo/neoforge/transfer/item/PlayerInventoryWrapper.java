@@ -55,7 +55,7 @@ public final class PlayerInventoryWrapper extends VanillaContainerWrapper {
     @Override
     void resize() {
         // We currently limit the player wrapper to main + armor + offhand. This can be changed later if needed.
-        size = Inventory.SLOT_BODY_ARMOR;
+        size = Inventory.SLOT_OFFHAND + 1;
         while (slotWrappers.size() < size) {
             int index = slotWrappers.size();
             if (Inventory.INVENTORY_SIZE <= index && index < Inventory.SLOT_OFFHAND) {

@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
 package com.refinedmods.refinedstorage.common.support.energy;
 
 import com.refinedmods.refinedstorage.api.core.Action;
@@ -13,8 +13,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 
 public class ItemBlockEnergyStorage extends AbstractListeningEnergyStorage {
     private static final String TAG_STORED = "stored";

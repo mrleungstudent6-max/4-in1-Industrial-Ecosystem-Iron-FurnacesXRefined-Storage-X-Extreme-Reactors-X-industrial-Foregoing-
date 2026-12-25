@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.preview;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.TreePreview;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.TreePreviewNode;
 import com.refinedmods.refinedstorage.common.Platform;
@@ -29,7 +30,6 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 class TreePreviewWidget extends AbstractWidget {
     private static final ResourceLocation BACKGROUND = createIdentifier("autocrafting_preview/tree_background");
@@ -141,19 +141,19 @@ class TreePreviewWidget extends AbstractWidget {
         zoom += (targetZoom - zoom) * SMOOTH_FACTOR;
         translateX += (targetTranslateX - translateX) * DRAG_SMOOTH_FACTOR;
         translateY += (targetTranslateY - translateY) * DRAG_SMOOTH_FACTOR;
-        graphics.pose().pushMatrix();
-        graphics.pose().translate((float) translateX, (float) translateY);
-        graphics.pose().scale((float) zoom, (float) zoom);
+        graphics.pose().pushPose();
+        graphics.pose().translate((float) translateX, (float) translateY, 0);
+        graphics.pose().scale((float) zoom, (float) zoom, 1);
         renderEdges(graphics, tree.getTree().getRoot());
         if (!renderNode(graphics, tree.getTree().getRoot(), mouseX, mouseY)) {
             hoveredNode = null;
             activeNodes.clear();
         }
-        graphics.pose().popMatrix();
+        graphics.pose().popPose();
     }
 
     private void renderBackground(final GuiGraphics graphics) {
-        graphics.blitSprite(GUI_TEXTURED, BACKGROUND, 0, 0, width, height);
+        graphics.blitSprite(RenderType::guiTextured, BACKGROUND, 0, 0, width, height);
     }
 
     private boolean renderNode(final GuiGraphics graphics, final TreePreviewNode node,
@@ -192,10 +192,10 @@ class TreePreviewWidget extends AbstractWidget {
                 activeNodes.clear();
                 calculateActiveNodes(hoveredNode);
             }
-            graphics.setTooltipForNextFrame(getTooltip(node, rendering), (int) mouseX, (int) mouseY);
+            Minecraft.getInstance().screen.setTooltipForNextRenderPass(getTooltip(node, rendering));
         }
         final ResourceLocation background = getNodeBackground(node, hovering);
-        graphics.blitSprite(GUI_TEXTURED, background, (int) bounds.x, (int) bounds.y,
+        graphics.blitSprite(RenderType::guiTextured, background, (int) bounds.x, (int) bounds.y,
             (int) bounds.width, (int) bounds.height);
         rendering.render(node.getResource(), graphics, (int) bounds.x + 5, (int) bounds.y + 5);
         final boolean large = Minecraft.getInstance().isEnforceUnicode()

@@ -4,7 +4,7 @@ import industrialnexus.extremereactors.block.InnerBlock;
 import industrialnexus.extremereactors.block.GlassBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -71,14 +71,14 @@ public final class ClientSetup {
     // Minecraft 1.21.11 does not work out by itself which textures can be seen through.
     private static void renderLayers() {
         for (Content.FluidSet fluid : Content.FLUID_SETS) {
-            ItemBlockRenderTypes.setRenderLayer(fluid.source().get(), ChunkSectionLayer.TRANSLUCENT);
-            ItemBlockRenderTypes.setRenderLayer(fluid.flowing().get(), ChunkSectionLayer.TRANSLUCENT);
+            ItemBlockRenderTypes.setRenderLayer(fluid.source().get(), RenderType.translucent());
+            ItemBlockRenderTypes.setRenderLayer(fluid.flowing().get(), RenderType.translucent());
         }
         for (Block block : BuiltInRegistries.BLOCK) {
             if (block instanceof GlassBlock) {
-                ItemBlockRenderTypes.setRenderLayer(block, ChunkSectionLayer.TRANSLUCENT);
+                ItemBlockRenderTypes.setRenderLayer(block, RenderType.translucent());
             } else if (block instanceof InnerBlock) {
-                ItemBlockRenderTypes.setRenderLayer(block, ChunkSectionLayer.CUTOUT);
+                ItemBlockRenderTypes.setRenderLayer(block, RenderType.cutout());
             }
         }
     }

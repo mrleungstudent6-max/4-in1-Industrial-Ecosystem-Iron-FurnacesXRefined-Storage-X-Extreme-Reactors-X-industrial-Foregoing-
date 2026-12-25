@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceRendering;
@@ -18,7 +19,6 @@ import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW;
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_HEIGHT;
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_WIDTH;
 import static com.refinedmods.refinedstorage.common.support.Sprites.SLOT;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 class StonecutterPatternClientTooltipComponent implements ClientTooltipComponent {
     private static final ResourceLocation STONECUTTER_RECIPE_SELECTED_SPRITE = ResourceLocation.withDefaultNamespace(
@@ -41,11 +41,11 @@ class StonecutterPatternClientTooltipComponent implements ClientTooltipComponent
                              final GuiGraphics graphics) {
         graphics.drawString(font, outputText, x, y, 0xFFAAAAAA);
         final int slotY = y + 9 + 2;
-        graphics.blitSprite(GUI_TEXTURED, SLOT, x, slotY, 18, 18);
+        graphics.blitSprite(RenderType::guiTextured, SLOT, x, slotY, 18, 18);
         final ResourceRendering rendering = RefinedStorageClientApi.INSTANCE.getResourceRendering(ItemResource.class);
         rendering.render(input, graphics, x + 1, y + 9 + 2 + 1);
         graphics.blitSprite(
-            GUI_TEXTURED,
+            RenderType::guiTextured,
             LIGHT_ARROW,
             x + 18 + ARROW_SPACING,
             y + 9 + 2 + (18 / 2) - (LIGHT_ARROW_HEIGHT / 2),
@@ -54,7 +54,7 @@ class StonecutterPatternClientTooltipComponent implements ClientTooltipComponent
         );
         final int slotX = x + 18 + ARROW_SPACING + LIGHT_ARROW_WIDTH + ARROW_SPACING;
         graphics.blitSprite(
-            GUI_TEXTURED,
+            RenderType::guiTextured,
             STONECUTTER_RECIPE_SELECTED_SPRITE,
             slotX,
             slotY,

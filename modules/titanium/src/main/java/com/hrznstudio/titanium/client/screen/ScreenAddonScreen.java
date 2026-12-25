@@ -76,7 +76,7 @@ public abstract class ScreenAddonScreen extends Screen implements IScreenAddonCo
         for (IScreenAddon iScreenAddon : addonList) {
             if (iScreenAddon.isMouseOver(mouseX, mouseY) && !iScreenAddon.getTooltipLines().isEmpty()) {
                 // renderTooltip
-                guiGraphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, iScreenAddon.getTooltipLines(), mouseX, mouseY);
+                guiGraphics.renderComponentTooltip(Minecraft.getInstance().font, iScreenAddon.getTooltipLines(), mouseX, mouseY);
             }
         }
     }

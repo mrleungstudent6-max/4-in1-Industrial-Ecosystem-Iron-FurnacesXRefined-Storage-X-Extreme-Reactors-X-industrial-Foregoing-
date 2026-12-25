@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.grid.screen.autocrafting;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
@@ -23,7 +24,6 @@ import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class AutocraftingTaskStatusClientTooltipComponent implements ClientTooltipComponent {
     private static final int COLUMNS = 3;
@@ -125,7 +125,7 @@ public class AutocraftingTaskStatusClientTooltipComponent implements ClientToolt
                            final int x,
                            final int y,
                            final int i) {
-        graphics.blitSprite(GUI_TEXTURED, ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
+        graphics.blitSprite(RenderType::guiTextured, ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
         for (int column = i * COLUMNS; column < Math.min(i * COLUMNS + COLUMNS, items.size()); ++column) {
             final TaskStatus.Item item = items.get(column);
             final int xx = x + (column % COLUMNS) * 74;

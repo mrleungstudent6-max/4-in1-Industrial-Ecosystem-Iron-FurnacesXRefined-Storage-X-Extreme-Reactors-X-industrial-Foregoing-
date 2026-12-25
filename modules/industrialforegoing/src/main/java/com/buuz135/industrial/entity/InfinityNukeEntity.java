@@ -22,6 +22,9 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.entity;
 
+import industrialnexus.storage.TagValueOutput;
+import industrialnexus.storage.TagValueInput;
+import net.minecraft.nbt.CompoundTag;
 import com.buuz135.industrial.item.infinity.item.ItemInfinityNuke;
 import com.buuz135.industrial.module.ModuleTool;
 import com.buuz135.industrial.proxy.client.sound.TickeableSound;
@@ -43,8 +46,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -153,7 +156,8 @@ public class InfinityNukeEntity extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput compound) {
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        ValueOutput compound = TagValueOutput.create(registryAccess(), tag);
         compound.store("Original", ItemStack.OPTIONAL_CODEC, this.getOriginal());
         compound.putBoolean("Exploding", this.isExploding());
         compound.putBoolean("Armed", this.isArmed());
@@ -162,7 +166,8 @@ public class InfinityNukeEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput compound) {
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        ValueInput compound = TagValueInput.create(registryAccess(), tag);
         this.setArmed(compound.getBooleanOr("Armed", false));
         this.setExploding(compound.getBooleanOr("Exploding", false));
         this.setOriginal(compound.read("Original", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));

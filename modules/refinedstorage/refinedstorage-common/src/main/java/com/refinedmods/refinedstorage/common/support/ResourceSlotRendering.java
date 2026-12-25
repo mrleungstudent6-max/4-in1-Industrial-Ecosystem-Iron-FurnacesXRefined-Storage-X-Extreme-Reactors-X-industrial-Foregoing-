@@ -59,13 +59,13 @@ public final class ResourceSlotRendering {
                                     final int color,
                                     final boolean large) {
         final Font font = Minecraft.getInstance().font;
-        graphics.pose().pushMatrix();
+        graphics.pose().pushPose();
         // Large amounts overlap with the slot lines (see Minecraft behavior)
-        graphics.pose().translate(x + (large ? 1F : 0F), y + (large ? 1F : 0F));
+        graphics.pose().translate(x + (large ? 1F : 0F), y + (large ? 1F : 0F), 199);
         if (!large) {
-            graphics.pose().scale(0.5F, 0.5F);
+            graphics.pose().scale(0.5F, 0.5F, 1);
         }
         graphics.drawString(font, text, (large ? 16 : 30) - font.width(text), large ? 8 : 22, color, true);
-        graphics.pose().popMatrix();
+        graphics.pose().popPose();
     }
 }

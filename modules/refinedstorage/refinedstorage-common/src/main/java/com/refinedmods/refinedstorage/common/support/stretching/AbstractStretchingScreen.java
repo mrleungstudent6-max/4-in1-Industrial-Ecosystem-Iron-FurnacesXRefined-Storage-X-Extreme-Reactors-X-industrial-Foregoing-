@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.stretching;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseContainerMenu;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
@@ -13,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.jspecify.annotations.Nullable;
 
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMenu & ScreenSizeListener>
     extends AbstractBaseScreen<T> {
@@ -114,10 +114,10 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
     }
 
     private void renderBackground(final GuiGraphics graphics, final int x, final int y) {
-        graphics.blit(GUI_TEXTURED, getTexture(), x, y, 0, 0, imageWidth, TOP_HEIGHT, 256, 256);
+        graphics.blit(RenderType::guiTextured, getTexture(), x, y, 0, 0, imageWidth, TOP_HEIGHT, 256, 256);
         renderStretchingBackground(graphics, x, y + TOP_HEIGHT, visibleRows);
         graphics.blit(
-            GUI_TEXTURED,
+            RenderType::guiTextured,
             getTexture(),
             x,
             y + TOP_HEIGHT + (ROW_SIZE * visibleRows),
@@ -156,9 +156,9 @@ public abstract class AbstractStretchingScreen<T extends AbstractBaseContainerMe
     protected abstract void renderStretchingBackground(GuiGraphics graphics, int x, int y, int rows);
 
     @Override
-    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        super.renderContents(graphics, mouseX, mouseY, partialTicks);
+        super.render(graphics, mouseX, mouseY, partialTicks);
         if (scrollbar != null) {
             scrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }

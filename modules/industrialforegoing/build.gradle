@@ -22,7 +22,7 @@ sourceSets.main.resources {
     exclude '.cache/**'
 }
 
-// Not part of the 1.21.8 build: the generators of the data that is already in src/generated, and the support for mods that do not exist for this Minecraft version (EMI, Patchouli).
+// Not part of the 1.21.5 build: the generators of the data that is already in src/generated, and the support for mods that do not exist for this Minecraft version (EMI, Patchouli).
 sourceSets.main.java {
     exclude 'com/buuz135/industrial/recipe/provider/**', 'com/buuz135/industrial/utils/data/**'
     exclude 'com/buuz135/industrial/plugin/emi/**', 'com/buuz135/industrial/plugin/patchouli/**', 'com/buuz135/industrial/plugin/PatchouliPlugin.java'

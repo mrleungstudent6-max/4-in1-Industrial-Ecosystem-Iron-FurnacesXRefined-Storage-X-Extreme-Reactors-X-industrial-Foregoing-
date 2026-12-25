@@ -2,8 +2,8 @@ package com.refinedmods.refinedstorage.common.networking;
 
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 
 public record CableConnections(boolean north, boolean east, boolean south, boolean west, boolean up, boolean down) {
     public static final CableConnections NONE = new CableConnections(false, false, false, false, false, false);

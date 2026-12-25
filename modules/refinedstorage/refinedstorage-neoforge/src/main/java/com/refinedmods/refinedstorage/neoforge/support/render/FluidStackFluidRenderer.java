@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.neoforge.support.render;
 
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.ChatFormatting;
 import java.util.ArrayList;
 import com.refinedmods.refinedstorage.common.support.render.FluidRenderer;
@@ -17,9 +18,7 @@ import net.minecraft.client.resources.model.AtlasIds;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
 import com.refinedmods.refinedstorage.common.past.SubmitNodeCollector;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -64,7 +63,7 @@ public class FluidStackFluidRenderer implements FluidRenderer {
         final FluidStack stack = getStack(resource);
         final TextureAtlasSprite sprite = getSprite(minecraft, stack);
         final int tint = getTint(stack);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16, tint);
+        graphics.blitSprite(RenderType::guiTextured, sprite, x, y, 16, 16, tint);
     }
 
     @Override

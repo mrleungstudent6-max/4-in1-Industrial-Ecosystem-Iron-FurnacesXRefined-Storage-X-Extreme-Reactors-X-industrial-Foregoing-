@@ -19,7 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
 package com.buuz135.industrial.block.transportstorage.transporter;
 
 import com.buuz135.industrial.api.IBlockContainer;

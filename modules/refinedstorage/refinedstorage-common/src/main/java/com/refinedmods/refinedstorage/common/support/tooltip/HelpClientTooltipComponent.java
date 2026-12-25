@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.tooltip;
 
+import net.minecraft.client.renderer.RenderType;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
@@ -15,7 +16,6 @@ import net.minecraft.util.FormattedCharSequence;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslationAsHeading;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class HelpClientTooltipComponent implements ClientTooltipComponent {
     private static final ResourceLocation SPRITE = createIdentifier("help");
@@ -56,11 +56,12 @@ public class HelpClientTooltipComponent implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderText(final GuiGraphics graphics, final Font font, final int x, final int y) {
+    public void renderText(final Font font, final int x, final int y, final org.joml.Matrix4f pose,
+                           final net.minecraft.client.renderer.MultiBufferSource.BufferSource buffer) {
         final int xx = x + HELP_ICON_SIZE + HELP_ICON_MARGIN;
         int yy = y + paddingTop;
         for (final FormattedCharSequence line : lines) {
-            SmallText.render(graphics, font, line, xx, yy, -1, true, SmallText.TOOLTIP_SCALE);
+            SmallText.render(font, line, xx, yy, -1, pose, buffer, SmallText.TOOLTIP_SCALE);
             yy += 9;
         }
     }
@@ -68,7 +69,7 @@ public class HelpClientTooltipComponent implements ClientTooltipComponent {
     @Override
     public void renderImage(final Font font, final int x, final int y, final int w, final int h,
                              final GuiGraphics graphics) {
-        graphics.blitSprite(GUI_TEXTURED, SPRITE, x, y + (paddingTop / 2), HELP_ICON_SIZE, HELP_ICON_SIZE);
+        graphics.blitSprite(RenderType::guiTextured, SPRITE, x, y + (paddingTop / 2), HELP_ICON_SIZE, HELP_ICON_SIZE);
     }
 
     public static ClientTooltipComponent create(final Component text) {

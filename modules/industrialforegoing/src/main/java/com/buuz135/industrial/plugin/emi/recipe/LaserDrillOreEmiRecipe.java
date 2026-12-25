@@ -1,6 +1,7 @@
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
 package com.buuz135.industrial.plugin.emi.recipe;
 
+import net.minecraft.client.renderer.RenderType;
 import com.buuz135.industrial.plugin.emi.IFEmiPlugin;
 import com.buuz135.industrial.recipe.LaserDrillOreRecipe;
 import com.buuz135.industrial.recipe.data.EntityIngredient;
@@ -12,7 +13,6 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -68,10 +68,10 @@ public class LaserDrillOreEmiRecipe extends CustomEmiRecipe {
         widgets.addDrawable(0, 0, 0, 0, (draw, mouseX, mouseY, delta) -> {
             int recipeWidth = 82 + 35 + 35;
             var toasts = ResourceLocation.fromNamespaceAndPath("minecraft", "toast/tree");
-            draw.blitSprite(RenderPipelines.GUI_TEXTURED, toasts, recipeWidth / 10 * 2, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4, 20, 20);
-            draw.blitSprite(RenderPipelines.GUI_TEXTURED, toasts, recipeWidth / 10 * 7, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4, 20, 20);
+            draw.blitSprite(RenderType::guiTextured, toasts, recipeWidth / 10 * 2, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4, 20, 20);
+            draw.blitSprite(RenderType::guiTextured, toasts, recipeWidth / 10 * 7, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4, 20, 20);
             var icons = ResourceLocation.fromNamespaceAndPath("neoforge", "textures/gui/icons.png");
-            draw.blit(RenderPipelines.GUI_TEXTURED, icons, recipeWidth / 10 * 7 + 1, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4 + 3, 0, 16, 16, 16, 256, 256);
+            draw.blit(RenderType::guiTextured, icons, recipeWidth / 10 * 7 + 1, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4 + 3, 0, 16, 16, 16, 256, 256);
 
             String minY = Component.translatable("text.industrialforegoing.miny").getString() + " " + recipe.value().rarity.get(recipe.value().pointer).depth_min();
             String maxY = Component.translatable("text.industrialforegoing.maxy").getString() + " " + recipe.value().rarity.get(recipe.value().pointer).depth_max();
@@ -95,7 +95,7 @@ public class LaserDrillOreEmiRecipe extends CustomEmiRecipe {
 
             List<Component> components = new ArrayList<>();
             getTooltip(components, this.recipe.value(), mouseX, mouseY);
-            draw.setComponentTooltipForNextFrame(Minecraft.getInstance().font, components, mouseX, mouseY);
+            draw.renderComponentTooltip(Minecraft.getInstance().font, components, mouseX, mouseY);
         });
 
         widgets.addButton(0, 70, 12, 12, 0, 0, () -> recipe.value().pointer > 0, (mouseX, mouseY, button) -> {

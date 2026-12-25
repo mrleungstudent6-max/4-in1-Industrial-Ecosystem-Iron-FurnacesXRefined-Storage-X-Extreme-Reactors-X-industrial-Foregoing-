@@ -16,9 +16,9 @@
 
 package ironfurnaces.capability;
 
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
+import industrialnexus.storage.ValueIOSerializable;
 
 public class PlayerShowConfigProvider implements ValueIOSerializable {
 

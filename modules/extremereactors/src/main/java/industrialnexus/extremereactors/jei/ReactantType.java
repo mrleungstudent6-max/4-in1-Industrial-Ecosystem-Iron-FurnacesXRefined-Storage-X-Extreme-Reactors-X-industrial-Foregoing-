@@ -1,5 +1,6 @@
 package industrialnexus.extremereactors.jei;
 
+import net.minecraft.client.renderer.RenderType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import industrialnexus.extremereactors.ExtremeReactors;
@@ -9,7 +10,6 @@ import mezz.jei.api.ingredients.IIngredientRenderer;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.network.chat.Component;
@@ -79,7 +79,7 @@ final class ReactantType implements IIngredientType<Reactant>, IIngredientHelper
     @Override
     public void render(GuiGraphics graphics, Reactant reactant) {
         var sprite = new Material(TextureAtlas.LOCATION_BLOCKS, ExtremeReactors.id("fluid/fluid.fuelcolumn.still")).sprite();
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 0, 0, 16, 16, 0xff000000 | reactant.color);
+        graphics.blitSprite(RenderType::guiTextured, sprite, 0, 0, 16, 16, 0xff000000 | reactant.color);
     }
 
     @Override

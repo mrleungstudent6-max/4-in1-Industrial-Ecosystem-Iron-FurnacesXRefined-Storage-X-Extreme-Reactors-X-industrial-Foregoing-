@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
 package com.refinedmods.refinedstorage.common.security;
 
 import com.refinedmods.refinedstorage.api.network.impl.security.SecurityNetworkComponentImpl;
@@ -19,7 +19,7 @@ public class PlatformSecurityNetworkComponentImpl extends SecurityNetworkCompone
 
     @Override
     public boolean isAllowed(final Permission permission, final ServerPlayer player) {
-        final ServerLevel level = player.level();
+        final ServerLevel level = player.serverLevel();
         final MinecraftServer server = level.getServer();
         final GameProfile profile = player.getGameProfile();
         if (server.getPlayerList().isOp(profile)) {

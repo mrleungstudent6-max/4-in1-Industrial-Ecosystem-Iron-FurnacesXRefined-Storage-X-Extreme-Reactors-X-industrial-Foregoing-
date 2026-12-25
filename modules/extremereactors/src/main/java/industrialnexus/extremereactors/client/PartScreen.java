@@ -1,5 +1,6 @@
 package industrialnexus.extremereactors.client;
 
+import net.minecraft.client.renderer.RenderType;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraft.client.resources.model.AtlasIds;
 import industrialnexus.extremereactors.ExtremeReactors;
@@ -15,7 +16,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -407,7 +407,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
 
     private void gauge(int x, java.util.function.DoubleSupplier fill, Painter painter, Supplier<List<Component>> tooltip) {
         widgets.add(new Widget(x, GAUGE_TOP, 18, 66, (graphics, px, py) -> {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, px, py, 174, 126, 18, 66, 192, 192);
+            graphics.blit(RenderType::guiTextured, ICONS, px, py, 174, 126, 18, 66, 192, 192);
             painter.paint(graphics, px, py);
         }, tooltip));
     }
@@ -416,7 +416,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     private Painter bar(int u, java.util.function.DoubleSupplier fill) {
         return (graphics, x, y) -> {
             int height = (int) Math.round(64 * Math.clamp(fill.getAsDouble(), 0, 1));
-            graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, x + 1, y + 65 - height, u, 112 + 64 - height, 16, height, 192, 192);
+            graphics.blit(RenderType::guiTextured, ICONS, x + 1, y + 65 - height, u, 112 + 64 - height, 16, height, 192, 192);
         };
     }
 
@@ -447,7 +447,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
             if (!visible.getAsBoolean()) {
                 return;
             }
-            graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, px, py, 174, 126, 18, 66, 192, 192);
+            graphics.blit(RenderType::guiTextured, ICONS, px, py, 174, 126, 18, 66, 192, 192);
             int height = (int) Math.ceil(64 * fraction(tank.get().getIntOr("amount", 0), tank.get().getIntOr("capacity", 0)));
             tank.get().getString("fluid").ifPresent(id -> fluid(graphics, px + 1, py + 65 - height, height, BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(id))));
         }, () -> {
@@ -471,7 +471,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
         int color = extensions.getTintColor(stack);
         graphics.enableScissor(x, y, x + 16, y + height);
         for (int bottom = y + height; bottom > y; bottom -= 16) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, bottom - 16, 16, 16, color);
+            graphics.blitSprite(RenderType::guiTextured, sprite, x, bottom - 16, 16, 16, color);
         }
         graphics.disableScissor();
     }
@@ -554,7 +554,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
         super.renderBackground(graphics, mouseX, mouseY, partial);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, background, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(RenderType::guiTextured, background, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
         menu.slots.forEach(slot -> slot(graphics, leftPos + slot.x, topPos + slot.y));
         for (Widget widget : widgets) {
             widget.painter.paint(graphics, leftPos + widget.x, topPos + widget.y);
@@ -573,7 +573,7 @@ public class PartScreen extends AbstractContainerScreen<PartMenu> {
             if (widget.width > 0 && isHovering(widget.x, widget.y, widget.width, widget.height, mouseX, mouseY)) {
                 List<Component> lines = widget.tooltip.get();
                 if (!lines.isEmpty()) {
-                    graphics.setTooltipForNextFrame(font, lines.stream().flatMap(line -> font.split(line, 200).stream()).toList(), mouseX, mouseY);
+                    graphics.renderTooltip(font, lines.stream().flatMap(line -> font.split(line, 200).stream()).toList(), mouseX, mouseY);
                 }
             }
         }

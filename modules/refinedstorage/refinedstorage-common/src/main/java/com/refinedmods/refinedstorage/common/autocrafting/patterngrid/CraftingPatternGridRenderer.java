@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.support.widget.CheckboxWidget;
 
 import java.util.function.Consumer;
@@ -16,7 +17,6 @@ import org.jspecify.annotations.Nullable;
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_PADDING;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 class CraftingPatternGridRenderer implements PatternGridRenderer {
     private static final ResourceLocation CRAFTING = createIdentifier("pattern_grid/crafting");
@@ -101,6 +101,6 @@ class CraftingPatternGridRenderer implements PatternGridRenderer {
                                  final float partialTicks,
                                  final int mouseX,
                                  final int mouseY) {
-        graphics.blitSprite(GUI_TEXTURED, CRAFTING, x + INSET_PADDING, y + INSET_PADDING, 130, 54);
+        graphics.blitSprite(RenderType::guiTextured, CRAFTING, x + INSET_PADDING, y + INSET_PADDING, 130, 54);
     }
 }

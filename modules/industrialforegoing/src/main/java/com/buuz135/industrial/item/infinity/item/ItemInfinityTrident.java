@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
 package com.buuz135.industrial.item.infinity.item;
 
 import com.buuz135.industrial.entity.InfinityTridentEntity;

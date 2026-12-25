@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
 package com.refinedmods.refinedstorage.neoforge.grid.view;
 
 import com.refinedmods.refinedstorage.common.grid.view.AbstractFluidGridResourceType;

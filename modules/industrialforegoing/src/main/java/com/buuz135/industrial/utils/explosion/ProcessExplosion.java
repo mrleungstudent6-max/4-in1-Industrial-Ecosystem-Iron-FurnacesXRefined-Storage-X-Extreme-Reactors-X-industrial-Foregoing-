@@ -5,7 +5,7 @@
  * license. This one was written from scratch for Industrial Nexus and replaces it. Licensed under the
  * MIT License, see the LICENSE file of Industrial Nexus.
  */
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
 package com.buuz135.industrial.utils.explosion;
 
 import it.unimi.dsi.fastutil.longs.LongArrayList;

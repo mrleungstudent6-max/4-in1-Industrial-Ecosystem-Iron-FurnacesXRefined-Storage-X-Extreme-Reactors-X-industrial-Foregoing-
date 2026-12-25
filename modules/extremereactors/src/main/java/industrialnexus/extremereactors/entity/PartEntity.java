@@ -1,5 +1,7 @@
 package industrialnexus.extremereactors.entity;
 
+import industrialnexus.storage.TagValueOutput;
+import industrialnexus.storage.TagValueInput;
 import industrialnexus.extremereactors.Content;
 import industrialnexus.extremereactors.Part;
 import industrialnexus.extremereactors.PartType;
@@ -25,8 +27,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -176,8 +178,12 @@ public class PartEntity extends BlockEntity implements MenuProvider {
     // --- saving and drawing ---
 
     @Override
+    protected final void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        saveAdditional(TagValueOutput.create(registries, tag));
+    }
+
     protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
         CompoundTag data = machine != null && machine.master() == this ? machine.contents() : contents;
         if (data != null) {
             output.store("machine", CompoundTag.CODEC, data);
@@ -185,8 +191,12 @@ public class PartEntity extends BlockEntity implements MenuProvider {
     }
 
     @Override
+    protected final void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        loadAdditional(TagValueInput.create(registries, tag));
+    }
+
     protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
         input.read("shown", CompoundTag.CODEC).ifPresent(tag -> {
             shown = tag;
             shownChanged();

@@ -40,7 +40,7 @@ public class SecurityManagerScreen extends AbstractBaseScreen<SecurityManagerCon
     @Override
     protected void renderTooltip(final GuiGraphics graphics, final int x, final int y) {
         if (hoveredSlot != null && hoveredSlot == menu.getFallbackSecurityCardSlot() && !hoveredSlot.hasItem()) {
-            graphics.renderTooltip(font, List.of(
+            graphics.renderTooltipInternal(font, List.of(
                 ClientTooltipComponent.create(
                     createTranslation("gui", "security_manager.fallback_security_card_slot_hint").getVisualOrderText()
                 ),

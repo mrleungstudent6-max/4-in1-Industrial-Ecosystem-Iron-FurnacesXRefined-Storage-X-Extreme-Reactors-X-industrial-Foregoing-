@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.support.network;
 
+import industrialnexus.storage.TagValueOutput;
+import industrialnexus.storage.TagValueInput;
 import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyNetworkComponent;
 import com.refinedmods.refinedstorage.api.network.impl.node.AbstractNetworkNode;
@@ -37,8 +39,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -183,8 +185,12 @@ public abstract class AbstractBaseNetworkNodeContainerBlockEntity<T extends Abst
     }
 
     @Override
+    protected final void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        saveAdditional(TagValueOutput.create(registries, tag));
+    }
+
     public void saveAdditional(final ValueOutput output) {
-        super.saveAdditional(output);
         if (placedByPlayerId != null) {
             output.store(TAG_PLACED_BY_PLAYER_ID, UUIDUtil.CODEC, placedByPlayerId);
         }
@@ -192,8 +198,12 @@ public abstract class AbstractBaseNetworkNodeContainerBlockEntity<T extends Abst
     }
 
     @Override
+    protected final void loadAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        loadAdditional(TagValueInput.create(registries, tag));
+    }
+
     public void loadAdditional(final ValueInput input) {
-        super.loadAdditional(input);
         input.read(TAG_PLACED_BY_PLAYER_ID, UUIDUtil.CODEC).ifPresent(this::setPlacedBy);
         input.getInt(TAG_DEBUG_NETWORK_ID).ifPresent(id -> {
             debugNetworkId = id;
@@ -218,7 +228,7 @@ public abstract class AbstractBaseNetworkNodeContainerBlockEntity<T extends Abst
 
     @Override
     public void readConfiguration(final ValueInput input) {
-        this.customName = parseCustomNameSafe(input, TAG_CUSTOM_NAME);
+        this.customName = parseCustomNameSafe(input.tag().get(TAG_CUSTOM_NAME), input.lookup());
         if (hasRedstoneMode()) {
             this.redstoneMode = input.getInt(TAG_REDSTONE_MODE)
                 .map(RedstoneModeSettings::getRedstoneMode)

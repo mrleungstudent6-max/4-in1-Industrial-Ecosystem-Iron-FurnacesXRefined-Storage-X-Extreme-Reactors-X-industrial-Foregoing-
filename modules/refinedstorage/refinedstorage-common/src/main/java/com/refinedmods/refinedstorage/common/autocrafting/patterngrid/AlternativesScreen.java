@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.support.ResourceSlotRendering;
 import com.refinedmods.refinedstorage.common.support.Sprites;
@@ -36,7 +37,6 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class AlternativesScreen extends AbstractAmountScreen<AlternativeContainerMenu, Double> {
     static final int ALTERNATIVE_ROW_HEIGHT = 18;
@@ -305,9 +305,9 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
     }
 
     @Override
-    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        super.renderContents(graphics, mouseX, mouseY, partialTicks);
+        super.render(graphics, mouseX, mouseY, partialTicks);
         if (scrollbar != null) {
             scrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
@@ -380,7 +380,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
         if (y >= startY - ALTERNATIVE_ROW_HEIGHT && y < startY + INSET_HEIGHT) {
             for (int col = 0; col < Math.min(alternative.getResources().size(), RESOURCES_PER_ROW); ++col) {
                 final int slotX = x + 1 + (col * 18);
-                graphics.blitSprite(GUI_TEXTURED, Sprites.SLOT, slotX, y, 18, 18);
+                graphics.blitSprite(RenderType::guiTextured, Sprites.SLOT, slotX, y, 18, 18);
             }
         }
     }
@@ -410,7 +410,7 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
                     break;
                 }
                 final int slotX = x + 1 + (col * 18);
-                graphics.blitSprite(GUI_TEXTURED, Sprites.SLOT, slotX, rowY, 18, 18);
+                graphics.blitSprite(RenderType::guiTextured, Sprites.SLOT, slotX, rowY, 18, 18);
             }
         }
         renderSlots(alternative.getOverflowSlots(), graphics, mouseX, mouseY);
@@ -430,12 +430,12 @@ public class AlternativesScreen extends AbstractAmountScreen<AlternativeContaine
                              final GuiGraphics graphics,
                              final int mouseX,
                              final int mouseY) {
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(leftPos, topPos);
+        graphics.pose().pushPose();
+        graphics.pose().translate(leftPos, topPos, 0);
         for (final ResourceSlot resourceSlot : slots) {
             renderSlot(graphics, mouseX, mouseY, resourceSlot);
         }
-        graphics.pose().popMatrix();
+        graphics.pose().popPose();
     }
 
     private void renderSlot(final GuiGraphics graphics, final int mouseX, final int mouseY,

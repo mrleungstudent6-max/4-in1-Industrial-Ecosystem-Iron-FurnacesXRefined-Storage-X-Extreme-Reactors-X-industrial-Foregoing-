@@ -13,13 +13,12 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.TagValueInput;
+import industrialnexus.storage.TagValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -187,7 +186,7 @@ public abstract class Machine {
         }
         prepare();
         if (data != null) {
-            ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data);
+            ValueInput input = TagValueInput.create(level.registryAccess(), data);
             active = input.getBooleanOr("active", false);
             load(input);
         }
@@ -226,7 +225,7 @@ public abstract class Machine {
 
     /** The contents for the master part to save. */
     public final CompoundTag contents() {
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        TagValueOutput output = TagValueOutput.create(level.registryAccess());
         output.putBoolean("active", active);
         save(output);
         return output.buildResult();

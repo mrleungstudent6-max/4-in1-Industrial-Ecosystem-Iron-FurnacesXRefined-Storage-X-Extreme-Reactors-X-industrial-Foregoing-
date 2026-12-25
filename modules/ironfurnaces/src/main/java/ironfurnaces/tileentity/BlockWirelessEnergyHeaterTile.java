@@ -83,13 +83,13 @@ public class BlockWirelessEnergyHeaterTile extends TileEntityInventory {
 
 
     @Override
-    public void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+    public void loadAdditional(industrialnexus.storage.ValueInput input) {
         super.loadAdditional(input);
         setEnergy(input.getIntOr("Energy", getEnergy()));
     }
 
     @Override
-    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+    protected void saveAdditional(industrialnexus.storage.ValueOutput output) {
         super.saveAdditional(output);
         output.putInt("Energy", getEnergy());
     }

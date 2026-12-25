@@ -1,6 +1,6 @@
 package industrialnexus.extremereactors.machine;
 
-import net.minecraft.world.level.storage.ValueInput;
+import industrialnexus.storage.ValueInput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;

@@ -1,5 +1,7 @@
 package industrialnexus.neo.forge.client;
 
+import static industrialnexus.neo.forge.ForgeMain.on;
+
 import industrialnexus.neo.ext.client.ClientHooks;
 import industrialnexus.neo.fml.ModLoader;
 import industrialnexus.neo.fml.config.ModConfig;
@@ -38,21 +40,20 @@ public final class ForgeClient {
     public static net.minecraft.util.thread.BlockableEventLoop<?> messages() { return Minecraft.getInstance(); }
 
     /** Listens to what Forge asks while the game starts, and to what happens later. */
-    public static void init(net.minecraftforge.eventbus.api.bus.BusGroup bus) {
-        net.minecraftforge.client.event.RegisterKeyMappingsEvent.getBus(bus).addListener(e -> { ModLoader.post(new RegisterKeyMappingsEvent(e::register)); });
-        net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent.getBus(bus).addListener(e -> { ModLoader.post(new RegisterClientTooltipComponentFactoriesEvent(e)); });
-        net.minecraftforge.client.event.RegisterColorHandlersEvent.Block.getBus(bus).addListener(e -> { ModLoader.post(new RegisterColorHandlersEvent.Block(e::register)); });
-        net.minecraftforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions.getBus(bus).addListener(e -> { ModLoader.post(new EntityRenderersEvent.RegisterLayerDefinitions(e::registerLayerDefinition)); });
-        TickEvent.ClientTickEvent.Pre.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ClientTickEvent.Pre()); });
-        TickEvent.ClientTickEvent.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ClientTickEvent.Post()); });
-        net.minecraftforge.event.entity.player.ItemTooltipEvent.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ItemTooltipEvent(e.getItemStack(), e.getEntity(), e.getToolTip(), e.getFlags(), Item.TooltipContext.of(Minecraft.getInstance().level))); });
-        net.minecraftforge.client.event.ScreenEvent.Init.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ScreenEvent.Init.Post(e.getScreen(), new ArrayList<>(e.getListenersList()), e::addListener, e::removeListener)); });
-        net.minecraftforge.client.event.InputEvent.Key.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new InputEvent.Key()); });
-        net.minecraftforge.client.event.InputEvent.MouseButton.Pre.BUS.addListener(e -> {
+    public static void init(net.minecraftforge.eventbus.api.IEventBus bus) {
+        on(bus, net.minecraftforge.client.event.RegisterKeyMappingsEvent.class, e -> { ModLoader.post(new RegisterKeyMappingsEvent(e::register)); });
+        on(bus, net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent.class, e -> { ModLoader.post(new RegisterClientTooltipComponentFactoriesEvent(e)); });
+        on(bus, net.minecraftforge.client.event.RegisterColorHandlersEvent.Block.class, e -> { ModLoader.post(new RegisterColorHandlersEvent.Block(e::register)); });
+        on(bus, net.minecraftforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions.class, e -> { ModLoader.post(new EntityRenderersEvent.RegisterLayerDefinitions(e::registerLayerDefinition)); });
+        on(TickEvent.ClientTickEvent.Pre.class, e -> { NeoForge.EVENT_BUS.post(new ClientTickEvent.Pre()); });
+        on(TickEvent.ClientTickEvent.Post.class, e -> { NeoForge.EVENT_BUS.post(new ClientTickEvent.Post()); });
+        on(net.minecraftforge.event.entity.player.ItemTooltipEvent.class, e -> { NeoForge.EVENT_BUS.post(new ItemTooltipEvent(e.getItemStack(), e.getEntity(), e.getToolTip(), e.getFlags(), Item.TooltipContext.of(Minecraft.getInstance().level))); });
+        on(net.minecraftforge.client.event.ScreenEvent.Init.Post.class, e -> { NeoForge.EVENT_BUS.post(new ScreenEvent.Init.Post(e.getScreen(), new ArrayList<>(e.getListenersList()), e::addListener, e::removeListener)); });
+        on(net.minecraftforge.client.event.InputEvent.Key.class, e -> { NeoForge.EVENT_BUS.post(new InputEvent.Key()); });
+        on(net.minecraftforge.client.event.InputEvent.MouseButton.Pre.class, e -> {
             NeoForge.EVENT_BUS.post(new InputEvent.MouseButton.Pre());
-            return false;
         });
-        net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(e -> {
+        on(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut.class, e -> {
             NeoForge.EVENT_BUS.post(new ClientPlayerNetworkEvent.LoggingOut(e.getMultiPlayerGameMode(), e.getPlayer(), e.getConnection()));
             if (ServerLifecycleHooks.getCurrentServer() == null) ModConfig.unloadAll(ModConfig.Type.SERVER);
         });

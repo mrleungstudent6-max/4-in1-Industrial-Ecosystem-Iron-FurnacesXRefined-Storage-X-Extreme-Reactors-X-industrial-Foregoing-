@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
 package com.refinedmods.refinedstorage.common.configurationcard;
 
 import com.refinedmods.refinedstorage.common.api.configurationcard.ConfigurationCardTarget;
@@ -20,7 +20,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -33,9 +32,9 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
+import industrialnexus.storage.TagValueInput;
+import industrialnexus.storage.TagValueOutput;
+import industrialnexus.storage.ValueInput;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
@@ -84,7 +83,7 @@ public class ConfigurationCardItem extends Item {
         if (state.blockEntityType() != targetBlockEntity.getType()) {
             return configurationCardIsConfiguredForDifferentType(player, state.blockEntityType());
         }
-        final ValueInput config = TagValueInput.create(ProblemReporter.DISCARDING, registries, state.config());
+        final ValueInput config = TagValueInput.create(registries, state.config());
         target.readConfiguration(config);
         tryTransferUpgrades(player, target, state.upgrades());
         targetBlockEntity.setChanged();
@@ -118,7 +117,7 @@ public class ConfigurationCardItem extends Item {
     }
 
     private CompoundTag createConfigTag(final ConfigurationCardTarget target, final HolderLookup.Provider registries) {
-        final TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        final TagValueOutput output = TagValueOutput.create(registries);
         target.writeConfiguration(output);
         return output.buildResult();
     }

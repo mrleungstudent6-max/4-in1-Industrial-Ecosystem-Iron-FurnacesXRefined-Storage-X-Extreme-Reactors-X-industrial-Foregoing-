@@ -54,7 +54,6 @@ import org.jspecify.annotations.Nullable;
 import team.reborn.energy.api.EnergyStorage;
 
 public final class FabricPlatform implements Platform {
-    private static final int MAX_PACKET = 8 << 20;
     private final FabricLoader loader = FabricLoader.getInstance();
 
     @Override
@@ -101,11 +100,7 @@ public final class FabricPlatform implements Platform {
 
     private static <T extends CustomPacketPayload> void register(PayloadTypeRegistry<RegistryFriendlyByteBuf> registry, CustomPacketPayload.Type<T> type,
                                                                  StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
-        try {
-            registry.registerLarge(type, codec, MAX_PACKET);
-        } catch (NoSuchMethodError e) { // The Fabric API for Minecraft 1.21.6 and 1.21.7 has no larger packets.
-            registry.register(type, codec);
-        }
+        registry.register(type, codec); // The Fabric API for this version has no larger packets.
     }
 
     @Override

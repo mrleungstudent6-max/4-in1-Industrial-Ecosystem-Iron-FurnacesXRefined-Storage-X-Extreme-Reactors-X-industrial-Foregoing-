@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec;
 import industrialnexus.neo.bus.api.IEventBus;
 import industrialnexus.neo.neoforge.registries.NeoForgeRegistries;
 import industrialnexus.neo.neoforge.attachment.AttachmentType;
-import industrialnexus.neo.neoforge.common.util.ValueIOSerializable;
+import industrialnexus.storage.ValueIOSerializable;
 import industrialnexus.neo.neoforge.common.conditions.*;
 import industrialnexus.neo.neoforge.fluids.BaseFlowingFluid;
 import industrialnexus.neo.neoforge.fluids.FluidType;

@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResourceKey;
 import com.refinedmods.refinedstorage.common.grid.AutocraftableResourceHint;
@@ -24,7 +25,6 @@ import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.Pat
 import static com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen.INSET_WIDTH;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 class ProcessingPatternGridRenderer implements PatternGridRenderer {
     private static final ResourceLocation PROCESSING = createIdentifier("pattern_grid/processing");
@@ -177,7 +177,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
                                  final float partialTicks,
                                  final int mouseX,
                                  final int mouseY) {
-        graphics.blitSprite(GUI_TEXTURED, PROCESSING,
+        graphics.blitSprite(RenderType::guiTextured, PROCESSING,
             x + INSET_PADDING, y + INSET_PADDING + PROCESSING_INSET_Y_PADDING, 130, 54);
         renderMatrix(
             graphics,
@@ -228,7 +228,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
                 continue;
             }
             graphics.blitSprite(
-                GUI_TEXTURED,
+                RenderType::guiTextured,
                 PROCESSING_MATRIX,
                 xx,
                 yy,
@@ -242,8 +242,8 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
                                    final int mouseX,
                                    final int mouseY,
                                    final boolean input) {
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(leftPos, topPos);
+        graphics.pose().pushPose();
+        graphics.pose().translate(leftPos, topPos, 0);
         for (final ResourceSlot resourceSlot : menu.getResourceSlots()) {
             if (resourceSlot.isActive()
                 && resourceSlot instanceof ProcessingMatrixResourceSlot matrixSlot
@@ -251,7 +251,7 @@ class ProcessingPatternGridRenderer implements PatternGridRenderer {
                 renderMatrixSlot(graphics, mouseX, mouseY, resourceSlot, matrixSlot);
             }
         }
-        graphics.pose().popMatrix();
+        graphics.pose().popPose();
     }
 
     private void renderMatrixSlot(final GuiGraphics graphics,

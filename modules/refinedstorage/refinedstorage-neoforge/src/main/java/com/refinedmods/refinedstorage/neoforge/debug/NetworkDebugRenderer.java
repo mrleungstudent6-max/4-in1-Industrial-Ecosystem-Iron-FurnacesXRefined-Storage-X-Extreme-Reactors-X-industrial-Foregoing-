@@ -10,7 +10,7 @@ import java.security.NoSuchAlgorithmException;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -40,7 +40,7 @@ public final class NetworkDebugRenderer {
         final TextureAtlasSprite dummySprite = BASE_SPRITE.sprite();
         final BlockPos regionOrigin = e.getSectionOrigin().immutable();
         e.addRenderer(ctx -> {
-            final VertexConsumer buf = ctx.getOrCreateChunkBuffer(ChunkSectionLayer.TRANSLUCENT);
+            final VertexConsumer buf = ctx.getOrCreateChunkBuffer(RenderType.translucent());
             final PoseStack poseStack = new PoseStack();
             BlockPos.betweenClosed(regionOrigin, regionOrigin.offset(16, 16, 16))
                 .forEach(pos -> renderAt(ctx.getRegion().getBlockEntity(pos), pos, regionOrigin, buf,

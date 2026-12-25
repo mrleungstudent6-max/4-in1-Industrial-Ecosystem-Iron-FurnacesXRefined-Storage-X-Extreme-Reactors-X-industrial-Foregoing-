@@ -20,9 +20,12 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
 package com.buuz135.industrial.entity;
 
+import industrialnexus.storage.TagValueOutput;
+import industrialnexus.storage.TagValueInput;
+import net.minecraft.nbt.CompoundTag;
 import com.buuz135.industrial.item.infinity.ItemInfinity;
 import com.buuz135.industrial.item.infinity.item.ItemInfinityTrident;
 import com.buuz135.industrial.module.ModuleTool;
@@ -42,8 +45,8 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -233,8 +236,9 @@ public class InfinityTridentEntity extends AbstractArrow {
         return 0.99f;
     }
 
-    public void readAdditionalSaveData(ValueInput compound) {
-        super.readAdditionalSaveData(compound);
+    public void readAdditionalSaveData(CompoundTag tag) {
+        ValueInput compound = TagValueInput.create(registryAccess(), tag);
+        super.readAdditionalSaveData(tag);
         this.thrownStack = compound.read("Trident", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
 
         this.dealtDamage = compound.getBooleanOr("DealtDamage", false);
@@ -243,8 +247,9 @@ public class InfinityTridentEntity extends AbstractArrow {
         this.entityData.set(TIER, ItemInfinity.getSelectedTier(thrownStack).getRadius());
     }
 
-    public void addAdditionalSaveData(ValueOutput compound) {
-        super.addAdditionalSaveData(compound);
+    public void addAdditionalSaveData(CompoundTag tag) {
+        ValueOutput compound = TagValueOutput.create(registryAccess(), tag);
+        super.addAdditionalSaveData(tag);
         compound.store("Trident", ItemStack.OPTIONAL_CODEC, this.thrownStack);
         compound.putBoolean("DealtDamage", this.dealtDamage);
     }

@@ -6,9 +6,9 @@
 // Copied from NeoForge 21.11.48 for Industrial Nexus (2026-12); the package was renamed so that it cannot clash with NeoForge.
 package industrialnexus.neo.neoforge.transfer.energy;
 
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import industrialnexus.neo.neoforge.common.util.ValueIOSerializable;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
+import industrialnexus.storage.ValueIOSerializable;
 import industrialnexus.neo.neoforge.transfer.TransferPreconditions;
 import industrialnexus.neo.neoforge.transfer.transaction.SnapshotJournal;
 import industrialnexus.neo.neoforge.transfer.transaction.TransactionContext;

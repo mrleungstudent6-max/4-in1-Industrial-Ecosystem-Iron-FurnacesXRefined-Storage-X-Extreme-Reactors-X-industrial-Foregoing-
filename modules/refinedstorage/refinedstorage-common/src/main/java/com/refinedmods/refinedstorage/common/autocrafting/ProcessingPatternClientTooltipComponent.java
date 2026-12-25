@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceRendering;
@@ -18,7 +19,6 @@ import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW;
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_HEIGHT;
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_WIDTH;
 import static com.refinedmods.refinedstorage.common.support.Sprites.SLOT;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 class ProcessingPatternClientTooltipComponent implements ClientTooltipComponent {
     private static final long CYCLE_MS = 1000;
@@ -110,7 +110,7 @@ class ProcessingPatternClientTooltipComponent implements ClientTooltipComponent 
         final int matrixSlotsY = y + (outputTexts.size() * 9) + 2;
         renderMatrixSlots(x, matrixSlotsY, true, graphics);
         graphics.blitSprite(
-            GUI_TEXTURED,
+            RenderType::guiTextured,
             LIGHT_ARROW,
             x + (18 * 3) + ARROW_SPACING,
             y + (outputTexts.size() * 9) + 2 + ((rows * 18) / 2) - (LIGHT_ARROW_HEIGHT / 2),
@@ -149,7 +149,7 @@ class ProcessingPatternClientTooltipComponent implements ClientTooltipComponent 
         final int slotY,
         final List<ResourceAmount> possibilities
     ) {
-        graphics.blitSprite(GUI_TEXTURED, SLOT, slotX, slotY, 18, 18);
+        graphics.blitSprite(RenderType::guiTextured, SLOT, slotX, slotY, 18, 18);
         if (possibilities.isEmpty()) {
             return;
         }

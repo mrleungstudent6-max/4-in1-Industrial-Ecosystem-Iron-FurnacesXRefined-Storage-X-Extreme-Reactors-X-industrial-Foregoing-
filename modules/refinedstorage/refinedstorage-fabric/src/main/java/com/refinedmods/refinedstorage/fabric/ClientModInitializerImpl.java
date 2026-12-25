@@ -2,8 +2,8 @@
 package com.refinedmods.refinedstorage.fabric;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
+import net.minecraft.client.renderer.RenderType;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import com.refinedmods.refinedstorage.common.util.IdentifierUtil;
 import com.refinedmods.refinedstorage.common.AbstractClientModInitializer;
 import com.refinedmods.refinedstorage.common.Platform;
@@ -124,11 +124,11 @@ public class ClientModInitializerImpl extends AbstractClientModInitializer imple
         registerRenderLayers();
     }
 
-    // Minecraft 1.21.11 does not work out by itself which textures have holes; every block of ours may have some.
+    // Minecraft 1.21.5 does not work out by itself which textures have holes; every block of ours may have some.
     private void registerRenderLayers() {
         BuiltInRegistries.BLOCK.stream()
             .filter(block -> BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(IdentifierUtil.MOD_ID))
-            .forEach(block -> BlockRenderLayerMap.putBlock(block, ChunkSectionLayer.CUTOUT));
+            .forEach(block -> BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutout()));
     }
 
     private void registerPacketHandlers() {

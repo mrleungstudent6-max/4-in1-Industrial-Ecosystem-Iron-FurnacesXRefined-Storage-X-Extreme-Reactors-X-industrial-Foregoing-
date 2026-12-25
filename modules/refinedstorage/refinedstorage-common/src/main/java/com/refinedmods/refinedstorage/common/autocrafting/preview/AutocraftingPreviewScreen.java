@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.preview;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.Preview;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.PreviewItem;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.PreviewType;
@@ -41,7 +42,6 @@ import org.jspecify.annotations.Nullable;
 import static com.refinedmods.refinedstorage.common.autocrafting.monitor.AutocraftingMonitorScreen.darkenARGB;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class AutocraftingPreviewScreen extends AbstractAmountScreen<AutocraftingPreviewContainerMenu, Double>
     implements AutocraftingPreviewListener {
@@ -398,9 +398,9 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     }
 
     @Override
-    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        super.renderContents(graphics, mouseX, mouseY, partialTicks);
+        super.render(graphics, mouseX, mouseY, partialTicks);
         if (scrollbar != null) {
             scrollbar.render(graphics, mouseX, mouseY, partialTicks);
         }
@@ -442,7 +442,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
                                   final float partialTicks) {
         super.renderBackground(graphics, mouseX, mouseY, partialTicks);
         if (requestsButtonsVisible) {
-            graphics.blitSprite(GUI_TEXTURED, CRAFTING_REQUESTS, leftPos - REQUESTS_WIDTH + 4, topPos, REQUESTS_WIDTH,
+            graphics.blitSprite(RenderType::guiTextured, CRAFTING_REQUESTS, leftPos - REQUESTS_WIDTH + 4, topPos, REQUESTS_WIDTH,
                 REQUESTS_HEIGHT);
         }
         final int contentsX = leftPos + 8;
@@ -461,10 +461,10 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     private void extractContentsBackground(final GuiGraphics graphics, final AutocraftingPreviewStyle style,
                                            final int contentsX, final int contentsY) {
         if (style == AutocraftingPreviewStyle.LIST) {
-            graphics.blitSprite(GUI_TEXTURED, LIST_PREVIEW, contentsX - 1, contentsY - 1, PREVIEW_AREA_WIDTH,
+            graphics.blitSprite(RenderType::guiTextured, LIST_PREVIEW, contentsX - 1, contentsY - 1, PREVIEW_AREA_WIDTH,
                 PREVIEW_AREA_HEIGHT);
         } else if (style == AutocraftingPreviewStyle.TREE) {
-            graphics.blitSprite(GUI_TEXTURED, TREE_PREVIEW, contentsX - 1, contentsY - 1, PREVIEW_AREA_WIDTH,
+            graphics.blitSprite(RenderType::guiTextured, TREE_PREVIEW, contentsX - 1, contentsY - 1, PREVIEW_AREA_WIDTH,
                 PREVIEW_AREA_HEIGHT);
         }
     }
@@ -664,7 +664,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         if (y <= topPos + 98 - ROW_HEIGHT || y > topPos + 98 + PREVIEW_AREA_CONTENTS_HEIGHT) {
             return;
         }
-        graphics.blitSprite(GUI_TEXTURED, ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
+        graphics.blitSprite(RenderType::guiTextured, ROW, x, y, ROW_WIDTH, ROW_HEIGHT);
         for (int column = i * COLUMNS; column < Math.min(i * COLUMNS + COLUMNS, items.size()); ++column) {
             final PreviewItem item = items.get(column);
             final int xx = x + (column % COLUMNS) * 74;
@@ -687,9 +687,9 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         rendering.render(item.resource(), graphics, xx, yy);
         if (isHovering(xx - leftPos, yy - topPos, 16, 16, mouseX, mouseY)
             && isHoveringOverPreviewArea(mouseX, mouseY)) {
-            graphics.setTooltipForNextFrame(rendering.getTooltip(item.resource()).stream()
+            setTooltipForNextRenderPass(rendering.getTooltip(item.resource()).stream()
                 .map(Component::getVisualOrderText)
-                .toList(), (int) mouseX, (int) mouseY);
+                .toList());
         }
         if (!SmallText.isSmall()) {
             yy -= 2;
@@ -743,16 +743,16 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
         if (tree == null) {
             return;
         }
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
         tree.render(graphics, mouseX, mouseY, 0);
-        graphics.pose().popMatrix();
+        graphics.pose().popPose();
         renderTreePreviewVignette(graphics, x, y);
     }
 
     private void renderTreePreviewVignette(final GuiGraphics graphics, final int contentsX,
                                            final int contentsY) {
-        graphics.blitSprite(GUI_TEXTURED, TREE_PREVIEW_VIGNETTE, contentsX, contentsY, PREVIEW_AREA_CONTENTS_TREE_WIDTH,
+        graphics.blitSprite(RenderType::guiTextured, TREE_PREVIEW_VIGNETTE, contentsX, contentsY, PREVIEW_AREA_CONTENTS_TREE_WIDTH,
             PREVIEW_AREA_CONTENTS_HEIGHT);
     }
 
@@ -760,7 +760,7 @@ public class AutocraftingPreviewScreen extends AbstractAmountScreen<Autocrafting
     protected void renderTooltip(final GuiGraphics graphics, final int x, final int y) {
         super.renderTooltip(graphics, x, y);
         if (maxButton != null && maxButton.isHovered()) {
-            graphics.renderTooltip(
+            graphics.renderTooltipInternal(
                 font,
                 List.of(HelpClientTooltipComponent.createAlwaysDisplayed(MAX_HELP)),
                 x,

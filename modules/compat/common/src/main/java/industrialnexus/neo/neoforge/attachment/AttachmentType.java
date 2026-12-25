@@ -1,6 +1,6 @@
 package industrialnexus.neo.neoforge.attachment;
 
-import industrialnexus.neo.neoforge.common.util.ValueIOSerializable;
+import industrialnexus.storage.ValueIOSerializable;
 import net.minecraft.world.entity.Entity;
 
 import java.util.function.Supplier;

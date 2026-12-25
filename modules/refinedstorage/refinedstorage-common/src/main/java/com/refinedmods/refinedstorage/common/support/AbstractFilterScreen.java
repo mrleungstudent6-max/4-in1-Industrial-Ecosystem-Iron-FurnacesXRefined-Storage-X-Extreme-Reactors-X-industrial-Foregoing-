@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.support.containermenu.PropertyTypes;
 import com.refinedmods.refinedstorage.common.support.exportingindicator.ExportingIndicator;
 import com.refinedmods.refinedstorage.common.support.widget.RedstoneModeSideButtonWidget;
@@ -18,7 +19,6 @@ import net.minecraft.world.entity.player.Inventory;
 
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING_SIZE;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public abstract class AbstractFilterScreen<T extends AbstractBaseContainerMenu> extends AbstractBaseScreen<T> {
     public static final ResourceLocation TEXTURE = createIdentifier("textures/gui/generic_filter.png");
@@ -56,12 +56,12 @@ public abstract class AbstractFilterScreen<T extends AbstractBaseContainerMenu> 
             final int yy = topPos + 19 + 18 - 10 + 1;
             final ResourceLocation sprite = indicator.getSprite();
             if (sprite != null) {
-                graphics.blitSprite(GUI_TEXTURED, sprite, xx, yy, WARNING_SIZE, WARNING_SIZE);
+                graphics.blitSprite(RenderType::guiTextured, sprite, xx, yy, WARNING_SIZE, WARNING_SIZE);
             }
             final boolean hovering =
                 mouseX >= xx && mouseX <= xx + WARNING_SIZE && mouseY >= yy && mouseY <= yy + WARNING_SIZE;
             if (indicator != ExportingIndicator.NONE && hovering) {
-                graphics.renderTooltip(
+                graphics.renderTooltipInternal(
                     font,
                     List.of(ClientTooltipComponent.create(indicator.getTooltip().getVisualOrderText())),
                     mouseX,

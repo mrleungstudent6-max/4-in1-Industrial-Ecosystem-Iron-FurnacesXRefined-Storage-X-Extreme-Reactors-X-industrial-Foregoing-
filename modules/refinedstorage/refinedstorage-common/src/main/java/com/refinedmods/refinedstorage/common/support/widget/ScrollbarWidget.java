@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.widget;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.Platform;
 
 import java.util.function.DoubleConsumer;
@@ -13,7 +14,6 @@ import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class ScrollbarWidget extends AbstractWidget {
     private static final int SCROLLER_HEIGHT = 15;
@@ -68,7 +68,7 @@ public class ScrollbarWidget extends AbstractWidget {
             updateScrollingAnimation(partialTicks);
         }
         graphics.blitSprite(
-            GUI_TEXTURED,
+            RenderType::guiTextured,
             getTexture(),
             getX(),
             getY() + (int) ((float) offset / (float) maxOffset * (height - SCROLLER_HEIGHT)),

@@ -4,8 +4,8 @@ import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 import org.apiguardian.api.API;
 
 /**

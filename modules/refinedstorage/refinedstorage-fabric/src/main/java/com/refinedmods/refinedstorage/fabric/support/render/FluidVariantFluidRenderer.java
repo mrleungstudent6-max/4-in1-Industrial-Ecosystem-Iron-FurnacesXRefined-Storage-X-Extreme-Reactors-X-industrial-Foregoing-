@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.fabric.support.render;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.support.render.FluidRenderer;
 import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
 import com.refinedmods.refinedstorage.fabric.support.resource.VariantUtil;
@@ -16,9 +17,7 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
 import com.refinedmods.refinedstorage.common.past.SubmitNodeCollector;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -57,7 +56,7 @@ public class FluidVariantFluidRenderer implements FluidRenderer {
         final FluidVariant variant = getVariant(resource);
         final TextureAtlasSprite sprite = FluidVariantRendering.getSprite(variant);
         final int tint = getTint(variant);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16, tint);
+        graphics.blitSprite(RenderType::guiTextured, sprite, x, y, 16, 16, tint);
     }
 
     @Override

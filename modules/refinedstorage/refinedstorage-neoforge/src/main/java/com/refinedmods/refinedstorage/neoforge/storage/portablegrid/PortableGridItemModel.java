@@ -69,12 +69,10 @@ public class PortableGridItemModel implements ItemModel {
     public void update(final ItemStackRenderState renderState, final ItemStack stack,
                        final ItemModelResolver resolver, final ItemDisplayContext itemDisplayContext,
                        @Nullable final ClientLevel clientLevel, @Nullable final LivingEntity itemOwner, final int i) {
-        renderState.appendModelIdentityElement(this);
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
         layer.setRenderType(Sheets.translucentItemSheet());
         final PortableGridBlockItemRenderInfo renderInfo = PortableGridBlockItem.getRenderInfo(stack);
-        renderState.appendModelIdentityElement(renderInfo);
         layer.prepareQuadList().addAll(renderInfo.active() ? activeBaseQuads : inactiveBaseQuads);
         addDisk(renderState, itemDisplayContext, renderInfo.disk());
     }

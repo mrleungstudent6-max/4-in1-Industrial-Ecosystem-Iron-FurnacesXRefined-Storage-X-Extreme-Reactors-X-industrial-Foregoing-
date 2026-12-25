@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.widget;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
 import com.refinedmods.refinedstorage.common.support.tooltip.HelpClientTooltipComponent;
 import com.refinedmods.refinedstorage.common.support.tooltip.SmallTextClientTooltipComponent;
@@ -22,7 +23,6 @@ import org.jspecify.annotations.Nullable;
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING;
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING_SIZE;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public abstract class AbstractSideButtonWidget extends Button {
     public static final int SIZE = 18;
@@ -53,9 +53,9 @@ public abstract class AbstractSideButtonWidget extends Button {
     @Override
     public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        graphics.blitSprite(GUI_TEXTURED, isHovered ? HOVERED_SPRITE : SPRITE, getX(), getY(), SIZE, SIZE);
+        graphics.blitSprite(RenderType::guiTextured, isHovered ? HOVERED_SPRITE : SPRITE, getX(), getY(), SIZE, SIZE);
         graphics.blitSprite(
-            GUI_TEXTURED,
+            RenderType::guiTextured,
             getSprite(),
             getX() + 1,
             getY() + 1,
@@ -63,7 +63,7 @@ public abstract class AbstractSideButtonWidget extends Button {
             ICON_SIZE
         );
         if (isHovered) {
-            graphics.blitSprite(GUI_TEXTURED, HOVER_OVERLAY_SPRITE, getX(), getY(), SIZE, SIZE, 0x80FFFFFF);
+            graphics.blitSprite(RenderType::guiTextured, HOVER_OVERLAY_SPRITE, getX(), getY(), SIZE, SIZE, 0x80FFFFFF);
             final Screen screen = Minecraft.getInstance().screen;
             if (screen instanceof AbstractBaseScreen<?> baseScreen) {
                 baseScreen.setDeferredTooltip(buildTooltip());
@@ -76,7 +76,7 @@ public abstract class AbstractSideButtonWidget extends Button {
 
     private void renderWarning(final GuiGraphics graphics) {
         graphics.blitSprite(
-            GUI_TEXTURED,
+            RenderType::guiTextured,
             WARNING,
             getX() + SIZE - WARNING_SIZE + 2,
             getY() + SIZE - WARNING_SIZE + 2,

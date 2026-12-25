@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.grid.screen;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.network.node.grid.GridExtractMode;
 import com.refinedmods.refinedstorage.api.network.node.grid.GridInsertMode;
@@ -61,7 +62,6 @@ import org.slf4j.LoggerFactory;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslationKey;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> extends AbstractStretchingScreen<T> {
     protected static final int CLEAR_BUTTON_SIZE = 7;
@@ -228,7 +228,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
             } else if (row == rows - 1) {
                 textureY = 55;
             }
-            graphics.blit(GUI_TEXTURED, getTexture(), x, y + (ROW_SIZE * row), 0, textureY, imageWidth, ROW_SIZE,
+            graphics.blit(RenderType::guiTextured, getTexture(), x, y + (ROW_SIZE * row), 0, textureY, imageWidth, ROW_SIZE,
                 256, 256);
         }
     }
@@ -291,7 +291,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
                               final int y, final int row, final float partialTicks) {
         final int rowX = x + 7;
         final int rowY = y + TOP_HEIGHT + (row * ROW_SIZE);
-        graphics.blitSprite(GUI_TEXTURED, ROW_SPRITE, rowX, rowY, 162, ROW_SIZE);
+        graphics.blitSprite(RenderType::guiTextured, ROW_SPRITE, rowX, rowY, 162, ROW_SIZE);
         for (int column = 0; column < COLUMNS; ++column) {
             renderPinCell(graphics, mouseX, mouseY, row, rowX, column, rowY, partialTicks);
         }
@@ -342,7 +342,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
                            final int rowX,
                            final int rowY,
                            final int row) {
-        graphics.blitSprite(GUI_TEXTURED, ROW_SPRITE, rowX, rowY, 162, ROW_SIZE);
+        graphics.blitSprite(RenderType::guiTextured, ROW_SPRITE, rowX, rowY, 162, ROW_SIZE);
         for (int column = 0; column < COLUMNS; ++column) {
             renderCell(graphics, mouseX, mouseY, rowX, rowY, (row * COLUMNS) + column, column);
         }
@@ -484,7 +484,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
                                final boolean hovering, final float partialTicks) {
         final float time = ticks + partialTicks;
         final float alpha = 0.4F + 0.1F * (float) Math.sin(time * 0.2F);
-        graphics.blitSprite(GUI_TEXTURED, PIN_SPRITE, slotX, slotY, 16, 16, alpha);
+        graphics.blitSprite(RenderType::guiTextured, PIN_SPRITE, slotX, slotY, 16, 16, net.minecraft.util.ARGB.white(alpha));
         if (hovering) {
             setDeferredTooltip(List.of(HelpClientTooltipComponent.createAlwaysDisplayed(PIN_HELP)));
         }
@@ -589,7 +589,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
             lines
         );
         processedLines.add(AutocraftableClientTooltipComponent.autocraftable(hint));
-        graphics.renderTooltip(font, processedLines, x, y, DefaultTooltipPositioner.INSTANCE, null);
+        graphics.renderTooltipInternal(font, processedLines, x, y, DefaultTooltipPositioner.INSTANCE, null);
         return true;
     }
 
@@ -605,7 +605,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
         }
         final List<ClientTooltipComponent> hints = RefinedStorageClientApi.INSTANCE.getGridInsertionHints()
             .getHints(carried);
-        graphics.renderTooltip(font, hints, x, y, DefaultTooltipPositioner.INSTANCE, null);
+        graphics.renderTooltipInternal(font, hints, x, y, DefaultTooltipPositioner.INSTANCE, null);
     }
 
     private boolean renderOverPinAreaTooltip(final GuiGraphics graphics, final int x, final int y) {
@@ -619,7 +619,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
         }
         final Collection<TaskStatus> statuses = getMenu().getAutocraftingTaskStatuses(resource);
         if (!statuses.isEmpty()) {
-            graphics.renderTooltip(font, List.of(new AutocraftingTaskStatusClientTooltipComponent(statuses,
+            graphics.renderTooltipInternal(font, List.of(new AutocraftingTaskStatusClientTooltipComponent(statuses,
                 getMenu().getAutocraftingTaskItems(resource))), x, y, DefaultTooltipPositioner.INSTANCE, null);
         } else {
             renderGridResourceTooltip(graphics, x, y, pin.gridResource());
@@ -657,7 +657,7 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
         if (!getMenu().hasPin(resource)) {
             processedLines.add(PinClientTooltipComponent.INSTANCE);
         }
-        graphics.renderTooltip(font, processedLines, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, null);
+        graphics.renderTooltipInternal(font, processedLines, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, null);
     }
 
     private void addDetailedTooltip(final GridResource resource, final List<ClientTooltipComponent> lines) {
@@ -724,9 +724,9 @@ public abstract class AbstractGridScreen<T extends AbstractGridContainerMenu> ex
     }
 
     @Override
-    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        super.renderContents(graphics, mouseX, mouseY, partialTicks);
+        super.render(graphics, mouseX, mouseY, partialTicks);
         if (searchField != null) {
             searchField.render(graphics, 0, 0, 0);
         }

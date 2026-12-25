@@ -40,7 +40,7 @@ final class Exposed {
     private Exposed() {}
 
     static void init() {
-        AttachCapabilitiesEvent.BlockEntities.BUS.addListener(event -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addGenericListener(net.minecraft.world.level.block.entity.BlockEntity.class, (AttachCapabilitiesEvent<net.minecraft.world.level.block.entity.BlockEntity> event) -> {
             BlockEntity entity = event.getObject();
             var block = entity.getBlockState().getBlock();
             if (!Capabilities.Item.BLOCK.isProvidedFor(block) && !Capabilities.Fluid.BLOCK.isProvidedFor(block) && !Capabilities.Energy.BLOCK.isProvidedFor(block)) return;
@@ -48,7 +48,7 @@ final class Exposed {
             event.addCapability(ID, storage);
             event.addListener(storage::invalidate);
         });
-        AttachCapabilitiesEvent.ItemStacks.BUS.addListener(event -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addGenericListener(net.minecraft.world.item.ItemStack.class, (AttachCapabilitiesEvent<net.minecraft.world.item.ItemStack> event) -> {
             ItemStack stack = event.getObject();
             var item = stack.getItem();
             if (Capabilities.Item.ITEM.providedItems().contains(item) || Capabilities.Fluid.ITEM.providedItems().contains(item) || Capabilities.Energy.ITEM.providedItems().contains(item)) event.addCapability(ID, new Stacks(stack));

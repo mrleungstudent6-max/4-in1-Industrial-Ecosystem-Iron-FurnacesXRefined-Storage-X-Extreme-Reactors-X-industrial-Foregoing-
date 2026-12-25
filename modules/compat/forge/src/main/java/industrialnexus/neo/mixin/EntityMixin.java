@@ -9,8 +9,9 @@ import industrialnexus.neo.ext.IEntityExt;
 import industrialnexus.neo.neoforge.common.NeoForge;
 import industrialnexus.neo.neoforge.event.entity.EntityMountEvent;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.TagValueInput;
+import industrialnexus.storage.TagValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -35,10 +36,10 @@ public abstract class EntityMixin implements IEntityExt, DropCapture {
     public @Nullable Collection<ItemEntity> nexus$capture(@Nullable Collection<ItemEntity> into) { return ((IForgeEntity) this).captureDrops(into); }
 
     @Inject(method = "saveWithoutId", at = @At("TAIL"))
-    private void nexus$save(ValueOutput output, CallbackInfo info) { if (nexus$data != null) nexus$data.save(output); }
+    private void nexus$save(CompoundTag tag, CallbackInfoReturnable<CompoundTag> info) { if (nexus$data != null) nexus$data.save(TagValueOutput.create(((Entity) (Object) this).registryAccess(), tag)); }
 
     @Inject(method = "load", at = @At("TAIL"))
-    private void nexus$load(ValueInput input, CallbackInfo info) { nexus$data().load(input); }
+    private void nexus$load(CompoundTag tag, CallbackInfo info) { nexus$data().load(TagValueInput.create(((Entity) (Object) this).registryAccess(), tag)); }
 
     @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;Z)Z", at = @At("HEAD"), cancellable = true)
     private void nexus$mount(Entity vehicle, boolean force, CallbackInfoReturnable<Boolean> info) {

@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.amount;
 
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -8,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.support.Sprites.ICON_SIZE;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class ActionButton extends Button {
     @Nullable
@@ -28,7 +28,7 @@ public class ActionButton extends Button {
                                 final float partialTicks) {
         super.renderWidget(graphics, mouseX, mouseY, partialTicks);
         if (icon != null) {
-            graphics.blitSprite(GUI_TEXTURED, icon.getSprite(), getX() + 4, getY() + 4, ICON_SIZE, ICON_SIZE);
+            graphics.blitSprite(RenderType::guiTextured, icon.getSprite(), getX() + 4, getY() + 4, ICON_SIZE, ICON_SIZE);
         }
     }
 

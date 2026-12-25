@@ -29,7 +29,7 @@ public class ClientSetup {
 
     public static void renderLayers() {
         ItemBlockRenderTypes.setRenderLayer(Registration.CRYSTAL_FURNACE.get(),
-                net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+                net.minecraft.client.renderer.RenderType.cutout());
     }
 
     public static void init(final RegisterMenuScreensEvent event) {

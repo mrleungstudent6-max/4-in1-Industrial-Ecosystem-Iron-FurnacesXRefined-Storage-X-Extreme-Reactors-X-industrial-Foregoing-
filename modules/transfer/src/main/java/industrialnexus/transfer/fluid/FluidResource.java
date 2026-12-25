@@ -216,7 +216,7 @@ public final class FluidResource implements DataComponentHolderResource<Fluid> {
 
     @Override
     public DataComponentMap getComponents() {
-        return innerStack.immutableComponents();
+        return innerStack.getComponents();
     }
 
     @Override

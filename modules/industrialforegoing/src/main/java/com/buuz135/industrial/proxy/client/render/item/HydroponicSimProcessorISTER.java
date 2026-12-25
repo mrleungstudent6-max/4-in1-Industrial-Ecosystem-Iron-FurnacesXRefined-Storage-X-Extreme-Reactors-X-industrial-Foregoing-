@@ -32,11 +32,9 @@ public record HydroponicSimProcessorISTER(ItemModel base) implements ItemModel {
             } else {
                 var preview = new ItemStackRenderState();
                 resolver.updateForTopItem(preview, crop, context, level, owner, seed);
-                output.appendModelIdentityElement(crop);
                 output.newLayer().setupSpecialModel(new CropPreview(), preview);
             }
         }
-        output.setAnimated();
     }
 
     private static class CropPreview implements net.minecraft.client.renderer.special.SpecialModelRenderer<ItemStackRenderState> {
@@ -49,10 +47,6 @@ public record HydroponicSimProcessorISTER(ItemModel base) implements ItemModel {
             pose.scale(0.5F, 0.5F, 0.5F);
             state.render(pose, buffers, light, overlay);
             pose.popPose();
-        }
-
-        @Override
-        public void getExtents(java.util.Set<org.joml.Vector3f> output) {
         }
 
         @Override

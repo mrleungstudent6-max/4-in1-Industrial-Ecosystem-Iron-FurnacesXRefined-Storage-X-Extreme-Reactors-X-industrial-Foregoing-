@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.util;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.Preview;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.TreePreview;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
@@ -20,7 +21,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -100,17 +100,17 @@ public final class ClientPlatformUtil {
     }
 
     public static void renderSlotHighlightBack(final GuiGraphics graphics, final int x, final int y) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, x - 4, y - 4, 24, 24);
+        graphics.blitSprite(RenderType::guiTextured, SLOT_HIGHLIGHT_BACK_SPRITE, x - 4, y - 4, 24, 24);
     }
 
     public static void renderSlotHighlightFront(final GuiGraphics graphics, final int x, final int y) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, x - 4, y - 4, 24, 24);
+        graphics.blitSprite(RenderType::guiTextured, SLOT_HIGHLIGHT_FRONT_SPRITE, x - 4, y - 4, 24, 24);
     }
 
     public static void renderButtonBackground(final GuiGraphics graphics, final AbstractWidget button) {
         final String name = !button.active ? "widget/button_disabled"
             : button.isHoveredOrFocused() ? "widget/button_highlighted" : "widget/button";
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ResourceLocation.withDefaultNamespace(name),
+        graphics.blitSprite(RenderType::guiTextured, ResourceLocation.withDefaultNamespace(name),
             button.getX(), button.getY(), button.getWidth(), button.getHeight());
     }
 

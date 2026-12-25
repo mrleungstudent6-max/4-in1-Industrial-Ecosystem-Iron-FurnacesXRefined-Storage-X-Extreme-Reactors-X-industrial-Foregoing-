@@ -16,13 +16,14 @@
 
 package ironfurnaces.tileentity;
 
+import industrialnexus.storage.TagValueInput;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.Nameable;
@@ -34,9 +35,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.TagValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 
 import javax.annotation.Nullable;
 
@@ -54,15 +55,14 @@ public abstract class TileEntityInventory extends BlockEntity implements ITileIn
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        ProblemReporter.Collector reporter = new ProblemReporter.Collector();
-        TagValueOutput output = TagValueOutput.createWithContext(reporter, provider);
+        TagValueOutput output = TagValueOutput.create(provider);
         saveAdditional(output);
         return output.buildResult();
     }
 
     @Override
-    public void onDataPacket(Connection connection, ValueInput valueInput) {
-        loadAdditional(valueInput);
+    public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+        loadAdditional(TagValueInput.create(registries, packet.getTag()));
         setChanged();
         if (level != null) {
             level.markAndNotifyBlock(worldPosition, level.getChunkAt(worldPosition), level.getBlockState(worldPosition).getBlock().defaultBlockState(), level.getBlockState(worldPosition), 2, 3);
@@ -78,22 +78,30 @@ public abstract class TileEntityInventory extends BlockEntity implements ITileIn
 
 
     @Override
+    protected final void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        loadAdditional(TagValueInput.create(registries, tag));
+    }
+
     public void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
         this.inventory = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(input, this.inventory);
+        ContainerHelper.loadAllItems(input.tag(), this.inventory, input.lookup());
         HolderLookup.Provider provider = this.level != null ? this.level.registryAccess() : RegistryAccess.EMPTY;
         input.read("CustomName", ComponentSerialization.CODEC).ifPresent(n -> this.name = n);
     }
 
     @Override
+    protected final void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        saveAdditional(TagValueOutput.create(registries, tag));
+    }
+
     protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
         if (this.name != null) {
             HolderLookup.Provider provider = this.level != null ? this.level.registryAccess() : RegistryAccess.EMPTY;
             output.store("CustomName", ComponentSerialization.CODEC, this.name);
         }
-        ContainerHelper.saveAllItems(output, this.inventory);
+        ContainerHelper.saveAllItems(output.tag(), this.inventory, output.lookup());
     }
 
 

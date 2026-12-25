@@ -66,12 +66,12 @@ public abstract class BigItemGuiAddon extends BasicScreenAddon {
         guiGraphics.renderItem(getItemStack().copyWithCount(1), guiX + getPosX() + 1, guiY + getPosY() + 1);
 //        Lighting.turnOff();
 //        RenderSystem.enableAlphaTest();
-        guiGraphics.pose().pushMatrix();
-        guiGraphics.nextStratum();
-        guiGraphics.pose().scale(0.5f, 0.5f);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0, 0, 200);
+        guiGraphics.pose().scale(0.5f, 0.5f, 1);
         String amount = getAmountDisplay();
         guiGraphics.drawString(Minecraft.getInstance().font, ChatFormatting.DARK_GRAY + amount, (int) ((guiX + getPosX() + 16 - Minecraft.getInstance().font.width(amount) / 2f) * 2), (guiY + getPosY() + 19) * 2, 0xFFFFFF);
-        guiGraphics.pose().popMatrix();
+        guiGraphics.pose().popPose();
     }
 
     @Override

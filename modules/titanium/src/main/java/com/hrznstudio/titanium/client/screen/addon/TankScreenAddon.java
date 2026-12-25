@@ -8,6 +8,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.client.screen.addon;
 
+import net.minecraft.client.renderer.RenderType;
 import com.hrznstudio.titanium.Titanium;
 import com.hrznstudio.titanium.api.client.assets.types.ITankAsset;
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
@@ -20,7 +21,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.model.AtlasIds;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -92,7 +92,7 @@ public class TankScreenAddon extends BasicScreenAddon {
             TextureAtlasSprite sprite = screen.getMinecraft().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(still);
             int color = extensions.getTintColor(fluidStack);
             guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                RenderType::guiTextured,
                 sprite,
                 this.getPosX() + guiX + asset.getFluidRenderPadding(Direction.WEST),
                 this.getPosY() + guiY + asset.getFluidRenderPadding(Direction.UP) + (fluidStack.getFluid().is(Tags.Fluids.GASEOUS) ? 0 : (area.height - topBottomPadding) - offset),

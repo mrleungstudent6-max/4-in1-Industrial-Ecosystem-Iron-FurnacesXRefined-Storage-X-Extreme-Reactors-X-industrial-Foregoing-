@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.widget;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
 import com.refinedmods.refinedstorage.common.support.tooltip.HelpClientTooltipComponent;
 
@@ -17,7 +18,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
 
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 // A custom checkbox so that we can change the font color and size.
 public class CheckboxWidget extends AbstractButton {
@@ -118,7 +118,7 @@ public class CheckboxWidget extends AbstractButton {
             sprite = isFocused() ? CHECKBOX_HIGHLIGHTED_SPRITE : CHECKBOX_SPRITE;
         }
         final int color = ARGB.white(alpha);
-        graphics.blitSprite(GUI_TEXTURED, sprite, getX(), getY(), size.widthHeight, size.widthHeight, color);
+        graphics.blitSprite(RenderType::guiTextured, sprite, getX(), getY(), size.widthHeight, size.widthHeight, color);
         final int textX = getX() + size.widthHeight + CHECKBOX_TEXT_SPACING;
         final int textY = (getY() + (height >> 1)) - (9 >> 1);
         marquee.render(graphics, textX, textY, minecraft.font, isHovered, partialTicks);

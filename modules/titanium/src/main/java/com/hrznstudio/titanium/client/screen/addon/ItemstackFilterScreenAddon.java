@@ -69,7 +69,7 @@ public class ItemstackFilterScreenAddon extends BasicScreenAddon {
                 guiGraphics.fill(filterSlot.getX() + 1, filterSlot.getY() + 1, filterSlot.getX() + 17, filterSlot.getY() + 17, -2130706433);
                 //guiGraphics.translate(0, 0, -200);
                 if (!filterSlot.getFilter().isEmpty() && Minecraft.getInstance().player.containerMenu.getCarried().isEmpty()) {
-                    guiGraphics.setComponentTooltipForNextFrame(screen.getMinecraft().font, screen.getTooltipFromItem(screen.getMinecraft(), filterSlot.getFilter()), mouseX, mouseY);
+                    guiGraphics.renderComponentTooltip(screen.getMinecraft().font, screen.getTooltipFromItem(screen.getMinecraft(), filterSlot.getFilter()), mouseX, mouseY);
                 }
             }
         }

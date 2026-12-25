@@ -5,8 +5,14 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
+// Modified for Industrial Nexus (2026-12): what is in a block falls out when it is removed.
 package com.hrznstudio.titanium.block.tile;
 
+import net.minecraft.world.level.block.Blocks;
+import com.hrznstudio.titanium.block.BasicBlock;
+import net.minecraft.world.Containers;
+import industrialnexus.storage.TagValueOutput;
+import industrialnexus.storage.TagValueInput;
 import com.hrznstudio.titanium.Titanium;
 import com.hrznstudio.titanium.block.BasicTileBlock;
 import com.hrznstudio.titanium.nbthandler.NBTManager;
@@ -24,8 +30,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 
 import javax.annotation.Nonnull;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -73,15 +79,23 @@ public class BasicTile<T extends BasicTile<T>> extends BlockEntity implements IS
 
     // BlockEntity.Read
     @Override
+    protected final void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        loadAdditional(TagValueInput.create(registries, tag));
+    }
+
     protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
         input.read("TitaniumData", CompoundTag.CODEC)
             .ifPresent(compound -> NBTManager.getInstance().readTileEntity(this, input.lookup(), compound));
     }
 
     @Override
+    protected final void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        saveAdditional(TagValueOutput.create(registries, tag));
+    }
+
     protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
         CompoundTag compoundTag = new CompoundTag();
         NBTManager.getInstance().writeTileEntity(this, compoundTag);
         output.store("TitaniumData", CompoundTag.CODEC, compoundTag);
@@ -135,5 +149,14 @@ public class BasicTile<T extends BasicTile<T>> extends BlockEntity implements IS
 
     public BasicTileBlock<T> getBasicTileBlock() {
         return basicTileBlock;
+    }
+
+    /** What is in the block falls out here: when the neighbors are told, the block entity is gone already. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (this.level != null && state.getBlock() instanceof BasicBlock block) {
+            Containers.dropContents(this.level, pos, block.getDynamicDrops(state, this.level, pos, Blocks.AIR.defaultBlockState(), false));
+        }
     }
 }

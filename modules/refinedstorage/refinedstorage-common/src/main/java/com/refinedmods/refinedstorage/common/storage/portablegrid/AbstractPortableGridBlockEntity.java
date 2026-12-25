@@ -1,5 +1,7 @@
 package com.refinedmods.refinedstorage.common.storage.portablegrid;
 
+import industrialnexus.storage.TagValueOutput;
+import industrialnexus.storage.TagValueInput;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyStorage;
 import com.refinedmods.refinedstorage.api.network.impl.energy.EnergyStorageImpl;
 import com.refinedmods.refinedstorage.common.Platform;
@@ -50,8 +52,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -161,6 +163,11 @@ public abstract class AbstractPortableGridBlockEntity extends BlockEntity
     }
 
     @Override
+    protected final void loadAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        loadAdditional(TagValueInput.create(registries, tag));
+    }
+
     protected void loadAdditional(final ValueInput input) {
         fromClientTag(input);
         readDiskInventory(input, diskInventory);
@@ -170,12 +177,11 @@ public abstract class AbstractPortableGridBlockEntity extends BlockEntity
         if (wasPlacedDismantled) {
             initialize(level);
         }
-        super.loadAdditional(input);
     }
 
     @Override
     public void readConfiguration(final ValueInput input) {
-        this.customName = parseCustomNameSafe(input, TAG_CUSTOM_NAME);
+        this.customName = parseCustomNameSafe(input.tag().get(TAG_CUSTOM_NAME), input.lookup());
         this.redstoneMode = input.getInt(TAG_REDSTONE_MODE)
             .map(RedstoneModeSettings::getRedstoneMode)
             .orElse(RedstoneMode.IGNORE);
@@ -198,8 +204,12 @@ public abstract class AbstractPortableGridBlockEntity extends BlockEntity
     }
 
     @Override
+    protected final void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        saveAdditional(TagValueOutput.create(registries, tag));
+    }
+
     protected void saveAdditional(final ValueOutput output) {
-        super.saveAdditional(output);
         storeDiskInventory(output, diskInventory);
         ItemBlockEnergyStorage.store(output, energyStorage.getStored());
         writeConfiguration(output);

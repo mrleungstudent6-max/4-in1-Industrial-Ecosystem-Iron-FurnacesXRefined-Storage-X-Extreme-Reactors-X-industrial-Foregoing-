@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.patterngrid;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.support.widget.CustomButton;
 
 import java.util.function.Consumer;
@@ -13,7 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 class PatternTypeButton extends CustomButton {
     private static final ItemStack CRAFTING_ICON = Items.CRAFTING_TABLE.getDefaultInstance();
@@ -50,7 +50,7 @@ class PatternTypeButton extends CustomButton {
     public void renderWidget(final GuiGraphics graphics, final int x, final int y,
                                 final float partialTicks) {
         final ResourceLocation location = sprites.get(isActive(), isHovered() || selected);
-        graphics.blitSprite(GUI_TEXTURED, location, getX(), getY(), width, height);
+        graphics.blitSprite(RenderType::guiTextured, location, getX(), getY(), width, height);
         graphics.renderItem(icon, getX(), getY());
     }
 

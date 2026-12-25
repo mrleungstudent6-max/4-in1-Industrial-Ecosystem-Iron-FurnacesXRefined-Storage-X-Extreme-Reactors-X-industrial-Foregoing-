@@ -378,7 +378,7 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
     }
 
     @Override
-    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+    protected void loadAdditional(industrialnexus.storage.ValueInput input) {
         super.loadAdditional(input);
         if (multiInventoryComponent != null) multiInventoryComponent.rebuildCapability(FacingUtil.Sideness.values());
         if (multiTankComponent != null) multiTankComponent.rebuildCapability(FacingUtil.Sideness.values());

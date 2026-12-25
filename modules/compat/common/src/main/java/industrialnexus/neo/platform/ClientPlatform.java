@@ -2,7 +2,7 @@ package industrialnexus.neo.platform;
 
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.RenderType;
 import industrialnexus.neo.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import industrialnexus.neo.neoforge.client.model.standalone.StandaloneModelKey;
 import org.jspecify.annotations.Nullable;
@@ -14,9 +14,9 @@ public interface ClientPlatform {
     /** How a fluid of any mod looks. */
     IClientFluidTypeExtensions fluid(Fluid fluid);
 
-    void renderLayer(Block block, ChunkSectionLayer layer);
+    void renderLayer(Block block, RenderType layer);
 
-    void renderLayer(Fluid fluid, ChunkSectionLayer layer);
+    void renderLayer(Fluid fluid, RenderType layer);
 
     static ClientPlatform get() { return Holder.INSTANCE; }
 

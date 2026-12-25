@@ -13,6 +13,7 @@ sourceSets.main {
 loom { accessWidenerPath = file("$root/refinedstorage-fabric/src/main/resources/refinedstorage.accesswidener") }
 
 dependencies {
+    compileOnly project(path: ':compat', configuration: 'namedElements') // industrialnexus.storage
     compileOnly 'org.apiguardian:apiguardian-api:1.1.2'
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     modImplementation "maven.modrinth:cloth-config:${cloth_config_version}"

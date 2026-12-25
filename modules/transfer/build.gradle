@@ -5,10 +5,13 @@ version = nexus_version
 
 neoForge { version = neo_version }
 
+// How the bundled mods save data, which is the same for all loaders.
+sourceSets.main.java.srcDir '../storage/src/main/java'
+
 jar { from(['LICENSE-LGPL-2.1.txt', 'NOTICE.md']) { into 'META-INF' } }
 
 processResources {
-    def props = [version: version, neo_version: '21.8.57', minecraft_version: minecraft_version]
+    def props = [version: version, neo_version: '21.5.101', minecraft_version: minecraft_version]
     inputs.properties props
     filesMatching('META-INF/neoforge.mods.toml') { expand props }
 }

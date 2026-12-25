@@ -10,8 +10,8 @@ import com.refinedmods.refinedstorage.common.support.RedstoneMode;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 
 public final class StorageConfigurationContainerImpl implements StorageConfigurationContainer {
     private static final String TAG_INSERT_PRIORITY = "pri";

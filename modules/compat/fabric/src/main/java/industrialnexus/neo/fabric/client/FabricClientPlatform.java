@@ -7,10 +7,10 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.RenderType;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import industrialnexus.neo.neoforge.fluids.FluidStack;
 import industrialnexus.neo.neoforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -36,10 +36,10 @@ public final class FabricClientPlatform implements ClientPlatform {
     public IClientFluidTypeExtensions fluid(Fluid fluid) { return new Look(fluid); }
 
     @Override
-    public void renderLayer(Block block, ChunkSectionLayer layer) { BlockRenderLayerMap.putBlock(block, layer); }
+    public void renderLayer(Block block, RenderType layer) { BlockRenderLayerMap.INSTANCE.putBlock(block, layer); }
 
     @Override
-    public void renderLayer(Fluid fluid, ChunkSectionLayer layer) { BlockRenderLayerMap.putFluid(fluid, layer); }
+    public void renderLayer(Fluid fluid, RenderType layer) { BlockRenderLayerMap.INSTANCE.putFluid(fluid, layer); }
 
     /** The look of a fluid as its mod told Fabric. */
     private record Look(Fluid fluid) implements IClientFluidTypeExtensions {

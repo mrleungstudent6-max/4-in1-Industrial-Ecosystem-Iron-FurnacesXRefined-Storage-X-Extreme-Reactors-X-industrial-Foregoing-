@@ -12,7 +12,7 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createId
 
 public final class RenderTypes {
     private static final RenderPipeline DISK_LEDS_PIPELINE = RenderPipeline
-        .builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
+        .builder(RenderPipelines.MATRICES_COLOR_SNIPPET)
         .withLocation(createIdentifier("pipeline/disk_leds"))
         .withVertexShader("core/position_color")
         .withFragmentShader("core/position_color")

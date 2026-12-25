@@ -124,7 +124,7 @@ public class WorkingAreaTESR implements BlockEntityRenderer<IndustrialAreaWorkin
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(IndustrialAreaWorkingTile tile) {
         return true;
     }
 

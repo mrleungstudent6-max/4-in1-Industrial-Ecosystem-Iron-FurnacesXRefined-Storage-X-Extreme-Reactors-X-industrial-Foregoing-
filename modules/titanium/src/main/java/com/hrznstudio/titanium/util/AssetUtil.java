@@ -8,10 +8,10 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.hrznstudio.titanium.util;
 
+import net.minecraft.client.renderer.RenderType;
 import com.hrznstudio.titanium.api.client.IAsset;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 
 import java.awt.*;
@@ -31,11 +31,11 @@ public class AssetUtil {
     }
 
     public static void blit(GuiGraphics guiGraphics, ResourceLocation texture, int x, int y, float u, float v, int width, int height) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, 256, 256);
+        guiGraphics.blit(RenderType::guiTextured, texture, x, y, u, v, width, height, 256, 256);
     }
 
     public static void blit(GuiGraphics guiGraphics, ResourceLocation texture, int x, int y, float u, float v, int width, int height, int color) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, 256, 256, color);
+        guiGraphics.blit(RenderType::guiTextured, texture, x, y, u, v, width, height, 256, 256, color);
     }
 
     public static int color(float red, float green, float blue, float alpha) {

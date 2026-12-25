@@ -1,12 +1,12 @@
 package industrialnexus.neo.ext;
 
 import industrialnexus.neo.neoforge.attachment.AttachmentType;
-import industrialnexus.neo.neoforge.common.util.ValueIOSerializable;
+import industrialnexus.storage.ValueIOSerializable;
 import industrialnexus.neo.neoforge.registries.NeoForgeRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import industrialnexus.storage.ValueInput;
+import industrialnexus.storage.ValueOutput;
 
 import java.util.IdentityHashMap;
 import java.util.Map;

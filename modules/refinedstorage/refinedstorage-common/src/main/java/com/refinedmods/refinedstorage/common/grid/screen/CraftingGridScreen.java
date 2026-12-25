@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.grid.screen;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.content.KeyMappings;
 import com.refinedmods.refinedstorage.common.grid.AbstractCraftingGridContainerMenu;
@@ -29,7 +30,6 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridContainerMenu> {
     private static final ResourceLocation TEXTURE = createIdentifier("textures/gui/crafting_grid.png");
@@ -96,7 +96,7 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
                 continue;
             }
             graphics.blitSprite(
-                GUI_TEXTURED,
+                RenderType::guiTextured,
                 CRAFTING_MATRIX_FILTERING_SLOT_HIGHLIGHT,
                 leftPos + slot.x - 1,
                 topPos + slot.y - 1,
@@ -222,7 +222,7 @@ public class CraftingGridScreen extends AbstractGridScreen<AbstractCraftingGridC
                 "gui",
                 "crafting_grid.press_shift_" + key + "_to_only_show_items_used_in_crafting"
             )));
-            graphics.renderTooltip(font, processedLines, x, y, DefaultTooltipPositioner.INSTANCE, null);
+            graphics.renderTooltipInternal(font, processedLines, x, y, DefaultTooltipPositioner.INSTANCE, null);
             return;
         }
         super.renderTooltip(graphics, x, y);

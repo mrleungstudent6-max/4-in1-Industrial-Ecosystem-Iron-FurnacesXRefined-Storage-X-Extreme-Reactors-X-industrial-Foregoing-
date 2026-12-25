@@ -23,10 +23,10 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.gui.component.custom;
 
+import net.minecraft.client.renderer.RenderType;
 import com.buuz135.industrial.api.conveyor.gui.PositionedGuiComponent;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -61,7 +61,7 @@ public class TextureGuiComponent extends PositionedGuiComponent {
 
     @Override
     public void drawGuiBackgroundLayer(GuiGraphics guiGraphics, int guiX, int guiY, double mouseX, double mouseY) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, guiX + getXPos(), guiY + getYPos(), textureX, textureY, getXSize(), getYSize(), 256, 256);
+        guiGraphics.blit(RenderType::guiTextured, resourceLocation, guiX + getXPos(), guiY + getYPos(), textureX, textureY, getXSize(), getYSize(), 256, 256);
     }
 
     @Override

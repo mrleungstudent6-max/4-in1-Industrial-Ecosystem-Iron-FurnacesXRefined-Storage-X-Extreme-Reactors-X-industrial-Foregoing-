@@ -23,6 +23,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.gui.component.custom;
 
+import net.minecraft.client.renderer.RenderType;
 import com.buuz135.industrial.api.conveyor.gui.PositionedGuiComponent;
 import com.buuz135.industrial.proxy.block.filter.RegulatorFilter;
 import com.buuz135.industrial.utils.IFAttachments;
@@ -33,7 +34,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -103,16 +103,16 @@ public abstract class RegulatorFilterGuiComponent extends PositionedGuiComponent
             for (int x = 0; x < getXSize(); x++) {
                 int posX = guiX + getXPos() + x * 18;
                 int posY = guiY + getXPos() + i * 18;
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_TEXTURE, posX, posY, 176, 0, 18, 18, 256, 256); //blit
+                guiGraphics.blit(RenderType::guiTextured, BG_TEXTURE, posX, posY, 176, 0, 18, 18, 256, 256); //blit
                 if (!getFilter().getFilterSlots()[pos].getStack().isEmpty()) {
                     guiGraphics.renderItem(getFilter().getFilterSlots()[pos].getStack(), posX + 1, posY + 1);
                     if (isRegulator()) {
-                        guiGraphics.pose().pushMatrix();
-                        guiGraphics.nextStratum();
-                        guiGraphics.pose().scale(0.5f, 0.5f);
+                        guiGraphics.pose().pushPose();
+                        guiGraphics.pose().translate(0, 0, 200);
+                        guiGraphics.pose().scale(0.5f, 0.5f, 1);
                         String amount = getFilter().getFilterSlots()[pos].getAmount() + "";
                         guiGraphics.drawString(Minecraft.getInstance().font, ChatFormatting.WHITE + amount, (int) ((posX + 17 - Minecraft.getInstance().font.width(amount) / 2f) * 2), (posY + 13) * 2, 0xFFFFFF);
-                        guiGraphics.pose().popMatrix();
+                        guiGraphics.pose().popPose();
                     }
                 }
                 ++pos;

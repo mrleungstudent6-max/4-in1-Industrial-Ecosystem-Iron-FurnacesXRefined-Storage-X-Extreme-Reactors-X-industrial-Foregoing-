@@ -12,8 +12,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.fog.FogData;
-import net.minecraft.client.renderer.fog.environment.FogEnvironment;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -173,18 +171,6 @@ public interface IClientFluidTypeExtensions {
     default Vector4f modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darkenWorldAmount, Vector4f fluidFogColor) {
         return fluidFogColor;
     }
-
-    /**
-     * Modifies how the fog is currently being rendered when the camera is
-     * within a fluid.
-     *
-     * @param camera         the camera instance
-     * @param environment    the type of fog being rendered
-     * @param renderDistance the render distance of the client
-     * @param partialTick    the delta time of where the current frame is within a tick
-     * @param fogData        the parameters to use for rendering the fog, this object can be modified.
-     */
-    default void modifyFogRender(Camera camera, @Nullable FogEnvironment environment, float renderDistance, float partialTick, FogData fogData) {}
 
     /* Level-Based Accessors */
 

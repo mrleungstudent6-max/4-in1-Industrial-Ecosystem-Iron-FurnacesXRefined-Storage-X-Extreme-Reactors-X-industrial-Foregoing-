@@ -23,11 +23,11 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.gui.component;
 
+import net.minecraft.client.renderer.RenderType;
 import com.hrznstudio.titanium.client.screen.addon.BasicScreenAddon;
 import com.hrznstudio.titanium.client.screen.asset.IAssetProvider;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -68,7 +68,7 @@ public class TextureScreenAddon extends BasicScreenAddon {
 
     @Override
     public void drawBackgroundLayer(GuiGraphics guiGraphics, Screen screen, IAssetProvider iAssetProvider, int guiX, int guiY, int mouseX, int mouseY, float partialTicks) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, guiX + getPosX(), guiY + getPosY(), textureX, textureY, getXSize(), getYSize(), 256, 256);
+        guiGraphics.blit(RenderType::guiTextured, resourceLocation, guiX + getPosX(), guiY + getPosY(), textureX, textureY, getXSize(), getYSize(), 256, 256);
 
     }
 

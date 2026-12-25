@@ -7,9 +7,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -73,7 +71,7 @@ public class BlockColorMap<T extends Block & BlockItemProvider<I>, I extends Blo
         level.setBlock(pos, getNewState(newBlock, state), Block.UPDATE_ALL | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS);
         final BlockEntity changed = level.getBlockEntity(pos);
         if (tag != null && changed != null && changed != old) {
-            changed.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
+            changed.loadCustomOnly(tag, level.registryAccess());
             changed.setChanged();
             level.sendBlockUpdated(pos, changed.getBlockState(), changed.getBlockState(), Block.UPDATE_ALL);
         }

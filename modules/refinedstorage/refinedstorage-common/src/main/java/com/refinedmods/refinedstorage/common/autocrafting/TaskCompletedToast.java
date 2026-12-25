@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceRendering;
@@ -15,7 +16,6 @@ import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class TaskCompletedToast implements Toast {
     private static final ResourceLocation SPRITE = createIdentifier("autocrafting_task_completed_toast");
@@ -55,7 +55,7 @@ public class TaskCompletedToast implements Toast {
 
     @Override
     public void render(final GuiGraphics graphics, final Font font, final long l) {
-        graphics.blitSprite(GUI_TEXTURED, SPRITE, 0, 0, width(), height());
+        graphics.blitSprite(RenderType::guiTextured, SPRITE, 0, 0, width(), height());
         rendering.render(resource, graphics, 8, 8);
         graphics.drawString(font, TITLE, 8 + 18 + MARGIN, 7, 0xFFFFA500);
         graphics.drawString(font, resourceTitle, 8 + 18 + MARGIN, 7 + 2 + 9, 0xFFFFFFFF);

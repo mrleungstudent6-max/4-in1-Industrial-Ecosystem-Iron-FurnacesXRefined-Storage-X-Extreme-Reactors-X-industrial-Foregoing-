@@ -5,7 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.8.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.5.
 package com.hrznstudio.titanium.network;
 
 import net.minecraft.core.BlockPos;
@@ -61,17 +61,10 @@ public class NetworkHandler {
                     throw new RuntimeException(e);
                 }
             });
-        registrar.add(reg -> {
-            try {
-                reg.playBidirectional(type, codec, (payload, context) -> payload.message.handleServerMessage(context),
-                    (payload, context) -> payload.message.handleClientMessage(context));
-            } catch (NoSuchMethodError e) { // The NeoForge for Minecraft 1.21.6 has one handler for both sides.
-                reg.playBidirectional(type, codec, (payload, context) -> {
-                    if (context.flow().isServerbound()) payload.message.handleServerMessage(context);
-                    else payload.message.handleClientMessage(context);
-                });
-            }
-        });
+        registrar.add(reg -> reg.playBidirectional(type, codec, (payload, context) -> {
+            if (context.flow().isServerbound()) payload.message.handleServerMessage(context);
+            else payload.message.handleClientMessage(context);
+        }));
     }
 
     public void sendToServer(Message message) {

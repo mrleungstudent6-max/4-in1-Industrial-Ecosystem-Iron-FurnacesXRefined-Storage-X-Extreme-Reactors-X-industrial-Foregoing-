@@ -50,23 +50,23 @@ public final class ForgeMain {
     private boolean registered, ready;
 
     public ForgeMain(FMLJavaModLoadingContext context) {
-        var bus = context.getModBusGroup();
+        var bus = context.getModEventBus();
         ModLoader.construct();
-        RegisterEvent.getBus(bus).addListener(this::register);
+        on(bus, RegisterEvent.class, this::register);
         world(bus);
         players();
         server();
         if (Services.PLATFORM.isClient()) {
             industrialnexus.neo.forge.client.ForgeClient.init(bus);
             // Forge sets mods up while the resources already load, but the models need what the bundled mods set up. This event comes just before.
-            AddPackFindersEvent.getBus(bus).addListener(event -> {
+            on(bus, AddPackFindersEvent.class, event -> {
                 if (event.getPackType() != PackType.CLIENT_RESOURCES || ready) return;
                 ready = true;
                 setup();
                 industrialnexus.neo.forge.client.ForgeClient.setup();
             });
         } else {
-            FMLCommonSetupEvent.getBus(bus).addListener(event -> event.enqueueWork(ForgeMain::setup));
+            on(bus, FMLCommonSetupEvent.class, event -> event.enqueueWork(ForgeMain::setup));
         }
     }
 
@@ -91,35 +91,45 @@ public final class ForgeMain {
         if (event.getRegistryKey().equals(ForgeRegistries.Keys.FLUID_TYPES)) FluidTypes.register();
     }
 
-    private static void world(net.minecraftforge.eventbus.api.bus.BusGroup bus) {
-        TickEvent.ServerTickEvent.Pre.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ServerTickEvent.Pre(e::haveTime, e.getServer())); });
-        TickEvent.ServerTickEvent.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ServerTickEvent.Post(e::haveTime, e.getServer())); });
-        TickEvent.LevelTickEvent.Pre.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new LevelTickEvent.Pre(e::haveTime, e.level)); });
-        TickEvent.LevelTickEvent.Post.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new LevelTickEvent.Post(e::haveTime, e.level)); });
-        net.minecraftforge.event.level.LevelEvent.Unload.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new LevelEvent.Unload(e.getLevel())); });
-        net.minecraftforge.event.TagsUpdatedEvent.BUS.addListener(e -> {
+    public static <T extends net.minecraftforge.eventbus.api.Event> void on(net.minecraftforge.eventbus.api.IEventBus bus, Class<T> type, java.util.function.Consumer<T> listener) {
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, type, listener);
+    }
+
+    public static <T extends net.minecraftforge.eventbus.api.Event> void on(Class<T> type, java.util.function.Consumer<T> listener) { on(net.minecraftforge.common.MinecraftForge.EVENT_BUS, type, listener); }
+
+    private static void world(net.minecraftforge.eventbus.api.IEventBus bus) {
+        on(TickEvent.ServerTickEvent.Pre.class, e -> { NeoForge.EVENT_BUS.post(new ServerTickEvent.Pre(e::haveTime, e.getServer())); });
+        on(TickEvent.ServerTickEvent.Post.class, e -> { NeoForge.EVENT_BUS.post(new ServerTickEvent.Post(e::haveTime, e.getServer())); });
+        on(TickEvent.LevelTickEvent.Pre.class, e -> { NeoForge.EVENT_BUS.post(new LevelTickEvent.Pre(e::haveTime, e.level)); });
+        on(TickEvent.LevelTickEvent.Post.class, e -> { NeoForge.EVENT_BUS.post(new LevelTickEvent.Post(e::haveTime, e.level)); });
+        on(net.minecraftforge.event.level.LevelEvent.Unload.class, e -> { NeoForge.EVENT_BUS.post(new LevelEvent.Unload(e.getLevel())); });
+        on(net.minecraftforge.event.TagsUpdatedEvent.class, e -> {
             NeoForge.EVENT_BUS.post(new TagsUpdatedEvent(e.getRegistryAccess(), e.getUpdateCause() == net.minecraftforge.event.TagsUpdatedEvent.UpdateCause.CLIENT_PACKET_RECEIVED, ServerLifecycleHooks.getCurrentServer() != null));
         });
-        net.minecraftforge.event.RegisterCommandsEvent.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new RegisterCommandsEvent(e.getDispatcher(), e.getCommandSelection(), e.getBuildContext())); });
-        net.minecraftforge.event.BuildCreativeModeTabContentsEvent.getBus(bus).addListener(e -> { ModLoader.post(new BuildCreativeModeTabContentsEvent(e.getTabKey(), e.getParameters(), e)); });
+        on(net.minecraftforge.event.RegisterCommandsEvent.class, e -> { NeoForge.EVENT_BUS.post(new RegisterCommandsEvent(e.getDispatcher(), e.getCommandSelection(), e.getBuildContext())); });
+        on(bus, net.minecraftforge.event.BuildCreativeModeTabContentsEvent.class, e -> { ModLoader.post(new BuildCreativeModeTabContentsEvent(e.getTabKey(), e.getParameters(), e)); });
     }
 
     private static InteractionResult stopped(InteractionResult result) { return result == InteractionResult.PASS ? InteractionResult.FAIL : result; }
 
     private static void players() {
-        BlockEvent.BreakEvent.BUS.addListener(e -> e.getLevel() instanceof Level level && NeoForge.EVENT_BUS.post(new industrialnexus.neo.neoforge.event.level.BlockEvent.BreakEvent(level, e.getPos(), e.getState(), e.getPlayer())).isCanceled());
-        net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock.BUS.addListener(e -> {
+        on(BlockEvent.BreakEvent.class, e -> { if (e.getLevel() instanceof Level level && NeoForge.EVENT_BUS.post(new industrialnexus.neo.neoforge.event.level.BlockEvent.BreakEvent(level, e.getPos(), e.getState(), e.getPlayer())).isCanceled()) e.setCanceled(true); });
+        on(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, e -> {
             var event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(e.getEntity(), e.getHand(), e.getPos(), e.getHitVec()));
-            if (event.isCanceled()) e.setCancellationResult(stopped(event.getCancellationResult()));
-            return event.isCanceled();
+            if (event.isCanceled()) {
+                e.setCancellationResult(stopped(event.getCancellationResult()));
+                e.setCanceled(true);
+            }
         });
-        net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific.BUS.addListener(e -> {
+        on(net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific.class, e -> {
             var event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(e.getEntity(), e.getHand(), e.getTarget()));
-            if (event.isCanceled()) e.setCancellationResult(stopped(event.getCancellationResult()));
-            return event.isCanceled();
+            if (event.isCanceled()) {
+                e.setCancellationResult(stopped(event.getCancellationResult()));
+                e.setCanceled(true);
+            }
         });
-        net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(e.getEntity())); });
-        net.minecraftforge.event.OnDatapackSyncEvent.BUS.addListener(e -> {
+        on(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent.class, e -> { NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(e.getEntity())); });
+        on(net.minecraftforge.event.OnDatapackSyncEvent.class, e -> {
             OnDatapackSyncEvent event = NeoForge.EVENT_BUS.post(new OnDatapackSyncEvent(e.getPlayerList(), e.getPlayer()));
             sync(e.getPlayerList().getServer(), event.getRecipeTypesToSend(), e.getPlayers(), e.getPlayer() != null);
         });
@@ -143,12 +153,12 @@ public final class ForgeMain {
     }
 
     private static void server() {
-        ServerAboutToStartEvent.BUS.addListener(e -> {
+        on(ServerAboutToStartEvent.class, e -> {
             ServerLifecycleHooks.setCurrentServer(e.getServer());
             ModConfig.loadAll(ModConfig.Type.SERVER);
         });
-        net.minecraftforge.event.server.ServerStartingEvent.BUS.addListener(e -> { NeoForge.EVENT_BUS.post(new ServerStartingEvent(e.getServer())); });
-        net.minecraftforge.event.server.ServerStoppedEvent.BUS.addListener(e -> {
+        on(net.minecraftforge.event.server.ServerStartingEvent.class, e -> { NeoForge.EVENT_BUS.post(new ServerStartingEvent(e.getServer())); });
+        on(net.minecraftforge.event.server.ServerStoppedEvent.class, e -> {
             NeoForge.EVENT_BUS.post(new ServerStoppedEvent(e.getServer()));
             ServerLifecycleHooks.setCurrentServer(null);
             ModConfig.unloadAll(ModConfig.Type.SERVER);

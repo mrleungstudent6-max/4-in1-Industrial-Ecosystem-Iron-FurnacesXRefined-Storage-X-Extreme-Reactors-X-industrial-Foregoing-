@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.grid.screen;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.support.tooltip.SmallText;
 
 import net.minecraft.client.gui.Font;
@@ -11,7 +12,6 @@ import net.minecraft.resources.ResourceLocation;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 class PinClientTooltipComponent implements ClientTooltipComponent {
     public static final PinClientTooltipComponent INSTANCE = new PinClientTooltipComponent();
@@ -36,16 +36,17 @@ class PinClientTooltipComponent implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderText(final GuiGraphics graphics, final Font font, final int x, final int y) {
+    public void renderText(final Font font, final int x, final int y, final org.joml.Matrix4f pose,
+                           final net.minecraft.client.renderer.MultiBufferSource.BufferSource buffer) {
         final int yOffset = SmallText.isSmall() ? 5 : 0;
         SmallText.render(
-            graphics,
             font,
             DRAG_AND_DROP_TO_PIN.getVisualOrderText(),
             x + ICON_SIZE + ICON_MARGIN - 4,
             y + yOffset,
             0xFFEF2E39,
-            true,
+            pose,
+            buffer,
             SmallText.TOOLTIP_SCALE
         );
     }
@@ -53,6 +54,6 @@ class PinClientTooltipComponent implements ClientTooltipComponent {
     @Override
     public void renderImage(final Font font, final int x, final int y, final int w, final int h,
                              final GuiGraphics graphics) {
-        graphics.blitSprite(GUI_TEXTURED, ICON, x - 2, y, ICON_SIZE, ICON_SIZE);
+        graphics.blitSprite(RenderType::guiTextured, ICON, x - 2, y, ICON_SIZE, ICON_SIZE);
     }
 }

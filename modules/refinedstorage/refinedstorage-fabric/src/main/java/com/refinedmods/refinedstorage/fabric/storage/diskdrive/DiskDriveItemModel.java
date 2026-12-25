@@ -68,7 +68,6 @@ public class DiskDriveItemModel implements ItemModel {
     public void update(final ItemStackRenderState renderState, final ItemStack stack,
                        final ItemModelResolver resolver, final ItemDisplayContext itemDisplayContext,
                        @Nullable final ClientLevel clientLevel, @Nullable final LivingEntity itemOwner, final int i) {
-        renderState.appendModelIdentityElement(this);
         final ItemStackRenderState.LayerRenderState layer = renderState.newLayer();
         modelRenderProperties.applyToLayer(layer, itemDisplayContext);
         layer.setRenderType(Sheets.translucentItemSheet());
@@ -78,7 +77,6 @@ public class DiskDriveItemModel implements ItemModel {
             return;
         }
         final List<@Nullable Item> disks = getDisks(customData.copyTag(), DISKS);
-        renderState.appendModelIdentityElement(disks);
         for (int x = 0; x < 2; ++x) {
             for (int y = 0; y < 4; ++y) {
                 final int idx = x + (y * 2);

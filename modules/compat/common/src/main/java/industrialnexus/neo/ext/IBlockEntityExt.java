@@ -12,7 +12,7 @@ public interface IBlockEntityExt {
     default void onLoad() { requestModelDataUpdate(); }
 
     /** An update packet from the server. */
-    default void onDataPacket(net.minecraft.network.Connection connection, net.minecraft.world.level.storage.ValueInput input) { self().loadWithComponents(input); }
+    default void onDataPacket(net.minecraft.network.Connection connection, net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket packet, net.minecraft.core.HolderLookup.Provider registries) { if (!packet.getTag().isEmpty()) self().loadWithComponents(packet.getTag(), registries); }
 
     default void onChunkUnloaded() {}
 

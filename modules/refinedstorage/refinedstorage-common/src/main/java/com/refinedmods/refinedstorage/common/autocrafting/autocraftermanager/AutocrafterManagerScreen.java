@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.autocraftermanager;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.autocrafting.PatternOutputRenderingScreen;
 import com.refinedmods.refinedstorage.common.support.Sprites;
@@ -29,7 +30,6 @@ import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class AutocrafterManagerScreen extends AbstractStretchingScreen<AutocrafterManagerContainerMenu>
     implements PatternOutputRenderingScreen {
@@ -126,9 +126,9 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
     }
 
     @Override
-    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        super.renderContents(graphics, mouseX, mouseY, partialTicks);
+        super.render(graphics, mouseX, mouseY, partialTicks);
         if (searchField != null) {
             searchField.render(graphics, 0, 0, 0);
         }
@@ -184,7 +184,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
                 continue;
             }
             if (!isOutOfFrame(y, topHeight, rows, rowY)) {
-                graphics.blitSprite(GUI_TEXTURED, AUTOCRAFTER_NAME, rowX, rowY, 162, ROW_SIZE);
+                graphics.blitSprite(RenderType::guiTextured, AUTOCRAFTER_NAME, rowX, rowY, 162, ROW_SIZE);
                 graphics.drawString(font, group.getName(), rowX + 4, rowY + 6, -12566464, false);
             }
             renderGroup(graphics, y, topHeight, rows, group, rowX, rowY);
@@ -205,7 +205,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
                 final int slotX = rowX + ((j % COLUMNS) * 18);
                 final int slotY = rowY + 18 + ((j / COLUMNS) * 18);
                 if (!isOutOfFrame(y, topHeight, rows, slotY)) {
-                    graphics.blitSprite(GUI_TEXTURED, Sprites.SLOT, slotX, slotY, 18, 18);
+                    graphics.blitSprite(RenderType::guiTextured, Sprites.SLOT, slotX, slotY, 18, 18);
                 }
                 ++j;
             }
@@ -218,8 +218,8 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
                                     final int y,
                                     final int topHeight,
                                     final int rows) {
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(leftPos, topPos);
+        graphics.pose().pushPose();
+        graphics.pose().translate(leftPos, topPos, 0);
         for (final Slot slot : menu.getAutocrafterSlots()) {
             if (isOutOfFrame(y, topHeight, rows, topPos + slot.y)) {
                 continue;
@@ -236,7 +236,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
                 ClientPlatformUtil.renderSlotHighlightFront(graphics, slot.x, slot.y);
             }
         }
-        graphics.pose().popMatrix();
+        graphics.pose().popPose();
     }
 
     @Override
@@ -265,7 +265,7 @@ public class AutocrafterManagerScreen extends AbstractStretchingScreen<Autocraft
             } else if (row == rows - 1) {
                 textureY = 55;
             }
-            graphics.blit(GUI_TEXTURED, getTexture(), x, y + (ROW_SIZE * row), 0, textureY, imageWidth, ROW_SIZE, 256,
+            graphics.blit(RenderType::guiTextured, getTexture(), x, y + (ROW_SIZE * row), 0, textureY, imageWidth, ROW_SIZE, 256,
                 256);
         }
     }

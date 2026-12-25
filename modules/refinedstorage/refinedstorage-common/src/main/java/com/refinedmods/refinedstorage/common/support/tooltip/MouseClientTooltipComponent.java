@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.support.tooltip;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
@@ -18,7 +19,6 @@ import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW;
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_HEIGHT;
 import static com.refinedmods.refinedstorage.common.support.Sprites.LIGHT_ARROW_WIDTH;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class MouseClientTooltipComponent implements ClientTooltipComponent {
     private static final int PADDING = 4;
@@ -84,7 +84,7 @@ public class MouseClientTooltipComponent implements ClientTooltipComponent {
                 @Override
                 public void render(final GuiGraphics graphics, final int x, final int y) {
                     graphics.renderItem(from, x, y);
-                    graphics.blitSprite(GUI_TEXTURED, LIGHT_ARROW, x + 16 + 2, y,
+                    graphics.blitSprite(RenderType::guiTextured, LIGHT_ARROW, x + 16 + 2, y,
                         LIGHT_ARROW_WIDTH, LIGHT_ARROW_HEIGHT);
                     graphics.renderItem(to, x + 16 + 2 + 22 + 2, y);
                 }
@@ -122,7 +122,7 @@ public class MouseClientTooltipComponent implements ClientTooltipComponent {
     @Override
     public void renderImage(final Font font, final int x, final int y, final int w, final int h,
                              final GuiGraphics graphics) {
-        graphics.blitSprite(GUI_TEXTURED, type.texture, x + type.leftPad, y, type.width, type.height);
+        graphics.blitSprite(RenderType::guiTextured, type.texture, x + type.leftPad, y, type.width, type.height);
         iconRenderer.render(graphics, x + 9 + PADDING, y);
         if (amount != null) {
             graphics.drawString(font, amount, x + 9 + PADDING + 16 - font.width(amount), y + 9, 0xFFFFFFFF, true);

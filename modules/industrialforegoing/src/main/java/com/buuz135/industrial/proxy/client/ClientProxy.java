@@ -65,7 +65,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -98,7 +98,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelBaker;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -113,7 +113,7 @@ import java.util.*;
 public class ClientProxy extends CommonProxy {
 
     public static final ResourceLocation CAT_EARS_MODEL_ID = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/catears");
-    public static final StandaloneModelKey<BlockStateModel> CAT_EARS_MODEL = new StandaloneModelKey<>(CAT_EARS_MODEL_ID::toString);
+    public static final StandaloneModelKey<BlockStateModel> CAT_EARS_MODEL = new StandaloneModelKey<>(CAT_EARS_MODEL_ID);
     public static final Map<ResourceLocation, StandaloneModelKey<BlockModelPart>> CONVEYOR_UPGRADES_CACHE = new HashMap<>();
     public static final Map<ResourceLocation, StandaloneModelKey<BlockModelPart>> TRANSPORTER_CACHE = new HashMap<>();
     public static final ContextKey<UUID> PLAYER_ID = new ContextKey<>(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "player_id"));
@@ -129,9 +129,9 @@ public class ClientProxy extends CommonProxy {
 
     // Minecraft 1.21.11 does not work out by itself which textures can be seen through.
     private static void registerRenderLayers() {
-        ItemBlockRenderTypes.setRenderLayer(ModuleTransportStorage.CONVEYOR.getBlock(), ChunkSectionLayer.CUTOUT);
-        ItemBlockRenderTypes.setRenderLayer(ModuleTool.INFINITY_BACKPACK_BLOCK.getBlock(), ChunkSectionLayer.CUTOUT);
-        ItemBlockRenderTypes.setRenderLayer(ModuleCore.PINK_SLIME_BLOCK.get(), ChunkSectionLayer.TRANSLUCENT);
+        ItemBlockRenderTypes.setRenderLayer(ModuleTransportStorage.CONVEYOR.getBlock(), RenderType.cutout());
+        ItemBlockRenderTypes.setRenderLayer(ModuleTool.INFINITY_BACKPACK_BLOCK.getBlock(), RenderType.cutout());
+        ItemBlockRenderTypes.setRenderLayer(ModuleCore.PINK_SLIME_BLOCK.get(), RenderType.translucent());
     }
 
     @SubscribeEvent
@@ -156,7 +156,7 @@ public class ClientProxy extends CommonProxy {
 
     @SubscribeEvent
     public static void registerStandaloneModels(ModelEvent.RegisterStandalone event) {
-        event.register(CAT_EARS_MODEL, SimpleUnbakedStandaloneModel.blockStateModel(CAT_EARS_MODEL_ID));
+        event.register(CAT_EARS_MODEL, StandaloneModelBaker.blockStateModel());
         CONVEYOR_UPGRADES_CACHE.clear();
         TRANSPORTER_CACHE.clear();
         for (var factory : TransporterTypeFactory.FACTORIES) {
@@ -177,10 +177,9 @@ public class ClientProxy extends CommonProxy {
 
     private static void registerTransportModel(ModelEvent.RegisterStandalone event,
                                                Map<ResourceLocation, StandaloneModelKey<BlockModelPart>> models, ResourceLocation id) {
-        var key = new StandaloneModelKey<BlockModelPart>(id::toString);
+        var key = new StandaloneModelKey<BlockModelPart>(id);
         if (models.putIfAbsent(id, key) == null) {
-            event.register(key, new SimpleUnbakedStandaloneModel<>(id, (model, baker) ->
-                    SimpleModelWrapper.bake(baker, id, BlockModelRotation.X0_Y0)));
+            event.register(key, (StandaloneModelBaker<BlockModelPart>) (model, baker) -> SimpleModelWrapper.bake(baker, id, BlockModelRotation.X0_Y0));
         }
     }
 

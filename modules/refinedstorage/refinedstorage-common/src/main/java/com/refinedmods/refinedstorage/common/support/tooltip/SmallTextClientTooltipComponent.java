@@ -14,8 +14,9 @@ public class SmallTextClientTooltipComponent implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderText(final GuiGraphics graphics, final Font font, final int x, final int y) {
-        SmallText.render(graphics, font, text.getVisualOrderText(), x, y, -1, true, SmallText.TOOLTIP_SCALE);
+    public void renderText(final Font font, final int x, final int y, final org.joml.Matrix4f pose,
+                           final net.minecraft.client.renderer.MultiBufferSource.BufferSource buffer) {
+        SmallText.render(font, text.getVisualOrderText(), x, y, -1, pose, buffer, SmallText.TOOLTIP_SCALE);
     }
 
     @Override

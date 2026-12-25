@@ -47,7 +47,7 @@ import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 public class MycelialReactorTESR implements BlockEntityRenderer<MycelialReactorTile, MycelialReactorTESR.State> {
 
-    private static final RenderPipeline GLOW_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+    private static final RenderPipeline GLOW_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_COLOR_SNIPPET)
             .withLocation(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "pipeline/mycelial_reactor_glow"))
             .withVertexShader("core/position_tex_color")
             .withFragmentShader("core/position_tex_color")
@@ -58,7 +58,7 @@ public class MycelialReactorTESR implements BlockEntityRenderer<MycelialReactorT
             .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
             .build();
     private static final RenderType TYPE = RenderType.create("mycelial_reactor_glow", 1536, false, true, GLOW_PIPELINE,
-            RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial.png"), false)).createCompositeState(false));
+            RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/block/mycelial.png"), net.minecraft.util.TriState.FALSE, false)).createCompositeState(false));
 
     public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(GLOW_PIPELINE);

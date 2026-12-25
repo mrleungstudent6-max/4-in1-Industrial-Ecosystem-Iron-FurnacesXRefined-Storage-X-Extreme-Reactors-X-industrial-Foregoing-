@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.8.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.5.
 package com.refinedmods.refinedstorage.neoforge;
 
 import com.refinedmods.refinedstorage.common.util.IdentifierUtil;
@@ -41,7 +41,7 @@ import java.util.List;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
@@ -93,7 +93,7 @@ public final class ClientModInitializer extends AbstractClientModInitializer {
     private static void registerRenderLayers() {
         BuiltInRegistries.BLOCK.stream()
             .filter(block -> BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(IdentifierUtil.MOD_ID))
-            .forEach(block -> ItemBlockRenderTypes.setRenderLayer(block, ChunkSectionLayer.CUTOUT));
+            .forEach(block -> ItemBlockRenderTypes.setRenderLayer(block, RenderType.cutout()));
     }
 
     @SubscribeEvent

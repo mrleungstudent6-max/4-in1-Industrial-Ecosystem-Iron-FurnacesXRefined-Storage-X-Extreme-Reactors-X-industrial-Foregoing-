@@ -106,7 +106,7 @@ public class BasicContainerScreen<T extends AbstractContainerMenu> extends Abstr
         // renderHoveredToolTip
         for (IScreenAddon iScreenAddon : addons) {
             if (iScreenAddon.isMouseOver(mouseX, mouseY) && !iScreenAddon.getTooltipLines().isEmpty()) {
-                guiGraphics.setComponentTooltipForNextFrame(this.font, iScreenAddon.getTooltipLines(), mouseX, mouseY);
+                guiGraphics.renderComponentTooltip(this.font, iScreenAddon.getTooltipLines(), mouseX, mouseY);
             }
         }
     }

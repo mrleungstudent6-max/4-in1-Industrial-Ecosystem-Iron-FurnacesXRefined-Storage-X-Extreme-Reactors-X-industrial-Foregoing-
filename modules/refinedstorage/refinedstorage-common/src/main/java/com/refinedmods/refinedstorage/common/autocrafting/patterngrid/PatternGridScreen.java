@@ -160,12 +160,12 @@ public class PatternGridScreen extends AbstractGridScreen<PatternGridContainerMe
     }
 
     @Override
-    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
+        super.render(graphics, mouseX, mouseY, partialTicks);
         if (renderer != null) {
             renderer.render(graphics, mouseX, mouseY, partialTicks);
         }
-        super.renderContents(graphics, mouseX, mouseY, partialTicks);
     }
 
     @Override

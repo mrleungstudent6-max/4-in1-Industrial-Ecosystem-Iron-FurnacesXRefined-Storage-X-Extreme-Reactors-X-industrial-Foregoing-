@@ -1,4 +1,4 @@
-// What Forge 1.21.8 has in another form under the same name.
+// What Forge 1.21.5 has in another form under the same name.
 ext.nexusNative = [
         'getFluidType()': 'nexusFluidType()',
         'bucket.content.': 'bucket.getFluid().',

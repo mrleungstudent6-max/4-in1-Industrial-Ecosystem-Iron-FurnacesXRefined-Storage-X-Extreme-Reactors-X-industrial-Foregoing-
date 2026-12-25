@@ -1,6 +1,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.refinedmods.refinedstorage.common.autocrafting.autocrafter;
 
+import net.minecraft.client.renderer.RenderType;
 import com.refinedmods.refinedstorage.common.api.autocrafting.PatternOutputRenderingScreen;
 import com.refinedmods.refinedstorage.common.autocrafting.PatternSlot;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseScreen;
@@ -30,7 +31,6 @@ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createId
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslation;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslationAsHeading;
 import static java.util.Objects.requireNonNull;
-import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 
 public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMenu>
     implements AutocrafterContainerMenu.Listener, PatternOutputRenderingScreen {
@@ -98,7 +98,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
                                   final float partialTicks) {
         super.renderBackground(graphics, mouseX, mouseY, partialTicks);
         if (editName) {
-            graphics.blitSprite(GUI_TEXTURED, NAME_BACKGROUND, leftPos + 7, topPos + 5, 162, 12);
+            graphics.blitSprite(RenderType::guiTextured, NAME_BACKGROUND, leftPos + 7, topPos + 5, 162, 12);
         }
     }
 
@@ -167,9 +167,9 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
     }
 
     @Override
-    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY,
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY,
                                 final float partialTicks) {
-        super.renderContents(graphics, mouseX, mouseY, partialTicks);
+        super.render(graphics, mouseX, mouseY, partialTicks);
         if (nameField != null && editName) {
             nameField.render(graphics, mouseX, mouseY, partialTicks);
         }
@@ -229,7 +229,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
         if (hoveredSlot instanceof PatternSlot patternSlot
             && !patternSlot.hasItem()
             && getMenu().getCarried().isEmpty()) {
-            graphics.renderTooltip(font, EMPTY_PATTERN_SLOT, x, y, DefaultTooltipPositioner.INSTANCE, null);
+            graphics.renderTooltipInternal(font, EMPTY_PATTERN_SLOT, x, y, DefaultTooltipPositioner.INSTANCE, null);
             return;
         }
         final Component chainingTitle = getChainingTitle(getMenu());
@@ -237,7 +237,7 @@ public class AutocrafterScreen extends AbstractBaseScreen<AutocrafterContainerMe
         if (isHovering(chainingTitleX, titleLabelY, font.width(chainingTitle), font.lineHeight, x, y)
             && nameField != null && !nameField.isFocused()) {
             final Component chainingTooltip = getChainingTooltip();
-            graphics.renderTooltip(
+            graphics.renderTooltipInternal(
                 font,
                 List.of(HelpClientTooltipComponent.createAlwaysDisplayed(chainingTooltip)),
                 x,

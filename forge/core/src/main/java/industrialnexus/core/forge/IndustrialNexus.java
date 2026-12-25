@@ -22,7 +22,7 @@ public final class IndustrialNexus {
     }
 
     public IndustrialNexus() {
-        RegisterCommandsEvent.BUS.addListener(event -> {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             event.getDispatcher().register(Commands.literal("industrialnexus").executes(command -> {
                 MODULES.forEach((id, name) -> command.getSource().sendSuccess(() -> status(id, name), false));
                 return 1;

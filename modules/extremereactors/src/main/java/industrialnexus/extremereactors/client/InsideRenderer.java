@@ -172,7 +172,7 @@ final class InsideRenderer implements BlockEntityRenderer<PartEntity, InsideRend
     }
 
     @Override
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(PartEntity entity) {
         return true;
     }
 

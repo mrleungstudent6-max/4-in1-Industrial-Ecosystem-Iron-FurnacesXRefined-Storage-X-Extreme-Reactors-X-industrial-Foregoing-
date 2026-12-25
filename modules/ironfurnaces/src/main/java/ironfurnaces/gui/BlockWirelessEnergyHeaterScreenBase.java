@@ -17,12 +17,12 @@
 // Modified for Industrial Nexus: removed the @OnlyIn annotations, which NeoForge no longer acts on and warns about.
 package ironfurnaces.gui;
 
+import net.minecraft.client.renderer.RenderType;
 import ironfurnaces.IronFurnaces;
 import ironfurnaces.container.BlockWirelessEnergyHeaterContainer;
 import ironfurnaces.util.StringHelper;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
@@ -62,7 +62,7 @@ public abstract class BlockWirelessEnergyHeaterScreenBase<T extends BlockWireles
         if (actualMouseX >= 68 && actualMouseX <= 108 && actualMouseY >= 64 && actualMouseY <= 76) {
             int energy = ((BlockWirelessEnergyHeaterContainer) this.getMenu()).getEnergy();
             int capacity = ((BlockWirelessEnergyHeaterContainer) this.getMenu()).getMaxEnergy();
-            graphics.setTooltipForNextFrame(this.font, Component.literal(StringHelper.displayEnergy(energy, capacity).get(0)), mouseX, mouseY);
+            graphics.renderTooltip(this.font, Component.literal(StringHelper.displayEnergy(energy, capacity).get(0)), mouseX, mouseY);
         }
 
     }
@@ -74,11 +74,11 @@ public abstract class BlockWirelessEnergyHeaterScreenBase<T extends BlockWireles
 
         int relX = (this.width - this.getXSize()) / 2;
         int relY = (this.height - this.getYSize()) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, relX, relY, 0, 0, this.getXSize(), this.getYSize(), 256, 256);
+        graphics.blit(RenderType::guiTextured, GUI, relX, relY, 0, 0, this.getXSize(), this.getYSize(), 256, 256);
 
         int i;
         i = ((BlockWirelessEnergyHeaterContainer) this.getMenu()).getEnergyScaled(42);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, getGuiLeft() + 67, getGuiTop() + 63, 176, 0, i + 1, 14, 256, 256);
+        graphics.blit(RenderType::guiTextured, GUI, getGuiLeft() + 67, getGuiTop() + 63, 176, 0, i + 1, 14, 256, 256);
 
     }
 
