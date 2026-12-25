@@ -13,7 +13,7 @@
 **用 Forge 1.18.2？** 這些 mod 的作者自己也有 Forge 1.18.2 版（內容較舊），兩者不可以同時運作：裝了官方版的模組會自動改用官方版。
 已有官方版世界的話，請繼續用官方版。
 
-其他 Minecraft 版本：[26.4.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/26.4.1)、[26.1.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/main)、[1.21.11](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.21.11)、[1.21.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.21.1)、[1.20.1](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.20.1)、[1.19.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/tree/1.19.2)。
+其他 Minecraft 版本：[全部版本](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-#readme)
 
 > **尚未上傳到 CurseForge。** 上傳之前，需要先取得各原作者的許可。
 
