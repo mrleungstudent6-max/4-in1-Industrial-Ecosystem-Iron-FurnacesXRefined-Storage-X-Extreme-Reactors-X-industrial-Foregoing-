@@ -93,7 +93,7 @@ public final class ForgeClient {
         on(bus, net.minecraftforge.client.event.EntityRenderersEvent.AddLayers.class, e -> {
             Map<PlayerSkin$Model, EntityRenderer<? extends Player>> skins = new EnumMap<>(PlayerSkin$Model.class);
             for (PlayerSkin$Model model : PlayerSkin$Model.values()) if (e.getSkins().contains(model.id())) skins.put(model, e.getSkin(model.id()));
-            ModLoader.post(new EntityRenderersEvent.AddLayers(e.getContext().getEntityRenderDispatcher().renderers, skins, e.getContext()));
+            ModLoader.post(new EntityRenderersEvent.AddLayers(Minecraft.getInstance().getEntityRenderDispatcher().renderers, skins, context(e)));
         });
         on(bus, net.minecraftforge.client.event.ModelEvent.RegisterGeometryLoaders.class, e -> ModLoader.post(new ModelEvent.RegisterGeometryLoaders(((GeometryLoadersAccessor) e).nexus$loaders())));
         on(bus, net.minecraftforge.client.event.ModelEvent.RegisterAdditional.class, e -> {
@@ -141,5 +141,14 @@ public final class ForgeClient {
         ModLoader.post(new RegisterMenuScreensEvent(MenuScreens.SCREENS));
         ModLoader.post(new EntityRenderersEvent.RegisterRenderers());
         ModLoader.post(new FMLClientSetupEvent());
+    }
+
+    /** The Forge for Minecraft 1.20 does not tell the context. Nothing in the bundled mods asks for it. */
+    private static net.minecraft.client.renderer.entity.EntityRendererProvider.Context context(net.minecraftforge.client.event.EntityRenderersEvent.AddLayers event) {
+        try {
+            return event.getContext();
+        } catch (NoSuchMethodError e) {
+            return null;
+        }
     }
 }
