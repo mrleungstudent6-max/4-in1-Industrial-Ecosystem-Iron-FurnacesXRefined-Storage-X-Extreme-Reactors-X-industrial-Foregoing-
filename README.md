@@ -66,7 +66,7 @@ Industrial Foregoing 需要前置 mod Titanium，而它還沒有 26.4.1 版。Ti
 
 - 如果你自己在 `mods` 資料夾放了 Titanium，會改用你的版本（需要 4.0.19-nexus.1 或以上）。
 - 關閉 Industrial Foregoing 後，附帶的 Titanium 也不會載入。
-- **單獨安裝：** Titanium 也有獨立的 JAR，不裝這個 4 合 1 也可以用，見 [Titanium 非官方版](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/blob/main/TITANIUM.md)。獨立版是 4.0.19-nexus.2，比這裡附帶的 nexus.1 多了開發者用的資料產生工具，遊戲內容相同。
+- **單獨安裝：** Titanium 也有獨立的 JAR，不裝這個 4 合 1 也可以用，見 [Titanium 非官方版](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/blob/main/TITANIUM.md)。獨立版和這裡附帶的版本相同（4.0.19-nexus.13）。
 
 ## Extreme Reactors 2 非官方重寫版
 
