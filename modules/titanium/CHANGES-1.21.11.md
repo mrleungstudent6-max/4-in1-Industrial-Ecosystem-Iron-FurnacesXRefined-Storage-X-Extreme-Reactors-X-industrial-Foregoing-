@@ -27,6 +27,8 @@ do not run there.
 
 ## Versions
 
+- 4.0.19-nexus.5: a tank or inventory whose content no longer exists, because the mod it came from was removed, keeps its size and has an
+  empty slot there. In the original it gets smaller, and a machine that uses it can crash the world (`FluidTankComponent`, `InventoryComponent`).
 - 4.0.19-nexus.4: the first one for Minecraft 1.21.11. The numbers before it belong to other versions of Minecraft.
 
 ## What was changed
