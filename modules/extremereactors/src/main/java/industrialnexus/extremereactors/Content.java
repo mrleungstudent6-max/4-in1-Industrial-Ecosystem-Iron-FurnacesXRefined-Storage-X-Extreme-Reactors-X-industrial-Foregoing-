@@ -12,6 +12,7 @@ import industrialnexus.extremereactors.block.DeviceBlock;
 import industrialnexus.extremereactors.block.GlassBlock;
 import industrialnexus.extremereactors.block.InnerBlock;
 import industrialnexus.extremereactors.block.PartBlock;
+import industrialnexus.extremereactors.block.WrenchItem;
 import industrialnexus.extremereactors.entity.ComputerPortEntity;
 import industrialnexus.extremereactors.entity.AccessPortEntity;
 import industrialnexus.extremereactors.entity.ChargingPortEntity;
@@ -281,7 +282,7 @@ public final class Content {
         GENERAL.add(ITEMS.registerSimpleItem("anglesite_crystal"));
         GENERAL.add(ITEMS.registerSimpleItem("benitoite_crystal"));
         GENERAL.add(ITEMS.registerSimpleItem("energycore"));
-        GENERAL.add(ITEMS.registerSimpleItem("wrench", new Item.Properties().stacksTo(1)));
+        GENERAL.add(ITEMS.registerItem("wrench", WrenchItem::new, new Item.Properties().stacksTo(1)));
         METALS.forEach((metal, color) -> metal(metal + "_block", color));
         metal("raw_yellorium_block", MapColor.COLOR_YELLOW);
         ore("yellorite_ore", SoundType.STONE, 3, 0, 0);
