@@ -155,14 +155,21 @@ public class DeviceBlock extends PartBlock implements EntityBlock {
         }
     }
 
+    /** Removes a part with a wrench and drops it. */
+    static void takeOut(BlockState state, ServerLevel level, BlockPos pos, Player player, ItemStack wrench) {
+        if (player.mayBuild()) {
+            Block.dropResources(state, level, pos, level.getBlockEntity(pos), player, wrench);
+            level.removeBlock(pos, false);
+        }
+    }
+
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
         if (stack.is(Content.WRENCHES)) {
             if (player.isSecondaryUseActive()) {
-                if (level instanceof ServerLevel server && player.mayBuild()) {
-                    Block.dropResources(state, server, pos, level.getBlockEntity(pos), player, stack);
-                    level.removeBlock(pos, false);
+                if (level instanceof ServerLevel server) {
+                    takeOut(state, server, pos, player, stack);
                 }
                 return InteractionResult.SUCCESS;
             }
