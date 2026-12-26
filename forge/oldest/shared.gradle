@@ -5,5 +5,6 @@ ext.shared = [also]
 sourceSets.main.java {
     srcDirs = [own, "$also/src/main/java"]
     exclude 'industrialnexus/neo/fabric/**'
+    exclude 'industrialnexus/older/of/BiomeModifications_.java' // needs the Fabric API
     exclude { !it.directory && !it.file.path.startsWith(own.path) && new File(own, it.path).exists() }
 }
