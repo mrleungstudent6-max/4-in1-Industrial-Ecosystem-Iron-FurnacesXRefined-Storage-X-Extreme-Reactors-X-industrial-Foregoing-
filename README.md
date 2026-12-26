@@ -7,9 +7,9 @@
 
 | Loader | 下載 | 需要 |
 |---|---|---|
-| NeoForge | [0.11.2](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/NeoForge1.21.1-IndustrialNexus-0.11.2_projectid-1894256.jar) | NeoForge 21.1.209 或以上，1.21 要 21.0.167 |
-| Fabric | [0.8.3](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/Fabric1.21.1-IndustrialNexus-0.8.3_projectid-1894256.jar) | Fabric Loader 0.20.0 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.116.0 或以上 |
-| Forge | [0.8.3](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/Forge1.21.1-IndustrialNexus-0.8.3_projectid-1894256.jar) | Forge 1.21.1-52.0.40 或以上，1.21 要 51.0.33 或以上 |
+| NeoForge | [0.11.3](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/NeoForge1.21.1-IndustrialNexus-0.11.3_projectid-1894256.jar) | NeoForge 21.1.209 或以上，1.21 要 21.0.167 |
+| Fabric | [0.8.4](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/Fabric1.21.1-IndustrialNexus-0.8.4_projectid-1894256.jar) | Fabric Loader 0.20.0 或以上，加上 [Fabric API](https://modrinth.com/mod/fabric-api) 0.116.0 或以上 |
+| Forge | [0.8.4](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.1/downloads/Forge1.21.1-IndustrialNexus-0.8.4_projectid-1894256.jar) | Forge 1.21.1-52.0.40 或以上，1.21 要 51.0.33 或以上 |
 
 **用 NeoForge 1.21.1？** 這些 mod 都有官方的 NeoForge 1.21.1 版。兩者可以同時放在 `mods`：裝了官方版的模組會自動改用官方版。已有官方版世界的話，請繼續用官方版。
 
