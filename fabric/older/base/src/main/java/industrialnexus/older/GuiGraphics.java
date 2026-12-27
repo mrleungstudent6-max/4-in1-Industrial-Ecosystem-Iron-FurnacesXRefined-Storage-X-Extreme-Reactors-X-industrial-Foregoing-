@@ -57,14 +57,22 @@ public final class GuiGraphics {
             bottom = Math.max(top, Math.min(bottom, outer[3]));
         }
         SCISSORS.push(new int[] {left, top, right, bottom});
-        GuiComponent.enableScissor(left, top, right, bottom);
+        scissor(left, top, right, bottom);
+    }
+
+    /** The game has its own method for this only from 1.19.1 on. */
+    private static void scissor(int left, int top, int right, int bottom) {
+        var window = Minecraft.getInstance().getWindow();
+        double scale = window.getGuiScale();
+        RenderSystem.enableScissor((int) (left * scale), (int) (window.getHeight() - bottom * scale),
+                Math.max(0, (int) ((right - left) * scale)), Math.max(0, (int) ((bottom - top) * scale)));
     }
 
     public void disableScissor() {
         SCISSORS.poll();
         int[] outer = SCISSORS.peek();
-        if (outer == null) GuiComponent.disableScissor();
-        else GuiComponent.enableScissor(outer[0], outer[1], outer[2], outer[3]);
+        if (outer == null) RenderSystem.disableScissor();
+        else scissor(outer[0], outer[1], outer[2], outer[3]);
     }
 
     // ------------------------------------------------------------------ colours
