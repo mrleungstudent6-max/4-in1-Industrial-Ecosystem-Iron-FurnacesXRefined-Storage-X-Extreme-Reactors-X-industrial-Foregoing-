@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "patchouli:guide_book"
+      "type": "neoforge:item_exists",
+      "item": "patchouli:guide_book"
     }
   ],
   "type": "minecraft:crafting_shapeless",

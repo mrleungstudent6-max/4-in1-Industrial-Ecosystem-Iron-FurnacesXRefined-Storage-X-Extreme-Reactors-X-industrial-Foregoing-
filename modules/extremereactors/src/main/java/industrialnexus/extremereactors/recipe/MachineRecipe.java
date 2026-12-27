@@ -17,7 +17,7 @@ import java.util.List;
 /** A recipe that a machine looks up itself, so nothing of the crafting table side of recipes is used. */
 public interface MachineRecipe extends Recipe<CraftingInput> {
     static <T extends MachineRecipe> List<T> all(ServerLevel level, RecipeType<T> type) {
-        return level.recipeAccess().recipeMap().byType(type).stream().map(RecipeHolder::value).toList();
+        return industrialnexus.models.Recipes.of(level.recipeAccess()).byType(type).stream().map(RecipeHolder::value).toList();
     }
 
     @Override

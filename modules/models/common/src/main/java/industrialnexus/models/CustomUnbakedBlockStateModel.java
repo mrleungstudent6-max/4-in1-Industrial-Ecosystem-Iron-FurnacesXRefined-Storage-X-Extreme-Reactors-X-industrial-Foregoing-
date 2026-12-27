@@ -6,7 +6,8 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.client.renderer.block.model.MultiVariant;
 import net.minecraft.client.renderer.block.model.Variant;
 import net.minecraft.client.resources.model.BlockModelRotation;
-import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 
@@ -49,12 +50,12 @@ public interface CustomUnbakedBlockStateModel {
             this.model = model;
         }
 
-        public void resolve(ResolvableModel.Resolver resolver) {
+        public void resolve(UnbakedModel.Resolver resolver) {
             model.resolveDependencies(resolver::resolve);
         }
 
-        public BlockStateModel bake(net.minecraft.client.resources.model.ModelBaker baker) {
-            return model.bake(ModelBaker.of(baker));
+        public BlockStateModel bake(net.minecraft.client.resources.model.ModelBaker baker, java.util.function.Function<Material, net.minecraft.client.renderer.texture.TextureAtlasSprite> sprites) {
+            return model.bake(ModelBaker.of(baker, sprites));
         }
 
         @Override

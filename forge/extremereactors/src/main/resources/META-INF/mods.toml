@@ -12,14 +12,14 @@ description='''Multiblock reactors and turbines. An unofficial rewrite without Z
 [[dependencies.bigreactors]]
 modId="forge"
 mandatory=true
-versionRange="[54.1.0,55)"
+versionRange="[53.0.7,54)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.bigreactors]]
 modId="minecraft"
 mandatory=true
-versionRange="[1.21.4]"
+versionRange="[1.21.2,1.21.3]"
 ordering="NONE"
 side="BOTH"
 

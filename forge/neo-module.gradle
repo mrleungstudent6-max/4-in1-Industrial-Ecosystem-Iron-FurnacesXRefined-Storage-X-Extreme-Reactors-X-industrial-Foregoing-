@@ -60,7 +60,7 @@ forgeCondition = { Map c ->
         case 'neoforge:not': return [type: 'forge:not', value: forgeCondition(c.value)]
         case 'neoforge:tag_empty': return [type: 'forge:tag_empty', tag: c.tag]
         case 'neoforge:mod_loaded': return [type: 'forge:mod_loaded', modid: c.modid]
-        case 'neoforge:registered': return [type: 'forge:item_exists', item: c.value]
+        case 'neoforge:item_exists': return [type: 'forge:item_exists', item: c.item]
         default: throw new GradleException("Unknown condition $c")
     }
 }
@@ -96,7 +96,7 @@ dependencies {
     implementation project(':compat')
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     compileOnly 'org.jetbrains:annotations:26.0.2'
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-1.21.4-common-api:${jei_version}"
 }
 
 jar { from(moduleRoot) { include 'LICENSE*', 'README-LICENSE*', 'NOTICE*', 'COPYING*', 'CHANGES*' } }

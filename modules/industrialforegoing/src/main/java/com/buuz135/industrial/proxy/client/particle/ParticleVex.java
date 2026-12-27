@@ -25,7 +25,6 @@ package com.buuz135.industrial.proxy.client.particle;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -119,13 +118,14 @@ public class ParticleVex extends Particle {
     }
 
     @Override
-    public void render(VertexConsumer buffer, Camera camera, float partialTick) {
-        // Everything is drawn in renderCustom.
+    public void render(VertexConsumer none, Camera camera, float partialTick) {
+        // The game leaves out particles of this type; see ParticleEngineMixin.
     }
 
-    @Override
-    public void renderCustom(PoseStack stack, MultiBufferSource buffers, Camera camera, float partialTick) {
+    public void draw(Camera camera) {
         if (!isVisible()) return;
+        var stack = new PoseStack();
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         var origin = camera.getPosition();
         var pose = stack.last();
         var buffer = buffers.getBuffer(RenderType.lines());
@@ -138,5 +138,6 @@ public class ParticleVex extends Particle {
             buffer.addVertex(pose, end.x - (float) origin.x, end.y - (float) origin.y, end.z - (float) origin.z)
                     .setColor(-1).setNormal(pose, direction.x, direction.y, direction.z);
         }
+        buffers.endBatch(RenderType.lines());
     }
 }

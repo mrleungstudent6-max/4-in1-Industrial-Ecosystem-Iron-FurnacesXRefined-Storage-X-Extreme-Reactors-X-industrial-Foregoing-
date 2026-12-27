@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:mycelial_ender"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:mycelial_ender"
     }
   ],
   "type": "minecraft:crafting_shaped",

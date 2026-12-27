@@ -164,7 +164,7 @@ public final class FluidStack implements MutableDataComponentHolder {
     }
 
     public DataComponentMap immutableComponents() {
-        return !this.isEmpty() ? this.components.toImmutableMap() : DataComponentMap.EMPTY;
+        return !this.isEmpty() ? this.components : DataComponentMap.EMPTY;
     }
 
     public boolean isComponentsPatchEmpty() {

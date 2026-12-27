@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:emerald_ore",
+    "minecraft:deepslate_emerald_ore",
+    {
+      "id": "#forge:ores/emerald",
+      "required": false
+    }
+  ]
+}

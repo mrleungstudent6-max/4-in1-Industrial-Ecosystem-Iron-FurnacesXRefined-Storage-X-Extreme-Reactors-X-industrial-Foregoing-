@@ -1,9 +1,9 @@
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.3.
 package com.refinedmods.refinedstorage.common.networking;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
+import industrialnexus.models.item.ConditionalItemModelProperty;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;

@@ -19,7 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.3.
 package com.buuz135.industrial.plugin.jei;
 
 import com.buuz135.industrial.api.recipe.ore.OreFluidEntryFermenter;
@@ -217,7 +217,7 @@ public class JEICustomPlugin implements IModPlugin {
         registration.addRecipes(IndustrialRecipeTypes.FLUID_EXTRACTOR, RecipeViewerHelper.clientRecipes().byType(ModuleCore.FLUID_EXTRACTOR_TYPE.get()).stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList());
         registration.addRecipes(IndustrialRecipeTypes.DISSOLUTION, RecipeViewerHelper.clientRecipes().byType(ModuleCore.DISSOLUTION_TYPE.get()).stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList());
         registration.addRecipes(IndustrialRecipeTypes.BIOREACTOR, generateBioreactorRecipes());
-        registration.addRecipes(IndustrialRecipeTypes.LASER_ORE, RecipeViewerHelper.clientRecipes().byType(ModuleCore.LASER_DRILL_TYPE.get()).stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList().stream().filter(laserDrillOreRecipe -> !laserDrillOreRecipe.output.ingredient().isEmpty()).collect(Collectors.toList()));
+        registration.addRecipes(IndustrialRecipeTypes.LASER_ORE, RecipeViewerHelper.clientRecipes().byType(ModuleCore.LASER_DRILL_TYPE.get()).stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList().stream().filter(laserDrillOreRecipe -> !laserDrillOreRecipe.output.ingredient().items().isEmpty()).collect(Collectors.toList()));
         registration.addRecipes(IndustrialRecipeTypes.LASER_FLUID, RecipeViewerHelper.clientRecipes().byType(ModuleCore.LASER_DRILL_FLUID_TYPE.get()).stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList());
         for (int i = 0; i < IMycelialGeneratorType.TYPES.size(); i++) {
             registration.addRecipes(mycelialGeneratorCategories.get(i).getRecipeType(), IMycelialGeneratorType.TYPES.get(i).getRecipes(IFAttachments.registryAccess()).stream().sorted(Comparator.comparingInt(value -> ((MycelialGeneratorRecipe) value).getTicks() * ((MycelialGeneratorRecipe) value).getPowerTick()).reversed()).collect(Collectors.toList()));

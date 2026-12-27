@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.3.
 package ironfurnaces.jei;
 
 import com.google.common.collect.Lists;
@@ -97,7 +97,7 @@ public class IronFurnacesJEIPlugin implements IModPlugin {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.hasSingleplayerServer()) {
 			RecipeManager recipeManager = mc.getSingleplayerServer().overworld().recipeAccess();
-			for (RecipeHolder<?> holder : recipeManager.recipeMap().byType(Registration.GENERATOR_RECIPE_TYPE.get())) {
+			for (RecipeHolder<?> holder : recipeManager.getRecipes()) {
 				if (holder.value() instanceof GeneratorRecipe gr) {
 					recipes1.add(gr);
 				}

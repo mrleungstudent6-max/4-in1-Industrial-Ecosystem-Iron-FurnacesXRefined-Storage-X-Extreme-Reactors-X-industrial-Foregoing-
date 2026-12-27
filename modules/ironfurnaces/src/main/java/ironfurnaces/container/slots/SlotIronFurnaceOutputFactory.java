@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package ironfurnaces.container.slots;
+package ironfurnaces.container.slots; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.2/1.21.3.
 
 import ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase;
 import net.minecraft.server.level.ServerPlayer;
@@ -98,7 +98,7 @@ public class SlotIronFurnaceOutputFactory extends Slot {
         }
 
         this.removeCount = 0;
-        net.neoforged.neoforge.event.EventHooks.firePlayerSmeltedEvent(this.player, stack, this.removeCount);
+        SmeltedEvent.fire(this.player, stack, this.removeCount);
     }
 
 }

@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:resourceful_furnace"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:resourceful_furnace"
     }
   ],
   "type": "minecraft:crafting_shaped",

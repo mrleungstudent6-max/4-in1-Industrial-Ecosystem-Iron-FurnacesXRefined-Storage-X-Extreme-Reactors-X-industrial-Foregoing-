@@ -51,4 +51,9 @@ interface PartedModel extends BakedModel {
     default ItemTransforms getTransforms() {
         return ItemTransforms.NO_TRANSFORMS;
     }
+
+    @Override
+    default boolean isCustomRenderer() {
+        return false;
+    }
 }

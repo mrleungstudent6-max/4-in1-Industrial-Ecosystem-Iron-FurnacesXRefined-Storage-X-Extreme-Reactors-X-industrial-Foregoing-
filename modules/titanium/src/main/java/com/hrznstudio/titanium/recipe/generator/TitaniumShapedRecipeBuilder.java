@@ -5,7 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.3.
 package com.hrznstudio.titanium.recipe.generator;
 
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
@@ -23,7 +23,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.RegisteredCondition;
+import net.neoforged.neoforge.common.conditions.ItemExistsCondition;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +37,7 @@ public class TitaniumShapedRecipeBuilder {
     public TitaniumShapedRecipeBuilder(HolderGetter<Item> items, RecipeCategory category, ItemLike result, int count) {
         this.delegate = ShapedRecipeBuilder.shaped(items, category, result, count);
         this.resourceLocation = BuiltInRegistries.ITEM.getKey(result.asItem());
-        condition(new RegisteredCondition<>(ResourceKey.create(Registries.ITEM, resourceLocation)));
+        condition(new ItemExistsCondition(resourceLocation));
     }
 
     public static TitaniumShapedRecipeBuilder shapedRecipe(ItemLike result) {
@@ -69,7 +69,7 @@ public class TitaniumShapedRecipeBuilder {
     public TitaniumShapedRecipeBuilder define(Character symbol, Ingredient ingredient) {
         if (!criterion) {
             criterion = true;
-            ingredient.items().findFirst().ifPresent(item ->
+            ingredient.items().stream().findFirst().ifPresent(item ->
                 delegate.unlockedBy("has_item", InventoryChangeTrigger.TriggerInstance.hasItems(item.value())));
         }
         delegate.define(symbol, ingredient);

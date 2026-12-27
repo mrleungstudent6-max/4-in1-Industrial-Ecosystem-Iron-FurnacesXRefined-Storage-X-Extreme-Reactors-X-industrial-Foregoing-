@@ -1,4 +1,4 @@
-package com.buuz135.industrial.block.tool;
+package com.buuz135.industrial.block.tool; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.2/1.21.3.
 
 import com.buuz135.industrial.block.tool.tile.InfinityBackpackTile;
 import com.buuz135.industrial.module.ModuleTool;
@@ -137,7 +137,7 @@ public class InfinityBackpackBlock extends RotatableBlock<InfinityBackpackTile> 
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
+    public ItemStack getCloneItemStack(BlockState state, net.minecraft.world.phys.HitResult target, LevelReader level, BlockPos pos, Player player) {
         var tile = level.getBlockEntity(pos);
         if (tile instanceof InfinityBackpackTile infinityBackpackTile) {
             return infinityBackpackTile.getBackpack();

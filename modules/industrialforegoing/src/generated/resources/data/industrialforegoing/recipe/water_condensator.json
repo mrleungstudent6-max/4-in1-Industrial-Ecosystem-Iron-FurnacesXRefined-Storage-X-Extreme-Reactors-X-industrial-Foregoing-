@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:water_condensator"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:water_condensator"
     }
   ],
   "type": "minecraft:crafting_shaped",

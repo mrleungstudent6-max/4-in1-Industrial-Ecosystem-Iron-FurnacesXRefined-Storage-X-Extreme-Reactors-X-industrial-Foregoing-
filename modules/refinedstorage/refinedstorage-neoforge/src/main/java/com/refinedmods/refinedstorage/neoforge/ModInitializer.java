@@ -251,9 +251,6 @@ public class ModInitializer extends AbstractModInitializer {
             eventBus.addListener(ClientModInitializer::onRegisterMenuScreens);
             eventBus.addListener(ClientModInitializer::onRegisterKeyMappings);
             eventBus.addListener(ClientModInitializer::onRegisterTooltipFactories);
-            eventBus.addListener(ClientModInitializer::registerRangeItemProperties);
-            eventBus.addListener(ClientModInitializer::registerConditionalItemProperties);
-            eventBus.addListener(ClientModInitializer::registerSelectItemProperties);
             NeoForge.EVENT_BUS.addListener(ClientModInitializer::onRecipesReceived);
             modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         }

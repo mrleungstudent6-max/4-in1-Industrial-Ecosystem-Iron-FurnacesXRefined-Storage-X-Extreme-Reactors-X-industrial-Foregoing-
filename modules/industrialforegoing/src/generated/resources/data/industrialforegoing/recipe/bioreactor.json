@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:bioreactor"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:bioreactor"
     }
   ],
   "type": "minecraft:crafting_shaped",

@@ -87,10 +87,7 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.client.renderer.item.ItemModels;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
-import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
+import industrialnexus.models.item.ItemModels;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -283,9 +280,9 @@ public class ClientModInitializerImpl extends AbstractClientModInitializer imple
             DiskInterfaceUnbakedBlockStateModel.MODEL_CODEC);
         CustomUnbakedBlockStateModel.register(ContentIds.PORTABLE_GRID,
             PortableGridUnbakedBlockStateModel.MODEL_CODEC);
-        ItemModels.ID_MAPPER.put(ContentIds.DISK_DRIVE, DiskDriveItemModel.Unbaked.CODEC);
-        ItemModels.ID_MAPPER.put(ContentIds.DISK_INTERFACE, DiskInterfaceItemModel.Unbaked.CODEC);
-        ItemModels.ID_MAPPER.put(ContentIds.PORTABLE_GRID, PortableGridItemModel.Unbaked.CODEC);
+        ItemModels.KINDS.register(ContentIds.DISK_DRIVE, DiskDriveItemModel.Unbaked.CODEC);
+        ItemModels.KINDS.register(ContentIds.DISK_INTERFACE, DiskInterfaceItemModel.Unbaked.CODEC);
+        ItemModels.KINDS.register(ContentIds.PORTABLE_GRID, PortableGridItemModel.Unbaked.CODEC);
     }
 
     private void registerCustomTooltips() {
@@ -356,29 +353,29 @@ public class ClientModInitializerImpl extends AbstractClientModInitializer imple
     }
 
     private void registerItemProperties() {
-        RangeSelectItemModelProperties.ID_MAPPER.put(
+        ItemModels.RANGES.register(
             ControllerEnergyLevelItemModelProperty.NAME,
             ControllerEnergyLevelItemModelProperty.MAP_CODEC
         );
-        ConditionalItemModelProperties.ID_MAPPER.put(
+        ItemModels.CONDITIONS.register(
             ActiveNetworkCardItemModelProperty.NAME,
             ActiveNetworkCardItemModelProperty.MAP_CODEC
         );
-        ConditionalItemModelProperties.ID_MAPPER.put(
+        ItemModels.CONDITIONS.register(
             ActiveConfigurationCardItemModelProperty.NAME,
             ActiveConfigurationCardItemModelProperty.MAP_CODEC
         );
-        ConditionalItemModelProperties.ID_MAPPER.put(
+        ItemModels.CONDITIONS.register(
             ActiveSecurityCardItemModelProperty.NAME,
             ActiveSecurityCardItemModelProperty.MAP_CODEC
         );
-        ConditionalItemModelProperties.ID_MAPPER.put(
+        ItemModels.CONDITIONS.register(
             NetworkBoundItemModelProperty.NAME,
             NetworkBoundItemModelProperty.MAP_CODEC
         );
-        SelectItemModelProperties.ID_MAPPER.put(
+        ItemModels.SELECTIONS.register(
             PatternTypeItemModelProperty.NAME,
-            PatternTypeItemModelProperty.PROPERTY_TYPE
+            PatternTypeItemModelProperty.MAP_CODEC
         );
     }
 

@@ -202,7 +202,7 @@ public final class PlatformImpl extends AbstractPlatform {
                                        final Level level,
                                        final BlockHitResult hitResult,
                                        final Player player) {
-        return state.getCloneItemStack(hitResult.getBlockPos(), level, false, player);
+        return state.getCloneItemStack(hitResult, level, hitResult.getBlockPos(), player);
     }
 
     @Override
@@ -276,13 +276,7 @@ public final class PlatformImpl extends AbstractPlatform {
                                          final LevelReader level,
                                          final BlockPos position,
                                          final Player player) {
-        return block.getCloneItemStack(
-            level,
-            position,
-            state,
-            false,
-            player
-        );
+        return block.getCloneItemStack(level, position, state);
     }
 
     @Override
@@ -407,7 +401,7 @@ public final class PlatformImpl extends AbstractPlatform {
     @Override
     public RecipeProvider getClientRecipeProvider(final Level level) {
         if (!level.isClientSide()) {
-            return new RecipeMapRecipeProvider(requireNonNull(level.getServer()).getRecipeManager().recipeMap());
+            return new RecipeMapRecipeProvider(industrialnexus.models.Recipes.of(requireNonNull(level.getServer()).getRecipeManager()));
         }
         if (clientRecipeProvider == null) {
             throw new RuntimeException("Recipe provider is not synced yet");

@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -98,12 +97,12 @@ public class PatternResolver {
                                             final int index, final ItemStack input) {
         final PlacementInfo placementInfo = recipe.placementInfo();
         final List<net.minecraft.world.item.crafting.Ingredient> ingredients = placementInfo.ingredients();
-        final IntList slotsToIngredientIndex = placementInfo.slotsToIngredientIndex();
-        final int ingredientIndex = index >= 0 && index < slotsToIngredientIndex.size()
-            ? slotsToIngredientIndex.getInt(index)
+        final var slots = placementInfo.slotInfo();
+        final int ingredientIndex = index >= 0 && index < slots.size()
+            ? slots.get(index).map(PlacementInfo.SlotInfo::placerOutputPosition).orElse(-1)
             : -1;
         if (ingredientIndex >= 0 && ingredientIndex < ingredients.size()) {
-            return ingredients.get(ingredientIndex).items()
+            return ingredients.get(ingredientIndex).items().stream()
                 .map(Holder::value)
                 .map(ItemResource::new)
                 .map(ResourceKey.class::cast)

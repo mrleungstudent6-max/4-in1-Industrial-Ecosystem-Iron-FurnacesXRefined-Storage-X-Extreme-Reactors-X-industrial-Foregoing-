@@ -203,7 +203,7 @@ public final class PlatformImpl extends AbstractPlatform {
                                        final Level level,
                                        final BlockHitResult hitResult,
                                        final Player player) {
-        return state.getCloneItemStack(level, hitResult.getBlockPos(), false);
+        return state.getBlock().getCloneItemStack(level, hitResult.getBlockPos(), state);
     }
 
     @Override
@@ -321,7 +321,7 @@ public final class PlatformImpl extends AbstractPlatform {
                                          final LevelReader level,
                                          final BlockPos position,
                                          final Player player) {
-        return state.getCloneItemStack(level, position, false);
+        return state.getBlock().getCloneItemStack(level, position, state);
     }
 
     @Override

@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.3.
 package com.refinedmods.refinedstorage.common.controller;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
@@ -6,7 +6,7 @@ import com.refinedmods.refinedstorage.common.api.support.energy.EnergyItemContex
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
+import industrialnexus.models.item.RangeSelectItemModelProperty;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;

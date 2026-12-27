@@ -3,7 +3,7 @@ package industrialnexus.models;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemTransform;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import industrialnexus.models.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.BakedModel;
 
 import java.util.ArrayList;

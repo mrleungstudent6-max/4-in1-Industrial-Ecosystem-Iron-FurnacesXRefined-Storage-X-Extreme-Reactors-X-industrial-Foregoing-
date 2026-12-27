@@ -14,7 +14,7 @@ public abstract class ItemStackMixin {
     /** An item may make its attributes for each stack. */
     @WrapOperation(method = "forEachModifier*", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getOrDefault(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;"))
     private Object nexus$attributes(ItemStack stack, DataComponentType<?> type, Object fallback, Operation<Object> original) {
-        if (type == DataComponents.ATTRIBUTE_MODIFIERS && !stack.isEmpty() && BlockHooks.ATTRIBUTES.in(stack.getItem()) && !stack.hasNonDefault(type)) return stack.getItem().getDefaultAttributeModifiers(stack);
+        if (type == DataComponents.ATTRIBUTE_MODIFIERS && !stack.isEmpty() && BlockHooks.ATTRIBUTES.in(stack.getItem()) && stack.getComponentsPatch().get(type) == null) return stack.getItem().getDefaultAttributeModifiers(stack);
         return original.call(stack, type, fallback);
     }
 }

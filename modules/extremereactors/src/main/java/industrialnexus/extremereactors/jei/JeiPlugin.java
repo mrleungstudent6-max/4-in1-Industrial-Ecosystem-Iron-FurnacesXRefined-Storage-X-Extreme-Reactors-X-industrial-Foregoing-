@@ -155,7 +155,7 @@ public final class JeiPlugin implements IModPlugin {
     }
 
     private static void input(IRecipeLayoutBuilder builder, int x, SizedIngredient ingredient) {
-        builder.addInputSlot(x, 9).setStandardSlotBackground().addItemStacks(ingredient.ingredient().items()
+        builder.addInputSlot(x, 9).setStandardSlotBackground().addItemStacks(ingredient.ingredient().items().stream()
                 .map(item -> new ItemStack(item, ingredient.count())).toList());
     }
 

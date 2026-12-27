@@ -69,7 +69,8 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.item.ItemTintSource;
+import industrialnexus.models.item.ItemModels;
+import industrialnexus.models.item.ItemTintSource;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -95,7 +96,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
@@ -104,20 +104,26 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import java.util.function.BiConsumer;
 import java.util.*;
 
-@EventBusSubscriber(Dist.CLIENT)
+@EventBusSubscriber(value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public class ClientProxy extends CommonProxy {
 
     public static final ResourceLocation CAT_EARS_MODEL_ID = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/catears");
     /** The models that stand for no block. */
     public static final Set<ResourceLocation> CONVEYOR_UPGRADES_CACHE = java.util.concurrent.ConcurrentHashMap.newKeySet();
     public static final Set<ResourceLocation> TRANSPORTER_CACHE = java.util.concurrent.ConcurrentHashMap.newKeySet();
-    public static final ContextKey<UUID> PLAYER_ID = new ContextKey<>(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "player_id"));
+    /** The player that is shown; the state of the renderer has no place for our own data in Minecraft 1.21.2. */
+    public static @org.jetbrains.annotations.Nullable UUID playerId(PlayerRenderState state) {
+        var level = Minecraft.getInstance().level;
+        var entity = level == null ? null : level.getEntity(state.id);
+        return entity == null ? null : entity.getUUID();
+    }
     public static ResourceLocation GUI = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
 
     public static KeyMapping OPEN_BACKPACK;
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, ClientProxy::onClientTick);
         event.enqueueWork(() -> new ClientProxy().run());
         event.enqueueWork(ClientProxy::registerRenderLayers);
     }
@@ -142,7 +148,6 @@ public class ClientProxy extends CommonProxy {
         event.register(OPEN_BACKPACK);
     }
 
-    @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         if (OPEN_BACKPACK != null && OPEN_BACKPACK.consumeClick()) {
             IndustrialForegoing.NETWORK.sendToServer(new BackpackOpenMessage(net.minecraft.client.gui.screens.Screen.hasControlDown()));
@@ -175,23 +180,13 @@ public class ClientProxy extends CommonProxy {
     }
 
     private static void wrap(ModelEvent.ModifyBakingResult event, net.minecraft.world.level.block.Block block, java.util.function.UnaryOperator<net.minecraft.client.resources.model.BakedModel> wrapper) {
-        for (var state : block.getStateDefinition().getPossibleStates()) event.getBakingResult().blockStateModels().computeIfPresent(net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state), (id, model) -> wrapper.apply(model));
+        for (var state : block.getStateDefinition().getPossibleStates()) event.getModels().computeIfPresent(net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state), (id, model) -> wrapper.apply(model));
     }
 
     @SubscribeEvent
     public static void modifyBakingResult(ModelEvent.ModifyBakingResult event) {
         wrap(event, ModuleTransportStorage.CONVEYOR.getBlock(), ConveyorBlockModel::new);
         wrap(event, ModuleTransportStorage.TRANSPORTER.getBlock(), TransporterBlockModel::new);
-    }
-
-    @SubscribeEvent
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    public static void registerRenderStates(RegisterRenderStateModifiersEvent event) {
-        event.registerEntityModifier((Class) PlayerRenderer.class, (BiConsumer<AbstractClientPlayer, PlayerRenderState>) ClientProxy::rememberPlayer);
-    }
-
-    private static void rememberPlayer(AbstractClientPlayer avatar, PlayerRenderState state) {
-        state.setRenderData(PLAYER_ID, avatar.getUUID());
     }
 
     @SubscribeEvent
@@ -269,20 +264,14 @@ public class ClientProxy extends CommonProxy {
     }
 
     @SubscribeEvent
-    public static void registerItemModels(RegisterItemModelsEvent event) {
-        event.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "hydroponic_processor"), HydroponicSimProcessorISTER.Unbaked.CODEC);
-    }
-
-    @SubscribeEvent
     public static void registerBlockTints(RegisterColorHandlersEvent.Block event) {
+        // Before the models are loaded; there is no event for item models yet.
+        ItemModels.KINDS.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "hydroponic_processor"), HydroponicSimProcessorISTER.Unbaked.CODEC);
+        ItemModels.TINTS.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "infinity_tier"), InfinityTierTint.CODEC);
+        ItemModels.TINTS.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "imprisoned_mob"), ImprisonedMobTint.CODEC);
+        ItemModels.TINTS.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "fluid_contents"), FluidContentsTint.CODEC);
         event.register((state, level, pos, layer) -> layer == 0 && level != null && pos != null
                 && level.getBlockEntity(pos) instanceof ConveyorTile conveyor ? ARGB.opaque(conveyor.getColor()) : -1, ModuleTransportStorage.CONVEYOR.getBlock());
-    }
-
-    @SubscribeEvent
-    public static void registerItemTints(RegisterColorHandlersEvent.ItemTintSources event) {
-        event.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "infinity_tier"), InfinityTierTint.CODEC);
-        event.register(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "imprisoned_mob"), ImprisonedMobTint.CODEC);
     }
 
     @Override
@@ -329,8 +318,7 @@ public class ClientProxy extends CommonProxy {
             if (layer == 3) return tool.isBlacklisted(entity) ? 0xFFDB201A : 0xFF636363;
             var egg = SpawnEggItem.byId(entity);
             if (egg == null) return 0xFF636363;
-            int color = ItemStackUtils.getColor(egg.getDefaultInstance());
-            return layer == 1 ? color : ARGB.scaleRGB(color, 0.6F);
+            return ARGB.opaque(egg.getColor(layer - 1));
         }
 
         @Override
@@ -339,4 +327,20 @@ public class ClientProxy extends CommonProxy {
         }
     }
 
+    /** Gives the second layer of a bucket the colour of the fluid in it. */
+    private record FluidContentsTint() implements ItemTintSource {
+        private static final MapCodec<FluidContentsTint> CODEC = MapCodec.unit(new FluidContentsTint());
+
+        @Override
+        public int calculate(ItemStack stack, ClientLevel level, LivingEntity owner) {
+            if (!(stack.getItem() instanceof net.minecraft.world.item.BucketItem bucket)) return -1;
+            var fluid = new net.neoforged.neoforge.fluids.FluidStack(bucket.content, 1000);
+            return fluid.isEmpty() ? -1 : IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid);
+        }
+
+        @Override
+        public MapCodec<? extends ItemTintSource> type() {
+            return CODEC;
+        }
+    }
 }

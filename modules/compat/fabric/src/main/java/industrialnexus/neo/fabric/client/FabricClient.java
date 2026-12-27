@@ -44,7 +44,6 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.world.item.crafting.RecipeType;
 
 public final class FabricClient implements ClientModInitializer {
@@ -52,7 +51,6 @@ public final class FabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        ClientHooks.registerContent();
         ClientHooks.registerScreens();
         ModLoader.post(new EntityRenderersEvent.RegisterRenderers());
         ModLoader.post(new RegisterKeyMappingsEvent(KeyBindingHelper::registerKeyBinding));

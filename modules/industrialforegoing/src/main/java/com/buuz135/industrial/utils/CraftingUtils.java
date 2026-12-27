@@ -43,11 +43,11 @@ public class CraftingUtils {
     private static final Map<RecipeMap, Map<Integer, List<CraftingRecipe>>> recipesBySize = new WeakHashMap<>();
 
     public static ItemStack[] ingredientStacks(Ingredient ingredient) {
-        return ingredient.items().map(Holder::value).map(Item::getDefaultInstance).toArray(ItemStack[]::new);
+        return ingredient.items().stream().map(Holder::value).map(Item::getDefaultInstance).toArray(ItemStack[]::new);
     }
 
     public static ItemStack[] ingredientStacks(SizedIngredient ingredient) {
-        return ingredient.ingredient().items().map(item -> new ItemStack(item, ingredient.count())).toArray(ItemStack[]::new);
+        return ingredient.ingredient().items().stream().map(item -> new ItemStack(item, ingredient.count())).toArray(ItemStack[]::new);
     }
 
     public static Ingredient ingredient(TagKey<Item> tag) {
@@ -87,7 +87,7 @@ public class CraftingUtils {
     }
 
     private static RecipeMap getRecipeMap(Level world) {
-        return world.recipeAccess() instanceof RecipeManager manager ? manager.recipeMap() : RecipeViewerHelper.clientRecipes();
+        return world.recipeAccess() instanceof RecipeManager manager ? industrialnexus.models.Recipes.of(manager) : RecipeViewerHelper.clientRecipes();
     }
 
     private static boolean canCraftInDimensions(CraftingRecipe recipe, int size) {
@@ -126,7 +126,7 @@ public class CraftingUtils {
         for (var holder : getRecipeMap(world).byType(ModuleCore.CRUSHER_TYPE.get())) {
             var recipe = holder.value();
             if (recipe.input.test(stack)) {
-                var output = recipe.output.items().findFirst();
+                var output = recipe.output.items().stream().findFirst();
                 if (output.isPresent()) return output.get().value().getDefaultInstance();
             }
         }

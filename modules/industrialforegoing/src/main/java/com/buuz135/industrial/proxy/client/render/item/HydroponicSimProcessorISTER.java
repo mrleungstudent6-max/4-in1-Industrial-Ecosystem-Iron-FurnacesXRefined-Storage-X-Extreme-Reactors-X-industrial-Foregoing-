@@ -7,11 +7,11 @@ import com.mojang.serialization.MapCodec;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.item.ItemModel;
-import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.item.ItemModels;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.resources.model.ResolvableModel;
+import industrialnexus.models.item.ItemModel;
+import industrialnexus.models.item.ItemModelResolver;
+import industrialnexus.models.item.ItemModels;
+import industrialnexus.models.item.ItemStackRenderState;
+import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +37,7 @@ public record HydroponicSimProcessorISTER(ItemModel base) implements ItemModel {
         }
     }
 
-    private static class CropPreview implements net.minecraft.client.renderer.special.SpecialModelRenderer<ItemStackRenderState> {
+    private static class CropPreview implements industrialnexus.models.item.SpecialModelRenderer<ItemStackRenderState> {
         @Override
         public void render(ItemStackRenderState state, ItemDisplayContext context, com.mojang.blaze3d.vertex.PoseStack pose,
                            net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay, boolean foil) {
@@ -47,11 +47,6 @@ public record HydroponicSimProcessorISTER(ItemModel base) implements ItemModel {
             pose.scale(0.5F, 0.5F, 0.5F);
             state.render(pose, buffers, light, overlay);
             pose.popPose();
-        }
-
-        @Override
-        public ItemStackRenderState extractArgument(ItemStack stack) {
-            return null;
         }
     }
 
@@ -64,12 +59,12 @@ public record HydroponicSimProcessorISTER(ItemModel base) implements ItemModel {
         }
 
         @Override
-        public ItemModel bake(ItemModel.BakingContext context) {
-            return new HydroponicSimProcessorISTER(base.bake(context));
+        public ItemModel bake(industrialnexus.models.ModelBaker baker) {
+            return new HydroponicSimProcessorISTER(base.bake(baker));
         }
 
         @Override
-        public void resolveDependencies(ResolvableModel.Resolver resolver) {
+        public void resolveDependencies(UnbakedModel.Resolver resolver) {
             base.resolveDependencies(resolver);
         }
     }

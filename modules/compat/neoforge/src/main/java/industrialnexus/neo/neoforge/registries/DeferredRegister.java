@@ -370,7 +370,8 @@ public class DeferredRegister<T> {
         }
         this.seenRegisterEvent = true;
         Registry<T> registry = event.getRegistry(this.registryKey);
-        this.aliases.forEach(registry::addAlias);
+        // Industrial Nexus: not a method reference, which would need a class that Fabric API for Minecraft 1.21.2 does not have
+        for (var alias : this.aliases.entrySet()) registry.addAlias(alias.getKey(), alias.getValue());
         for (Entry<DeferredHolder<T, ? extends T>, Supplier<? extends T>> e : entries.entrySet()) {
             event.register(this.registryKey, e.getKey().getId(), () -> e.getValue().get());
             e.getKey().bind(false);

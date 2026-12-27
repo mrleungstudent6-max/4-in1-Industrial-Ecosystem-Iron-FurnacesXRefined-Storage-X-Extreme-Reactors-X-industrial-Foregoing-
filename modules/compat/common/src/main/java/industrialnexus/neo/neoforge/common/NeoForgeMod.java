@@ -44,7 +44,7 @@ public final class NeoForgeMod {
         ATTACHMENTS.register("none", () -> AttachmentType.serializable(() -> (ValueIOSerializable) null).build());
         CONDITIONS.register("mod_loaded", () -> ModLoadedCondition.CODEC);
         CONDITIONS.register("not", () -> NotCondition.CODEC);
-        CONDITIONS.register("registered", () -> RegisteredCondition.CODEC);
+        CONDITIONS.register("item_exists", () -> ItemExistsCondition.CODEC);
         CONDITIONS.register("tag_empty", () -> TagEmptyCondition.CODEC);
         FLUIDS.register("milk", () -> new BaseFlowingFluid.Source(new BaseFlowingFluid.Properties(MILK_TYPE, MILK, MILK).bucket(() -> Items.MILK_BUCKET)));
     }

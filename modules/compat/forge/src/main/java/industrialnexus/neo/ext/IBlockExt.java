@@ -13,8 +13,6 @@ import net.minecraft.world.level.material.FluidState;
 
 /** Methods that NeoForge adds to blocks. */
 public interface IBlockExt {
-    default ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) { return state.getCloneItemStack(level, pos, includeData); }
-
     default TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos soilPosition, Direction facing, BlockState plant) { return TriState.DEFAULT; }
 
     /** Takes the block away after a player broke it. */

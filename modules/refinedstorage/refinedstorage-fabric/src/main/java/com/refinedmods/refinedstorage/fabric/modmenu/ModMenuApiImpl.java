@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.3.
 package com.refinedmods.refinedstorage.fabric.modmenu;
 
 import com.refinedmods.refinedstorage.fabric.ConfigImpl;

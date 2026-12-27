@@ -3,21 +3,14 @@ package industrialnexus.neo.ext.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import industrialnexus.neo.fml.ModLoader;
 import industrialnexus.neo.neoforge.client.event.RenderHighlightEvent;
-import industrialnexus.neo.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import industrialnexus.neo.neoforge.common.NeoForge;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.phys.BlockHitResult;
 
-import java.util.ArrayList;
-import java.util.List;
 
 public final class ClientHooks {
-    private static List<java.util.function.BiConsumer<AbstractClientPlayer, PlayerRenderState>> avatars;
-
     /** How fluids look and act on the camera. Milk is the one the layer brings itself. */
     public static final java.util.Map<industrialnexus.neo.neoforge.fluids.FluidType, industrialnexus.neo.neoforge.client.extensions.common.IClientFluidTypeExtensions> FLUID_TYPES = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -25,16 +18,6 @@ public final class ClientHooks {
 
     /** Screens, which can only be named once the menus are there. */
     public static void registerScreens() { ModLoader.post(new industrialnexus.neo.neoforge.client.event.RegisterMenuScreensEvent(net.minecraft.client.gui.screens.MenuScreens.SCREENS)); }
-
-    /** What the layer itself adds to the client. */
-    public static void registerContent() {
-        net.minecraft.client.color.item.ItemTintSources.ID_MAPPER.put(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("industrialnexus", "fluid_contents"), FluidContentsTint.CODEC);
-        ModLoader.post(new industrialnexus.neo.neoforge.client.event.RegisterColorHandlersEvent.ItemTintSources(net.minecraft.client.color.item.ItemTintSources.ID_MAPPER));
-        ModLoader.post(new industrialnexus.neo.neoforge.client.event.RegisterItemModelsEvent(net.minecraft.client.renderer.item.ItemModels.ID_MAPPER));
-        ModLoader.post(new industrialnexus.neo.neoforge.client.event.RegisterConditionalItemModelPropertyEvent(net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties.ID_MAPPER));
-        ModLoader.post(new industrialnexus.neo.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent(net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER));
-        ModLoader.post(new industrialnexus.neo.neoforge.client.event.RegisterSelectItemModelPropertyEvent(net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER));
-    }
 
     /** Asks the mods how their fluids look. */
     public static void registerFluids() {
@@ -55,11 +38,6 @@ public final class ClientHooks {
         var byKey = new java.util.LinkedHashMap<net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>>, net.minecraft.world.item.crafting.RecipeHolder<?>>();
         for (var recipe : recipes) if (byKey.put(recipe.id(), recipe) == null) byType.put(recipe.value().getType(), recipe);
         return new net.minecraft.world.item.crafting.RecipeMap(byType.build(), byKey);
-    }
-
-    public static void extract(AbstractClientPlayer avatar, PlayerRenderState state) {
-        if (avatars == null) ModLoader.post(new RegisterRenderStateModifiersEvent(avatars = new ArrayList<>()));
-        for (var modifier : avatars) modifier.accept(avatar, state);
     }
 
     /** @return true if vanilla should not draw its outline */

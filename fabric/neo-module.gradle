@@ -52,7 +52,7 @@ fabricCondition = { Map c ->
         case 'neoforge:not': return [condition: 'fabric:not', value: fabricCondition(c.value)]
         case 'neoforge:tag_empty': return [condition: 'industrialnexus:tag_empty', tag: c.tag]
         case 'neoforge:mod_loaded': return [condition: 'fabric:all_mods_loaded', values: [c.modid]]
-        case 'neoforge:registered': return [condition: 'fabric:registry_contains', values: [c.value]]
+        case 'neoforge:item_exists': return [condition: 'fabric:registry_contains', values: [c.item]]
         default: throw new GradleException("Unknown condition $c")
     }
 }

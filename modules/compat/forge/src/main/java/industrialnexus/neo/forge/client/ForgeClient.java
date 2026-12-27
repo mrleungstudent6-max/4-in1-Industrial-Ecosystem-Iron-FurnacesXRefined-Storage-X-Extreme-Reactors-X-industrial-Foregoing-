@@ -60,7 +60,6 @@ public final class ForgeClient {
     }
 
     public static void register() {
-        ClientHooks.registerContent();
         ClientHooks.registerScreens();
         ModLoader.post(new EntityRenderersEvent.RegisterRenderers());
         ClientHooks.registerFluids();

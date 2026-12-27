@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:enchantment_extractor"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:enchantment_extractor"
     }
   ],
   "type": "minecraft:crafting_shaped",

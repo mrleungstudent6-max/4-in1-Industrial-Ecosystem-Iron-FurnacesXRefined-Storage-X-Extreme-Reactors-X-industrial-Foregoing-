@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:infinity_nuke"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:infinity_nuke"
     }
   ],
   "type": "industrialforegoing:dissolution_chamber",

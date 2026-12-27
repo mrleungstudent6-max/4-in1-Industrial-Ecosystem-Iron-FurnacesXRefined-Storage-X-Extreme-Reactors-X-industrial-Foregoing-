@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:fluid_placer"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:fluid_placer"
     }
   ],
   "type": "minecraft:crafting_shaped",

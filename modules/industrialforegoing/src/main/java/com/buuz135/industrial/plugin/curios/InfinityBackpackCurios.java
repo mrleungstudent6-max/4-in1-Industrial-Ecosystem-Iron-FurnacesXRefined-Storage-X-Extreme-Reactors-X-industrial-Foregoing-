@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.3.
 /*
  * This file is part of Industrial Foregoing.
  *
@@ -23,6 +23,7 @@
 
 package com.buuz135.industrial.plugin.curios;
 
+import industrialnexus.models.item.ItemModelResolver;
 import com.buuz135.industrial.module.ModuleTool;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -33,7 +34,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import industrialnexus.models.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -69,7 +70,7 @@ public class InfinityBackpackCurios implements ICurioItem {
                 S state, RenderLayerParent<S, M> parent, EntityRendererProvider.Context rendererContext, float yaw, float pitch) {
             var entity = context.entity();
             var item = new ItemStackRenderState();
-            Minecraft.getInstance().getItemModelResolver().updateForLiving(item, stack, ItemDisplayContext.FIXED, false, entity);
+            ItemModelResolver.INSTANCE.updateForLiving(item, stack, ItemDisplayContext.FIXED, false, entity);
             pose.pushPose();
             if (entity.isCrouching()) {
                 pose.translate(0, 0.2, 0);

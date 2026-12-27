@@ -5,7 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.3.
 package com.hrznstudio.titanium.recipe.generator;
 
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
@@ -43,7 +43,7 @@ public class TitaniumShapelessRecipeBuilder {
     public TitaniumShapelessRecipeBuilder requires(Ingredient ingredient, int quantity) {
         if (!criterion) {
             criterion = true;
-            ingredient.items().findFirst().ifPresent(item ->
+            ingredient.items().stream().findFirst().ifPresent(item ->
                 delegate.unlockedBy("has_item", InventoryChangeTrigger.TriggerInstance.hasItems(item.value())));
         }
         delegate.requires(ingredient, quantity);

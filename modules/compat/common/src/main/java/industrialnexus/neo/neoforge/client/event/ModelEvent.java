@@ -2,17 +2,19 @@ package industrialnexus.neo.neoforge.client.event;
 
 import industrialnexus.neo.bus.api.Event;
 import industrialnexus.neo.fml.event.IModBusEvent;
-import net.minecraft.client.resources.model.ModelBakery;
+import java.util.Map;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 
 
 public abstract class ModelEvent extends Event implements IModBusEvent {
     /** The baked models may be replaced here. */
     public static class ModifyBakingResult extends ModelEvent {
-        private final ModelBakery.BakingResult result;
+        private final Map<ModelResourceLocation, BakedModel> models;
 
-        public ModifyBakingResult(ModelBakery.BakingResult result) { this.result = result; }
+        public ModifyBakingResult(Map<ModelResourceLocation, BakedModel> models) { this.models = models; }
 
-        public ModelBakery.BakingResult getBakingResult() { return result; }
+        public Map<ModelResourceLocation, BakedModel> getModels() { return models; }
     }
 
     /** Adds models that belong to no block or item. */

@@ -5,7 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
-package com.hrznstudio.titanium.api;
+package com.hrznstudio.titanium.api; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.2/1.21.3.
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
@@ -124,7 +124,7 @@ public interface IItemStackQuery extends Predicate<ItemStack> {
 
         @Override
         public ItemStack[] getMatchingStacks() {
-            return ingredient.items().map(holder -> new ItemStack(holder.value())).toArray(ItemStack[]::new);
+            return ingredient.items().stream().map(holder -> new ItemStack(holder.value())).toArray(ItemStack[]::new);
         }
 
         public Ingredient getIngredient() {

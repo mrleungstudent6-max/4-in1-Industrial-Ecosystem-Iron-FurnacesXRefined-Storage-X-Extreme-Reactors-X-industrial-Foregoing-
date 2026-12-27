@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package com.buuz135.industrial.utils.apihandlers.plant;
+package com.buuz135.industrial.utils.apihandlers.plant; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.2/1.21.3.
 
 import com.buuz135.industrial.api.plant.PlantRecollectable;
 import com.buuz135.industrial.utils.BlockUtils;
@@ -74,7 +74,7 @@ public class PumpkinMelonPlantRecollectable extends PlantRecollectable {
     @Override
     public ItemStack getSeedDrop(Level world, BlockPos pos, BlockState blockState) {
         if (blockState.getBlock() instanceof AttachedStemBlock) {
-            return blockState.getBlock().getCloneItemStack(world, pos, blockState, false, null);
+            return blockState.getBlock().getCloneItemStack(world, pos, blockState);
         }
         return super.getSeedDrop(world, pos, blockState);
     }

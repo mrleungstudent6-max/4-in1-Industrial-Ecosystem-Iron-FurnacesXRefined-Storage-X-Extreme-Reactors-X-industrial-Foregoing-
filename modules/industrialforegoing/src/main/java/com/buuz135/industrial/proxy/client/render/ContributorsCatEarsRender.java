@@ -56,7 +56,7 @@ public class ContributorsCatEarsRender extends RenderLayer<PlayerRenderState, Pl
 
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, PlayerRenderState state, float yaw, float pitch) {
-        var playerId = state.getRenderData(ClientProxy.PLAYER_ID);
+        var playerId = ClientProxy.playerId(state);
         if (playerId == null) return;
         var reward = ClientRewardStorage.REWARD_STORAGE.getRewards().get(playerId);
         if (reward == null) return;
@@ -64,7 +64,7 @@ public class ContributorsCatEarsRender extends RenderLayer<PlayerRenderState, Pl
         if (variant == null) return;
         pose.pushPose();
         getParentModel().head.translateAndRotate(pose);
-        pose.translate(0, state.headEquipment.isEmpty() ? -0.015F : -0.035F, 0);
+        pose.translate(0, state.headItem.isEmpty() ? -0.015F : -0.035F, 0);
         pose.mulPose(Axis.YP.rotationDegrees(90));
         pose.mulPose(Axis.XP.rotationDegrees(180));
         var manager = Minecraft.getInstance().getModelManager();

@@ -1,16 +1,17 @@
 package industrialnexus.neo.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import industrialnexus.neo.fml.ModLoader;
 import industrialnexus.neo.neoforge.client.event.ModelEvent;
 import net.minecraft.client.resources.model.ModelBakery;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ModelBakery.class)
 public abstract class ModelBakeryMixin {
-    @ModifyReturnValue(method = "bakeModels", at = @At("RETURN"))
-    private ModelBakery.BakingResult nexus$baked(ModelBakery.BakingResult result) {
-        return ModLoader.post(new ModelEvent.ModifyBakingResult(result)).getBakingResult();
+    @Inject(method = "bakeModels", at = @At("RETURN"))
+    private void nexus$baked(CallbackInfo info) {
+        ModLoader.post(new ModelEvent.ModifyBakingResult(((ModelBakery) (Object) this).getBakedTopLevelModels()));
     }
 }

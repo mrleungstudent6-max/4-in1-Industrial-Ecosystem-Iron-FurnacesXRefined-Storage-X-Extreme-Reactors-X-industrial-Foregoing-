@@ -3,6 +3,6 @@ apply from: '../neo-module.gradle'
 
 
 dependencies {
-    modCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    modCompileOnly "mezz.jei:jei-1.21.4-common-api:${jei_version}"
 
 }

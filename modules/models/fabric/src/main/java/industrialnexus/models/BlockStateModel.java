@@ -1,6 +1,7 @@
 package industrialnexus.models;
 
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -31,7 +32,7 @@ public interface BlockStateModel extends PartedModel {
     }
 
     @Override
-    default void emitBlockQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockState state, BlockPos pos, Supplier<RandomSource> random, Predicate<@Nullable Direction> cullTest) {
-        emitQuads(emitter, level, pos, state, random.get(), cullTest);
+    default void emitBlockQuads(BlockAndTintGetter level, BlockState state, BlockPos pos, Supplier<RandomSource> random, RenderContext context) {
+        emitQuads(context.getEmitter(), level, pos, state, random.get(), context::isFaceCulled);
     }
 }

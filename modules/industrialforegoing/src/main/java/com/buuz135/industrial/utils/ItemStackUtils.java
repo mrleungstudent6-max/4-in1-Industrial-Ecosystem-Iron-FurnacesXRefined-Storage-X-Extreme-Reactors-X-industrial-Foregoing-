@@ -23,9 +23,10 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.utils;
 
+import industrialnexus.models.item.ItemModelResolver;
 import com.hrznstudio.titanium.component.inventory.InventoryComponent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import industrialnexus.models.item.ItemStackRenderState;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -155,7 +156,7 @@ public class ItemStackUtils {
         private static int getColor(ItemStack stack) {
             var minecraft = Minecraft.getInstance();
             var renderState = new ItemStackRenderState();
-            minecraft.getItemModelResolver().updateForTopItem(renderState, stack, ItemDisplayContext.GUI, false, minecraft.level, minecraft.player, 0);
+            ItemModelResolver.INSTANCE.updateForTopItem(renderState, stack, ItemDisplayContext.GUI, false, minecraft.level, minecraft.player, 0);
             var sprite = renderState.pickParticleIcon(RandomSource.create());
             return sprite == null ? -1 : ColorUtils.getColorFrom(sprite);
         }

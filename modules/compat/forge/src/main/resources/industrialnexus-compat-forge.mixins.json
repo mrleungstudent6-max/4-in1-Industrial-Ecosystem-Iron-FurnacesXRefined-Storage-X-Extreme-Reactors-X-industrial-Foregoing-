@@ -9,13 +9,12 @@
     "FluidMixin",
     "IngredientMixin",
     "ItemMixin",
-    "RegistryDataLoaderMixin",
-    "ServerGamePacketListenerImplMixin"
+    "RegistryDataLoaderMixin"
   ],
   "client": [
     "ModelBakerImplInvoker",
     "ModelBakeryMixin",
-    "ModelManagerMixin"
+    "ModelDiscoveryMixin"
   ],
   "injectors": {
     "defaultRequire": 1

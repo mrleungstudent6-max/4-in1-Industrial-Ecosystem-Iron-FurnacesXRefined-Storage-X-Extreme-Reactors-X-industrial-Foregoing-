@@ -7,13 +7,10 @@
 package industrialnexus.neo.neoforge.client.event;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ColorResolver;
 import industrialnexus.neo.bus.api.Event;
 import industrialnexus.neo.bus.api.ICancellableEvent;
@@ -28,7 +25,6 @@ import org.jetbrains.annotations.ApiStatus;
  * <p>These events are fired on the mod-specific event bus, only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
  *
  * @see RegisterColorHandlersEvent.Block
- * @see RegisterColorHandlersEvent.ItemTintSources
  * @see RegisterColorHandlersEvent.ColorResolvers
  */
 public abstract class RegisterColorHandlersEvent extends Event implements IModBusEvent {
@@ -76,27 +72,6 @@ public abstract class RegisterColorHandlersEvent extends Event implements IModBu
 
         public void register(ColorResolver resolver) {
             this.builder.add(resolver);
-        }
-    }
-
-    /**
-     * Fired for registering item color handlers.
-     * <p>
-     * This event is fired on the mod-specific event bus, only on the {@linkplain LogicalSide#CLIENT logical client}
-     *
-     * @see ItemTintSource
-     * @see ItemTintSources
-     */
-    public static class ItemTintSources extends RegisterColorHandlersEvent {
-        private final ExtraCodecs.LateBoundIdMapper<ResourceLocation, MapCodec<? extends ItemTintSource>> idMapper;
-
-        @ApiStatus.Internal
-        public ItemTintSources(ExtraCodecs.LateBoundIdMapper<ResourceLocation, MapCodec<? extends ItemTintSource>> idMapper) {
-            this.idMapper = idMapper;
-        }
-
-        public void register(ResourceLocation location, MapCodec<? extends ItemTintSource> source) {
-            this.idMapper.put(location, source);
         }
     }
 }

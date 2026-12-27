@@ -11,7 +11,6 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import industrialnexus.models.BlockStateModel;
 import industrialnexus.models.ModelBaker;
-import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.world.item.DyeColor;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -35,11 +34,8 @@ public class DiskInterfaceUnbakedBlockStateModel implements CustomUnbakedBlockSt
 
     @Override
     public BlockStateModel bake(final ModelBaker modelBaker) {
-        final ModelDebugName debugName = getClass()::toString;
         final TextureAtlasSprite particleMaterial = modelBaker.sprites().get(
-            new Material(TextureAtlas.LOCATION_BLOCKS, createIdentifier("block/disk_interface/top")),
-            debugName
-        );
+            new Material(TextureAtlas.LOCATION_BLOCKS, createIdentifier("block/disk_interface/top")));
         return new DiskInterfaceBlockStateModel(particleMaterial, modelBaker, color);
     }
 

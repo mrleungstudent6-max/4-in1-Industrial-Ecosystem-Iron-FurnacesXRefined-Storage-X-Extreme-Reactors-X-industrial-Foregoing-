@@ -4,9 +4,12 @@
   "package": "industrialnexus.models.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "BlockStateBaseMixin"
+    "BlockStateBaseMixin",
+    "RecipeManagerAccessor"
   ],
   "client": [
+    "ItemRendererMixin",
+    "ModelDiscoveryMixin",
     "MultiVariantDeserializerMixin",
     "MultiVariantMixin"
   ],

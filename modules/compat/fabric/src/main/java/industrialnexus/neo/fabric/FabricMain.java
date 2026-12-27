@@ -46,7 +46,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.event.player.PlayerPickItemEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -98,7 +97,6 @@ public final class FabricMain implements ModInitializer {
             var event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(player, hand, entity));
             return event.isCanceled() ? stopped(event.getCancellationResult()) : InteractionResult.PASS;
         });
-        PlayerPickItemEvents.BLOCK.register((player, pos, state, data) -> BlockHooks.PICK.in(state.getBlock()) ? state.getBlock().getCloneItemStack(player.level(), pos, state, data, player) : null);
         ServerPlayConnectionEvents.JOIN.register((listener, sender, server) -> NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(listener.player)));
         // Clients show recipes in recipe viewers, so they need those of the bundled mods. Industrial Foregoing and Refined Storage read some of the vanilla ones there as well.
         Set<String> modules = Services.PLATFORM.mods().stream().filter(Platform.ModInfo::nexus).map(Platform.ModInfo::id).collect(Collectors.toSet());

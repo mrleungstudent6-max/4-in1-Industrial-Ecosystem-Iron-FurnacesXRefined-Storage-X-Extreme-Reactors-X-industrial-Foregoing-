@@ -9,7 +9,6 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import industrialnexus.models.BlockStateModel;
 import industrialnexus.models.ModelBaker;
-import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 
@@ -55,11 +54,8 @@ public class ActiveInactiveCablePartUnbakedBlockStateModel implements CustomUnba
     @Override
     @SuppressWarnings("deprecation")
     public BlockStateModel bake(final ModelBaker modelBaker) {
-        final ModelDebugName debugName = getClass()::toString;
         final TextureAtlasSprite particleMaterial = modelBaker.sprites().get(
-            new Material(TextureAtlas.LOCATION_BLOCKS, createIdentifier("block/cable/" + color.getName())),
-            debugName
-        );
+            new Material(TextureAtlas.LOCATION_BLOCKS, createIdentifier("block/cable/" + color.getName())));
         return new CableBlockStateModel(particleMaterial, modelBaker, color,
             new ActiveInactiveCablePart(activePartModel, inactivePartModel));
     }

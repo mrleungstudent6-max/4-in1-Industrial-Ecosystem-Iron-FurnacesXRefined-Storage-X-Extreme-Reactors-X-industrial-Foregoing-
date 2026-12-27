@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package com.buuz135.industrial.item;
+package com.buuz135.industrial.item; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.2/1.21.3.
 
 import com.hrznstudio.titanium.api.IRecipeProvider;
 import com.hrznstudio.titanium.item.BasicItem;
@@ -46,7 +46,7 @@ public abstract class IFCustomItem extends BasicItem implements IRecipeProvider 
 
     @Nullable
     @Override
-    public String getCreatorModId(net.minecraft.core.HolderLookup.Provider registries, ItemStack itemStack) {
+    public String getCreatorModId(ItemStack itemStack) {
         return Component.translatable("itemGroup.industrialforegoing_" + this.tab.getIdentifier().getPath()).getString();
     }
 }

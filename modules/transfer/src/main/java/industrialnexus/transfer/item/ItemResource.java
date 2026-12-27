@@ -235,7 +235,7 @@ public final class ItemResource implements DataComponentHolderResource<Item> {
 
     @Override
     public DataComponentMap getComponents() {
-        return innerStack.immutableComponents();
+        return innerStack.getComponents();
     }
 
     @Override

@@ -39,10 +39,8 @@
     "ext.SlotExt"
   ],
   "client": [
-    "PlayerRendererMixin",
     "EditBoxMixin",
     "EntityRenderDispatcherMixin",
-    "EntityRenderStateMixin",
     "LevelRendererMixin",
     "ModelBakeryMixin",
     "MultiPlayerGameModeMixin",

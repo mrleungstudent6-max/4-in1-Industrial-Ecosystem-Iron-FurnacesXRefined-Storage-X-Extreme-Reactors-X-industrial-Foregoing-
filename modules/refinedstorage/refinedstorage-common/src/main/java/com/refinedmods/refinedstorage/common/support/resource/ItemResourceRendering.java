@@ -16,8 +16,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import com.refinedmods.refinedstorage.common.past.SubmitNodeCollector;
-import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import industrialnexus.models.item.ItemModelResolver;
+import industrialnexus.models.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -106,7 +106,7 @@ public enum ItemResourceRendering implements ResourceRendering {
         final ItemStack stack = getStack(itemResource);
         final ItemStackRenderState renderState = new ItemStackRenderState();
         final Minecraft minecraft = Minecraft.getInstance();
-        final ItemModelResolver resolver = minecraft.getItemModelResolver();
+        final ItemModelResolver resolver = ItemModelResolver.INSTANCE;
         final ClientLevel level = requireNonNull(minecraft.level);
         resolver.updateForTopItem(
             renderState,

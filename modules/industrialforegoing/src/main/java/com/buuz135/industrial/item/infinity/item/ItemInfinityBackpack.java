@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.3.
 /*
  * This file is part of Industrial Foregoing.
  *
@@ -683,7 +683,7 @@ public class ItemInfinityBackpack extends ItemInfinity {
             if (!customdata.isEmpty()) {
 
                 if (blockentity != null) {
-                    if (!level.isClientSide() && blockentity.getType().onlyOpCanSetNbt() && (player == null || !player.canUseGameMasterBlocks())) {
+                    if (!level.isClientSide() && blockentity.onlyOpCanSetNbt() && (player == null || !player.canUseGameMasterBlocks())) {
                         return false;
                     }
 

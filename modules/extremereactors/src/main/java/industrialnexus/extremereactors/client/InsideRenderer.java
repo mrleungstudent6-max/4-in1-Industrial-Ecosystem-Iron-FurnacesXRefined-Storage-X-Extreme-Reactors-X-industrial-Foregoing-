@@ -14,8 +14,8 @@ import industrialnexus.extremereactors.client.past.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import industrialnexus.extremereactors.client.past.BlockEntityRenderState;
 import industrialnexus.extremereactors.client.past.CrumblingOverlay;
-import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import industrialnexus.models.item.ItemModelResolver;
+import industrialnexus.models.item.ItemStackRenderState;
 import industrialnexus.extremereactors.client.past.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -58,7 +58,7 @@ final class InsideRenderer implements BlockEntityRenderer<PartEntity, InsideRend
     private final ItemModelResolver items;
 
     InsideRenderer(BlockEntityRendererProvider.Context context) {
-        items = context.getItemModelResolver();
+        items = ItemModelResolver.INSTANCE;
     }
 
     @Override

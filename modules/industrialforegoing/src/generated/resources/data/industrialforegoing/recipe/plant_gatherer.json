@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:plant_gatherer"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:plant_gatherer"
     }
   ],
   "type": "minecraft:crafting_shaped",

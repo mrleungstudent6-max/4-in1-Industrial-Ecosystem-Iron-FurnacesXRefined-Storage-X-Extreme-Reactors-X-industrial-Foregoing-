@@ -22,6 +22,7 @@
 // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.11.
 package com.buuz135.industrial.proxy.client.render;
 
+import industrialnexus.models.item.ItemModelResolver;
 import com.buuz135.industrial.api.transporter.TransporterTypeFactory;
 import com.buuz135.industrial.block.transportstorage.tile.TransporterTile;
 import com.buuz135.industrial.block.transportstorage.transporter.TransporterFluidType;
@@ -34,7 +35,7 @@ import com.hrznstudio.titanium.past.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import com.hrznstudio.titanium.past.BlockEntityRenderState;
 import com.hrznstudio.titanium.past.CrumblingOverlay;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import industrialnexus.models.item.ItemStackRenderState;
 import net.minecraft.client.renderer.RenderType;
 import com.hrznstudio.titanium.past.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -136,7 +137,7 @@ public class TransporterTESR implements BlockEntityRenderer<TransporterTile, Tra
                             state.transfers.add(new Transfer(position, null, color, 0.02F));
                         } else {
                             var item = new ItemStackRenderState();
-                            Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, stack, ItemDisplayContext.NONE, false, tile.getLevel(), null, 0);
+                            ItemModelResolver.INSTANCE.updateForTopItem(item, stack, ItemDisplayContext.NONE, false, tile.getLevel(), null, 0);
                             state.transfers.add(new Transfer(position, item, -1, 0.1F));
                         }
                     } else if (target instanceof TransporterFluidType fluids) {

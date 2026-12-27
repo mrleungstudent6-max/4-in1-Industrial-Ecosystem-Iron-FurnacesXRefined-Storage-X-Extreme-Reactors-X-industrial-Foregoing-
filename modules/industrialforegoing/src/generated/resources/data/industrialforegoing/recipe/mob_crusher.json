@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:mob_crusher"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:mob_crusher"
     }
   ],
   "type": "minecraft:crafting_shaped",

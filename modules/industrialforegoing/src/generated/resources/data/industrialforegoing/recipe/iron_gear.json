@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:iron_gear"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:iron_gear"
     }
   ],
   "type": "minecraft:crafting_shaped",

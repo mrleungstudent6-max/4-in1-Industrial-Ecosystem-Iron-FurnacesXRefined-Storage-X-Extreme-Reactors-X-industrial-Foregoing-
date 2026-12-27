@@ -9,6 +9,7 @@
     "TitaniumMenuMixin"
   ],
   "client": [
+    "ParticleEngineMixin",
     "TitaniumScreenMixin"
   ]
 }

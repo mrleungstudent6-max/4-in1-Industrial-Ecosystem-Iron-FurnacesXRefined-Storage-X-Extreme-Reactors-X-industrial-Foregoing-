@@ -9,7 +9,6 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import industrialnexus.models.BlockStateModel;
 import industrialnexus.models.ModelBaker;
-import net.minecraft.client.resources.model.ModelDebugName;
 import industrialnexus.models.CustomUnbakedBlockStateModel;
 
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createIdentifier;
@@ -25,11 +24,8 @@ public class PortableGridUnbakedBlockStateModel implements CustomUnbakedBlockSta
 
     @Override
     public BlockStateModel bake(final ModelBaker modelBaker) {
-        final ModelDebugName debugName = getClass()::toString;
         final TextureAtlasSprite particleMaterial = modelBaker.sprites().get(
-            new Material(TextureAtlas.LOCATION_BLOCKS, createIdentifier("block/portable_grid/portable_grid_1")),
-            debugName
-        );
+            new Material(TextureAtlas.LOCATION_BLOCKS, createIdentifier("block/portable_grid/portable_grid_1")));
         return new PortableGridBlockStateModel(particleMaterial, modelBaker);
     }
 

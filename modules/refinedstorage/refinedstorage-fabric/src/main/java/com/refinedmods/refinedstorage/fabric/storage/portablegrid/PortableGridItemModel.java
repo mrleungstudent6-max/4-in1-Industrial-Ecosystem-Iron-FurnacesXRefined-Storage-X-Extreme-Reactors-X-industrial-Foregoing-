@@ -18,9 +18,10 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.model.BlockModelRotation;
-import net.minecraft.client.renderer.item.ItemModel;
-import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.resources.model.UnbakedModel;
+import industrialnexus.models.item.ItemModel;
+import industrialnexus.models.item.ItemModelResolver;
+import industrialnexus.models.item.ItemStackRenderState;
 import industrialnexus.models.ModelRenderProperties;
 import industrialnexus.models.ItemLayer;
 import industrialnexus.models.ModelBaker;
@@ -125,8 +126,7 @@ public class PortableGridItemModel implements ItemModel {
         }
 
         @Override
-        public ItemModel bake(final BakingContext bakingContext) {
-            final ModelBaker baker = ModelBaker.of(bakingContext.blockModelBaker());
+        public ItemModel bake(final ModelBaker baker) {
             final ResolvedModel activeBaseModel = baker.getModel(PortableGridRenderingProperties.ACTIVE_MODEL);
             final List<BakedQuad> activeBaseQuads = activeBaseModel
                 .bakeTopGeometry(baker, BlockModelRotation.X0_Y0).getAll();
@@ -167,7 +167,7 @@ public class PortableGridItemModel implements ItemModel {
         }
 
         @Override
-        public void resolveDependencies(final Resolver resolver) {
+        public void resolveDependencies(final UnbakedModel.Resolver resolver) {
             resolver.resolve(PortableGridRenderingProperties.ACTIVE_MODEL);
             resolver.resolve(PortableGridRenderingProperties.INACTIVE_MODEL);
             resolver.resolve(PortableGridRenderingProperties.INACTIVE_LED_MODEL);

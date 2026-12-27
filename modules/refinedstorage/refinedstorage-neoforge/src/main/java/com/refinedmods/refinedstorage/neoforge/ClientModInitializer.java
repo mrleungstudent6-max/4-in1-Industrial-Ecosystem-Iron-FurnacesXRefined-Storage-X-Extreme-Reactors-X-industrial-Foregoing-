@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.4.
+// Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.3.
 package com.refinedmods.refinedstorage.neoforge;
 
 import com.refinedmods.refinedstorage.common.util.IdentifierUtil;
@@ -49,18 +49,16 @@ import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import industrialnexus.models.item.ItemModels;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import industrialnexus.models.CustomUnbakedBlockStateModel;
-import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
-import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.common.NeoForge;
@@ -107,12 +105,19 @@ public final class ClientModInitializer extends AbstractClientModInitializer {
     }
 
     @SubscribeEvent
-    public static void onRegisterItemModels(final RegisterItemModelsEvent e) {
+    public static void onRegisterItemModels(final RegisterColorHandlersEvent.Block e) {
         // Modified for Industrial Nexus (2026-12): client setup runs next to the resource loading, which may be too late.
+        // This is an event before it; there is none for item models yet.
         registerDiskModels();
-        e.register(DISK_DRIVE, DiskDriveItemModel.Unbaked.CODEC);
-        e.register(DISK_INTERFACE, DiskInterfaceItemModel.Unbaked.CODEC);
-        e.register(PORTABLE_GRID, PortableGridItemModel.Unbaked.CODEC);
+        ItemModels.KINDS.register(DISK_DRIVE, DiskDriveItemModel.Unbaked.CODEC);
+        ItemModels.KINDS.register(DISK_INTERFACE, DiskInterfaceItemModel.Unbaked.CODEC);
+        ItemModels.KINDS.register(PORTABLE_GRID, PortableGridItemModel.Unbaked.CODEC);
+        ItemModels.RANGES.register(ControllerEnergyLevelItemModelProperty.NAME, ControllerEnergyLevelItemModelProperty.MAP_CODEC);
+        ItemModels.CONDITIONS.register(ActiveNetworkCardItemModelProperty.NAME, ActiveNetworkCardItemModelProperty.MAP_CODEC);
+        ItemModels.CONDITIONS.register(ActiveConfigurationCardItemModelProperty.NAME, ActiveConfigurationCardItemModelProperty.MAP_CODEC);
+        ItemModels.CONDITIONS.register(ActiveSecurityCardItemModelProperty.NAME, ActiveSecurityCardItemModelProperty.MAP_CODEC);
+        ItemModels.CONDITIONS.register(NetworkBoundItemModelProperty.NAME, NetworkBoundItemModelProperty.MAP_CODEC);
+        ItemModels.SELECTIONS.register(PatternTypeItemModelProperty.NAME, PatternTypeItemModelProperty.MAP_CODEC);
         CustomUnbakedBlockStateModel.register(CABLE, CableUnbakedBlockStateModel.MODEL_CODEC);
         CustomUnbakedBlockStateModel.register(createIdentifier("active_inactive_cable_part"),
             ActiveInactiveCablePartUnbakedBlockStateModel.MODEL_CODEC);
@@ -243,39 +248,6 @@ public final class ClientModInitializer extends AbstractClientModInitializer {
         e.register(PatternItem.ProcessingPatternTooltipComponent.class, PatternTooltipCache::getComponent);
         e.register(PatternItem.StonecutterPatternTooltipComponent.class, PatternTooltipCache::getComponent);
         e.register(PatternItem.SmithingTablePatternTooltipComponent.class, PatternTooltipCache::getComponent);
-    }
-
-    @SubscribeEvent
-    public static void registerRangeItemProperties(final RegisterRangeSelectItemModelPropertyEvent e) {
-        e.register(ControllerEnergyLevelItemModelProperty.NAME, ControllerEnergyLevelItemModelProperty.MAP_CODEC);
-    }
-
-    @SubscribeEvent
-    public static void registerConditionalItemProperties(final RegisterConditionalItemModelPropertyEvent e) {
-        e.register(
-            ActiveNetworkCardItemModelProperty.NAME,
-            ActiveNetworkCardItemModelProperty.MAP_CODEC
-        );
-        e.register(
-            ActiveConfigurationCardItemModelProperty.NAME,
-            ActiveConfigurationCardItemModelProperty.MAP_CODEC
-        );
-        e.register(
-            ActiveSecurityCardItemModelProperty.NAME,
-            ActiveSecurityCardItemModelProperty.MAP_CODEC
-        );
-        e.register(
-            NetworkBoundItemModelProperty.NAME,
-            NetworkBoundItemModelProperty.MAP_CODEC
-        );
-    }
-
-    @SubscribeEvent
-    public static void registerSelectItemProperties(final RegisterSelectItemModelPropertyEvent e) {
-        e.register(
-            PatternTypeItemModelProperty.NAME,
-            PatternTypeItemModelProperty.PROPERTY_TYPE
-        );
     }
 
     @SubscribeEvent

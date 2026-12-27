@@ -1,4 +1,4 @@
-package com.refinedmods.refinedstorage.neoforge.grid.view;
+package com.refinedmods.refinedstorage.neoforge.grid.view; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.2/1.21.3.
 
 import com.refinedmods.refinedstorage.common.grid.view.AbstractItemGridResourceType;
 
@@ -26,7 +26,7 @@ public class ForgeItemGridResourceType extends AbstractItemGridResourceType {
     @Override
     public String getModId(final ItemStack itemStack) {
         final HolderLookup.Provider registries = requireNonNull(Minecraft.getInstance().level).registryAccess();
-        final String creatorModId = itemStack.getItem().getCreatorModId(registries, itemStack);
+        final String creatorModId = itemStack.getItem().getCreatorModId(itemStack);
         if (creatorModId == null) {
             return "";
         }

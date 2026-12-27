@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:redstone_ore",
+    "minecraft:deepslate_redstone_ore",
+    {
+      "id": "#forge:ores/redstone",
+      "required": false
+    }
+  ]
+}

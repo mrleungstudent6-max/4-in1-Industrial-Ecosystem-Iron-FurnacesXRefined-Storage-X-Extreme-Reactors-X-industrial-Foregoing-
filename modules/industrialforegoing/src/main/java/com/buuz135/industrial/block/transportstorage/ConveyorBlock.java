@@ -114,7 +114,7 @@ public class ConveyorBlock extends BasicTileBlock<ConveyorTile> implements Simpl
 
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state, boolean includeData, Player player) {
+    public ItemStack getCloneItemStack(BlockState state, net.minecraft.world.phys.HitResult target, LevelReader world, BlockPos pos, Player player) {
         BlockEntity tileEntity = world.getBlockEntity(pos);
         if (tileEntity instanceof ConveyorTile) {
             if (player != null) {
@@ -125,7 +125,7 @@ public class ConveyorBlock extends BasicTileBlock<ConveyorTile> implements Simpl
             }
             return new ItemStack(this, 1);
         }
-        return super.getCloneItemStack(world, pos, state, includeData, player);
+        return super.getCloneItemStack(state, target, world, pos, player);
     }
 
     @Override
@@ -528,7 +528,7 @@ public class ConveyorBlock extends BasicTileBlock<ConveyorTile> implements Simpl
 
         @Nullable
         @Override
-        public String getCreatorModId(net.minecraft.core.HolderLookup.Provider registries, ItemStack itemStack) {
+        public String getCreatorModId(ItemStack itemStack) {
             return Component.translatable("itemGroup.industrialforegoing_" + this.group.getIdentifier().getPath()).getString();
         }
     }

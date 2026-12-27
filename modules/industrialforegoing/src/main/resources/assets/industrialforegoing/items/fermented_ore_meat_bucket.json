@@ -1,10 +1,15 @@
 {
   "model": {
-    "type": "neoforge:fluid_container",
-    "fluid": "industrialforegoing:fermented_ore_meat",
-    "textures": {
-      "base": "minecraft:item/bucket",
-      "fluid": "neoforge:item/mask/bucket_fluid"
-    }
+    "type": "minecraft:model",
+    "model": "industrialforegoing:item/bucket/fermented_ore_meat",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      },
+      {
+        "type": "industrialforegoing:fluid_contents"
+      }
+    ]
   }
 }

@@ -30,4 +30,9 @@ public record FixedModel(List<BakedQuad> quads, boolean usesBlockLight, boolean 
     public boolean useAmbientOcclusion() {
         return false;
     }
+
+    @Override
+    public boolean isCustomRenderer() {
+        return false;
+    }
 }

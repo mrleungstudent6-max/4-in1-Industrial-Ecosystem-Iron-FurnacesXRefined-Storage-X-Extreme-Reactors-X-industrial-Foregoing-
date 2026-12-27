@@ -10,7 +10,7 @@ repositories {
     }
 }
 
-// There is no Mekanism for Minecraft 1.21.4, so the port for it is left out, as on Fabric and Forge.
+// There is no Mekanism for Minecraft 1.21.3, so the port for it is left out, as on Fabric and Forge.
 def mekanism = file('src/main/java/industrialnexus/extremereactors/mekanism')
 sourceSets.main.java {
     srcDir 'src/multiloader/java'
@@ -21,12 +21,12 @@ neoForge { version = neo_version }
 
 dependencies {
     compileOnly "maven.modrinth:cc-tweaked:${cctweaked_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    compileOnly "mezz.jei:jei-1.21.4-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-1.21.4-neoforge-api:${jei_version}"
 }
 
 processResources {
-    def props = [version: project.version, minecraft_version: minecraft_version, neo_version: '21.4.161']
+    def props = [version: project.version, minecraft_version: minecraft_version, neo_version: '21.3.100']
     inputs.properties props
     filesMatching('META-INF/neoforge.mods.toml') { expand props }
 }

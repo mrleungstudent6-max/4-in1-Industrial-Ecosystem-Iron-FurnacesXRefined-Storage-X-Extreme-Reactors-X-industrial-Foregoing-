@@ -1,10 +1,15 @@
 {
   "model": {
-    "type": "neoforge:fluid_container",
-    "fluid": "industrialforegoing:sewage",
-    "textures": {
-      "base": "minecraft:item/bucket",
-      "fluid": "neoforge:item/mask/bucket_fluid"
-    }
+    "type": "minecraft:model",
+    "model": "industrialforegoing:item/bucket/sewage",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      },
+      {
+        "type": "industrialforegoing:fluid_contents"
+      }
+    ]
   }
 }

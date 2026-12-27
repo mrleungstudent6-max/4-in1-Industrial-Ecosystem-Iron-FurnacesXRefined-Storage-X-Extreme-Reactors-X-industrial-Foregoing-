@@ -12,13 +12,14 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.function.BiConsumer;
 
 /** Methods that NeoForge adds to blocks. */
 public interface IBlockExt {
-    default ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) { return state.getCloneItemStack(level, pos, includeData); }
+    default ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) { return ((net.minecraft.world.level.block.Block) this).getCloneItemStack(level, pos, state); }
 
     default BlockState getStateAtViewpoint(BlockState state, BlockGetter level, BlockPos pos, Vec3 viewpoint) { return state; }
 

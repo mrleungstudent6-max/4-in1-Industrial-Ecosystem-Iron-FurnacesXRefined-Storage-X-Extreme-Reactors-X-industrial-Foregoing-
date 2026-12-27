@@ -30,12 +30,6 @@ public abstract class ItemMixin implements FabricItem {
     }
 
     @Override
-    public String getCreatorNamespace(ItemStack stack) {
-        String creator = ((IItemExt) this).getCreatorModId(null, stack);
-        return creator != null ? creator : FabricItem.super.getCreatorNamespace(stack);
-    }
-
-    @Override
     public boolean allowComponentsUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
         return !NEXUS$SWAP.in(this) || ((IItemExt) this).shouldCauseReequipAnimation(oldStack, newStack, false);
     }

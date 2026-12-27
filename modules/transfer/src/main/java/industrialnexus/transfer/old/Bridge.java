@@ -32,7 +32,10 @@ import org.jspecify.annotations.Nullable;
 @Mod("industrialnexus_transfer")
 public final class Bridge {
     /** All mods have registered theirs by then. */
-    public Bridge(IEventBus bus) { bus.addListener(EventPriority.LOWEST, RegisterCapabilitiesEvent.class, Bridge::register); }
+    public Bridge(IEventBus bus) {
+        bus.addListener(EventPriority.LOWEST, RegisterCapabilitiesEvent.class, Bridge::register);
+        industrialnexus.transfer.recipes.RecipeSync.init(bus);
+    }
 
     private static void register(RegisterCapabilitiesEvent event) {
         for (Block block : BuiltInRegistries.BLOCK) {

@@ -58,7 +58,7 @@ import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.RegisteredCondition;
+import net.neoforged.neoforge.common.conditions.ItemExistsCondition;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -110,7 +110,7 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
         List<ICondition> conditions = new ArrayList<>();
         if (recipe.output.isPresent())
-            conditions.add(new RegisteredCondition<>(recipe.output.get().getItemHolder().unwrapKey().orElseThrow()));
+            conditions.add(new ItemExistsCondition(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(recipe.output.get().getItem())));
         recipeOutput.accept(key, recipe, advancementHolder, conditions.toArray(new ICondition[conditions.size()]));
     }
 

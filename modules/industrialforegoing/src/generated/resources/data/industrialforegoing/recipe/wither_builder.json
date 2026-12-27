@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "industrialforegoing:wither_builder"
+      "type": "neoforge:item_exists",
+      "item": "industrialforegoing:wither_builder"
     }
   ],
   "type": "minecraft:crafting_shaped",

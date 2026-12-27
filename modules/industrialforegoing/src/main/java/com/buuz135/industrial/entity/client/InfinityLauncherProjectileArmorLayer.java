@@ -19,7 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.4.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.3.
 package com.buuz135.industrial.entity.client;
 
 import net.minecraft.client.model.PlayerModel;
@@ -40,7 +40,7 @@ public class InfinityLauncherProjectileArmorLayer extends StuckInBodyLayer<Playe
 
     @Override
     protected int numStuck(PlayerRenderState state) {
-        var playerId = state.getRenderData(com.buuz135.industrial.proxy.client.ClientProxy.PLAYER_ID);
+        var playerId = com.buuz135.industrial.proxy.client.ClientProxy.playerId(state);
         return playerId == null ? 0 : PROJECTILE_AMOUNT.getOrDefault(playerId, 0);
     }
 }
