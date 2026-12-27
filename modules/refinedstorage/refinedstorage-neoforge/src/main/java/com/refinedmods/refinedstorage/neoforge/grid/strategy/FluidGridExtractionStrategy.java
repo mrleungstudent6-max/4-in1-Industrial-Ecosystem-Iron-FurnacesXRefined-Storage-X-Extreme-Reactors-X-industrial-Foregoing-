@@ -1,4 +1,4 @@
-package com.refinedmods.refinedstorage.neoforge.grid.strategy;
+package com.refinedmods.refinedstorage.neoforge.grid.strategy; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.node.grid.GridExtractMode;
@@ -67,7 +67,7 @@ public class FluidGridExtractionStrategy implements GridExtractionStrategy {
 
     private void extractWithContainerOnCursor(final FluidResource fluidResource,
                                               final GridExtractMode mode) {
-        try (Transaction tx = Transaction.openRoot()) {
+        try (Transaction tx = Transaction.open(null)) {
             final ItemStack stack = extractContainerFromCursor(tx);
             if (stack.isEmpty()) {
                 return;
@@ -125,7 +125,7 @@ public class FluidGridExtractionStrategy implements GridExtractionStrategy {
             if (!(resource instanceof FluidResource fluidResource2)) {
                 return 0;
             }
-            try (Transaction tx = Transaction.openRoot()) {
+            try (Transaction tx = Transaction.open(null)) {
                 final long inserted = destination.insert(toPlatform(fluidResource2), (int) amount, tx);
                 final boolean couldInsertBucket =
                     insertResultingContainerIntoInventory(interceptingHandler, cursor, tx);
@@ -144,7 +144,7 @@ public class FluidGridExtractionStrategy implements GridExtractionStrategy {
     private void extractWithBucketInInventory(final FluidResource fluidResource,
                                               final GridExtractMode mode,
                                               final boolean cursor) {
-        try (Transaction tx = Transaction.openRoot()) {
+        try (Transaction tx = Transaction.open(null)) {
             playerInventory.extract(PLATFORM_BUCKET_ITEM_RESOURCE, 1, tx);
             final SimpleItemStackResourceHandler interceptingHandler = SimpleItemStackResourceHandler.forEmptyBucket();
             final ItemAccess access = ItemAccess.forHandlerIndex(interceptingHandler, 0);
@@ -199,7 +199,7 @@ public class FluidGridExtractionStrategy implements GridExtractionStrategy {
     }
 
     private boolean hasBucketInInventory() {
-        try (Transaction tx = Transaction.openRoot()) {
+        try (Transaction tx = Transaction.open(null)) {
             return playerInventory.extract(PLATFORM_BUCKET_ITEM_RESOURCE, 1, tx) == 1;
         }
     }

@@ -19,7 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.9.
 package com.buuz135.industrial.block.resourceproduction.tile;
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
@@ -198,7 +198,7 @@ public class FermentationStationTile extends IndustrialProcessingTile<Fermentati
         int catalystAmount = productionType.neededFluid.getAmount() * toDrain / 100;
         if (catalystAmount > 0 && !this.catalyst.getFluid().is(productionType.neededFluid.getFluid())) return false;
         FluidStack result = OreTitaniumFluidType.getFluidWithTag(ModuleCore.FERMENTED_ORE_MEAT, multipliedAmount, resourceLocation);
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             if (this.output.insertForced(FluidResource.of(result), multipliedAmount, transaction) != multipliedAmount)
                 return false;
             if (catalystAmount > 0 && this.catalyst.extractForced(this.catalyst.getResource(0), catalystAmount, transaction) != catalystAmount)

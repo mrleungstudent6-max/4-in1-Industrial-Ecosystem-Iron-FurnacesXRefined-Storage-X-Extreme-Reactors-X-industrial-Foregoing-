@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package com.buuz135.industrial.block.agriculturehusbandry.tile;
+package com.buuz135.industrial.block.agriculturehusbandry.tile; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.agriculturehusbandry.SewageComposterConfig;
@@ -80,7 +80,7 @@ public class SewageComposterTile extends IndustrialProcessingTile<SewageComposte
     public Runnable onFinish() {
         return () -> {
             if (!canIncrease()) return;
-            try (var transaction = Transaction.openRoot()) {
+            try (var transaction = Transaction.open(null)) {
                 if (!ItemStackUtils.insertForced(fertilizerOutput, new ItemStack(ModuleCore.FERTILIZER.get()), transaction).isEmpty())
                     return;
                 if (sewage.extractForced(sewage.getResource(0), 1000, transaction) != 1000) return;

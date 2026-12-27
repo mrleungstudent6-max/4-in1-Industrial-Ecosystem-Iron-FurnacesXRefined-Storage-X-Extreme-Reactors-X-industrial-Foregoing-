@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.9.
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
 import com.buuz135.industrial.IndustrialForegoing;
@@ -107,7 +107,7 @@ public class AnimalRancherTile extends IndustrialAreaWorkingTile<AnimalRancherTi
                             var handler = access.getCapability(Capabilities.Fluid.ITEM);
                             boolean collected = false;
                             if (handler != null) {
-                                try (var transaction = Transaction.openRoot()) {
+                                try (var transaction = Transaction.open(null)) {
                                     var extracted = ResourceHandlerUtil.extractFirst(handler, resource -> true, 1000, transaction);
                                     if (extracted != null && tank.insertForced(extracted.resource(), extracted.amount(), transaction) == extracted.amount()) {
                                         transaction.commit();

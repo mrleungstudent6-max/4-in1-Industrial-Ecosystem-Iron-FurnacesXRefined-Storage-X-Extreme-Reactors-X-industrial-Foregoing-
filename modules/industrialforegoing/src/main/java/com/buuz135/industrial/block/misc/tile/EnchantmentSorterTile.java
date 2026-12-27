@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package com.buuz135.industrial.block.misc.tile;
+package com.buuz135.industrial.block.misc.tile; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.misc.EnchantmentSorterConfig;
@@ -80,7 +80,7 @@ public class EnchantmentSorterTile extends IndustrialProcessingTile<EnchantmentS
         return () -> {
             ItemStack stack = input.getStackInSlot(0);
             if (stack.isEmpty()) return;
-            try (var transaction = Transaction.openRoot()) {
+            try (var transaction = Transaction.open(null)) {
                 if (!ItemStackUtils.insertForced(isEnchanted(stack) ? enchantedItems : noEnchanted, stack, transaction).isEmpty())
                     return;
                 if (ItemStackUtils.extractForced(input, 0, stack.getCount(), transaction).getCount() != stack.getCount())

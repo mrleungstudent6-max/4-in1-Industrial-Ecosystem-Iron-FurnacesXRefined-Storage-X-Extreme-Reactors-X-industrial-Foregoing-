@@ -16,7 +16,6 @@ import industrialnexus.neo.neoforge.client.event.ModelEvent;
 import industrialnexus.neo.neoforge.client.event.RecipesReceivedEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterColorHandlersEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterKeyMappingsEvent;
-import industrialnexus.neo.neoforge.client.event.RegisterParticleGroupsEvent;
 import industrialnexus.neo.neoforge.client.event.ScreenEvent;
 import industrialnexus.neo.neoforge.client.model.standalone.StandaloneModelKey;
 import industrialnexus.neo.neoforge.client.model.standalone.UnbakedStandaloneModel;
@@ -38,8 +37,8 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedExtraModel;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.particle.v1.ParticleRendererRegistry;
-import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEvent;
+import industrialnexus.neo.fabric.RecipesPayload;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -52,7 +51,9 @@ import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.world.item.crafting.RecipeType;
 
 public final class FabricClient implements ClientModInitializer {
+    private static final java.util.List<net.minecraft.world.item.crafting.RecipeHolder<?>> RECIPES = new ArrayList<>();
     @Override
+    @SuppressWarnings("unchecked")
     public void onInitializeClient() {
         ClientHooks.registerContent();
         ClientHooks.registerScreens();
@@ -68,9 +69,6 @@ public final class FabricClient implements ClientModInitializer {
         }
         ModLoader.post(new RegisterColorHandlersEvent.Block(ColorProviderRegistry.BLOCK::register));
         ModLoader.post(new EntityRenderersEvent.RegisterLayerDefinitions((layer, definition) -> EntityModelLayerRegistry.registerModelLayer(layer, definition::get)));
-        Map<net.minecraft.client.particle.ParticleRenderType, java.util.function.Function<net.minecraft.client.particle.ParticleEngine, net.minecraft.client.particle.ParticleGroup<?>>> groups = new LinkedHashMap<>();
-        ModLoader.post(new RegisterParticleGroupsEvent(groups, new ArrayList<>()));
-        groups.forEach(ParticleRendererRegistry::register);
         ModelLoadingPlugin.register(context -> {
             Map<StandaloneModelKey<?>, UnbakedStandaloneModel<?>> models = new HashMap<>();
             ModLoader.post(new ModelEvent.RegisterStandalone(models));
@@ -100,12 +98,19 @@ public final class FabricClient implements ClientModInitializer {
             List<AbstractWidget> widgets = Screens.getButtons(screen);
             NeoForge.EVENT_BUS.post(new ScreenEvent.Init.Post(screen, new ArrayList<>(widgets), added -> { if (added instanceof AbstractWidget widget) widgets.add(widget); }, removed -> { if (removed instanceof AbstractWidget widget) widgets.remove(widget); }));
         });
-        ClientRecipeSynchronizedEvent.EVENT.register((client, recipes) -> {
-            Set<RecipeType<?>> types = recipes.recipes().stream().map(holder -> holder.value().getType()).collect(Collectors.toSet());
-            NeoForge.EVENT_BUS.post(new RecipesReceivedEvent(types, ClientHooks.recipes(recipes.recipes())));
+        ClientPlayNetworking.registerGlobalReceiver(RecipesPayload.TYPE, (payload, context) -> {
+            RECIPES.addAll(payload.recipes());
+            if (!payload.last()) return;
+            var recipes = java.util.List.copyOf(RECIPES);
+            RECIPES.clear();
+            Set<RecipeType<?>> types = recipes.stream().<RecipeType<?>>map(holder -> holder.value().getType()).collect(Collectors.toSet());
+            NeoForge.EVENT_BUS.post(new RecipesReceivedEvent(types, ClientHooks.recipes(recipes)));
+            if (net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("refinedstorage:client_recipes") instanceof java.util.function.Consumer<?> receiver)
+                ((java.util.function.Consumer<java.util.Collection<net.minecraft.world.item.crafting.RecipeHolder<?>>>) receiver).accept(recipes);
         });
         ClientConfigurationNetworking.registerGlobalReceiver(ConfigPayload.TYPE, (payload, context) -> { if (ServerLifecycleHooks.getCurrentServer() == null) payload.files().forEach(ModConfig::acceptRemote); });
         ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(() -> {
+            RECIPES.clear();
             NeoForge.EVENT_BUS.post(new ClientPlayerNetworkEvent.LoggingOut(client.gameMode, client.player, listener.getConnection()));
             if (ServerLifecycleHooks.getCurrentServer() == null) ModConfig.unloadAll(ModConfig.Type.SERVER);
         }));

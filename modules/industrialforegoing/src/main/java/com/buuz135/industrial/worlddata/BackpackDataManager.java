@@ -164,7 +164,7 @@ public class BackpackDataManager extends SavedData {
 
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
             if (stack.isEmpty()) return ItemStack.EMPTY;
-            try (var transaction = Transaction.openRoot()) {
+            try (var transaction = Transaction.open(null)) {
                 int inserted = insert(slot, ItemResource.of(stack), stack.getCount(), transaction);
                 if (!simulate) transaction.commit();
                 return stack.copyWithCount(stack.getCount() - inserted);
@@ -174,7 +174,7 @@ public class BackpackDataManager extends SavedData {
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
             var resource = getResource(slot);
             if (resource.isEmpty()) return ItemStack.EMPTY;
-            try (var transaction = Transaction.openRoot()) {
+            try (var transaction = Transaction.open(null)) {
                 int extracted = extract(slot, resource, amount, transaction);
                 if (!simulate) transaction.commit();
                 return resource.toStack(extracted);

@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package com.buuz135.industrial.block.generator.tile;
+package com.buuz135.industrial.block.generator.tile; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.buuz135.industrial.block.tile.IndustrialWorkingTile;
 import com.buuz135.industrial.config.machine.generator.BioReactorConfig;
@@ -133,7 +133,7 @@ public class BioReactorTile extends IndustrialWorkingTile<BioReactorTile> {
             if (efficiency <= 0) return new WorkAction(1, 0);
             int fluidAmount = ((efficiency - 1) * 40 + 93) * efficiency + 2;
             if (water.getFluidAmount() >= fluidAmount && biofuel.getCapacity() - biofuel.getFluidAmount() >= fluidAmount) {
-                try (var transaction = Transaction.openRoot()) {
+                try (var transaction = Transaction.open(null)) {
                     if (water.extractForced(water.getResource(0), fluidAmount, transaction) != fluidAmount)
                         return new WorkAction(1, 0);
                     if (biofuel.insertForced(FluidResource.of(ModuleCore.BIOFUEL.getSourceFluid().get()), fluidAmount, transaction) != fluidAmount)

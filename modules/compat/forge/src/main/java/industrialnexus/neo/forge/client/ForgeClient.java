@@ -13,7 +13,6 @@ import industrialnexus.neo.neoforge.client.event.RecipesReceivedEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterColorHandlersEvent;
 import industrialnexus.neo.neoforge.client.event.RegisterKeyMappingsEvent;
-import industrialnexus.neo.neoforge.client.event.RegisterParticleGroupsEvent;
 import industrialnexus.neo.neoforge.client.event.ScreenEvent;
 import industrialnexus.neo.neoforge.common.NeoForge;
 import industrialnexus.neo.neoforge.event.entity.player.ItemTooltipEvent;
@@ -72,9 +71,6 @@ public final class ForgeClient {
     }
 
     public static void setup() {
-        Map<ParticleRenderType, Function<ParticleEngine, ParticleGroup<?>>> particles = new HashMap<>();
-        ModLoader.post(new RegisterParticleGroupsEvent(particles, new ArrayList<>()));
-        particles.forEach(ParticleEngine::registerParticleGroup);
         ModLoader.post(new FMLClientSetupEvent());
     }
 

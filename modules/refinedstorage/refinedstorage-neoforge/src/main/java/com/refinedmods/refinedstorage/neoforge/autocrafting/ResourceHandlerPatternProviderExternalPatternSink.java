@@ -1,4 +1,4 @@
-package com.refinedmods.refinedstorage.neoforge.autocrafting;
+package com.refinedmods.refinedstorage.neoforge.autocrafting; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSink;
 import com.refinedmods.refinedstorage.api.core.Action;
@@ -24,7 +24,7 @@ class ResourceHandlerPatternProviderExternalPatternSink implements PlatformPatte
     @Override
     public ExternalPatternSink.Result insertAll(final Collection<ResourceAmount> resources, final Action action) {
         ExternalPatternSink.Result result = ExternalPatternSink.Result.SKIPPED;
-        try (Transaction tx = Transaction.openRoot()) {
+        try (Transaction tx = Transaction.open(null)) {
             for (final ResourceAmount resourceAmount : resources) {
                 final Class<? extends ResourceKey> resourceType = resourceAmount.resource().getClass();
                 final ResourceHandlerExternalPatternSinkStrategy strategy = strategies.get(resourceType);

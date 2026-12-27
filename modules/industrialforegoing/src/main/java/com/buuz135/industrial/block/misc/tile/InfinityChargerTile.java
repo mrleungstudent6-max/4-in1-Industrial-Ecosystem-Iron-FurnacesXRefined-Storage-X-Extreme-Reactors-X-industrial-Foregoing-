@@ -19,7 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-package com.buuz135.industrial.block.misc.tile;
+package com.buuz135.industrial.block.misc.tile; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.buuz135.industrial.block.tile.IndustrialMachineTile;
 import com.buuz135.industrial.item.infinity.InfinityEnergyStorage;
@@ -55,7 +55,7 @@ public class InfinityChargerTile extends IndustrialMachineTile<InfinityChargerTi
         if (!chargingSlot.getStackInSlot(0).isEmpty() && this.shouldWork()) {
             var iEnergyStorage = ItemAccess.forHandlerIndexStrict(chargingSlot, 0).getCapability(Capabilities.Energy.ITEM);
             if (iEnergyStorage != null && this.getEnergyStorage() instanceof InfinityEnergyStorage<?> battery) {
-                try (var transaction = Transaction.openRoot()) {
+                try (var transaction = Transaction.open(null)) {
                     long added = iEnergyStorage instanceof InfinityEnergyStorage<?> infinityStorage
                             ? infinityStorage.insertLong(battery.getLongEnergyStored(), transaction)
                             : iEnergyStorage.insert(battery.getEnergyStored(), transaction);

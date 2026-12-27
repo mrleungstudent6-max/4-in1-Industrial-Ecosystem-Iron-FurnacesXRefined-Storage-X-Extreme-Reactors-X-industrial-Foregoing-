@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.9.
 package com.buuz135.industrial.block.transportstorage.conveyor;
 
 import com.buuz135.industrial.api.IBlockContainer;
@@ -149,7 +149,7 @@ public class ConveyorExtractionUpgrade extends ConveyorUpgrade {
                 for (int index = 0; index < itemHandler.size(); index++) {
                     var resource = itemHandler.getResource(index);
                     if (resource.isEmpty() || whitelist != filter.matches(resource.toStack())) continue;
-                    try (var transaction = Transaction.openRoot()) {
+                    try (var transaction = Transaction.open(null)) {
                         int extracted = itemHandler.extract(index, resource, 4, transaction);
                         if (extracted == 0) continue;
                         var item = new ItemEntity(getWorld(), getPos().getX() + 0.5, getPos().getY() + 0.2, getPos().getZ() + 0.5, resource.toStack(extracted));

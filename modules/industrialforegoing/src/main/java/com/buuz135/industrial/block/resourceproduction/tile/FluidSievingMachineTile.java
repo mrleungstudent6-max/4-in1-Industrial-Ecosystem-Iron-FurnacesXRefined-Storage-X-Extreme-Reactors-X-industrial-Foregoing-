@@ -19,7 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-package com.buuz135.industrial.block.resourceproduction.tile;
+package com.buuz135.industrial.block.resourceproduction.tile; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.FluidSievingMachineConfig;
@@ -107,7 +107,7 @@ public class FluidSievingMachineTile extends IndustrialProcessingTile<FluidSievi
             int slot = ItemStackUtils.getFirstOccupiedSlot(this.sand);
             if (slot < 0 || !canIncrease()) return;
             ItemStack result = OreTitaniumFluidType.getOutputDust(this.input.getFluid());
-            try (var transaction = Transaction.openRoot()) {
+            try (var transaction = Transaction.open(null)) {
                 if (!ItemStackUtils.insertForced(this.output, result, transaction).isEmpty()) return;
                 if (ItemStackUtils.extractForced(this.sand, slot, 1, transaction).isEmpty()) return;
                 if (this.input.extractForced(this.input.getResource(0), 100, transaction) != 100) return;

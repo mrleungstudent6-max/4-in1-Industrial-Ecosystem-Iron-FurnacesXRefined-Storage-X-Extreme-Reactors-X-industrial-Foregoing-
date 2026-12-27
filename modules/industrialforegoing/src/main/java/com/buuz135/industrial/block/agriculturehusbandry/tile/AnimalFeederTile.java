@@ -84,7 +84,7 @@ public class AnimalFeederTile extends IndustrialAreaWorkingTile<AnimalFeederTile
 
                     ItemStack firstFood;
                     ItemStack secondFood;
-                    try (var transaction = Transaction.openRoot()) {
+                    try (var transaction = Transaction.open(null)) {
                         firstFood = ItemStackUtils.extractForced(input, firstSlot, 1, transaction);
                         secondFood = ItemStackUtils.extractForced(input, secondSlot, 1, transaction);
                         if (firstFood.isEmpty() || secondFood.isEmpty()) continue;

@@ -5,7 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
-package com.hrznstudio.titanium._impl.creative.tile;
+package com.hrznstudio.titanium._impl.creative.tile; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.hrznstudio.titanium._impl.creative.CreativeFEGeneratorBlock;
 import com.hrznstudio.titanium.block.BasicTileBlock;
@@ -37,7 +37,7 @@ public class CreativeFEGeneratorTile extends PoweredTile<CreativeFEGeneratorTile
         for (Direction direction : Direction.values()) {
             var energyHandler = this.level.getCapability(Capabilities.Energy.BLOCK, this.getBlockPos().relative(direction), direction.getOpposite());
             if (energyHandler != null) {
-                try (var transaction = Transaction.openRoot()) {
+                try (var transaction = Transaction.open(null)) {
                     energyHandler.insert(Integer.MAX_VALUE, transaction);
                     transaction.commit();
                 }

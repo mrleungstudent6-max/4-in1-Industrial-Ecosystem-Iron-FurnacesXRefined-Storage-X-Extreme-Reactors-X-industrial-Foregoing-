@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package com.buuz135.industrial.block.resourceproduction.tile;
+package com.buuz135.industrial.block.resourceproduction.tile; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.ResourcefulFurnaceConfig;
@@ -169,7 +169,7 @@ public class PotionBrewerTile extends IndustrialProcessingTile<PotionBrewerTile>
             if (this.state == 0) {
                 int bottleAmount = Math.min(3, this.bottleInput.getStackInSlot(0).getCount());
                 if (bottleAmount == 0 || this.water.getFluidAmount() != 1000) return;
-                try (var transaction = Transaction.openRoot()) {
+                try (var transaction = Transaction.open(null)) {
                     for (int i = 0; i < bottleAmount; i++) {
                         var stack = new ItemStack(Items.POTION);
                         stack.set(DataComponents.POTION_CONTENTS, PotionContents.EMPTY.withPotion(Potions.WATER));

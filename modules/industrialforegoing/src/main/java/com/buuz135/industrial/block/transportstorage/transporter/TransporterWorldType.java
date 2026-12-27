@@ -19,7 +19,7 @@
  * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.9.
 package com.buuz135.industrial.block.transportstorage.transporter;
 
 import com.buuz135.industrial.api.IBlockContainer;
@@ -102,7 +102,7 @@ public class TransporterWorldType extends FilteredTransporterType<ItemStack, Res
         int amount = Math.min((int) Math.ceil(1 * getEfficiency()), this.getFilter().getExtractAmount(extractSlotStack, origin));
         if (amount <= 0) return;
         var resource = origin.getResource(extractSlot);
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             int extracted = origin.extract(extractSlot, resource, amount, transaction);
             if (extracted == 0) return;
             ItemEntity item = new ItemEntity(getLevel(), getPos().getX() + 0.5, getPos().getY() + 0.2, getPos().getZ() + 0.5, resource.toStack(extracted));

@@ -5,7 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
-package com.hrznstudio.titanium._impl.test.tile;
+package com.hrznstudio.titanium._impl.test.tile; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.hrznstudio.titanium._impl.test.TwentyFourTestBlock;
 import com.hrznstudio.titanium.annotation.Save;
@@ -62,7 +62,7 @@ public class TwentyFourTestTile extends PoweredTile<TwentyFourTestTile> {
     @Override
     public void serverTick(Level level, BlockPos pos, BlockState state, TwentyFourTestTile blockEntity) {
         super.serverTick(level, pos, state, blockEntity);
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             this.getEnergyStorage().insert(10, transaction);
             transaction.commit();
         }

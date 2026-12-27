@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package com.buuz135.industrial.utils;
+package com.buuz135.industrial.utils; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -30,7 +30,7 @@ import java.text.DecimalFormat;
 public class NumberUtils {
     public static int extractEnergy(EnergyHandler storage, int amount) {
         if (amount <= 0) return 0;
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             int extracted = storage.extract(amount, transaction);
             transaction.commit();
             return extracted;

@@ -370,7 +370,7 @@ public class MaterialStoneWorkFactoryTile extends IndustrialProcessingTile<Mater
                 getRecipe().ifPresent(recipe -> {
                     ItemStack output = recipe.getOutput();
                     if (!recipe.canIncrease(water, lava)) return;
-                    try (var transaction = Transaction.openRoot()) {
+                    try (var transaction = Transaction.open(null)) {
                         if (recipe.waterConsume > 0 && (water.getResource(0).isEmpty() || water.extractForced(water.getResource(0), recipe.waterConsume, transaction) != recipe.waterConsume))
                             return;
                         if (recipe.lavaConsume > 0 && (lava.getResource(0).isEmpty() || lava.extractForced(lava.getResource(0), recipe.lavaConsume, transaction) != recipe.lavaConsume))
@@ -401,7 +401,7 @@ public class MaterialStoneWorkFactoryTile extends IndustrialProcessingTile<Mater
             if (inputStack.isEmpty() || inputStack.getCount() < action.getShrinkAmount()) continue;
             ItemStack outputStack = action.work.apply(this.level, inputStack.copy()).copy();
             if (outputStack.isEmpty()) continue;
-            try (var transaction = Transaction.openRoot()) {
+            try (var transaction = Transaction.open(null)) {
                 if (output.insert(ItemResource.of(outputStack), outputStack.getCount(), transaction) != outputStack.getCount())
                     continue;
                 if (input.extract(slot, input.getResource(slot), action.getShrinkAmount(), transaction) != action.getShrinkAmount())

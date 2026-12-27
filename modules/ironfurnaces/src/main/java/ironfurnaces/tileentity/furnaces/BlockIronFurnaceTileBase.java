@@ -1278,7 +1278,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
             EnergyHandler other = level.getCapability(Capabilities.Energy.BLOCK, entry.getKey().getBlockPos(), entry.getValue());
             if (other != null)
             {
-                try (Transaction tx = Transaction.openRoot()) {
+                try (Transaction tx = Transaction.open(null)) {
                     other.insert(energy, tx);
                     tx.commit();
                 }
@@ -1310,7 +1310,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
             int energy = Math.min(energyStorage.getMaxExtract(), getEnergy());
             if (other != null && energy > 0)
             {
-                try (Transaction tx = Transaction.openRoot()) {
+                try (Transaction tx = Transaction.open(null)) {
                     int extracted = energyStorage.extract(energy, tx);
                     int inserted = other.insert(extracted, tx);
                     if (inserted < extracted) {
@@ -2247,7 +2247,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
     }
 
     private static boolean energyHandlerCanAccept(EnergyHandler handler) {
-        try (Transaction tx = Transaction.openRoot()) {
+        try (Transaction tx = Transaction.open(null)) {
             return handler.insert(1, tx) > 0;
         }
     }
@@ -2279,7 +2279,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
         if (res.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        try (Transaction tx = Transaction.openRoot()) {
+        try (Transaction tx = Transaction.open(null)) {
             int ext = handler.extract(slot, res, max, tx);
             ItemStack result = res.toStack(ext);
             if (!simulate) {
@@ -2294,7 +2294,7 @@ public abstract class BlockIronFurnaceTileBase extends TileEntityInventory imple
             return ItemStack.EMPTY;
         }
         ItemResource res = ItemResource.of(stack);
-        try (Transaction tx = Transaction.openRoot()) {
+        try (Transaction tx = Transaction.open(null)) {
             int ins = handler.insert(slot, res, stack.getCount(), tx);
             if (!simulate) {
                 tx.commit();

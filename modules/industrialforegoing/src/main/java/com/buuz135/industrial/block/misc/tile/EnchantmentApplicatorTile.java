@@ -116,7 +116,7 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
     }
 
     public static int drainAmount(int amount, ResourceHandler<FluidResource> capability) {
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             int remaining = drainAmount(amount, capability, transaction);
             transaction.commit();
             return remaining;
@@ -169,7 +169,7 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
         Pair<ItemStack, Integer> output = updateRepairOutput();
         if (output.getLeft().isEmpty() || !this.output.getStackInSlot(0).isEmpty()) return false;
         var capability = this.level.getCapability(Capabilities.Fluid.BLOCK, this.worldPosition.above(), Direction.DOWN);
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             return consumeEssence(getEssenceConsumed(output.getRight()), capability, this.tank, transaction);
         }
     }
@@ -181,7 +181,7 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
             if (output.getLeft().isEmpty() || !this.output.getStackInSlot(0).isEmpty()) return;
             var amount = getEssenceConsumed(output.getRight());
             var capability = this.level.getCapability(Capabilities.Fluid.BLOCK, this.worldPosition.above(), Direction.DOWN);
-            try (var transaction = Transaction.openRoot()) {
+            try (var transaction = Transaction.open(null)) {
                 if (!consumeEssence(amount, capability, this.tank, transaction)) return;
                 if (!ItemStackUtils.insertForced(this.output, output.getLeft(), transaction).isEmpty()) return;
                 if (ItemStackUtils.extractForced(this.inputFirst, 0, 1, transaction).isEmpty()) return;

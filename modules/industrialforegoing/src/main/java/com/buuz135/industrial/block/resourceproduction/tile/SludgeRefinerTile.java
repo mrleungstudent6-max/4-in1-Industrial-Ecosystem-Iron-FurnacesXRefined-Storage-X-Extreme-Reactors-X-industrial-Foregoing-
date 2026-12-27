@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package com.buuz135.industrial.block.resourceproduction.tile;
+package com.buuz135.industrial.block.resourceproduction.tile; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.SludgeRefinerConfig;
@@ -87,7 +87,7 @@ public class SludgeRefinerTile extends IndustrialProcessingTile<SludgeRefinerTil
             Optional<Holder<Item>> optionalItem = BuiltInRegistries.ITEM.getRandomElementOf(IndustrialTags.Items.SLUDGE_OUTPUT, this.level.getRandom());
             optionalItem.ifPresent(item -> {
                 if (!canIncrease()) return;
-                try (var transaction = Transaction.openRoot()) {
+                try (var transaction = Transaction.open(null)) {
                     if (!ItemStackUtils.insertForced(output, new ItemStack(item), transaction).isEmpty()) return;
                     if (sludge.extractForced(sludge.getResource(0), 500, transaction) != 500) return;
                     transaction.commit();

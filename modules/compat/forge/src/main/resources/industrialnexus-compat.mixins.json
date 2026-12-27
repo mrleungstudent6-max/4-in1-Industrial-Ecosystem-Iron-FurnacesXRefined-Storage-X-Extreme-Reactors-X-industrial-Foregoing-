@@ -3,6 +3,7 @@
   "minVersion": "0.8.7",
   "package": "industrialnexus.neo.mixin",
   "compatibilityLevel": "JAVA_21",
+  "plugin": "industrialnexus.neo.forge.MixinStart",
   "mixins": [
     "BlockEntityMixin",
     "BlockStateBaseMixin",

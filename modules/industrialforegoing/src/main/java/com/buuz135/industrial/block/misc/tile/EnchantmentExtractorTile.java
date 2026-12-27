@@ -20,7 +20,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package com.buuz135.industrial.block.misc.tile;
+package com.buuz135.industrial.block.misc.tile; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.misc.EnchantmentExtractorConfig;
@@ -179,7 +179,7 @@ public class EnchantmentExtractorTile extends IndustrialProcessingTile<Enchantme
             itemOutput = removeEnchantments(input, input.getDamageValue(), 1);
         }
 
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             if (!ItemStackUtils.insertForced(this.outputNoEnchantedItem, itemOutput, transaction).isEmpty())
                 return false;
             if (!ItemStackUtils.insertForced(this.outputEnchantedBook, bookOutput, transaction).isEmpty()) return false;

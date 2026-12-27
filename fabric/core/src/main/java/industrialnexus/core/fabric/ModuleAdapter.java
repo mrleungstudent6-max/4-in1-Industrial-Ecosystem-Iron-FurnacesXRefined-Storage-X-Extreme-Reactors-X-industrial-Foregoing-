@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.9.
 package industrialnexus.core.fabric;
 
 import java.lang.reflect.InvocationHandler;

@@ -145,7 +145,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
         if (this.selectedLevel <= 0 || this.inputFirst.getStackInSlot(0).isEmpty() || !this.output.getStackInSlot(0).isEmpty())
             return false;
         var capability = this.level.getCapability(Capabilities.Fluid.BLOCK, this.worldPosition.above(), Direction.DOWN);
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             return EnchantmentApplicatorTile.consumeEssence(EnchantmentApplicatorTile.getEssenceConsumed(this.selectedLevel), capability, this.tank, transaction);
         }
     }
@@ -157,7 +157,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
             ItemStack output = EnchantmentHelper.enchantItem(this.level.getRandom(), this.inputFirst.getStackInSlot(0).copy(), this.selectedLevel, this.level.registryAccess(), Optional.empty());
             var amount = EnchantmentApplicatorTile.getEssenceConsumed(this.selectedLevel);
             var capability = this.level.getCapability(Capabilities.Fluid.BLOCK, this.worldPosition.above(), Direction.DOWN);
-            try (var transaction = Transaction.openRoot()) {
+            try (var transaction = Transaction.open(null)) {
                 if (!EnchantmentApplicatorTile.consumeEssence(amount, capability, this.tank, transaction)) return;
                 if (!ItemStackUtils.insertForced(this.output, output, transaction).isEmpty()) return;
                 if (ItemStackUtils.extractForced(this.inputFirst, 0, 1, transaction).isEmpty()) return;

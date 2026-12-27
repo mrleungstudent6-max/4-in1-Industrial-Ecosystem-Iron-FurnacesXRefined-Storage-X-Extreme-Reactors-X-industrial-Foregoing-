@@ -1,4 +1,4 @@
-package com.refinedmods.refinedstorage.neoforge.support.energy;
+package com.refinedmods.refinedstorage.neoforge.support.energy; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.refinedmods.refinedstorage.common.api.support.energy.EnergyItemContext;
 
@@ -33,7 +33,7 @@ public class ItemAccessEnergyItemContext implements EnergyItemContext {
             return;
         }
         if (lifecycle == Transaction.Lifecycle.NONE) {
-            try (Transaction newTransaction = Transaction.openRoot()) {
+            try (Transaction newTransaction = Transaction.open(null)) {
                 itemAccess.exchange(ItemResource.of(stack), stack.getCount(), newTransaction);
                 newTransaction.commit();
             }

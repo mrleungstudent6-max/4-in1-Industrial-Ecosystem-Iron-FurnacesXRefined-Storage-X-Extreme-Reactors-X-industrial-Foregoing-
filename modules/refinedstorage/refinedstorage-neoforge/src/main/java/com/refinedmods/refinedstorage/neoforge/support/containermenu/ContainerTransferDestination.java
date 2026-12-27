@@ -1,4 +1,4 @@
-package com.refinedmods.refinedstorage.neoforge.support.containermenu;
+package com.refinedmods.refinedstorage.neoforge.support.containermenu; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.refinedmods.refinedstorage.common.support.containermenu.TransferDestination;
 
@@ -13,7 +13,7 @@ public record ContainerTransferDestination(Container destination) implements Tra
     @Override
     public ItemStack transfer(final ItemStack stack) {
         final ResourceHandler<ItemResource> target = VanillaContainerWrapper.of(destination);
-        try (Transaction tx = Transaction.openRoot()) {
+        try (Transaction tx = Transaction.open(null)) {
             final ItemResource resource = ItemResource.of(stack);
             final long inserted = target.insert(resource, stack.getCount(), tx);
             tx.commit();

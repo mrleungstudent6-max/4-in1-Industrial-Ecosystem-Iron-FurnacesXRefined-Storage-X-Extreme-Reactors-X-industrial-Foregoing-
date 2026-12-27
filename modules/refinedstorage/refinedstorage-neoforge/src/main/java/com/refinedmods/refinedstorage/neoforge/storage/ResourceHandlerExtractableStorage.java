@@ -1,4 +1,4 @@
-package com.refinedmods.refinedstorage.neoforge.storage;
+package com.refinedmods.refinedstorage.neoforge.storage; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -35,7 +35,7 @@ public class ResourceHandlerExtractableStorage<T extends Resource> implements Ex
     }
 
     private long getAmount(final T platformResource, final ResourceHandler<T> handler) {
-        try (Transaction tx = Transaction.openRoot()) {
+        try (Transaction tx = Transaction.open(null)) {
             return handler.extract(platformResource, Integer.MAX_VALUE, tx);
         }
     }

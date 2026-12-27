@@ -70,7 +70,7 @@ public class TankScreenAddon extends BasicScreenAddon {
     }
 
     private static boolean canMove(ResourceHandler<FluidResource> from, ResourceHandler<FluidResource> to, int amount, boolean exact) {
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             int moved = ResourceHandlerUtil.move(from, to, resource -> true, amount, transaction);
             return exact ? moved == amount : moved > 0;
         }

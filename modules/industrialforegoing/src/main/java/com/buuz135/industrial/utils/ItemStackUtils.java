@@ -98,7 +98,7 @@ public class ItemStackUtils {
             }
             return stack.copyWithCount(Math.max(0, remaining));
         }
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             ItemStack remaining = insertForced(inventory, stack, transaction);
             transaction.commit();
             return remaining;
@@ -118,7 +118,7 @@ public class ItemStackUtils {
     }
 
     public static ItemStack extractForced(InventoryComponent<?> inventory, int slot, int amount) {
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             ItemStack extracted = extractForced(inventory, slot, amount, transaction);
             transaction.commit();
             return extracted;

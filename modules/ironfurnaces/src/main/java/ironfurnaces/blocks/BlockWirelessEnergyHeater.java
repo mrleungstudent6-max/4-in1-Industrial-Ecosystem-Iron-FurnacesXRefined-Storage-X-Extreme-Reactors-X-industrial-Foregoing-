@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package ironfurnaces.blocks;
+package ironfurnaces.blocks; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import ironfurnaces.init.Registration;
 import ironfurnaces.tileentity.BlockWirelessEnergyHeaterTile;
@@ -74,7 +74,7 @@ public class BlockWirelessEnergyHeater extends Block implements EntityBlock {
     }
 
     @Override
-    public boolean onDestroyedByPlayer(BlockState state, Level world, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, FluidState fluid) {
+    public boolean onDestroyedByPlayer(BlockState state, Level world, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
         if (!world.isClientSide()) {
             BlockWirelessEnergyHeaterTile te = (BlockWirelessEnergyHeaterTile) world.getBlockEntity(pos);
             ItemStack stack = new ItemStack(ironfurnaces.init.Registration.HEATER.get());
@@ -86,7 +86,7 @@ public class BlockWirelessEnergyHeater extends Block implements EntityBlock {
             }
             if (!player.isCreative()) Containers.dropItemStack(world, te.getBlockPos().getX(), te.getBlockPos().getY(), te.getBlockPos().getZ(), stack);
         }
-        return super.onDestroyedByPlayer(state, world, pos, player, toolStack, willHarvest, fluid);
+        return super.onDestroyedByPlayer(state, world, pos, player, willHarvest, fluid);
     }
 
     @Override

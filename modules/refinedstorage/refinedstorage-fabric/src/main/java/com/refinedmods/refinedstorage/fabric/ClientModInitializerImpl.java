@@ -76,7 +76,11 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEvent;
+import java.util.Collection;
+import java.util.function.Consumer;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -379,7 +383,9 @@ public class ClientModInitializerImpl extends AbstractClientModInitializer imple
     }
 
     private void registerRecipeSync() {
-        ClientRecipeSynchronizedEvent.EVENT.register((client, recipes) ->
-            Platform.INSTANCE.setClientRecipeProvider(new SynchronizedRecipesRecipeProvider(recipes)));
+        // This version of the Fabric API does not send recipes to clients. Industrial Nexus does, and hands them over here.
+        final Consumer<Collection<RecipeHolder<?>>> receiver = recipes ->
+            Platform.INSTANCE.setClientRecipeProvider(new SynchronizedRecipesRecipeProvider(RecipeMap.create(recipes)));
+        FabricLoader.getInstance().getObjectShare().put("refinedstorage:client_recipes", receiver);
     }
 }

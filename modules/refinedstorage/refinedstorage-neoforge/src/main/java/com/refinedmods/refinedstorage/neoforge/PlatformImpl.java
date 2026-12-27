@@ -139,7 +139,7 @@ public final class PlatformImpl extends AbstractPlatform {
         final SimpleItemStackResourceHandler interceptingHandler = SimpleItemStackResourceHandler.forStack(container);
         final ResourceHandler<net.neoforged.neoforge.transfer.fluid.FluidResource> source =
             container.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forHandlerIndex(interceptingHandler, 0));
-        try (Transaction tx = Transaction.openRoot()) {
+        try (Transaction tx = Transaction.open(null)) {
             final var extracted = ResourceHandlerUtil.extractFirst(source, r -> true, Integer.MAX_VALUE,
                 tx);
             if (extracted == null) {
@@ -165,7 +165,7 @@ public final class PlatformImpl extends AbstractPlatform {
         if (storage == null) {
             return Optional.empty();
         }
-        try (Transaction tx = Transaction.openRoot()) {
+        try (Transaction tx = Transaction.open(null)) {
             final long inserted = storage.insert(toPlatform(fluidResource), (int) resourceAmount.amount(), tx);
             return Optional.of(new FluidOperationResult(
                 interceptingHandler.getStack(),
@@ -188,7 +188,7 @@ public final class PlatformImpl extends AbstractPlatform {
         final ResourceHandler<net.neoforged.neoforge.transfer.item.ItemResource> wrapper =
             VanillaContainerWrapper.of(container);
         final net.neoforged.neoforge.transfer.item.ItemResource platformResource = toPlatform(itemResource);
-        try (Transaction tx = Transaction.openRoot()) {
+        try (Transaction tx = Transaction.open(null)) {
             final long inserted = wrapper.insert(platformResource, (int) amount, tx);
             if (inserted > 0 && action == Action.EXECUTE) {
                 tx.commit();

@@ -30,7 +30,7 @@ public interface IBlockExt {
     default int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) { return state.getLightEmission(); }
 
     /** Takes the block away after a player broke it. */
-    default boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack tool, boolean willHarvest, FluidState fluid) {
+    default boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
         return level.isClientSide() ? level.setBlock(pos, fluid.createLegacyBlock(), 11) : level.removeBlock(pos, false);
     }
 

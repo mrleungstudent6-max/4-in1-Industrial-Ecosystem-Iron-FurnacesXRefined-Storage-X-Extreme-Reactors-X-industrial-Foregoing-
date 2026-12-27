@@ -429,7 +429,7 @@ public class DeferredRegister<T> {
          * @see #registerSimpleBlock(String)
          * @deprecated Use {@link #registerBlock(String, Function, Supplier)} or {@link #registerBlock(String, Function, UnaryOperator)} instead.
          */
-        @Deprecated(since = "1.21.10", forRemoval = true)
+        @Deprecated(since = "1.21.9", forRemoval = true)
         public <B extends Block> DeferredBlock<B> registerBlock(String name, Function<BlockBehaviour.Properties, ? extends B> func, BlockBehaviour.Properties props) {
             return this.registerBlock(name, func, () -> props);
         }
@@ -496,7 +496,7 @@ public class DeferredRegister<T> {
          * @see #registerSimpleBlock(String)
          * @deprecated Use {@link #registerSimpleBlock(String, Supplier)} or {@link #registerSimpleBlock(String, UnaryOperator)} instead.
          */
-        @Deprecated(since = "1.21.10", forRemoval = true)
+        @Deprecated(since = "1.21.9", forRemoval = true)
         public DeferredBlock<Block> registerSimpleBlock(String name, BlockBehaviour.Properties props) {
             return this.registerBlock(name, Block::new, () -> props);
         }
@@ -602,7 +602,7 @@ public class DeferredRegister<T> {
          * @see #registerSimpleBlockItem(Holder)
          * @deprecated Use {@link #registerSimpleBlockItem(String, Supplier, Supplier)} or {@link #registerSimpleBlockItem(String, Supplier, UnaryOperator)} instead.
          */
-        @Deprecated(since = "1.21.10", forRemoval = true)
+        @Deprecated(since = "1.21.9", forRemoval = true)
         public DeferredItem<BlockItem> registerSimpleBlockItem(String name, Supplier<? extends Block> block, Item.Properties properties) {
             return this.registerSimpleBlockItem(name, block, () -> properties);
         }
@@ -674,7 +674,7 @@ public class DeferredRegister<T> {
          * @see #registerSimpleBlockItem(Holder)
          * @deprecated Use {@link #registerSimpleBlockItem(Holder, Supplier)} or {@link #registerSimpleBlockItem(Holder, UnaryOperator)} instead.
          */
-        @Deprecated(since = "1.21.10", forRemoval = true)
+        @Deprecated(since = "1.21.9", forRemoval = true)
         public DeferredItem<BlockItem> registerSimpleBlockItem(Holder<Block> block, Item.Properties properties) {
             return this.registerSimpleBlockItem(block, () -> properties);
         }
@@ -744,7 +744,7 @@ public class DeferredRegister<T> {
          * @see #registerSimpleItem(String)
          * @deprecated Use {@link #registerItem(String, Function, Supplier)} or {@link #registerItem(String, Function, UnaryOperator)} instead.
          */
-        @Deprecated(since = "1.21.10", forRemoval = true)
+        @Deprecated(since = "1.21.9", forRemoval = true)
         public <I extends Item> DeferredItem<I> registerItem(String name, Function<Item.Properties, ? extends I> func, Item.Properties props) {
             return this.registerItem(name, func, () -> props);
         }
@@ -812,7 +812,7 @@ public class DeferredRegister<T> {
          * @see #registerSimpleItem(String)
          * @deprecated Use {@link #registerSimpleItem(String, Supplier)} or {@link #registerSimpleItem(String, UnaryOperator)} instead.
          */
-        @Deprecated(since = "1.21.10", forRemoval = true)
+        @Deprecated(since = "1.21.9", forRemoval = true)
         public DeferredItem<Item> registerSimpleItem(String name, Item.Properties props) {
             return this.registerItem(name, Item::new, props);
         }

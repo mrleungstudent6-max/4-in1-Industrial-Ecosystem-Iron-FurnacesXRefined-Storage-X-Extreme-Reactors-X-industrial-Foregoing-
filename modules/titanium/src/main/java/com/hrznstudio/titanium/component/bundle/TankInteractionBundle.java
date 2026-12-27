@@ -5,7 +5,7 @@
  * This code is licensed under GNU Lesser General Public License v3.0, the full license text can be found in LICENSE.txt
  */
 
-package com.hrznstudio.titanium.component.bundle;
+package com.hrznstudio.titanium.component.bundle; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.client.AssetTypes;
@@ -96,7 +96,7 @@ public class TankInteractionBundle<T extends BasicTile & IComponentHarness> impl
         ItemAccess access = ItemAccess.forStack(stack).oneByOne();
         ResourceHandler<FluidResource> itemHandler = access.getCapability(Capabilities.Fluid.ITEM);
         if (itemHandler == null) return ItemStack.EMPTY;
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             int moved = ResourceHandlerUtil.move(tank, itemHandler, resource -> true, Integer.MAX_VALUE, transaction);
             if (moved == 0) {
                 moved = ResourceHandlerUtil.move(itemHandler, tank, resource -> true, Integer.MAX_VALUE, transaction);

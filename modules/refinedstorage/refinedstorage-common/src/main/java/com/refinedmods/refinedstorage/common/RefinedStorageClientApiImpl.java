@@ -1,4 +1,4 @@
-// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.10.
+// Modified for Industrial Nexus (2026-12): ported to Minecraft 1.21.9.
 package com.refinedmods.refinedstorage.common;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;

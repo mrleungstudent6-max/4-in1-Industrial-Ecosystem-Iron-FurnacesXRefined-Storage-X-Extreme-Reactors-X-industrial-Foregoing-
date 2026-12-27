@@ -48,7 +48,7 @@ public class FluidUtils {
 
     public static int insert(ResourceHandler<FluidResource> handler, FluidStack stack, boolean simulate) {
         if (stack.isEmpty()) return 0;
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             int amount = handler.insert(FluidResource.of(stack), stack.getAmount(), transaction);
             if (!simulate) transaction.commit();
             return amount;
@@ -57,7 +57,7 @@ public class FluidUtils {
 
     public static FluidStack extract(ResourceHandler<FluidResource> handler, FluidResource fluid, int amount, boolean simulate) {
         if (fluid.isEmpty() || amount <= 0) return FluidStack.EMPTY;
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             var extracted = ResourceHandlerUtil.extractFirst(handler, fluid::equals, amount, transaction);
             if (!simulate) transaction.commit();
             return extracted == null ? FluidStack.EMPTY : extracted.resource().toStack(extracted.amount());
@@ -72,7 +72,7 @@ public class FluidUtils {
     public static void moveFromTank(FluidTankComponent<?> source, ResourceHandler<FluidResource> target, int amount) {
         var resource = source.getResource(0);
         if (resource.isEmpty() || amount <= 0) return;
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             int inserted = target.insert(resource, Math.min(amount, source.getFluidAmount()), transaction);
             if (source.extractForced(resource, inserted, transaction) == inserted) transaction.commit();
         }
@@ -80,7 +80,7 @@ public class FluidUtils {
 
     public static int insertForced(FluidTankComponent<?> tank, FluidStack stack, boolean simulate) {
         if (stack.isEmpty()) return 0;
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             int amount = tank.insertForced(FluidResource.of(stack), stack.getAmount(), transaction);
             if (!simulate) transaction.commit();
             return amount;
@@ -90,7 +90,7 @@ public class FluidUtils {
     public static FluidStack extractForced(FluidTankComponent<?> tank, int amount, boolean simulate) {
         var resource = tank.getResource(0);
         if (resource.isEmpty() || amount <= 0) return FluidStack.EMPTY;
-        try (var transaction = Transaction.openRoot()) {
+        try (var transaction = Transaction.open(null)) {
             int extracted = tank.extractForced(resource, amount, transaction);
             if (!simulate) transaction.commit();
             return resource.toStack(extracted);

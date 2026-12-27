@@ -100,9 +100,9 @@ public final class Content {
                              UnaryOperator<BlockBehaviour.Properties> properties) {
         Part part = new Part(kind, tier, type);
         String id = tier.prefix + kind.id + name;
-        DeferredBlock<PartBlock> block = BLOCKS.registerBlock(id, p -> factory.apply(part, p), () -> properties.apply(BlockBehaviour.Properties.of()
+        DeferredBlock<PartBlock> block = BLOCKS.registerBlock(id, p -> factory.apply(part, properties.apply(p
                 .mapColor(MapColor.METAL).sound(SoundType.METAL).requiresCorrectToolForDrops()
-                .strength(tier == Tier.REINFORCED ? 6 : 3, 6).isValidSpawn((s, l, p, e) -> false)));
+                .strength(tier == Tier.REINFORCED ? 6 : 3, 6).isValidSpawn((s, l, at, e) -> false))));
         PARTS.put(part, block);
         // The original names the items of the energizer's ports with an underscore more than their blocks.
         ITEMS.registerItem(kind == Kind.ENERGIZER ? id.replace("portfe", "port_fe") : id,
@@ -284,13 +284,13 @@ public final class Content {
     }
 
     private static void metal(String name, MapColor color) {
-        GENERAL.add(ITEMS.registerSimpleBlockItem(BLOCKS.registerSimpleBlock(name, p -> p.mapColor(color).sound(SoundType.METAL)
-                .requiresCorrectToolForDrops().strength(5, 6))));
+        GENERAL.add(ITEMS.registerSimpleBlockItem(BLOCKS.registerBlock(name, p -> new net.minecraft.world.level.block.Block(p.mapColor(color).sound(SoundType.METAL)
+                .requiresCorrectToolForDrops().strength(5, 6)))));
     }
 
     private static void ore(String name, SoundType sound, float hardness, int minXp, int maxXp) {
-        GENERAL.add(ITEMS.registerSimpleBlockItem(BLOCKS.registerBlock(name, p -> new DropExperienceBlock(UniformInt.of(minXp, maxXp), p),
-                p -> p.mapColor(MapColor.STONE).sound(sound).requiresCorrectToolForDrops().strength(hardness, 3))));
+        GENERAL.add(ITEMS.registerSimpleBlockItem(BLOCKS.registerBlock(name, p -> new DropExperienceBlock(UniformInt.of(minXp, maxXp),
+                p.mapColor(MapColor.STONE).sound(sound).requiresCorrectToolForDrops().strength(hardness, 3)))));
     }
 
     // --- fluids ---
@@ -327,10 +327,10 @@ public final class Content {
                 .bucket(self[0].bucket).block(self[0].block);
         Supplier<FlowingFluid> source = FLUIDS.register(name, () -> new BaseFlowingFluid.Source(fluidProperties.get()));
         Supplier<FlowingFluid> flowing = FLUIDS.register(name + "_flowing", () -> new BaseFlowingFluid.Flowing(fluidProperties.get()));
-        Supplier<LiquidBlock> block = BLOCKS.registerBlock(blockName, p -> new LiquidBlock(source.get(), p), p -> p.noCollision()
-                .strength(100).noLootTable().replaceable().liquid().pushReaction(PushReaction.DESTROY).sound(SoundType.EMPTY).lightLevel(s -> gas ? 6 : 5));
-        DeferredItem<BucketItem> bucket = ITEMS.registerItem(name + "_bucket", p -> new BucketItem(source.get(), p),
-                p -> p.craftRemainder(Items.BUCKET).stacksTo(1));
+        Supplier<LiquidBlock> block = BLOCKS.registerBlock(blockName, p -> new LiquidBlock(source.get(), p.noCollision()
+                .strength(100).noLootTable().replaceable().liquid().pushReaction(PushReaction.DESTROY).sound(SoundType.EMPTY).lightLevel(s -> gas ? 6 : 5)));
+        DeferredItem<BucketItem> bucket = ITEMS.registerItem(name + "_bucket", p -> new BucketItem(source.get(),
+                p.craftRemainder(Items.BUCKET).stacksTo(1)));
         GENERAL.add(bucket);
         self[0] = new FluidSet(name, color, type, source, flowing, block, bucket);
         FLUID_SETS.add(self[0]);

@@ -117,7 +117,7 @@ public class ResourcefulFurnaceTile extends IndustrialProcessingTile<Resourceful
                 var recipe = recipes[slot];
                 if (recipe == null) continue;
                 var result = recipe.assemble(new SingleRecipeInput(input.getStackInSlot(slot)), level.registryAccess());
-                try (var transaction = Transaction.openRoot()) {
+                try (var transaction = Transaction.open(null)) {
                     if (!ItemStackUtils.insertForced(output, result, transaction).isEmpty()) continue;
                     if (ItemStackUtils.extractForced(input, slot, 1, transaction).isEmpty()) continue;
                     int essence = (int) (recipe.experience() * 20);

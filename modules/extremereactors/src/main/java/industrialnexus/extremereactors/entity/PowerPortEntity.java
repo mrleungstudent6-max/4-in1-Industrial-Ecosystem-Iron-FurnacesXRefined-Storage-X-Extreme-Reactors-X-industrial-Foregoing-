@@ -72,7 +72,7 @@ public class PowerPortEntity extends PartEntity {
         }
         int amount = (int) Math.min(Math.min(max, limit()), energy.amount());
         EnergyHandler source = energy.access(0, amount);
-        try (Transaction transaction = Transaction.openRoot()) {
+        try (Transaction transaction = Transaction.open(null)) {
             int accepted = target.insert(amount, transaction);
             if (accepted > 0 && source.extract(accepted, transaction) == accepted) {
                 transaction.commit();

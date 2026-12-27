@@ -23,6 +23,7 @@ def relocate = tasks.register('relocateSources', Sync) {
         nexusNative.each { from, to -> line = line.replace(from, to) }
         line.replace('net.neoforged.neoforge.client.settings.Key', 'net.minecraftforge.client.settings.Key')
                 .replace('net.neoforged.', 'industrialnexus.neo.')
+                .replace('com.llamalad7.mixinextras', 'industrialnexus.mixinextras')
                 .replace('.setShouldReceiveVelocityUpdates(true)', '')
                 .replace('sprite.getPixelRGBA(0, x, y)', 'sprite.contents().originalImage.getPixel(x, y)')
                 .replaceAll(/addListener\((EventPriority\.\w+, )?\((?:final )?([\w.]+) event\) ->/) { List<String> m -> "addListener(${m[1] ?: ''}${m[2]}.class, (${m[2]} event) ->" }

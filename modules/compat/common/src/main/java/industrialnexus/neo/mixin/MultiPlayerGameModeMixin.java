@@ -23,6 +23,6 @@ public abstract class MultiPlayerGameModeMixin {
     private boolean nexus$remove(Level level, BlockPos pos, BlockState replacement, int flags, Operation<Boolean> original) {
         BlockState state = level.getBlockState(pos);
         if (!BlockHooks.REMOVAL.in(state.getBlock())) return original.call(level, pos, replacement, flags);
-        return state.getBlock().onDestroyedByPlayer(state, level, pos, minecraft.player, minecraft.player.getMainHandItem().copy(), false, level.getFluidState(pos));
+        return state.getBlock().onDestroyedByPlayer(state, level, pos, minecraft.player, false, level.getFluidState(pos));
     }
 }

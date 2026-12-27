@@ -1,4 +1,4 @@
-package com.refinedmods.refinedstorage.neoforge.grid.strategy;
+package com.refinedmods.refinedstorage.neoforge.grid.strategy; // Modified for Industrial Nexus (2026-12): changed for Minecraft 1.21.9.
 
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.node.grid.GridInsertMode;
@@ -49,7 +49,7 @@ public class FluidGridInsertionStrategy implements GridInsertionStrategy {
                 return 0;
             }
             final net.neoforged.neoforge.transfer.fluid.FluidResource platformFluid = toPlatform(fluidResource2);
-            try (Transaction tx = Transaction.openRoot()) {
+            try (Transaction tx = Transaction.open(null)) {
                 final long extracted = playerCursor.extract(platformFluid, (int) amount, tx);
                 if (action == Action.EXECUTE) {
                     tx.commit();

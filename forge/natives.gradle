@@ -1,4 +1,4 @@
-// What Forge 1.21.10 has in another form under the same name.
+// What Forge 1.21.9 has in another form under the same name.
 ext.nexusNative = [
         'getFluidType()': 'nexusFluidType()',
 ]

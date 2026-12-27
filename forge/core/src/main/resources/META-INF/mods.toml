@@ -12,6 +12,6 @@ description='''Refined Storage 2, Industrial Foregoing, Iron Furnaces and an uno
 [[dependencies.industrialnexus]]
 modId="forge"
 mandatory=true
-versionRange="[60.1.0,)"
+versionRange="[59.0.5,)"
 ordering="NONE"
 side="BOTH"

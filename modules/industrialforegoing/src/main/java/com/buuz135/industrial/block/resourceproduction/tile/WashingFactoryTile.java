@@ -114,7 +114,7 @@ public class WashingFactoryTile extends IndustrialProcessingTile<WashingFactoryT
             if (canIncrease()) {
                 ResourceLocation resourceLocation = ItemStackUtils.getOreTag(this.input.getStackInSlot(0));
                 FluidStack output = OreTitaniumFluidType.getFluidWithTag(ModuleCore.RAW_ORE_MEAT, 100, resourceLocation);
-                try (var transaction = Transaction.openRoot()) {
+                try (var transaction = Transaction.open(null)) {
                     if (this.meatOutput.insertForced(FluidResource.of(output), 100, transaction) != 100) return;
                     if (this.input.extract(0, this.input.getResource(0), 1, transaction) != 1) return;
                     if (this.meatInput.extractForced(this.meatInput.getResource(0), 100, transaction) != 100) return;
