@@ -3,7 +3,7 @@
 把 Refined Storage 2、Iron Furnaces、Industrial Foregoing 和 Extreme Reactors 2 放進一個 JAR 的**非官方**整合。
 每個模組都可以獨立開關，缺少依賴時只會關閉需要它的那一個。
 
-這一頁是 **Minecraft 1.21.9** 版。下載（測試版，按你的 loader 選**一個**）：[NeoForge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.9/downloads/NeoForge1.21.9-IndustrialNexus-0.20.0_projectid-1894256.jar)、[Fabric](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.9/downloads/Fabric1.21.9-IndustrialNexus-0.20.0_projectid-1894256.jar)、[Forge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.9/downloads/Forge1.21.9-IndustrialNexus-0.20.0_projectid-1894256.jar)
+這一頁是 **Minecraft 1.21.9** 版。下載（測試版，按你的 loader 選**一個**）：[NeoForge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.9/downloads/NeoForge1.21.9-IndustrialNexus-0.20.1_projectid-1894256.jar)、[Fabric](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.9/downloads/Fabric1.21.9-IndustrialNexus-0.20.0_projectid-1894256.jar)、[Forge](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-/raw/1.21.9/downloads/Forge1.21.9-IndustrialNexus-0.20.0_projectid-1894256.jar)
 
 其他 Minecraft 版本：[全部版本](https://github.com/mrleungstudent6-max/4-in1-Industrial-Ecosystem-Iron-FurnacesXRefined-Storage-X-Extreme-Reactors-X-industrial-Foregoing-#readme)
 
@@ -30,9 +30,11 @@
 
 | Mod | 用途 | NeoForge | Fabric | Forge |
 |---|---|---|---|---|
-| [JEI](https://modrinth.com/mod/jei) | 查配方 | 有 | 沒有 Fabric 1.21.9 版 | 沒有 Forge 1.21.9 版 |
+| [JEI](https://modrinth.com/mod/jei) | 查配方 | 有，請用 JEI 25.0.0.2 至 **26.1.0.15**（26.1.0.16 起只支援 1.21.10） | 沒有 Fabric 1.21.9 版 | 沒有 Forge 1.21.9 版 |
 | Jade | 顯示方塊資料 | 有 | 有 | 沒有 Forge 1.21.9 版 |
 | Curios | 背包放在背部格 | 有 | 沒有支援 | 沒有支援 |
+
+NeoForge 0.20.0 裝了 JEI 會不能啟動，請改用 0.20.1。
 
 ### Fabric 和 Forge 版的分別
 

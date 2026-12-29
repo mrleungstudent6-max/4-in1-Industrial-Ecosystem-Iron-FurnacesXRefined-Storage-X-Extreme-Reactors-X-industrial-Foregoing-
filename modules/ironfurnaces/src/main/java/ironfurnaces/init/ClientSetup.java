@@ -27,7 +27,18 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 public class ClientSetup {
 
+    /** The recipes the server sent; empty while not in a world. */
+    private static net.minecraft.world.item.crafting.RecipeMap recipes = net.minecraft.world.item.crafting.RecipeMap.EMPTY;
+
+    public static net.minecraft.world.item.crafting.RecipeMap recipes() {
+        return recipes;
+    }
+
     public static void renderLayers() {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, net.neoforged.neoforge.client.event.RecipesReceivedEvent.class,
+                (net.neoforged.neoforge.client.event.RecipesReceivedEvent event) -> recipes = event.getRecipeMap());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut.class,
+                (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> recipes = net.minecraft.world.item.crafting.RecipeMap.EMPTY);
         ItemBlockRenderTypes.setRenderLayer(Registration.CRYSTAL_FURNACE.get(),
                 net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
     }

@@ -53,6 +53,8 @@ public class IronFurnaces
         modEventBus.addListener(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent.class, ClientSetup::init);
         // Modified for Industrial Nexus (2026-12): 1.21.11 needs the render layer of the see-through furnace.
         modEventBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, event -> event.enqueueWork(() -> ClientSetup.renderLayers()));
+        // Modified for Industrial Nexus (2026-12): clients of a server need the generator recipes for JEI.
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.OnDatapackSyncEvent.class, (net.neoforged.neoforge.event.OnDatapackSyncEvent event) -> event.sendRecipes(Registration.GENERATOR_RECIPE_TYPE.get()));
         modEventBus.register(Messages.class);
 
         Registration.init(modEventBus);
