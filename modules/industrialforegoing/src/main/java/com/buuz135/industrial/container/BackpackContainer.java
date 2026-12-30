@@ -46,8 +46,9 @@ public class BackpackContainer extends BasicAddonContainer {
         this.instance = locatorInstance;
         if (this.instance instanceof InventoryStackLocatorInstance stackLocatorInstance) {
             for (Slot slot : this.slots) {
-                if (slot.getSlotIndex() == stackLocatorInstance.getInventorySlot() && slot instanceof DisableableSlot) {
-                    ItemStack dd = slot.getItem();
+                // Modified for Industrial Nexus (2026-12): a backpack worn in a Curios slot has slot number 0 too; do not lock the hotbar for it.
+                if (slot.getSlotIndex() == stackLocatorInstance.getInventorySlot() && slot instanceof DisableableSlot
+                        && slot.getItem().getItem() instanceof ItemInfinityBackpack) {
                     ((DisableableSlot) slot).setIsDisabled(() -> true);
                 }
             }
