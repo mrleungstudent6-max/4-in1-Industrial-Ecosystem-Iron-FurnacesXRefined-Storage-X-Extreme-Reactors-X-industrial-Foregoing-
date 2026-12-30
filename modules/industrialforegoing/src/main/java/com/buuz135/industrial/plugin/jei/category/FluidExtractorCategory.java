@@ -28,7 +28,6 @@ import com.buuz135.industrial.recipe.FluidExtractorRecipe;
 import com.buuz135.industrial.utils.Reference;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -98,9 +97,10 @@ public class FluidExtractorCategory implements IRecipeCategory<FluidExtractorRec
     }
 
     @Override
-    public void getTooltip(ITooltipBuilder tooltip, FluidExtractorRecipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
-        IRecipeCategory.super.getTooltip(tooltip, recipe, recipeSlotsView, mouseX, mouseY);
+    public java.util.List<Component> getTooltipStrings(FluidExtractorRecipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
+        java.util.List<Component> tooltip = new java.util.ArrayList<>();
         if (mouseX >= 78 && mouseX <= 140 && mouseY >= 5 && mouseY <= 25)
             tooltip.add(Component.literal(Component.translatable("text.industrialforegoing.jei.recipe.production_rate").getString()));
+        return tooltip;
     }
 }

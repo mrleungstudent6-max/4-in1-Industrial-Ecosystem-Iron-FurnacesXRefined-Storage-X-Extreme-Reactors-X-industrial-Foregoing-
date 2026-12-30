@@ -33,7 +33,6 @@ import com.hrznstudio.titanium.client.screen.addon.SlotsScreenAddon;
 import com.hrznstudio.titanium.client.screen.asset.DefaultAssetProvider;
 import com.hrznstudio.titanium.util.AssetUtil;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -107,11 +106,13 @@ public class SludgeRefinerCategory implements IRecipeCategory<SludgeRefinerCateg
     }
 
     @Override
-    public void getTooltip(ITooltipBuilder tooltip, Recipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
+    public java.util.List<Component> getTooltipStrings(Recipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
+        java.util.List<Component> tooltip = new java.util.ArrayList<>();
         Rectangle rec = DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.ENERGY_BACKGROUND).getArea();
         if (new Rectangle(0, 3, rec.width, rec.height).contains(mouseX, mouseY)) {
             int consumed = SludgeRefinerConfig.powerPerTick * 100;
             tooltip.addAll(EnergyBarScreenAddon.getTooltip(consumed, Math.max(SludgeRefinerConfig.maxStoredPower, consumed)));
         }
+        return tooltip;
     }
 }

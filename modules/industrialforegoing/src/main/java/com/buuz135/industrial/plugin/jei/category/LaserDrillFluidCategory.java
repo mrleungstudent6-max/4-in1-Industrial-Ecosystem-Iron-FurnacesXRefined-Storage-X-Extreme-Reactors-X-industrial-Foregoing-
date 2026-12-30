@@ -30,11 +30,9 @@ import com.hrznstudio.titanium.api.client.AssetTypes;
 import com.hrznstudio.titanium.client.screen.asset.DefaultAssetProvider;
 import com.hrznstudio.titanium.util.AssetUtil;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
-import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import com.buuz135.industrial.plugin.jei.JeiFluids;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -127,8 +125,8 @@ public class LaserDrillFluidCategory implements IRecipeCategory<LaserDrillFluidR
     }
 
     @Override
-    public void getTooltip(ITooltipBuilder tooltip, LaserDrillFluidRecipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
-        IRecipeCategory.super.getTooltip(tooltip, recipe, recipeSlotsView, mouseX, mouseY);
+    public java.util.List<Component> getTooltipStrings(LaserDrillFluidRecipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
+        java.util.List<Component> tooltip = new java.util.ArrayList<>();
         if (mouseX > 0 && mouseX < 15 && mouseY > 70 && mouseY < 85 && recipe.pointer > 0) { // Inside the back button
             tooltip.add(Component.translatable("text.industrialforegoing.button.jei.prev_rarity"));
         }
@@ -189,27 +187,17 @@ public class LaserDrillFluidCategory implements IRecipeCategory<LaserDrillFluidR
                 }
             }
         }
+        return tooltip;
     }
 
     @Override
-    public void createRecipeExtras(IRecipeExtrasBuilder builder, LaserDrillFluidRecipe recipe, IFocusGroup focuses) {
-        IRecipeCategory.super.createRecipeExtras(builder, recipe, focuses);
-        builder.addInputHandler(new LaserDrillOreCategory.ClickHandler<LaserDrillFluidRecipe>(LaserDrillOreCategory.LEFT, recipe, (mouseX, mouseY, iJeiUserInput) -> {
-            if (recipe.pointer > 0) {
-                --recipe.pointer;
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                return true;
-            }
+    public boolean handleInput(LaserDrillFluidRecipe recipe, double mouseX, double mouseY, com.mojang.blaze3d.platform.InputConstants.Key input) {
+        int turn = LaserDrillOreCategory.turn(mouseX, mouseY, input);
+        if (turn == 0 || recipe.pointer + turn < 0 || recipe.pointer + turn >= recipe.rarity.size()) {
             return false;
-        }));
-        builder.addInputHandler(new LaserDrillOreCategory.ClickHandler<LaserDrillFluidRecipe>(LaserDrillOreCategory.RIGHT, recipe, (mouseX, mouseY, iJeiUserInput) -> {
-            if (recipe.pointer < recipe.rarity.size() - 1) {
-                ++recipe.pointer;
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                return true;
-            }
-            return false;
-        }));
+        }
+        recipe.pointer += turn;
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        return true;
     }
-
 }

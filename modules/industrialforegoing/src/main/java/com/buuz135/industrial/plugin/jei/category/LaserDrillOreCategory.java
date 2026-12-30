@@ -30,12 +30,8 @@ import com.hrznstudio.titanium.api.client.AssetTypes;
 import com.hrznstudio.titanium.client.screen.asset.DefaultAssetProvider;
 import com.hrznstudio.titanium.util.AssetUtil;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
-import mezz.jei.api.gui.inputs.IJeiInputHandler;
-import mezz.jei.api.gui.inputs.IJeiUserInput;
-import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -44,7 +40,6 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -55,7 +50,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.neoforged.neoforge.common.util.TriPredicate;
 import org.apache.commons.lang3.text.WordUtils;
 
 import java.util.Arrays;
@@ -64,8 +58,6 @@ public class LaserDrillOreCategory implements IRecipeCategory<LaserDrillOreRecip
 
     private IGuiHelper guiHelper;
 
-    public static final ScreenRectangle LEFT = new ScreenRectangle(0, 70, 16, 16);
-    public static final ScreenRectangle RIGHT = new ScreenRectangle(137, 70, 16, 16);
 
     public LaserDrillOreCategory(IGuiHelper guiHelper) {
         this.guiHelper = guiHelper;
@@ -128,8 +120,8 @@ public class LaserDrillOreCategory implements IRecipeCategory<LaserDrillOreRecip
     }
 
     @Override
-    public void getTooltip(ITooltipBuilder tooltip, LaserDrillOreRecipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
-        IRecipeCategory.super.getTooltip(tooltip, recipe, recipeSlotsView, mouseX, mouseY);
+    public java.util.List<Component> getTooltipStrings(LaserDrillOreRecipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
+        java.util.List<Component> tooltip = new java.util.ArrayList<>();
         if (mouseX > 0 && mouseX < 15 && mouseY > 70 && mouseY < 85 && recipe.pointer > 0) { // Inside the back button
             tooltip.add(Component.translatable("text.industrialforegoing.button.jei.prev_rarity"));
         }
@@ -190,48 +182,25 @@ public class LaserDrillOreCategory implements IRecipeCategory<LaserDrillOreRecip
                 }
             }
         }
+        return tooltip;
     }
 
     @Override
-    public void createRecipeExtras(IRecipeExtrasBuilder builder, LaserDrillOreRecipe recipe, IFocusGroup focuses) {
-        IRecipeCategory.super.createRecipeExtras(builder, recipe, focuses);
-        builder.addInputHandler(new ClickHandler<LaserDrillOreRecipe>(LEFT, recipe, (mouseX, mouseY, iJeiUserInput) -> {
-            if (recipe.pointer > 0) {
-                --recipe.pointer;
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                return true;
-            }
+    public boolean handleInput(LaserDrillOreRecipe recipe, double mouseX, double mouseY, com.mojang.blaze3d.platform.InputConstants.Key input) {
+        int turn = turn(mouseX, mouseY, input);
+        if (turn == 0 || recipe.pointer + turn < 0 || recipe.pointer + turn >= recipe.rarity.size()) {
             return false;
-        }));
-        builder.addInputHandler(new ClickHandler<LaserDrillOreRecipe>(RIGHT, recipe, (mouseX, mouseY, iJeiUserInput) -> {
-            if (recipe.pointer < recipe.rarity.size() - 1) {
-                ++recipe.pointer;
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                return true;
-            }
-            return false;
-        }));
+        }
+        recipe.pointer += turn;
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        return true;
     }
 
-    public static record ClickHandler<T>(ScreenRectangle area, T recipe,
-                                         TriPredicate<Double, Double, IJeiUserInput> handleInput) implements IJeiInputHandler {
-
-        public ScreenRectangle getArea() {
-            return this.area;
+    /** Which way a click on one of the two arrows turns: -1 back, 1 forward, 0 when it is no such click. */
+    static int turn(double mouseX, double mouseY, com.mojang.blaze3d.platform.InputConstants.Key input) {
+        if (input.getType() != com.mojang.blaze3d.platform.InputConstants.Type.MOUSE || input.getValue() != 0 || mouseY < 70 || mouseY >= 86) {
+            return 0;
         }
-
-        public boolean handleInput(double mouseX, double mouseY, IJeiUserInput input) {
-            return this.handleInput.test(mouseX, mouseY, input);
-        }
-
-        public ScreenRectangle area() {
-            return this.area;
-        }
-
-        public T recipe() {
-            return this.recipe;
-        }
-
+        return mouseX >= 0 && mouseX < 16 ? -1 : mouseX >= 137 && mouseX < 153 ? 1 : 0;
     }
-
 }

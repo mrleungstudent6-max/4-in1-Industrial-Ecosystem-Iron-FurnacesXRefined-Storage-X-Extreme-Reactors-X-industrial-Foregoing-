@@ -6,13 +6,16 @@ import industrialnexus.extremereactors.recipe.FluidizerRecipe;
 import industrialnexus.extremereactors.recipe.MachineRecipe;
 import industrialnexus.extremereactors.recipe.ReprocessorRecipe;
 import mezz.jei.api.IModPlugin;
+import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
-import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.drawable.IDrawableAnimated;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import mezz.jei.api.gui.placement.HorizontalAlignment;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.IModIngredientRegistration;
 import industrialnexus.extremereactors.Reactant;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,6 +27,9 @@ import net.minecraft.world.level.material.Fluids;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -36,23 +42,88 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Shows the recipes of the reprocessor and the fluidizer in JEI. */
+/**
+ * Shows the recipes of the reprocessor and the fluidizer in JEI.
+ * Only uses what JEI 10.2 has too: that is the newest one for 1.18.2 on Modrinth.
+ */
 @mezz.jei.api.JeiPlugin
 public final class JeiPlugin implements IModPlugin {
     /** How much of a fluid JEI calls a millibucket on this mod loader. */
     private static final long FLUID = net.neoforged.fml.ModList.get().isLoaded("fabricloader") ? 81 : 1;
 
+    private static IGuiHelper gui;
+
+    /** What the pages have in common. */
+    private abstract static class Page<T> implements IRecipeCategory<T> {
+        private final mezz.jei.api.recipe.RecipeType<T> type;
+        private final Component title;
+        private final IDrawable icon, background, arrow;
+
+        Page(mezz.jei.api.recipe.RecipeType<T> type, Component title, String icon, int width, int height) {
+            this.type = type;
+            this.title = title;
+            this.icon = gui.createDrawableItemStack(new ItemStack(Content.item(icon)));
+            this.background = gui.createBlankDrawable(width, height);
+            this.arrow = gui.createDrawable(FURNACE, 79, 34, 24, 17);
+        }
+
+        @Override
+        public mezz.jei.api.recipe.RecipeType<T> getRecipeType() {
+            return type;
+        }
+
+        /** Asked for by JEI 10.2 only. */
+        public ResourceLocation getUid() {
+            return type.getUid();
+        }
+
+        /** Asked for by JEI 10.2 only. */
+        public Class<? extends T> getRecipeClass() {
+            return type.getRecipeClass();
+        }
+
+        @Override
+        public Component getTitle() {
+            return title;
+        }
+
+        @Override
+        public IDrawable getBackground() {
+            return background;
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icon;
+        }
+
+        void drawArrow(GuiGraphics graphics, int x, int y) {
+            arrow.draw(graphics, x, y);
+        }
+    }
+
+    private static final ResourceLocation FURNACE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/gui/container/furnace.png");
+
+    private static IRecipeSlotBuilder slot(IRecipeLayoutBuilder builder, RecipeIngredientRole role, int x, int y) {
+        return builder.addSlot(role, x, y).setBackground(gui.getSlotDrawable(), -1, -1);
+    }
+
+    private static void fluid(IIngredientAcceptor<?> slot, Fluid fluid, long amount) {
+        slot.addFluidStack(fluid, amount);
+    }
+
     private interface Layout<T> {
         void slots(IRecipeLayoutBuilder builder, T recipe);
     }
 
-    private static final class Category<T extends MachineRecipe> extends AbstractRecipeCategory<RecipeHolder<T>> {
+    private static final class Category<T extends MachineRecipe> extends Page<RecipeHolder<T>> {
         private final Layout<T> layout;
         private final java.util.function.ToIntFunction<T> ticks;
+        private final java.util.Map<Integer, IDrawable> arrows = new java.util.HashMap<>();
 
-        Category(IGuiHelper gui, RecipeType<T> type, String machine, String title, java.util.function.ToIntFunction<T> ticks, Layout<T> layout) {
+        Category(RecipeType<T> type, String machine, String title, java.util.function.ToIntFunction<T> ticks, Layout<T> layout) {
             super(mezz.jei.api.recipe.RecipeType.createFromVanilla(type), Component.translatable("compat.bigreactors.jei." + machine + ".recipecategory." + title),
-                    gui.createDrawableItemLike(Content.item(machine + "controller")), 120, 34);
+                    machine + "controller", 120, 34);
             this.layout = layout;
             this.ticks = ticks;
         }
@@ -63,8 +134,10 @@ public final class JeiPlugin implements IModPlugin {
         }
 
         @Override
-        public void createRecipeExtras(IRecipeExtrasBuilder builder, RecipeHolder<T> recipe, IFocusGroup focuses) {
-            builder.addAnimatedRecipeArrow(ticks.applyAsInt(recipe.value())).setPosition(56, 9);
+        public void draw(RecipeHolder<T> recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
+            drawArrow(graphics, 56, 9);
+            arrows.computeIfAbsent(ticks.applyAsInt(recipe.value()), time -> gui.drawableBuilder(FURNACE, 176, 14, 24, 17)
+                    .buildAnimated(time, IDrawableAnimated.StartDirection.LEFT, false)).draw(graphics, 56, 9);
         }
     }
 
@@ -82,16 +155,16 @@ public final class JeiPlugin implements IModPlugin {
     private static final mezz.jei.api.recipe.RecipeType<Entry> VAPORIZATION = table("vaporizations");
     private static final mezz.jei.api.recipe.RecipeType<Entry> CONDENSATION = table("condensations");
 
-    private static final class Table extends AbstractRecipeCategory<Entry> {
-        Table(IGuiHelper gui, mezz.jei.api.recipe.RecipeType<Entry> type, String title, String icon) {
+    private static final class Table extends Page<Entry> {
+        Table(mezz.jei.api.recipe.RecipeType<Entry> type, String title, String icon) {
             super(type, Component.translatable("compat.bigreactors.jei." + title + ".recipecategory.title"),
-                    gui.createDrawableItemLike(Content.item(icon)), 150, type == REACTIONS ? 64 : 42);
+                    icon, 150, type == REACTIONS ? 64 : 42);
         }
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, Entry entry, IFocusGroup focuses) {
-            fill(builder.addInputSlot(37, 5).setStandardSlotBackground(), entry.input);
-            fill(builder.addOutputSlot(97, 5).setStandardSlotBackground(), entry.output);
+            fill(slot(builder, RecipeIngredientRole.INPUT, 37, 5), entry.input);
+            fill(slot(builder, RecipeIngredientRole.OUTPUT, 97, 5), entry.output);
         }
 
         private static void fill(IRecipeSlotBuilder slot, Object content) {
@@ -100,7 +173,7 @@ public final class JeiPlugin implements IModPlugin {
             } else {
                 for (Object one : (List<?>) content) {
                     if (one instanceof Fluid fluid) {
-                        slot.setFluidRenderer(FLUID * 1000, false, 16, 16).addFluidStack(fluid, FLUID * 1000);
+                        fluid(slot.setFluidRenderer(FLUID * 1000, false, 16, 16), fluid, FLUID * 1000);
                     } else {
                         slot.addItemStack(new ItemStack((Item) one));
                     }
@@ -109,10 +182,15 @@ public final class JeiPlugin implements IModPlugin {
         }
 
         @Override
-        public void createRecipeExtras(IRecipeExtrasBuilder builder, Entry entry, IFocusGroup focuses) {
-            builder.addRecipeArrow().setPosition(63, 5);
-            builder.addText(List.copyOf(entry.notes), 150, getHeight() - 26).setPosition(0, 27).setTextAlignment(HorizontalAlignment.CENTER)
-                    .setColor(0xff404040).setShadow(false);
+        public void draw(Entry entry, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
+            drawArrow(graphics, 63, 5);
+            Font font = Minecraft.getInstance().font;
+            int y = 28;
+            for (Component note : entry.notes) {
+                String text = note.getString();
+                graphics.drawString(font, text, (150 - font.width(text)) / 2, y, 0xff404040, false);
+                y += font.lineHeight + 2;
+            }
         }
     }
 
@@ -155,19 +233,18 @@ public final class JeiPlugin implements IModPlugin {
     }
 
     private static void input(IRecipeLayoutBuilder builder, int x, SizedIngredient ingredient) {
-        builder.addInputSlot(x, 9).setStandardSlotBackground().addItemStacks(List.of(ingredient.getItems()));
+        slot(builder, RecipeIngredientRole.INPUT, x, 9).addItemStacks(List.of(ingredient.getItems()));
     }
 
     private static void input(IRecipeLayoutBuilder builder, int x, SizedFluidIngredient ingredient) {
-        IRecipeSlotBuilder slot = builder.addInputSlot(x, 9).setStandardSlotBackground().setFluidRenderer(FLUID * ingredient.amount(), false, 16, 16);
+        IRecipeSlotBuilder slot = slot(builder, RecipeIngredientRole.INPUT, x, 9).setFluidRenderer(FLUID * ingredient.amount(), false, 16, 16);
         for (FluidStack fluid : ingredient.getFluids()) {
-            slot.addFluidStack(fluid.getFluid(), FLUID * ingredient.amount());
-        };
+            fluid(slot, fluid.getFluid(), FLUID * ingredient.amount());
+        }
     }
 
     private static void output(IRecipeLayoutBuilder builder, FluidStack result) {
-        builder.addOutputSlot(96, 9).setStandardSlotBackground().setFluidRenderer(FLUID * result.getAmount(), false, 16, 16)
-                .addFluidStack(result.getFluid(), FLUID * result.getAmount());
+        fluid(slot(builder, RecipeIngredientRole.OUTPUT, 96, 9).setFluidRenderer(FLUID * result.getAmount(), false, 16, 16), result.getFluid(), FLUID * result.getAmount());
     }
 
     @Override
@@ -177,32 +254,32 @@ public final class JeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
-        IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
+        gui = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
-                new Category<>(gui, Content.REPROCESSOR_RECIPE.get(), "reprocessor", "title", r -> ReprocessorRecipe.TICKS, (builder, recipe) -> {
+                new Category<>(Content.REPROCESSOR_RECIPE.get(), "reprocessor", "title", r -> ReprocessorRecipe.TICKS, (builder, recipe) -> {
                     input(builder, 6, recipe.waste());
                     input(builder, 28, recipe.fluid());
-                    builder.addOutputSlot(96, 9).setStandardSlotBackground().addItemStack(recipe.result().copy());
+                    slot(builder, RecipeIngredientRole.OUTPUT, 96, 9).addItemStack(recipe.result().copy());
                 }),
-                new Category<>(gui, Content.FLUIDIZER_SOLID_RECIPE.get(), "fluidizer", "solid.title", FluidizerRecipe::ticks, (builder, recipe) -> {
+                new Category<>(Content.FLUIDIZER_SOLID_RECIPE.get(), "fluidizer", "solid.title", FluidizerRecipe::ticks, (builder, recipe) -> {
                     input(builder, 28, recipe.ingredient());
                     output(builder, recipe.result());
                 }),
-                new Category<>(gui, Content.FLUIDIZER_SOLID_MIX_RECIPE.get(), "fluidizer", "solidmixing.title", FluidizerRecipe::ticks, (builder, recipe) -> {
+                new Category<>(Content.FLUIDIZER_SOLID_MIX_RECIPE.get(), "fluidizer", "solidmixing.title", FluidizerRecipe::ticks, (builder, recipe) -> {
                     input(builder, 6, recipe.ingredient1());
                     input(builder, 28, recipe.ingredient2());
                     output(builder, recipe.result());
                 }),
-                new Category<>(gui, Content.FLUIDIZER_FLUID_MIX_RECIPE.get(), "fluidizer", "fluidmixing.title", FluidizerRecipe::ticks, (builder, recipe) -> {
+                new Category<>(Content.FLUIDIZER_FLUID_MIX_RECIPE.get(), "fluidizer", "fluidmixing.title", FluidizerRecipe::ticks, (builder, recipe) -> {
                     input(builder, 6, recipe.ingredient1());
                     input(builder, 28, recipe.ingredient2());
                     output(builder, recipe.result());
                 }),
-                new Table(gui, REACTIONS, "reactantsreactions", "basic_reactorfuelrod"),
-                new Table(gui, SOLIDS, "reactantsmappings.solid", "basic_reactorsolidaccessport"),
-                new Table(gui, FLUIDS, "reactantsmappings.fluid", "reinforced_reactorfluidaccessport"),
-                new Table(gui, VAPORIZATION, "vaporization", "reinforced_reactorfluidport_forge_passive"),
-                new Table(gui, CONDENSATION, "condensation", "reinforced_turbinefluidport_forge_passive"));
+                new Table(REACTIONS, "reactantsreactions", "basic_reactorfuelrod"),
+                new Table(SOLIDS, "reactantsmappings.solid", "basic_reactorsolidaccessport"),
+                new Table(FLUIDS, "reactantsmappings.fluid", "reinforced_reactorfluidaccessport"),
+                new Table(VAPORIZATION, "vaporization", "reinforced_reactorfluidport_forge_passive"),
+                new Table(CONDENSATION, "condensation", "reinforced_turbinefluidport_forge_passive"));
     }
 
     @Override
@@ -220,19 +297,17 @@ public final class JeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalysts(mezz.jei.api.recipe.RecipeType.createFromVanilla(Content.REPROCESSOR_RECIPE.get()), Content.item("reprocessorcontroller"));
-        for (RecipeType<?> type : List.of(Content.FLUIDIZER_SOLID_RECIPE.get(), Content.FLUIDIZER_SOLID_MIX_RECIPE.get(), Content.FLUIDIZER_FLUID_MIX_RECIPE.get())) {
-            station(registration, type);
-        }
-        for (mezz.jei.api.recipe.RecipeType<?> type : List.of(REACTIONS, SOLIDS, FLUIDS)) {
-            registration.addRecipeCatalysts(type, Content.item("basic_reactorcontroller"), Content.item("reinforced_reactorcontroller"));
-        }
-        registration.addRecipeCatalysts(VAPORIZATION, Content.item("reinforced_reactorcontroller"));
-        registration.addRecipeCatalysts(CONDENSATION, Content.item("basic_turbinecontroller"), Content.item("reinforced_turbinecontroller"));
+        station(registration, "reprocessorcontroller", mezz.jei.api.recipe.RecipeType.createFromVanilla(Content.REPROCESSOR_RECIPE.get()));
+        station(registration, "fluidizercontroller", mezz.jei.api.recipe.RecipeType.createFromVanilla(Content.FLUIDIZER_SOLID_RECIPE.get()),
+                mezz.jei.api.recipe.RecipeType.createFromVanilla(Content.FLUIDIZER_SOLID_MIX_RECIPE.get()),
+                mezz.jei.api.recipe.RecipeType.createFromVanilla(Content.FLUIDIZER_FLUID_MIX_RECIPE.get()));
+        station(registration, "basic_reactorcontroller", REACTIONS, SOLIDS, FLUIDS);
+        station(registration, "reinforced_reactorcontroller", REACTIONS, SOLIDS, FLUIDS, VAPORIZATION);
+        station(registration, "basic_turbinecontroller", CONDENSATION);
+        station(registration, "reinforced_turbinecontroller", CONDENSATION);
     }
 
-    @SuppressWarnings("unchecked")
-    private static <T extends MachineRecipe> void station(IRecipeCatalystRegistration registration, RecipeType<?> type) {
-        registration.addRecipeCatalysts(mezz.jei.api.recipe.RecipeType.createFromVanilla((RecipeType<T>) type), Content.item("fluidizercontroller"));
+    private static void station(IRecipeCatalystRegistration registration, String block, mezz.jei.api.recipe.RecipeType<?>... types) {
+        registration.addRecipeCatalyst(new ItemStack(Content.item(block)), types);
     }
 }
