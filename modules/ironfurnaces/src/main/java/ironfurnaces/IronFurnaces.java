@@ -52,6 +52,9 @@ public class IronFurnaces
         modEventBus.addListener(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.class, ModSetup::init);
         modEventBus.addListener(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent.class, this::registerCapabilities);
         modEventBus.addListener(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent.class, ClientSetup::init);
+        // Modified for Industrial Nexus (2026-12): clients of a server need the generator recipes for JEI.
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.OnDatapackSyncEvent.class, event -> event.sendRecipes(Registration.GENERATOR_RECIPE_TYPE.get()));
+        modEventBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, event -> event.enqueueWork(() -> ironfurnaces.init.ClientRecipes.register()));
         modEventBus.register(Messages.class);
 
         Registration.init(modEventBus);
