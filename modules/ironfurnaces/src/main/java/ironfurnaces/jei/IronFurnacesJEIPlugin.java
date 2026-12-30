@@ -41,7 +41,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 
 import java.util.List;
@@ -94,13 +93,9 @@ public class IronFurnacesJEIPlugin implements IModPlugin {
 		registration.addRecipes(RecipeTypesJei.GENERATOR_REGULAR, recipes);
 
 		List<GeneratorRecipe> recipes1 = Lists.newArrayList();
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.hasSingleplayerServer()) {
-			RecipeManager recipeManager = mc.getSingleplayerServer().overworld().recipeAccess();
-			for (RecipeHolder<?> holder : recipeManager.recipeMap().byType(Registration.GENERATOR_RECIPE_TYPE.get())) {
-				if (holder.value() instanceof GeneratorRecipe gr) {
-					recipes1.add(gr);
-				}
+		for (RecipeHolder<?> holder : ironfurnaces.init.ClientRecipes.recipes().byType(Registration.GENERATOR_RECIPE_TYPE.get())) {
+			if (holder.value() instanceof GeneratorRecipe gr) {
+				recipes1.add(gr);
 			}
 		}
 		registration.addRecipes(RecipeTypesJei.GENERATOR_BLASTING, recipes1);
