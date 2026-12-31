@@ -72,8 +72,8 @@ public class LaserDrillOreEmiRecipe extends CustomEmiRecipe {
             var toasts = Identifier.fromNamespaceAndPath("minecraft", "toast/tree");
             draw.blitSprite(GuiPipeline.TEXTURED, toasts, recipeWidth / 10 * 2, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4, 20, 20);
             draw.blitSprite(GuiPipeline.TEXTURED, toasts, recipeWidth / 10 * 7, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4, 20, 20);
-            var icons = Identifier.fromNamespaceAndPath("neoforge", "textures/gui/icons.png");
-            draw.blit(GuiPipeline.TEXTURED, icons, recipeWidth / 10 * 7 + 1, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4 + 3, 0, 16, 16, 16, 256, 256);
+            var icons = Identifier.fromNamespaceAndPath("industrialforegoing", "textures/gui/no_biome.png");
+            draw.blit(GuiPipeline.TEXTURED, icons, recipeWidth / 10 * 7 + 1, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4 + 3, 0, 0, 16, 16, 16, 16);
 
             String minY = Component.translatable("text.industrialforegoing.miny").getString() + " " + recipe.value().rarity.get(recipe.value().pointer).depth_min();
             String maxY = Component.translatable("text.industrialforegoing.maxy").getString() + " " + recipe.value().rarity.get(recipe.value().pointer).depth_max();

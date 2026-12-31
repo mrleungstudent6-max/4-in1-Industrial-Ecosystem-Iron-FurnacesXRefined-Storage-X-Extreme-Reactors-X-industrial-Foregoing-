@@ -119,8 +119,8 @@ public class LaserDrillOreCategory implements IRecipeCategory<LaserDrillOreRecip
         var toasts = Identifier.fromNamespaceAndPath("minecraft", "toast/tree");
         guiGraphics.blitSprite(GuiPipeline.TEXTURED, toasts, recipeWidth / 10 * 2, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4, 20, 20);
         guiGraphics.blitSprite(GuiPipeline.TEXTURED, toasts, recipeWidth / 10 * 7, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4, 20, 20);
-        var icons = Identifier.fromNamespaceAndPath("neoforge", "textures/gui/icons.png");
-        guiGraphics.blit(GuiPipeline.TEXTURED, icons, recipeWidth / 10 * 7 + 1, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4 + 3, 0, 16, 16, 16, 256, 256);
+        var icons = Identifier.fromNamespaceAndPath("industrialforegoing", "textures/gui/no_biome.png");
+        guiGraphics.blit(GuiPipeline.TEXTURED, icons, recipeWidth / 10 * 7 + 1, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 4 + 3, 0, 0, 16, 16, 16, 16);
 
         String minY = Component.translatable("text.industrialforegoing.miny").getString() + " " + recipe.rarity.get(recipe.pointer).depth_min();
         String maxY = Component.translatable("text.industrialforegoing.maxy").getString() + " " + recipe.rarity.get(recipe.pointer).depth_max();
