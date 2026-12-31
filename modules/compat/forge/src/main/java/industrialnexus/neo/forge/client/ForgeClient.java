@@ -52,9 +52,19 @@ public final class ForgeClient {
         return renderer != null && BOUNDS.in(renderer) ? ((IBlockEntityRendererExt<BlockEntity>) renderer).getRenderBoundingBox(entity) : null;
     }
 
+    /** Fills the list of vanilla fuels again; in a world of its own the game's server does it. */
+    private static void fuels() {
+        if (Minecraft.getInstance().hasSingleplayerServer() || Minecraft.getInstance().getConnection() == null) return;
+        net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity.invalidateCache();
+        net.minecraftforge.common.ForgeHooks.updateBurns();
+    }
+
     /** Listens to what Forge asks while the game starts, and to what happens later. */
     public static void init(IEventBus bus) {
         LogicalSidedProvider.setClient(Minecraft::getInstance);
+        // on a server, Forge 1.21.1 leaves the client's list of vanilla fuels empty, and JEI reads it as soon as recipes and tags are here
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, (net.minecraftforge.client.event.RecipesUpdatedEvent e) -> fuels());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW, (net.minecraftforge.event.TagsUpdatedEvent e) -> fuels());
         on(bus, net.minecraftforge.client.event.RegisterKeyMappingsEvent.class, e -> ModLoader.post(new RegisterKeyMappingsEvent(e::register)));
         on(bus, net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent.class, e -> ModLoader.post(new RegisterClientTooltipComponentFactoriesEvent(e)));
         on(bus, net.minecraftforge.client.event.RegisterColorHandlersEvent.Block.class, e -> {
