@@ -110,7 +110,8 @@ public class LaserDrillFluidCategory implements IRecipeCategory<LaserDrillFluidR
 
     @Override
     public void draw(LaserDrillFluidRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        background().draw(guiGraphics);
+        // JEI for this version ignores the left padding when it draws, so the place is given here
+        guiHelper.createDrawable(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/jei.png"), 0, 0, 52, 26).draw(guiGraphics, 35, 0);
         int recipeWidth = 82 + 35 + 35;
         if (recipe.pointer > 0)
             AssetUtil.drawAsset(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.BUTTON_ARROW_LEFT), 0, 70);
@@ -120,8 +121,8 @@ public class LaserDrillFluidCategory implements IRecipeCategory<LaserDrillFluidR
         var toasts = ResourceLocation.fromNamespaceAndPath("minecraft", "toast/tree");
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, toasts, recipeWidth / 10 * 2, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 3, 20, 20);
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, toasts, recipeWidth / 10 * 7, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 3, 20, 20);
-        var icons = ResourceLocation.fromNamespaceAndPath("neoforge", "textures/gui/icons.png");
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, icons, recipeWidth / 10 * 7 + 1, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 3 + 3, 0, 16, 16, 16, 256, 256);
+        var icons = ResourceLocation.fromNamespaceAndPath("industrialforegoing", "textures/gui/no_biome.png");
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, icons, recipeWidth / 10 * 7 + 1, 30 + (Minecraft.getInstance().font.lineHeight + 2) * 3 + 3, 0, 0, 16, 16, 16, 16);
 
         String minY = Component.translatable("text.industrialforegoing.miny").getString() + " " + recipe.rarity.get(recipe.pointer).depth_min();
         String maxY = Component.translatable("text.industrialforegoing.maxy").getString() + " " + recipe.rarity.get(recipe.pointer).depth_max();
